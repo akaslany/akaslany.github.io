@@ -6,8 +6,14 @@ import {
   evaluateEvent,
   stress,
   gpuScenario,
-  absScenario
-} from './model.mjs';
+  absScenario,
+  COVERAGE_SEGMENTS,
+  loadCoverageV2,
+  classifyObservedAmount,
+  filterCoverageV2,
+  summarizeCoverageV2,
+  checkCurrencyCompatibility
+} from './model.mjs?v=b5f2e9ed19f49155';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -1700,10 +1706,761 @@ function renderSnapshotFailure(message) {
   );
 }
 
+const covState = {
+  v2Data: null,
+  v1Facilities: [],
+  filters: {
+    segment: 'all',
+    role: 'all',
+    instrument_class: 'all',
+    jurisdiction_group: 'all',
+    deal_status: 'all',
+    disclosure_state: 'all'
+  }
+};
+
+function covOwn(obj, key) {
+  return obj !== null && typeof obj === 'object' && Object.prototype.hasOwnProperty.call(obj, key);
+}
+
+function covTitleToken(raw) {
+  if (!raw) return '미지정';
+  return String(raw).replace(/_/g, ' ');
+}
+
+function covRoleLabel(role) {
+  const map = Object.assign(Object.create(null), {
+    borrower: '차주 (Borrower)',
+    issuer: '발행자 (Issuer)',
+    cloud_provider: '클라우드 사업자',
+    hyperscaler: '하이퍼스케일러',
+    enterprise_cloud: '엔터프라이즈 클라우드',
+    neocloud: '네오클라우드',
+    offtaker: '오프테이커 (Offtaker)',
+    self_build: '자체 구축 (Self-build)',
+    dc_landlord: 'DC 임대주 (Landlord)',
+    guarantor: '보증인 (Guarantor)',
+    customer: '고객사 (Customer)',
+    anchor_tenant: '앵커 임차인',
+    lender: '대주 (Lender)',
+    vendor: '벤더 금융 (Vendor)'
+  });
+  const key = String(role || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+  return covOwn(map, key) ? map[key] : covTitleToken(role);
+}
+
+function covInstrumentClassLabel(cls) {
+  const map = Object.assign(Object.create(null), {
+    gpu_backed_credit: 'GPU 담보 크레딧',
+    gpu_ddtl: 'GPU 담보 DDTL',
+    ddtl: '지연인출대출 (DDTL)',
+    corporate_bond: '회사채 (Corporate Bond)',
+    senior_notes: '선순위 채권',
+    convertible_note: '전환사채 (Convertible)',
+    convertible_notes: '전환사채 (Convertible)',
+    revolving_credit: '회전신용한도 (RCF)',
+    term_loan: '기간대출 (Term Loan)',
+    private_credit: '사모신용 (Private Credit)',
+    project_finance: '프로젝트 파이낸스',
+    dc_abs: '데이터센터 ABS',
+    abs: '유동화 (ABS)',
+    cmbs: '상업용 MBS (CMBS)',
+    equipment_lease: '장비 리스·금융리스',
+    vendor_financing: '벤더 금융',
+    credit_facility: '신용공여 시설',
+    structured_finance: '구조화 금융'
+  });
+  const key = String(cls || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+  return covOwn(map, key) ? map[key] : covTitleToken(cls);
+}
+
+function covDealStatusBadge(status) {
+  const raw = String(status || '').trim();
+  const key = raw.toLowerCase().replace(/[\s-]+/g, '_');
+  if (key === 'closed' || key === 'completed' || key === 'funded' || key === 'issued' || key === 'active') {
+    return el('span', { className: 'cov-badge cov-badge-closed', text: `Closed · ${covTitleToken(raw)}` });
+  }
+  if (key === 'announced' || key === 'signed' || key === 'proposed' || key === 'pending' || key === 'committed') {
+    return el('span', { className: 'cov-badge cov-badge-announced', text: `Announced · ${covTitleToken(raw)}` });
+  }
+  if (!raw || key === 'unknown' || key === 'not_verified' || key === 'unverified') {
+    return el('span', { className: 'cov-badge cov-badge-gap', text: 'Unknown / Not verified' });
+  }
+  return el('span', { className: 'cov-badge cov-badge-role', text: covTitleToken(raw) });
+}
+
+function covJurisdictionBadge(norm, raw) {
+  if (norm === 'US') {
+    return el('span', { className: 'cov-badge cov-badge-us', text: 'US' });
+  }
+  if (norm === 'International') {
+    const suffix = raw && raw.toLowerCase() !== 'international' ? ` (${raw})` : '';
+    return el('span', { className: 'cov-badge cov-badge-intl', text: `International${suffix}` });
+  }
+  return el('span', { className: 'cov-badge cov-badge-gap', text: raw ? covTitleToken(raw) : 'Unknown / Not verified' });
+}
+
+function covUnknownBlock(extraNote = null) {
+  return el('div', { className: 'cov-cell-unknown' },
+    el('span', { className: 'cov-unknown-label', text: 'Unknown / Not verified' }),
+    el('span', { className: 'sr-only', text: ' 미확인 항목이며 숫자 0이나 무부채를 의미하지 않습니다.' }),
+    el('span', { className: 'cov-unknown-hint', text: extraNote ? `≠ 0 · ${extraNote}` : '≠ 0 · 부채 없음 아님' })
+  );
+}
+
+function covFormatNumber(n) {
+  try {
+    return new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 }).format(n);
+  } catch {
+    return String(n);
+  }
+}
+
+function covRenderAmountNode(classified, fallbackLabel = null) {
+  if (!classified || classified.state === 'unknown') {
+    return covUnknownBlock(classified && classified.qualifier ? classified.qualifier : fallbackLabel);
+  }
+  if (classified.state === 'text') {
+    return el('span', { className: 'cov-amount-text', text: classified.rawText });
+  }
+  const parts = [];
+  if (classified.currency) parts.push(classified.currency);
+  parts.push(covFormatNumber(classified.value));
+  if (classified.unit) parts.push(covTitleToken(classified.unit));
+  if (classified.state === 'zero') {
+    return el('div', { className: 'cov-zero-verified' },
+      el('strong', { text: parts.join(' ') }),
+      el('span', { className: 'cov-meta-sub', text: '확인된 0 (공시 기준)' })
+    );
+  }
+  return el('div', { className: 'cov-amount-known' },
+    el('strong', { text: parts.join(' ') }),
+    classified.qualifier ? el('span', { className: 'cov-meta-sub', text: classified.qualifier }) : null
+  );
+}
+
+function covFormatPricingTerms(terms) {
+  if (terms === null || terms === undefined || terms === '') {
+    return covUnknownBlock('금리·조건 미공시');
+  }
+  if (typeof terms === 'string') {
+    const t = terms.trim();
+    if (!t || /^(unknown|n\/a|not_disclosed|not_verified)$/i.test(t)) {
+      return covUnknownBlock('금리·조건 미공시');
+    }
+    return el('span', { text: t });
+  }
+  if (typeof terms === 'object' && !Array.isArray(terms)) {
+    const pairs = [];
+    for (const k of Object.keys(terms)) {
+      if (!covOwn(terms, k)) continue;
+      const v = terms[k];
+      if (v !== null && v !== undefined && String(v).trim() !== '') {
+        pairs.push(`${covTitleToken(k)}: ${v}`);
+      }
+    }
+    if (pairs.length === 0) return covUnknownBlock('금리·조건 미공시');
+    return el('span', { text: pairs.join(' · ') });
+  }
+  return el('span', { text: String(terms) });
+}
+
+function covRenderPinList(pinIds, pinsById) {
+  const list = Array.isArray(pinIds) ? pinIds : [];
+  if (list.length === 0) {
+    return covUnknownBlock('확인된 1차 출처 없음');
+  }
+  const ul = el('ul', { className: 'cov-source-list' });
+  for (const pid of list) {
+    const pin = covOwn(pinsById, pid) ? pinsById[pid] : null;
+    if (!pin) {
+      ul.appendChild(el('li', { className: 'cov-source-item' }, el('span', { className: 'cov-badge cov-badge-gap', text: `출처 미연결 (${pid})` })));
+      continue;
+    }
+    const linkNode = pin.url_safe
+      ? makeExternalLink(pin.url, pin.publisher || pin.pin_id, 'cov-source-link')
+      : el('span', { className: 'cov-badge cov-badge-gap', text: `${pin.publisher || pin.pin_id} (HTTPS 링크 없음)` });
+    const metaLine = [covTitleToken(pin.doc_type), pin.published_date || '발행일 미상'].join(' · ');
+    ul.appendChild(
+      el('li', { className: 'cov-source-item' },
+        el('div', { className: 'cov-source-head' },
+          linkNode,
+          el('span', { className: 'cov-source-meta', text: metaLine })
+        ),
+        pin.factual_summary ? el('p', { className: 'cov-source-summary', text: pin.factual_summary }) : null
+      )
+    );
+  }
+  return ul;
+}
+
+function covRenderCoverageMatrix(matrix) {
+  const keys = matrix && typeof matrix === 'object' ? Object.keys(matrix).filter((k) => covOwn(matrix, k)) : [];
+  if (keys.length === 0) {
+    return covUnknownBlock('수단별 커버리지 미기재');
+  }
+  const wrap = el('div', { className: 'cov-matrix-list' });
+  for (const k of keys) {
+    const val = matrix[k];
+    const statusRaw = val && typeof val === 'object' ? (val.status ?? val.state ?? val.value ?? null) : val;
+    const noteRaw = val && typeof val === 'object' && val.note ? String(val.note) : null;
+    const statusNorm = String(statusRaw || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+    const isUnknown = !statusRaw || statusNorm === 'unknown' || statusNorm === 'not_verified' || statusNorm === 'unverified' || statusNorm === 'not_disclosed' || statusNorm === 'none_observed' || statusNorm === 'none_verified' || statusNorm === 'disclosure_gap' || statusNorm === 'gap' || statusNorm === 'n/a' || statusNorm === 'na' || statusNorm === 'missing' || statusNorm === 'unobserved' || statusNorm === 'not_observed';
+    const item = el('div', { className: 'cov-matrix-item' },
+      el('span', { className: 'cov-matrix-key', text: covInstrumentClassLabel(k) }),
+      isUnknown
+        ? el('span', { className: 'cov-badge cov-badge-gap', text: 'Unknown / Not verified (≠ 0)' })
+        : el('span', { className: 'cov-badge cov-badge-role', text: covTitleToken(statusRaw) }),
+      noteRaw ? el('span', { className: 'cov-meta-sub', text: noteRaw }) : null
+    );
+    wrap.appendChild(item);
+  }
+  return wrap;
+}
+
+function covNavigateToV1CoreWeave() {
+  const gpuTab = document.getElementById('tab-gpu');
+  if (gpuTab) {
+    gpuTab.click();
+  } else {
+    const gpuSection = document.getElementById('gpu');
+    if (gpuSection) gpuSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function covCollectFilterOptions(v2Data) {
+  const roleSet = new Set();
+  const classSet = new Set();
+  const jurSet = new Set(['US', 'International']);
+  const statusSet = new Set();
+
+  for (const ent of v2Data.entities) {
+    for (const r of ent.primary_roles) roleSet.add(r);
+    if (ent.jurisdiction_group_norm && ent.jurisdiction_group_norm !== 'Unknown') {
+      jurSet.add(ent.jurisdiction_group_norm);
+    }
+    for (const mk of Object.keys(ent.instrument_coverage_matrix)) {
+      if (covOwn(ent.instrument_coverage_matrix, mk)) classSet.add(mk);
+    }
+  }
+  for (const inst of v2Data.instruments) {
+    if (inst.instrument_class) classSet.add(inst.instrument_class);
+    if (inst.deal_status) statusSet.add(inst.deal_status);
+    if (inst.jurisdiction_group_norm && inst.jurisdiction_group_norm !== 'Unknown') {
+      jurSet.add(inst.jurisdiction_group_norm);
+    }
+  }
+
+  return {
+    roles: Array.from(roleSet).sort(),
+    instrumentClasses: Array.from(classSet).sort(),
+    jurisdictions: Array.from(jurSet),
+    dealStatuses: Array.from(statusSet).sort()
+  };
+}
+
+function covRenderSegmentSection(segmentDef, entities, instruments, v2Data) {
+  const pinsById = v2Data.indexes.pinsById;
+  const childrenByParent = v2Data.indexes.childInstrumentsByParentId;
+  const instByEntity = Object.create(null);
+  for (const inst of instruments) {
+    if (!covOwn(instByEntity, inst.entity_id)) instByEntity[inst.entity_id] = [];
+    instByEntity[inst.entity_id].push(inst);
+  }
+
+  const section = el('article', { className: 'subcard cov-segment-block', 'aria-labelledby': `cov-seg-heading-${segmentDef.id}` });
+  const head = el('div', { className: 'subcard-head cov-segment-head' },
+    el('div', {},
+      el('h3', { id: `cov-seg-heading-${segmentDef.id}`, text: `${segmentDef.label} (${entities.length}개사 · ${instruments.length}건)` }),
+      el('p', { className: 'cov-seg-desc', text: segmentDef.description })
+    ),
+    el('span', { className: 'badge badge-slate', text: `사업자 ${entities.length} · 수단 ${instruments.length}` })
+  );
+  section.appendChild(head);
+
+  if (segmentDef.id === 'adjacent') {
+    section.appendChild(
+      el('div', { className: 'status-banner status-amber cov-adjacent-notice', role: 'note' },
+        el('strong', { text: '클라우드 사업자 집계와 분리 (Adjacent Actors & DC Landlords)' }),
+        el('span', { text: '오프테이커·자체 구축 AI 연구소·데이터센터 임대주의 조달 내역은 Hyperscalers 및 Neoclouds 집계와 분리하여 표시합니다. 고객·보증인·임차인 연계만으로 시설 부채를 귀속하지 않습니다.' })
+      )
+    );
+  }
+
+  if (entities.length === 0) {
+    section.appendChild(
+      el('p', { className: 'cov-empty-note', text: '현재 필터 조건에 해당하는 사업자가 이 세그먼트에 없습니다.' })
+    );
+    return section;
+  }
+
+  const sortedEntities = [...entities].sort((a, b) => {
+    if (segmentDef.id === 'hyperscalers' && a.is_enterprise_cloud !== b.is_enterprise_cloud) {
+      return a.is_enterprise_cloud ? 1 : -1;
+    }
+    return a.display_name.localeCompare(b.display_name);
+  });
+
+  const entityTable = el('table', { className: 'data-table cov-table' },
+    el('caption', { text: `${segmentDef.label} 추적 사업자 및 공시 상태 원장 (${sortedEntities.length}개사)` }),
+    el('thead', {},
+      el('tr', {},
+        el('th', { scope: 'col', text: '사업자 · 관할' }),
+        el('th', { scope: 'col', text: '역할' }),
+        el('th', { scope: 'col', text: '수단 커버리지 매트릭스' }),
+        el('th', { scope: 'col', text: '공시 상태 · 공백 고지' }),
+        el('th', { scope: 'col', text: '1차 원문 출처' })
+      )
+    )
+  );
+  const entBody = el('tbody');
+  for (const ent of sortedEntities) {
+    const ownedInsts = covOwn(instByEntity, ent.entity_id) ? instByEntity[ent.entity_id] : [];
+    const nameCell = el('th', { scope: 'row', className: 'cov-entity-th' },
+      el('div', { className: 'cov-entity-title' },
+        el('strong', { text: ent.display_name }),
+        covJurisdictionBadge(ent.jurisdiction_group_norm, ent.jurisdiction_group),
+        ent.is_enterprise_cloud ? el('span', { className: 'cov-badge cov-badge-enterprise', text: 'Enterprise Cloud (별도 구분)' }) : null
+      ),
+      ent.parent_or_group && ent.parent_or_group !== ent.display_name
+        ? el('div', { className: 'cov-meta-sub', text: `모회사/그룹: ${ent.parent_or_group}` })
+        : null,
+      ent.inclusion_criterion
+        ? el('div', { className: 'cov-meta-sub', text: `선정 기준: ${ent.inclusion_criterion}` })
+        : null,
+      ent.is_coreweave
+        ? el('div', { className: 'cov-bridge-wrap' },
+            el('button', {
+              type: 'button',
+              className: 'cov-bridge-btn',
+              'data-bridge-target': 'gpu',
+              text: `CoreWeave v1 SEC DDTL 상세 보기 (${covState.v1Facilities.length || 6}건) →`
+            })
+          )
+        : null
+    );
+
+    const rolesCell = el('td');
+    if (ent.primary_roles.length === 0) {
+      rolesCell.appendChild(covUnknownBlock('역할 미기재'));
+    } else {
+      const rWrap = el('div', { className: 'cov-badge-row' });
+      for (const r of ent.primary_roles) {
+        rWrap.appendChild(el('span', { className: 'cov-badge cov-badge-role', text: covRoleLabel(r) }));
+      }
+      rolesCell.appendChild(rWrap);
+    }
+
+    const matrixCell = el('td', {},
+      el('div', { className: 'cov-meta-sub', text: `확인된 수단: ${ownedInsts.length}건` }),
+      covRenderCoverageMatrix(ent.instrument_coverage_matrix)
+    );
+
+    const discBadgeText = ent.disclosure_state === 'disclosure_gap'
+      ? '공시 공백 / 미확인 (≠ 0)'
+      : (ent.disclosure_state === 'partial' ? '부분 공시 · 일부 공백' : '1차 출처 확인');
+    const discBadgeClass = ent.disclosure_state === 'disclosure_gap'
+      ? 'cov-badge cov-badge-gap'
+      : (ent.disclosure_state === 'partial' ? 'cov-badge cov-badge-announced' : 'cov-badge cov-badge-closed');
+
+    const gapCell = el('td', {},
+      el('div', { className: 'cov-badge-row' },
+        el('span', { className: discBadgeClass, text: discBadgeText }),
+        el('span', { className: 'cov-badge cov-badge-role', text: covTitleToken(ent.provenance_status) })
+      ),
+      ent.disclosure_gap_note
+        ? el('p', { className: 'cov-gap-note', text: ent.disclosure_gap_note })
+        : (ent.disclosure_state === 'disclosure_gap'
+            ? covUnknownBlock('공개 1차 출처 기준 확인된 거래 없음')
+            : null)
+    );
+    const pinCell = el('td', {}, covRenderPinList(ent.entity_source_pin_ids, pinsById));
+    entBody.appendChild(el('tr', {}, nameCell, rolesCell, matrixCell, gapCell, pinCell));
+  }
+  entityTable.appendChild(entBody);
+  section.appendChild(el('div', { className: 'table-wrap cov-table-wrap' }, entityTable));
+
+  if (instruments.length > 0) {
+    const instTable = el('table', { className: 'data-table cov-table cov-inst-table' },
+      el('caption', { text: `${segmentDef.label} 확인된 자금조달 수단 원장 (${instruments.length}건 · 표본 금액 합산 없음)` }),
+      el('thead', {},
+        el('tr', {},
+          el('th', { scope: 'col', text: '사업자 · 수단 · 상태' }),
+          el('th', { scope: 'col', text: '표기 금액 · 인출/잔액' }),
+          el('th', { scope: 'col', text: '조건 · 주요 일정' }),
+          el('th', { scope: 'col', text: '담보 연계 · 자금용도' }),
+          el('th', { scope: 'col', text: '1차 원문 출처' })
+        )
+      )
+    );
+    const instBody = el('tbody');
+    for (const inst of instruments) {
+      const childList = covOwn(childrenByParent, inst.instrument_id) ? childrenByParent[inst.instrument_id] : [];
+      const metaBadges = el('div', { className: 'cov-badge-row' },
+        el('span', { className: 'cov-badge cov-badge-role', text: covInstrumentClassLabel(inst.instrument_class) }),
+        covJurisdictionBadge(inst.jurisdiction_group_norm, inst.jurisdiction_group),
+        covDealStatusBadge(inst.deal_status),
+        inst.is_package_rollup ? el('span', { className: 'cov-badge cov-badge-enterprise', text: '패키지 상위' }) : null,
+        inst.parent_package_id ? el('span', { className: 'cov-badge cov-badge-role', text: `하위 트랜치 (상위: ${inst.parent_package_id})` }) : null,
+        inst.rollup_eligible !== true ? el('span', { className: 'cov-badge cov-badge-excluded', text: '중복합산 제외' }) : null,
+        inst.v1_overlap ? el('span', { className: 'cov-badge cov-badge-excluded', text: 'v1 SEC 원장 연계 · 중복집계 제외' }) : null
+      );
+      const relatedBlock = inst.related_parties.length > 0
+        ? el('div', { className: 'cov-related-list' },
+            el('span', { className: 'cov-meta-sub', text: '관련 당사자 (부채 비귀속): ' }),
+            ...inst.related_parties.map((rp) =>
+              el('span', { className: 'cov-badge cov-badge-role', text: `${rp.entity_id_or_name} (${covRoleLabel(rp.role)})` })
+            )
+          )
+        : null;
+
+      const childBlock = childList.length > 0
+        ? el('div', { className: 'cov-parent-link', text: `하위 트랜치 연계 (${childList.length}건): ${childList.map((c) => c.instrument_id).join(', ')}` })
+        : null;
+
+      const idCell = el('th', { scope: 'row', className: 'cov-entity-th' },
+        el('div', { className: 'cov-entity-title' },
+          el('strong', { text: inst.entity_display_name }),
+          el('code', { text: inst.instrument_id })
+        ),
+        metaBadges,
+        childBlock,
+        relatedBlock
+      );
+      const amountCell = el('td', {},
+        el('div', { className: 'cov-field-block' },
+          el('span', { className: 'cov-field-label', text: '표기 금액' }),
+          covRenderAmountNode(inst.stated_amount_classified)
+        ),
+        inst.usd_equivalent_classified.state !== 'unknown' || inst.fx_basis
+          ? el('div', { className: 'cov-field-block' },
+              el('span', { className: 'cov-field-label', text: 'USD 환산 (참고)' }),
+              covRenderAmountNode(inst.usd_equivalent_classified, '환산 기준 미기재'),
+              inst.fx_basis ? el('span', { className: 'cov-meta-sub', text: `FX 기준: ${inst.fx_basis}` }) : null
+            )
+          : null,
+        el('div', { className: 'cov-field-block' },
+          el('span', { className: 'cov-field-label', text: '인출액 (Drawn)' }),
+          covRenderAmountNode(inst.drawn_amount_classified)
+        ),
+        el('div', { className: 'cov-field-block' },
+          el('span', { className: 'cov-field-label', text: '잔액 (Outstanding)' }),
+          covRenderAmountNode(inst.outstanding_amount_classified)
+        )
+      );
+      const dates = [
+        ['발표', inst.announced_date],
+        ['서명', inst.signed_date],
+        ['종결', inst.closed_date],
+        ['만기', inst.maturity_date]
+      ];
+      const dateList = el('ul', { className: 'cov-date-list' });
+      let anyDate = false;
+      for (const [lbl, val] of dates) {
+        if (val) {
+          anyDate = true;
+          dateList.appendChild(el('li', {}, el('strong', { text: `${lbl}: ` }), el('span', { text: val })));
+        }
+      }
+      if (!anyDate) {
+        dateList.appendChild(el('li', {}, covUnknownBlock('일정 미공시')));
+      }
+      const termsCell = el('td', {},
+        el('div', { className: 'cov-field-block' },
+          el('span', { className: 'cov-field-label', text: '금리·조건' }),
+          covFormatPricingTerms(inst.pricing_terms)
+        ),
+        el('div', { className: 'cov-field-block' },
+          el('span', { className: 'cov-field-label', text: '일정' }),
+          dateList
+        )
+      );
+      const collateralCell = el('td', {},
+        el('div', { className: 'cov-badge-row' },
+          inst.collateral_unspecified
+            ? el('span', { className: 'cov-badge cov-badge-collateral', text: '담보 연계 미명시' })
+            : el('span', { className: 'cov-badge cov-badge-role', text: `담보: ${covTitleToken(inst.collateral_linkage)}` })
+        ),
+        inst.collateral_note ? el('p', { className: 'cov-note-text', text: inst.collateral_note }) : null,
+        inst.use_of_proceeds_note ? el('p', { className: 'cov-note-text', text: `자금용도: ${inst.use_of_proceeds_note}` }) : null
+      );
+      const pinCell = el('td', {}, covRenderPinList(inst.source_pin_ids, pinsById));
+      instBody.appendChild(el('tr', {}, idCell, amountCell, termsCell, collateralCell, pinCell));
+    }
+    instTable.appendChild(instBody);
+    section.appendChild(el('div', { className: 'table-wrap cov-table-wrap' }, instTable));
+  }
+
+  section.querySelectorAll('.cov-bridge-btn').forEach((btn) => {
+    btn.addEventListener('click', covNavigateToV1CoreWeave);
+  });
+
+  return section;
+}
+
+function covRenderDispositionLog(logItems, pinsById) {
+  if (!Array.isArray(logItems) || logItems.length === 0) return null;
+  const details = el('details', { className: 'subcard cov-details' },
+    el('summary', { className: 'cov-details-summary', text: `수집·편입 판정 로그 (Intake Disposition Log · ${logItems.length}건)` })
+  );
+  const table = el('table', { className: 'data-table cov-table' },
+    el('caption', { text: '후보 사업자·거래 편입 및 보류 판정 기록' }),
+    el('thead', {},
+      el('tr', {},
+        el('th', { scope: 'col', text: '대상' }),
+        el('th', { scope: 'col', text: '판정 (Disposition)' }),
+        el('th', { scope: 'col', text: '사유 · 비고' }),
+        el('th', { scope: 'col', text: '출처' })
+      )
+    )
+  );
+  const tbody = el('tbody');
+  for (const item of logItems) {
+    if (!item || typeof item !== 'object') continue;
+    const subject = item.display_name || item.candidate || item.entity_id || item.instrument_id || item.item || '미기재';
+    const disp = item.disposition || item.status || item.decision || 'unknown';
+    const reason = item.reason || item.rationale || item.note || item.notes || '';
+    const pinIds = Array.isArray(item.source_pin_ids) ? item.source_pin_ids : [];
+    tbody.appendChild(
+      el('tr', {},
+        el('th', { scope: 'row', text: String(subject) }),
+        el('td', {}, el('span', { className: 'cov-badge cov-badge-role', text: covTitleToken(disp) })),
+        el('td', { text: reason ? String(reason) : '사유 미기재' }),
+        el('td', {}, pinIds.length > 0 ? covRenderPinList(pinIds, pinsById) : el('span', { className: 'cov-meta-sub', text: '해당 없음' }))
+      )
+    );
+  }
+  table.appendChild(tbody);
+  details.appendChild(el('div', { className: 'table-wrap cov-table-wrap' }, table));
+  return details;
+}
+
+function renderCoverageV2Fallback(fallback) {
+  const statusHost = document.getElementById('coverage-status');
+  const contentHost = document.getElementById('coverage-content');
+  if (!statusHost || !contentHost) return;
+
+  statusHost.replaceChildren(
+    el('div', { className: 'status-banner status-amber', role: 'status' },
+      el('strong', { text: '멀티-액터 커버리지(v2) 미사용 — v1 안전 폴백 동작 중' }),
+      el('span', { text: `${fallback.error} — 기존 v1 CoreWeave SEC DDTL 원장, 출처 원장 및 시나리오·스트레스 도구는 정상 유지됩니다.` })
+    )
+  );
+  const bridgeBtn = el('button', {
+    type: 'button',
+    className: 'cov-bridge-btn',
+    text: 'v1 CoreWeave SEC 상세 원장으로 이동 →'
+  });
+  bridgeBtn.addEventListener('click', covNavigateToV1CoreWeave);
+
+  contentHost.replaceChildren(
+    el('article', { className: 'subcard' },
+      el('h3', { text: 'v2 확장 데이터 부재 시 안전 폴백 안내' }),
+      el('p', { text: 'coverage.v2.json을 불러오지 못하거나 스키마 검증을 통과하지 못하면 미검증 데이터를 렌더링하지 않고 v1 단독 모드로 안전하게 유지합니다.' }),
+      bridgeBtn
+    )
+  );
+}
+
+function renderCoverageV2View() {
+  const statusHost = document.getElementById('coverage-status');
+  const contentHost = document.getElementById('coverage-content');
+  const v2Data = covState.v2Data;
+  if (!statusHost || !contentHost || !v2Data) return;
+
+  if (!v2Data.v2Available) {
+    renderCoverageV2Fallback(v2Data);
+    return;
+  }
+
+  const totalSummary = summarizeCoverageV2(v2Data, covState.v1Facilities);
+  const filtered = filterCoverageV2(v2Data, covState.filters);
+  const filteredCurrencyCheck = checkCurrencyCompatibility(filtered.instruments);
+  const options = covCollectFilterOptions(v2Data);
+
+  statusHost.replaceChildren(
+    el('div', { className: 'status-banner status-blue', role: 'status' },
+      el('strong', { text: `멀티-액터 커버리지 v${v2Data.schema_version} 검증 완료 · 출처 컷오프 ${v2Data.meta.evidence_cutoff_date}` }),
+      el('span', { text: `${v2Data.meta.scope_statement} ${v2Data.meta.no_market_sizing_notice}` })
+    ),
+    el('div', { className: 'cov-meta-bar' },
+      el('p', {}, el('strong', { text: '비완전성 고지: ' }), el('span', { text: v2Data.meta.non_completeness_notice })),
+      el('p', {}, el('strong', { text: '통화·환산 원칙: ' }), el('span', { text: v2Data.meta.fx_conversion_policy }))
+    )
+  );
+  const frag = document.createDocumentFragment();
+
+  const kpiGrid = el('div', { className: 'cov-kpi-grid', role: 'region', 'aria-label': '추적 표본 건수 요약 (금액 합산 제외)' },
+    el('div', { className: 'metric-card cov-kpi-card' },
+      el('span', { className: 'metric-label', text: '추적 사업자 (표본)' }),
+      el('span', { className: 'metric-value', text: `${filtered.entities.length} / ${totalSummary.totalEntities}개사` }),
+      el('span', { className: 'metric-sub', text: `하이퍼스케일러 ${totalSummary.bySegment.hyperscalers} · 네오클라우드 ${totalSummary.bySegment.neoclouds} · 엔터프라이즈 ${totalSummary.bySegment.enterprise} · 기타 ${totalSummary.bySegment.adjacent}` })
+    ),
+    el('div', { className: 'metric-card cov-kpi-card metric-caution' },
+      el('span', { className: 'metric-label', text: '공시 공백·미확인 사업자' }),
+      el('span', { className: 'metric-value', text: `${totalSummary.disclosureGapEntityCount}개사` }),
+      el('span', { className: 'metric-sub', text: 'Unknown / Null ≠ 0 ≠ 부채 없음' })
+    ),
+    el('div', { className: 'metric-card cov-kpi-card' },
+      el('span', { className: 'metric-label', text: '거래·약정 기록 (선별 표본)' }),
+      el('span', { className: 'metric-value', text: `${filtered.instruments.length}건` }),
+      el('span', { className: 'metric-sub', text: '원장 행 수 · 패키지와 트랜치 금액 합산 금지' })
+    ),
+    el('div', { className: 'metric-card cov-kpi-card' },
+      el('span', { className: 'metric-label', text: '1차 원문 출처 핀 · 통화' }),
+      el('span', { className: 'metric-value', text: `${totalSummary.totalSourcePins}건` }),
+      el('span', { className: 'metric-sub', text: filteredCurrencyCheck.mixedCurrencyBlocked ? `복수 통화 관측(${filteredCurrencyCheck.currencies.join(', ')}) · 혼합 합산 차단` : (filteredCurrencyCheck.currencies.length ? `관측 통화: ${filteredCurrencyCheck.currencies.join(', ')} · 시장규모 합산 금지` : '시장규모 합산 금지') })
+    )
+  );
+  frag.appendChild(kpiGrid);
+
+  const segTabsSpec = [
+    { id: 'all', label: `전체 세그먼트 (${totalSummary.totalEntities})` },
+    ...COVERAGE_SEGMENTS.map((s) => ({
+      id: s.id,
+      label: `${s.label} (${covOwn(totalSummary.bySegment, s.id) ? totalSummary.bySegment[s.id] : 0})`
+    }))
+  ];
+
+  const segTablist = el('div', { className: 'cov-seg-tablist', role: 'tablist', 'aria-label': '세그먼트 분리 탐색' });
+  const segButtons = segTabsSpec.map((spec) => {
+    const active = covState.filters.segment === spec.id;
+    const btn = el('button', {
+      type: 'button',
+      role: 'tab',
+      id: `cov-seg-tab-${spec.id}`,
+      className: 'cov-seg-tab',
+      'aria-selected': active ? 'true' : 'false',
+      tabindex: active ? '0' : '-1',
+      dataset: { segmentTarget: spec.id },
+      text: spec.label
+    });
+    segTablist.appendChild(btn);
+    return btn;
+  });
+
+  segButtons.forEach((btn, idx) => {
+    btn.addEventListener('click', () => {
+      covState.filters.segment = btn.dataset.segmentTarget;
+      renderCoverageV2View();
+    });
+    btn.addEventListener('keydown', (e) => {
+      let next = null;
+      if (e.key === 'ArrowRight') next = (idx + 1) % segButtons.length;
+      if (e.key === 'ArrowLeft') next = (idx - 1 + segButtons.length) % segButtons.length;
+      if (e.key === 'Home') next = 0;
+      if (e.key === 'End') next = segButtons.length - 1;
+      if (next !== null) {
+        e.preventDefault();
+        const nextId = segButtons[next].dataset.segmentTarget;
+        covState.filters.segment = nextId;
+        renderCoverageV2View();
+        const refocused = document.getElementById(`cov-seg-tab-${nextId}`);
+        if (refocused) refocused.focus();
+      }
+    });
+  });
+  frag.appendChild(segTablist);
+
+  function buildSelectField(id, labelText, filterKey, optList) {
+    const select = el('select', { id, className: 'cov-select', 'aria-label': labelText });
+    for (const opt of optList) {
+      const oNode = el('option', { value: opt.value, text: opt.label });
+      if (covState.filters[filterKey] === opt.value) oNode.selected = true;
+      select.appendChild(oNode);
+    }
+    select.addEventListener('change', () => {
+      covState.filters[filterKey] = select.value;
+      renderCoverageV2View();
+    });
+    return el('div', { className: 'cov-filter-field' },
+      el('label', { for: id, text: labelText }),
+      select
+    );
+  }
+
+  const filterBar = el('div', { className: 'subcard cov-filter-bar', role: 'region', 'aria-label': '멀티-액터 필터' },
+    el('div', { className: 'cov-filter-grid' },
+      buildSelectField('cov-filter-segment', '세그먼트', 'segment', [
+        { value: 'all', label: '전체 세그먼트' },
+        ...COVERAGE_SEGMENTS.map((s) => ({ value: s.id, label: s.label }))
+      ]),
+      buildSelectField('cov-filter-role', '역할 (Role)', 'role', [
+        { value: 'all', label: '전체 역할' },
+        ...options.roles.map((r) => ({ value: r, label: covRoleLabel(r) }))
+      ]),
+      buildSelectField('cov-filter-instrument-class', '수단 유형 (Instrument Class)', 'instrument_class', [
+        { value: 'all', label: '전체 수단 유형' },
+        ...options.instrumentClasses.map((c) => ({ value: c, label: covInstrumentClassLabel(c) }))
+      ]),
+      buildSelectField('cov-filter-jurisdiction', '관할 (Jurisdiction)', 'jurisdiction_group', [
+        { value: 'all', label: '전체 관할' },
+        ...options.jurisdictions.map((j) => ({ value: j, label: j }))
+      ]),
+      buildSelectField('cov-filter-deal-status', '거래 상태 (Deal Status)', 'deal_status', [
+        { value: 'all', label: '전체 거래 상태' },
+        ...options.dealStatuses.map((s) => ({ value: s, label: covTitleToken(s) }))
+      ]),
+      buildSelectField('cov-filter-disclosure', '공시 상태 (Disclosure)', 'disclosure_state', [
+        { value: 'all', label: '전체 공시 상태' },
+        { value: 'disclosed', label: '1차 출처 확인 (Disclosed)' },
+        { value: 'partial', label: '부분 공시 (Partial)' },
+        { value: 'disclosure_gap', label: '공시 공백 / 미확인 (Gap)' }
+      ])
+    ),
+    el('div', { className: 'cov-filter-actions' },
+      el('p', {
+        id: 'cov-filter-summary',
+        className: 'cov-filter-summary',
+        'aria-live': 'polite',
+        text: `필터 결과: 사업자 ${filtered.entities.length}개사 · 확인된 수단 ${filtered.instruments.length}건 (롤업 적격 ${filteredCurrencyCheck.rollupEligibleCount}건 · 표본 금액 합산 비활성)`
+      }),
+      (() => {
+        const resetBtn = el('button', { type: 'button', id: 'cov-filter-reset', className: 'cov-reset-btn', text: '필터 초기화' });
+        resetBtn.addEventListener('click', () => {
+          covState.filters = {
+            segment: 'all',
+            role: 'all',
+            instrument_class: 'all',
+            jurisdiction_group: 'all',
+            deal_status: 'all',
+            disclosure_state: 'all'
+          };
+          renderCoverageV2View();
+        });
+        return resetBtn;
+      })()
+    )
+  );
+  frag.appendChild(filterBar);
+
+  const visibleSegments = covState.filters.segment === 'all'
+    ? COVERAGE_SEGMENTS
+    : COVERAGE_SEGMENTS.filter((s) => s.id === covState.filters.segment);
+
+  for (const segDef of visibleSegments) {
+    const segEntities = filtered.entities.filter((e) => e.segment_group === segDef.id);
+    const segEntityIds = new Set(segEntities.map((e) => e.entity_id));
+    const segInstruments = filtered.instruments.filter((inst) => segEntityIds.has(inst.entity_id));
+    frag.appendChild(covRenderSegmentSection(segDef, segEntities, segInstruments, v2Data));
+  }
+
+  const logSection = covRenderDispositionLog(v2Data.intake_disposition_log, v2Data.indexes.pinsById);
+  if (logSection) frag.appendChild(logSection);
+
+  contentHost.replaceChildren(frag);
+}
+
+async function loadAndRenderCoverageV2() {
+  const result = await loadCoverageV2('./coverage.v2.json?v=b5f2e9ed19f49155');
+  covState.v2Data = result;
+  renderCoverageV2View();
+}
+
 async function loadAndRenderSnapshot() {
   let raw;
   try {
-    const res = await fetch('./data.v1.json', { cache: 'no-store' });
+    const res = await fetch('./data.v1.json?v=b5f2e9ed19f49155', { cache: 'no-store' });
     if (!res.ok) {
       throw new Error(`HTTP ${res.status} (${res.statusText || '파일 조회 실패'})`);
     }
@@ -1727,6 +2484,11 @@ async function loadAndRenderSnapshot() {
   const evaluatedEvents = renderWatchPanel(snapshot, sourceMap);
   renderSourcesPanel(snapshot, sourceMap);
   renderSnapshotStatus(snapshot, dedupedFacilities, authorizedIssuanceCount, evaluatedEvents);
+
+  covState.v1Facilities = Array.isArray(dedupedFacilities) ? dedupedFacilities : [];
+  if (covState.v2Data && covState.v2Data.v2Available) {
+    renderCoverageV2View();
+  }
 }
 
 function boot() {
@@ -1736,6 +2498,7 @@ function boot() {
   initBalanceBridge();
   initStressCalculator();
   loadAndRenderSnapshot();
+  loadAndRenderCoverageV2();
 }
 
 if (document.readyState === 'loading') {

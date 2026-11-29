@@ -6,8 +6,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>GPU 담보 대출 · 데이터센터 유동화 감시 컴패니언</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs"></script>
+  <link rel="stylesheet" href="./style.css?v=b5f2e9ed19f49155">
+  <script type="module" src="./app.mjs?v=b5f2e9ed19f49155"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -34,6 +34,7 @@
           <button type="button" role="tab" id="tab-scenarios" class="tab-btn" aria-selected="false" data-panel-target="scenarios">시나리오·스트레스</button>
           <button type="button" role="tab" id="tab-watch" class="tab-btn" aria-selected="false" data-panel-target="watch">사건 감시·규제</button>
           <button type="button" role="tab" id="tab-sources" class="tab-btn" aria-selected="false" data-panel-target="sources">출처·권리 원장</button>
+          <button type="button" role="tab" id="tab-coverage" class="tab-btn" aria-selected="false" data-panel-target="coverage">멀티-액터 커버리지</button>
         </div>
         <ul class="anchor-links" aria-label="섹션 바로가기">
           <li><a href="#gpu">#GPU</a></li>
@@ -41,6 +42,7 @@
           <li><a href="#scenarios">#시나리오</a></li>
           <li><a href="#watch">#감시</a></li>
           <li><a href="#sources">#출처</a></li>
+          <li><a href="#coverage">#커버리지</a></li>
         </ul>
       </div>
     </nav>
@@ -63,6 +65,16 @@
           <li>국가별 정합 ABS 분자·분모 역사적 시계열 미관측 (비정합 비율 산출 금지)</li>
           <li>2026년 연간(Full-Year) GPU 약정 총액 미관측 (부분 연도 YTD 연간화 금지)</li>
           <li>시장청산(Market-Clearing) 중고 GPU 가격 지수 미관측</li>
+        </ul>
+      </div>
+
+      <div id="scope-limitation-banner" class="scope-notice-box" role="note" aria-label="범위 및 한계 고지">
+        <h3 class="box-title">범위·한계 고지 (추적 사업자 표본 전용 · 전체 대출/시장규모 아님)</h3>
+        <ul class="compact-list">
+          <li><strong>유한 출처 컷오프 및 비완전성</strong>: 본 도구는 선정된 추적 사업자(tracked providers)의 1차 확인 출처만 기준일(컷오프)까지 정리하며, 전체 AI·GPU 대출·채권 시장이나 비공시 사모 거래를 포괄하지 않습니다.</li>
+          <li><strong>시장규모 추정·표본 합산 금지</strong>: 추적 표본 거래 금액을 합산해 전체 시장규모를 추정하거나 통화가 다른 금액을 혼합 합산하지 않으며, CoreWeave v1 SEC 원장과 v2 항목을 중복 집계하지 않습니다.</li>
+          <li><strong>Unknown / Null ≠ 0 ≠ 부채 없음</strong>: 미확인·공시 공백(<code>Unknown / Not verified</code>, <code>N/A</code>)은 숫자 <code>0</code>이나 무부채를 의미하지 않습니다.</li>
+          <li><strong>사실 요약 및 원문 링크 전용</strong>: 확인된 1차 원문의 사실 요약과 발행일이 표기된 링크만 제공하며, 투자 권유나 법률·규제 검토 또는 적정성 판단을 의미하지 않습니다.</li>
         </ul>
       </div>
     </section>
@@ -427,11 +439,32 @@
         <div id="notes-list" class="notes-list"></div>
       </article>
     </section>
+
+    <!-- View 6: Multi-Actor Coverage (v2) -->
+    <section id="coverage" class="panel" data-panel="coverage" aria-labelledby="coverage-heading">
+      <div class="panel-header">
+        <div>
+          <p class="panel-kicker">멀티-액터 커버리지 원장 · v2 확장 (표본 전용 · 합산 금지)</p>
+          <h2 id="coverage-heading">Hyperscalers · Neoclouds · Adjacent Actors 커버리지</h2>
+          <p class="panel-lead">추적 대상 사업자의 1차 확인 출처, 공시 공백, 패키지·트랜치 중복 제외 여부 및 담보 연계 표기를 세그먼트별로 분리 탐색합니다.</p>
+        </div>
+        <span class="badge badge-amber">Unknown / Null ≠ 0 ≠ 부채 없음</span>
+      </div>
+
+      <div id="coverage-status" class="coverage-status" aria-live="polite">
+        <div class="status-banner status-amber">
+          <strong>멀티-액터 커버리지(v2) 불러오는 중</strong>
+          <span>상대 경로 <code>./coverage.v2.json</code>을 검증합니다. 실패 시 v1 단독 모드로 안전하게 동작합니다.</span>
+        </div>
+      </div>
+
+      <div id="coverage-content" class="coverage-content"></div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p>본 정적 페이지는 <code>index.html</code>, <code>style.css</code>, <code>model.mjs</code>, <code>app.mjs</code>, <code>data.v1.json</code>만으로 동작하며 외부 스크립트·폰트·CDN을 호출하지 않습니다.</p>
+      <p>본 정적 페이지는 <code>index.html</code>, <code>style.css</code>, <code>model.mjs</code>, <code>app.mjs</code>, <code>data.v1.json</code>(및 선택적 <code>coverage.v2.json</code>)만으로 동작하며 외부 스크립트·폰트·CDN을 호출하지 않습니다.</p>
       <p>관측 데이터와 시나리오 시연 가정치는 분리되어 있으며, 미측정 항목에 대한 추정·예측·법적 단정을 제공하지 않습니다.</p>
     </div>
   </footer>

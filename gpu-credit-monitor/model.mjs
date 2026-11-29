@@ -1207,3 +1207,834 @@ export function absScenario(firstTotals, secondTotals, absMixPct) {
   if (!first.every(isFiniteNumber) || !second.every(isFiniteNumber)) return null;
   return [first, second];
 }
+
+/* =========================================================================
+ * Multi-Actor Coverage v2 Loader, Validator, Filter & Guardrail Kernel
+ * ========================================================================= */
+
+export const COVERAGE_V2_SCHEMA_VERSION = '2.0.0';
+
+export const COVERAGE_SEGMENTS = Object.freeze([
+  Object.freeze({
+    id: 'hyperscalers',
+    label: '하이퍼스케일러',
+    shortLabel: '하이퍼스케일러',
+    description: '미국과 중국의 주요 대형 클라우드 사업자'
+  }),
+  Object.freeze({
+    id: 'enterprise',
+    label: '인접 엔터프라이즈 클라우드',
+    shortLabel: '엔터프라이즈',
+    description: 'IBM Cloud와 OVHcloud. 하이퍼스케일러 집계와 분리.'
+  }),
+  Object.freeze({
+    id: 'neoclouds',
+    label: 'Neoclouds',
+    shortLabel: 'Neoclouds',
+    description: 'AI·GPU 특화 클라우드 사업자 (CoreWeave는 v1 SEC DDTL 6건 상세 원장과 연계)'
+  }),
+  Object.freeze({
+    id: 'adjacent',
+    label: 'Adjacent Actors & DC Landlords',
+    shortLabel: 'Adjacent Actors',
+    description: '오프테이커·자체 구축 AI 연구소·데이터센터 임대주 (클라우드 사업자 집계와 분리)'
+  })
+]);
+
+const COV_UNKNOWN_TOKENS = Object.freeze(
+  new Set([
+    'unknown',
+    'not_verified',
+    'unverified',
+    'not_disclosed',
+    'undisclosed',
+    'not_observed',
+    'unobserved',
+    'none_observed',
+    'none_verified',
+    'disclosure_gap',
+    'gap',
+    'n/a',
+    'na',
+    'null',
+    'missing',
+    'unspecified',
+    'not_specified',
+    'unclear'
+  ])
+);
+
+const COV_META_REQUIRED_STRINGS = Object.freeze([
+  'evidence_cutoff_date',
+  'scope_statement',
+  'non_completeness_notice',
+  'fx_conversion_policy',
+  'no_market_sizing_notice'
+]);
+
+function covHasOwn(obj, key) {
+  return obj !== null && typeof obj === 'object' && Object.prototype.hasOwnProperty.call(obj, key);
+}
+
+function covIsPlainObject(val) {
+  return val !== null && typeof val === 'object' && !Array.isArray(val);
+}
+
+function covIsFiniteNum(val) {
+  return typeof val === 'number' && Number.isFinite(val);
+}
+
+function covTrimString(val) {
+  return typeof val === 'string' ? val.trim() : '';
+}
+
+function covIsSafeHttpsUrl(url) {
+  if (typeof url !== 'string' || !url.trim()) return false;
+  try {
+    const parsed = new URL(url.trim());
+    return parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+function covNormToken(val) {
+  return covTrimString(val).toLowerCase().replace(/[\s-]+/g, '_');
+}
+
+function covIsUnknownToken(val) {
+  if (val === null || val === undefined) return true;
+  if (typeof val === 'string') {
+    const tok = covNormToken(val);
+    return tok === '' || COV_UNKNOWN_TOKENS.has(tok);
+  }
+  return false;
+}
+
+export function normalizeSegmentGroup(segment, entity = null) {
+  const raw = covNormToken(segment);
+  if (raw === 'enterprise_cloud_adjacent') return 'enterprise';
+  if (
+    raw.includes('neocloud') ||
+    raw.includes('neo_cloud') ||
+    raw.includes('gpu_cloud') ||
+    raw.includes('ai_cloud') ||
+    raw.includes('specialized_cloud')
+  ) {
+    return 'neoclouds';
+  }
+  if (
+    raw.includes('adjacent') ||
+    raw.includes('offtaker') ||
+    raw.includes('self_build') ||
+    raw.includes('landlord') ||
+    raw.includes('colocation') ||
+    raw.includes('reit') ||
+    raw.includes('dc_owner') ||
+    raw.includes('model_lab') ||
+    raw.includes('ai_lab')
+  ) {
+    return 'adjacent';
+  }
+  if (
+    raw.includes('hyperscaler') ||
+    raw.includes('enterprise_cloud') ||
+    raw.includes('enterprise') ||
+    raw.includes('big_tech') ||
+    raw.includes('cloud_provider')
+  ) {
+    return 'hyperscalers';
+  }
+  if (entity && Array.isArray(entity.primary_roles)) {
+    const roles = entity.primary_roles.map((r) => covNormToken(r));
+    if (roles.some((r) => r.includes('neocloud') || r.includes('gpu_cloud'))) return 'neoclouds';
+    if (roles.some((r) => r.includes('hyperscaler') || r.includes('enterprise_cloud'))) return 'hyperscalers';
+    if (roles.some((r) => r.includes('landlord') || r.includes('offtaker') || r.includes('self_build'))) return 'adjacent';
+  }
+  return 'adjacent';
+}
+
+export function isEnterpriseCloudEntity(entity) {
+  if (!covIsPlainObject(entity)) return false;
+  const seg = covNormToken(entity.segment);
+  if (seg.includes('enterprise') || seg.includes('tier2') || seg.includes('sovereign')) {
+    return true;
+  }
+  const idName = `${covTrimString(entity.entity_id)} ${covTrimString(entity.display_name)}`;
+  return /\b(ibm|ovh|ovhcloud)\b/i.test(idName);
+}
+
+export function normalizeJurisdictionGroup(val) {
+  const raw = covNormToken(val);
+  if (!raw) return 'Unknown';
+  if (raw === 'us' || raw === 'u_s' || raw === 'usa' || raw === 'united_states') {
+    return 'US';
+  }
+  if (
+    raw === 'international' ||
+    raw === 'non_us' ||
+    raw === 'ex_us' ||
+    raw === 'intl' ||
+    raw === 'global' ||
+    raw === 'eu' ||
+    raw === 'uk' ||
+    raw === 'europe' ||
+    raw === 'apac' ||
+    raw === 'asia' ||
+    raw === 'china' ||
+    raw === 'cn' ||
+    raw === 'france' ||
+    raw === 'fr' ||
+    raw === 'germany' ||
+    raw === 'de' ||
+    raw === 'netherlands' ||
+    raw === 'nl' ||
+    raw === 'australia' ||
+    raw === 'au' ||
+    raw === 'japan' ||
+    raw === 'jp' ||
+    raw === 'korea' ||
+    raw === 'kr'
+  ) {
+    return 'International';
+  }
+  return covTrimString(val);
+}
+
+/**
+ * Classifies an observed numeric field while strictly separating
+ * null/missing/unknown from verified 0 (Unknown/Null != 0 != no debt).
+ */
+export function classifyObservedAmount(rawVal) {
+  if (rawVal === null || rawVal === undefined) {
+    return { state: 'unknown', value: null, unit: null, currency: null, qualifier: null, rawText: null, isZero: false };
+  }
+  if (typeof rawVal === 'number') {
+    if (!covIsFiniteNum(rawVal)) {
+      return { state: 'unknown', value: null, unit: null, currency: null, qualifier: null, rawText: null, isZero: false };
+    }
+    return {
+      state: rawVal === 0 ? 'zero' : 'known',
+      value: rawVal,
+      unit: null,
+      currency: null,
+      qualifier: null,
+      rawText: null,
+      isZero: rawVal === 0
+    };
+  }
+  if (typeof rawVal === 'string') {
+    const trimmed = rawVal.trim();
+    if (!trimmed || covIsUnknownToken(trimmed)) {
+      return { state: 'unknown', value: null, unit: null, currency: null, qualifier: trimmed || null, rawText: null, isZero: false };
+    }
+    return { state: 'text', value: null, unit: null, currency: null, qualifier: null, rawText: trimmed, isZero: false };
+  }
+  if (covIsPlainObject(rawVal)) {
+    const unit = covTrimString(rawVal.unit) || null;
+    const currency = covTrimString(rawVal.currency).toUpperCase() || null;
+    const qualifier = covTrimString(rawVal.qualifier) || null;
+    const inner = covHasOwn(rawVal, 'value') ? rawVal.value : null;
+    if (inner === null || inner === undefined || inner === '') {
+      return { state: 'unknown', value: null, unit, currency, qualifier, rawText: null, isZero: false };
+    }
+    if (typeof inner === 'number' && covIsFiniteNum(inner)) {
+      return {
+        state: inner === 0 ? 'zero' : 'known',
+        value: inner,
+        unit,
+        currency,
+        qualifier,
+        rawText: null,
+        isZero: inner === 0
+      };
+    }
+    if (typeof inner === 'string' && !covIsUnknownToken(inner)) {
+      return { state: 'text', value: null, unit, currency, qualifier, rawText: inner.trim(), isZero: false };
+    }
+    return { state: 'unknown', value: null, unit, currency, qualifier, rawText: null, isZero: false };
+  }
+  return { state: 'unknown', value: null, unit: null, currency: null, qualifier: null, rawText: null, isZero: false };
+}
+
+function covValidateOptionalFiniteNumber(val, fieldLabel) {
+  if (val === null || val === undefined) return;
+  if (typeof val === 'number' && !covIsFiniteNum(val)) {
+    throw new Error(`Invalid non-finite number in ${fieldLabel}`);
+  }
+  if (covIsPlainObject(val) && covHasOwn(val, 'value') && typeof val.value === 'number' && !covIsFiniteNum(val.value)) {
+    throw new Error(`Invalid non-finite number in ${fieldLabel}.value`);
+  }
+}
+
+function covIsCollateralUnspecified(inst) {
+  const linkage = covTrimString(inst.collateral_linkage);
+  if (!linkage) return true;
+  const norm = covNormToken(linkage);
+  return (
+    COV_UNKNOWN_TOKENS.has(norm) ||
+    norm.includes('unspecified') ||
+    norm.includes('not_disclosed') ||
+    norm.includes('not_specified') ||
+    norm.includes('unverified') ||
+    norm.includes('unknown')
+  );
+}
+
+function covIsCoreWeaveEntityId(entityId) {
+  return /coreweave|crwv/i.test(covTrimString(entityId));
+}
+
+function covIsCoreWeaveV1Overlap(inst) {
+  if (!covIsPlainObject(inst)) return false;
+  if (inst.overlaps_v1 === true || inst.v1_bridge_duplicate === true || Boolean(covTrimString(inst.v1_facility_id))) {
+    return true;
+  }
+  if (!covIsCoreWeaveEntityId(inst.entity_id)) return false;
+  const cls = covNormToken(inst.instrument_class);
+  const note = `${covTrimString(inst.collateral_note)} ${covTrimString(inst.use_of_proceeds_note)}`.toLowerCase();
+  if (inst.rollup_eligible === false && (cls.includes('ddtl') || cls.includes('gpu') || note.includes('v1') || note.includes('sec'))) {
+    return true;
+  }
+  return false;
+}
+
+function covComputeEntityDisclosureState(entity, entityInstruments) {
+  const prov = covNormToken(entity.provenance_status);
+  const hasGapNote = Boolean(covTrimString(entity.disclosure_gap_note));
+  const hasInstruments = entityInstruments.length > 0;
+  let hasUnknownMatrixCell = false;
+  if (covIsPlainObject(entity.instrument_coverage_matrix)) {
+    for (const k of Object.keys(entity.instrument_coverage_matrix)) {
+      if (!covHasOwn(entity.instrument_coverage_matrix, k)) continue;
+      const cell = entity.instrument_coverage_matrix[k];
+      const statusStr = covIsPlainObject(cell) ? (cell.status ?? cell.state ?? null) : cell;
+      if (covIsUnknownToken(statusStr)) {
+        hasUnknownMatrixCell = true;
+        break;
+      }
+    }
+  }
+  if (!hasInstruments || prov.includes('gap') || prov.includes('none_verified') || prov.includes('unverified') || prov === 'unknown') {
+    return hasInstruments ? 'partial' : 'disclosure_gap';
+  }
+  if (hasGapNote || hasUnknownMatrixCell || prov.includes('partial')) {
+    return 'partial';
+  }
+  return 'disclosed';
+}
+
+export function createCoverageV2Fallback(reason = 'coverage.v2.json을 불러올 수 없습니다.') {
+  return {
+    v2Available: false,
+    error: String(reason || 'coverage.v2.json을 불러올 수 없습니다.'),
+    schema_version: null,
+    meta: null,
+    entities: [],
+    instruments: [],
+    source_pins: [],
+    intake_disposition_log: [],
+    indexes: {
+      entitiesById: Object.create(null),
+      instrumentsById: Object.create(null),
+      pinsById: Object.create(null),
+      instrumentsByEntityId: Object.create(null),
+      childInstrumentsByParentId: Object.create(null)
+    }
+  };
+}
+
+export function validateCoverageV2(raw) {
+  if (!covIsPlainObject(raw)) {
+    throw new Error('coverage.v2.json 최상위 구조가 JSON 객체가 아닙니다.');
+  }
+  if (raw.schema_version !== COVERAGE_V2_SCHEMA_VERSION) {
+    throw new Error(`지원하지 않는 coverage schema_version: ${String(raw.schema_version)}`);
+  }
+  if (!covIsPlainObject(raw.meta)) {
+    throw new Error('coverage.v2.json meta 객체가 누락되었습니다.');
+  }
+  for (const key of COV_META_REQUIRED_STRINGS) {
+    if (!covHasOwn(raw.meta, key) || !covTrimString(raw.meta[key])) {
+      throw new Error(`meta.${key} 필수 문자열이 누락되었습니다.`);
+    }
+  }
+  if (!Array.isArray(raw.entities)) {
+    throw new Error('coverage.v2.json entities 배열이 누락되었습니다.');
+  }
+  if (!Array.isArray(raw.instruments)) {
+    throw new Error('coverage.v2.json instruments 배열이 누락되었습니다.');
+  }
+  if (!Array.isArray(raw.source_pins)) {
+    throw new Error('coverage.v2.json source_pins 배열이 누락되었습니다.');
+  }
+  if (raw.intake_disposition_log !== undefined && !Array.isArray(raw.intake_disposition_log)) {
+    throw new Error('coverage.v2.json intake_disposition_log는 배열이어야 합니다.');
+  }
+
+  const pinsById = Object.create(null);
+  const normalizedPins = raw.source_pins.map((pin, idx) => {
+    if (!covIsPlainObject(pin)) {
+      throw new Error(`source_pins[${idx}] 항목이 객체가 아닙니다.`);
+    }
+    const pinId = covTrimString(pin.pin_id);
+    if (!pinId) {
+      throw new Error(`source_pins[${idx}].pin_id가 누락되었습니다.`);
+    }
+    if (covHasOwn(pinsById, pinId)) {
+      throw new Error(`중복된 pin_id: ${pinId}`);
+    }
+    const rawUrl = covTrimString(pin.url);
+    const urlSafe = covIsSafeHttpsUrl(rawUrl);
+    const normPin = {
+      ...pin,
+      pin_id: pinId,
+      entity_id: covTrimString(pin.entity_id) || null,
+      instrument_id: covTrimString(pin.instrument_id) || null,
+      role_scope: covTrimString(pin.role_scope) || '',
+      url: urlSafe ? rawUrl : '',
+      url_safe: urlSafe,
+      publisher: covTrimString(pin.publisher) || pinId,
+      doc_type: covTrimString(pin.doc_type) || 'primary_source',
+      published_date: covTrimString(pin.published_date) || null,
+      factual_summary: covTrimString(pin.factual_summary) || '',
+      verified_numeric_fields: Array.isArray(pin.verified_numeric_fields)
+        ? [...pin.verified_numeric_fields]
+        : (covIsPlainObject(pin.verified_numeric_fields) ? { ...pin.verified_numeric_fields } : []),
+      verified_claims: Array.isArray(pin.verified_claims) ? pin.verified_claims.map((c) => String(c)) : [],
+      reprint_free_attestation: covHasOwn(pin, 'reprint_free_attestation') ? pin.reprint_free_attestation : null
+    };
+    pinsById[pinId] = normPin;
+    return normPin;
+  });
+
+  const entitiesById = Object.create(null);
+  const instrumentsByEntityId = Object.create(null);
+  const normalizedEntities = raw.entities.map((ent, idx) => {
+    if (!covIsPlainObject(ent)) {
+      throw new Error(`entities[${idx}] 항목이 객체가 아닙니다.`);
+    }
+    const entityId = covTrimString(ent.entity_id);
+    const displayName = covTrimString(ent.display_name);
+    if (!entityId || !displayName) {
+      throw new Error(`entities[${idx}]의 entity_id 또는 display_name이 누락되었습니다.`);
+    }
+    if (covHasOwn(entitiesById, entityId)) {
+      throw new Error(`중복된 entity_id: ${entityId}`);
+    }
+    const safeMatrix = Object.create(null);
+    if (covIsPlainObject(ent.instrument_coverage_matrix)) {
+      for (const mk of Object.keys(ent.instrument_coverage_matrix)) {
+        if (covHasOwn(ent.instrument_coverage_matrix, mk)) {
+          safeMatrix[mk] = ent.instrument_coverage_matrix[mk];
+        }
+      }
+    }
+    const normEnt = {
+      ...ent,
+      entity_id: entityId,
+      display_name: displayName,
+      parent_or_group: covTrimString(ent.parent_or_group) || null,
+      segment: covTrimString(ent.segment) || 'adjacent',
+      segment_group: normalizeSegmentGroup(ent.segment, ent),
+      is_enterprise_cloud: isEnterpriseCloudEntity(ent),
+      is_coreweave: covIsCoreWeaveEntityId(entityId),
+      jurisdiction_group: covTrimString(ent.jurisdiction_group) || 'Unknown',
+      jurisdiction_group_norm: normalizeJurisdictionGroup(ent.jurisdiction_group),
+      primary_roles: Array.isArray(ent.primary_roles)
+        ? ent.primary_roles.map((r) => covTrimString(r)).filter(Boolean)
+        : [],
+      inclusion_criterion: covTrimString(ent.inclusion_criterion) || '',
+      provenance_status: covTrimString(ent.provenance_status) || 'unknown',
+      entity_source_pin_ids: Array.isArray(ent.entity_source_pin_ids)
+        ? ent.entity_source_pin_ids.map((id) => covTrimString(id)).filter(Boolean)
+        : [],
+      instrument_coverage_matrix: safeMatrix,
+      disclosure_gap_note: covTrimString(ent.disclosure_gap_note) || null,
+      disclosure_state: 'disclosure_gap'
+    };
+    entitiesById[entityId] = normEnt;
+    instrumentsByEntityId[entityId] = [];
+    return normEnt;
+  });
+
+  const instrumentsById = Object.create(null);
+  const childInstrumentsByParentId = Object.create(null);
+  const normalizedInstruments = raw.instruments.map((inst, idx) => {
+    if (!covIsPlainObject(inst)) {
+      throw new Error(`instruments[${idx}] 항목이 객체가 아닙니다.`);
+    }
+    const instrumentId = covTrimString(inst.instrument_id);
+    const entityId = covTrimString(inst.entity_id);
+    if (!instrumentId || !entityId) {
+      throw new Error(`instruments[${idx}]의 instrument_id 또는 entity_id가 누락되었습니다.`);
+    }
+    if (covHasOwn(instrumentsById, instrumentId)) {
+      throw new Error(`중복된 instrument_id: ${instrumentId}`);
+    }
+    covValidateOptionalFiniteNumber(inst.stated_amount, `instruments[${idx}].stated_amount`);
+    covValidateOptionalFiniteNumber(inst.usd_equivalent, `instruments[${idx}].usd_equivalent`);
+    covValidateOptionalFiniteNumber(inst.drawn_amount, `instruments[${idx}].drawn_amount`);
+    covValidateOptionalFiniteNumber(inst.outstanding_amount, `instruments[${idx}].outstanding_amount`);
+
+    const ownerEntity = covHasOwn(entitiesById, entityId) ? entitiesById[entityId] : null;
+    const rawJurisdiction = covTrimString(inst.jurisdiction_group) || (ownerEntity ? ownerEntity.jurisdiction_group : 'Unknown');
+    const parentPackageId = covTrimString(inst.parent_package_id) || null;
+    const isPackageRollup = inst.is_package_rollup === true;
+    const rollupEligible = inst.rollup_eligible === true;
+    const relatedParties = Array.isArray(inst.related_parties)
+      ? inst.related_parties
+          .filter((rp) => covIsPlainObject(rp) || typeof rp === 'string')
+          .map((rp) => (typeof rp === 'string'
+            ? { entity_id_or_name: rp.trim(), role: 'related_party' }
+            : {
+                entity_id_or_name: covTrimString(rp.entity_id_or_name || rp.name || rp.entity_id) || 'Unknown',
+                role: covTrimString(rp.role) || 'related_party'
+              }))
+      : [];
+
+    const normInst = {
+      ...inst,
+      instrument_id: instrumentId,
+      entity_id: entityId,
+      entity_display_name: ownerEntity ? ownerEntity.display_name : entityId,
+      segment_group: ownerEntity ? ownerEntity.segment_group : 'adjacent',
+      related_parties: relatedParties,
+      instrument_class: covTrimString(inst.instrument_class) || 'unspecified',
+      deal_status: covTrimString(inst.deal_status) || 'unknown',
+      jurisdiction_group: rawJurisdiction,
+      jurisdiction_group_norm: normalizeJurisdictionGroup(rawJurisdiction),
+      parent_package_id: parentPackageId,
+      is_package_rollup: isPackageRollup,
+      rollup_eligible: rollupEligible,
+      stated_amount_classified: classifyObservedAmount(inst.stated_amount),
+      usd_equivalent_classified: classifyObservedAmount(inst.usd_equivalent),
+      drawn_amount_classified: classifyObservedAmount(inst.drawn_amount),
+      outstanding_amount_classified: classifyObservedAmount(inst.outstanding_amount),
+      fx_basis: covTrimString(inst.fx_basis) || null,
+      pricing_terms: covHasOwn(inst, 'pricing_terms') ? inst.pricing_terms : null,
+      signed_date: covTrimString(inst.signed_date) || null,
+      announced_date: covTrimString(inst.announced_date) || null,
+      closed_date: covTrimString(inst.closed_date) || null,
+      maturity_date: covTrimString(inst.maturity_date) || null,
+      collateral_linkage: covTrimString(inst.collateral_linkage) || null,
+      collateral_unspecified: covIsCollateralUnspecified(inst),
+      collateral_note: covTrimString(inst.collateral_note) || null,
+      use_of_proceeds_note: covTrimString(inst.use_of_proceeds_note) || null,
+      source_pin_ids: Array.isArray(inst.source_pin_ids)
+        ? inst.source_pin_ids.map((id) => covTrimString(id)).filter(Boolean)
+        : [],
+      v1_overlap: covIsCoreWeaveV1Overlap(inst)
+    };
+
+    instrumentsById[instrumentId] = normInst;
+    if (!covHasOwn(instrumentsByEntityId, entityId)) {
+      instrumentsByEntityId[entityId] = [];
+    }
+    instrumentsByEntityId[entityId].push(normInst);
+    if (parentPackageId) {
+      if (!covHasOwn(childInstrumentsByParentId, parentPackageId)) {
+        childInstrumentsByParentId[parentPackageId] = [];
+      }
+      childInstrumentsByParentId[parentPackageId].push(normInst);
+    }
+    return normInst;
+  });
+
+  for (const ent of normalizedEntities) {
+    const owned = covHasOwn(instrumentsByEntityId, ent.entity_id) ? instrumentsByEntityId[ent.entity_id] : [];
+    ent.disclosure_state = covComputeEntityDisclosureState(ent, owned);
+  }
+
+  const meta = {
+    ...raw.meta,
+    evidence_cutoff_date: covTrimString(raw.meta.evidence_cutoff_date),
+    scope_statement: covTrimString(raw.meta.scope_statement),
+    non_completeness_notice: covTrimString(raw.meta.non_completeness_notice),
+    fx_conversion_policy: covTrimString(raw.meta.fx_conversion_policy),
+    no_market_sizing_notice: covTrimString(raw.meta.no_market_sizing_notice),
+    coreweave_v1_bridge_ref: covTrimString(raw.meta.coreweave_v1_bridge_ref) || 'data.v1.json'
+  };
+
+  return {
+    v2Available: true,
+    error: null,
+    schema_version: COVERAGE_V2_SCHEMA_VERSION,
+    meta,
+    entities: normalizedEntities,
+    instruments: normalizedInstruments,
+    source_pins: normalizedPins,
+    intake_disposition_log: Array.isArray(raw.intake_disposition_log) ? [...raw.intake_disposition_log] : [],
+    indexes: {
+      entitiesById,
+      instrumentsById,
+      pinsById,
+      instrumentsByEntityId,
+      childInstrumentsByParentId
+    }
+  };
+}
+
+export function parseCoverageV2Safe(raw) {
+  try {
+    return validateCoverageV2(raw);
+  } catch (err) {
+    return createCoverageV2Fallback(err && err.message ? err.message : 'coverage.v2.json 스키마 검증 실패');
+  }
+}
+
+export async function loadCoverageV2(url = './coverage.v2.json?v=b5f2e9ed19f49155', fetchImpl = globalThis.fetch) {
+  if (typeof fetchImpl !== 'function') {
+    return createCoverageV2Fallback('fetch API를 사용할 수 없습니다.');
+  }
+  let raw;
+  try {
+    const res = await fetchImpl(url, { cache: 'no-store' });
+    if (!res || !res.ok) {
+      const code = res ? res.status : 'NO_RESPONSE';
+      return createCoverageV2Fallback(`coverage.v2.json 조회 실패 (HTTP ${code})`);
+    }
+    raw = await res.json();
+  } catch (err) {
+    return createCoverageV2Fallback(
+      `coverage.v2.json 불러오기 실패: ${err && err.message ? err.message : '네트워크 또는 JSON 오류'}`
+    );
+  }
+  return parseCoverageV2Safe(raw);
+}
+
+/**
+ * Prevents CoreWeave v1 (SEC DDTL) and v2 instrument double-counting.
+ */
+export function dedupeCoreWeaveV1V2(v1Facilities = [], v2Instruments = []) {
+  const v1List = Array.isArray(v1Facilities) ? v1Facilities : [];
+  const v2List = Array.isArray(v2Instruments) ? v2Instruments : [];
+  const hasV1CoreWeave = v1List.length > 0;
+  const v2NonOverlapping = [];
+  const v2Overlapping = [];
+
+  for (const inst of v2List) {
+    if (!covIsPlainObject(inst)) continue;
+    const isOverlap = inst.v1_overlap === true || (hasV1CoreWeave && covIsCoreWeaveV1Overlap(inst));
+    if (isOverlap) {
+      v2Overlapping.push(inst);
+    } else {
+      v2NonOverlapping.push(inst);
+    }
+  }
+
+  return {
+    v1Count: v1List.length,
+    v2NonOverlappingInstruments: v2NonOverlapping,
+    v2OverlappingInstruments: v2Overlapping,
+    overlapCount: v2Overlapping.length
+  };
+}
+
+/**
+ * Checks currency compatibility across rollup-eligible instruments only.
+ * Never sums mixed currencies and never produces a market-size total.
+ */
+export function checkCurrencyCompatibility(instruments = []) {
+  const list = Array.isArray(instruments) ? instruments : [];
+  const eligible = list.filter((inst) => covIsPlainObject(inst) && inst.rollup_eligible === true && inst.v1_overlap !== true);
+  const currencySet = new Set();
+  const countByCurrency = Object.create(null);
+
+  for (const inst of eligible) {
+    const classified = inst.stated_amount_classified || classifyObservedAmount(inst.stated_amount);
+    if (classified.currency) {
+      currencySet.add(classified.currency);
+      countByCurrency[classified.currency] = (countByCurrency[classified.currency] || 0) + 1;
+    }
+  }
+
+  const currencies = Array.from(currencySet).sort();
+  const mixed = currencies.length > 1;
+  return {
+    rollupEligibleCount: eligible.length,
+    excludedCount: list.length - eligible.length,
+    currencies,
+    countByCurrency,
+    mixedCurrencyBlocked: mixed,
+    compatible: !mixed,
+    marketSizingBlocked: true,
+    aggregateFinancialTotal: null
+  };
+}
+
+/**
+ * Produces structural counts only (entities, segment counts, gaps, rollup-eligible counts).
+ * Never sums sample financial amounts into a market size or aggregate dollar total.
+ */
+export function summarizeCoverageV2(v2Data, v1Facilities = null) {
+  if (!v2Data || !v2Data.v2Available) {
+    return {
+      v2Available: false,
+      totalEntities: 0,
+      bySegment: { hyperscalers: 0, neoclouds: 0, enterprise: 0, adjacent: 0 },
+      disclosureGapEntityCount: 0,
+      partialDisclosureEntityCount: 0,
+      disclosedEntityCount: 0,
+      totalInstruments: 0,
+      rollupEligibleInstrumentCount: 0,
+      excludedRollupInstrumentCount: 0,
+      coreWeaveV1OverlapCount: 0,
+      totalSourcePins: 0,
+      currenciesObserved: [],
+      hasMixedCurrencies: false,
+      marketSizingBlocked: true,
+      aggregateFinancialTotal: null
+    };
+  }
+
+  const bySegment = { hyperscalers: 0, neoclouds: 0, enterprise: 0, adjacent: 0 };
+  let disclosureGapEntityCount = 0;
+  let partialDisclosureEntityCount = 0;
+  let disclosedEntityCount = 0;
+
+  for (const ent of v2Data.entities) {
+    const sg = ent.segment_group;
+    if (covHasOwn(bySegment, sg)) {
+      bySegment[sg] += 1;
+    } else {
+      bySegment.adjacent += 1;
+    }
+    if (ent.disclosure_state === 'disclosure_gap') {
+      disclosureGapEntityCount += 1;
+    } else if (ent.disclosure_state === 'partial') {
+      partialDisclosureEntityCount += 1;
+    } else {
+      disclosedEntityCount += 1;
+    }
+  }
+
+  const deduped = dedupeCoreWeaveV1V2(v1Facilities || [], v2Data.instruments);
+  const currencyCheck = checkCurrencyCompatibility(deduped.v2NonOverlappingInstruments);
+
+  return {
+    v2Available: true,
+    totalEntities: v2Data.entities.length,
+    bySegment,
+    disclosureGapEntityCount,
+    partialDisclosureEntityCount,
+    disclosedEntityCount,
+    totalInstruments: v2Data.instruments.length,
+    rollupEligibleInstrumentCount: currencyCheck.rollupEligibleCount,
+    excludedRollupInstrumentCount: v2Data.instruments.length - currencyCheck.rollupEligibleCount,
+    coreWeaveV1OverlapCount: deduped.overlapCount,
+    totalSourcePins: v2Data.source_pins.length,
+    currenciesObserved: currencyCheck.currencies,
+    hasMixedCurrencies: currencyCheck.mixedCurrencyBlocked,
+    marketSizingBlocked: true,
+    aggregateFinancialTotal: null
+  };
+}
+
+/**
+ * Multi-dimensional filter engine for coverage v2.
+ * Supports: segment, role, instrument_class, jurisdiction_group, deal_status, disclosure_state.
+ */
+export function filterCoverageV2(v2Data, filters = {}) {
+  if (!v2Data || !v2Data.v2Available) {
+    return {
+      entities: [],
+      instruments: [],
+      instrumentsByEntityId: Object.create(null),
+      segmentCounts: { hyperscalers: 0, neoclouds: 0, enterprise: 0, adjacent: 0 }
+    };
+  }
+
+  const segFilter = covNormToken(filters.segment);
+  const roleFilter = covNormToken(filters.role);
+  const classFilter = covNormToken(filters.instrument_class);
+  const jurFilter = covNormToken(filters.jurisdiction_group);
+  const statusFilter = covNormToken(filters.deal_status);
+  const discFilter = covNormToken(filters.disclosure_state);
+
+  const hasSeg = Boolean(segFilter && segFilter !== 'all');
+  const hasRole = Boolean(roleFilter && roleFilter !== 'all');
+  const hasClass = Boolean(classFilter && classFilter !== 'all');
+  const hasJur = Boolean(jurFilter && jurFilter !== 'all');
+  const hasStatus = Boolean(statusFilter && statusFilter !== 'all');
+  const hasDisc = Boolean(discFilter && discFilter !== 'all');
+
+  const candidateEntities = v2Data.entities.filter((ent) => {
+    if (hasSeg) {
+      const segGroup = covNormToken(ent.segment_group);
+      const rawSeg = covNormToken(ent.segment);
+      if (segGroup !== segFilter && rawSeg !== segFilter) return false;
+    }
+    if (hasRole) {
+      const roles = ent.primary_roles.map((r) => covNormToken(r));
+      if (!roles.includes(roleFilter)) return false;
+    }
+    if (hasJur) {
+      const entJurNorm = covNormToken(ent.jurisdiction_group_norm);
+      const entJurRaw = covNormToken(ent.jurisdiction_group);
+      if (entJurNorm !== jurFilter && entJurRaw !== jurFilter) return false;
+    }
+    if (hasDisc) {
+      const ds = covNormToken(ent.disclosure_state);
+      const prov = covNormToken(ent.provenance_status);
+      if (discFilter === 'gap' || discFilter === 'disclosure_gap' || discFilter === 'unknown') {
+        if (ds !== 'disclosure_gap' && !ent.disclosure_gap_note) return false;
+      } else if (ds !== discFilter && prov !== discFilter) {
+        return false;
+      }
+    }
+    return true;
+  });
+
+  const candidateEntitySet = new Set(candidateEntities.map((e) => e.entity_id));
+
+  const matchedInstruments = v2Data.instruments.filter((inst) => {
+    if (!candidateEntitySet.has(inst.entity_id)) return false;
+    if (hasClass && covNormToken(inst.instrument_class) !== classFilter) return false;
+    if (hasStatus && covNormToken(inst.deal_status) !== statusFilter) return false;
+    if (hasJur) {
+      const instJurNorm = covNormToken(inst.jurisdiction_group_norm);
+      const instJurRaw = covNormToken(inst.jurisdiction_group);
+      if (instJurNorm !== jurFilter && instJurRaw !== jurFilter) return false;
+    }
+    return true;
+  });
+
+  const instrumentsByEntityId = Object.create(null);
+  for (const inst of matchedInstruments) {
+    if (!covHasOwn(instrumentsByEntityId, inst.entity_id)) {
+      instrumentsByEntityId[inst.entity_id] = [];
+    }
+    instrumentsByEntityId[inst.entity_id].push(inst);
+  }
+
+  const finalEntities = candidateEntities.filter((ent) => {
+    if (!hasClass && !hasStatus) return true;
+    const owned = covHasOwn(instrumentsByEntityId, ent.entity_id) ? instrumentsByEntityId[ent.entity_id] : [];
+    if (owned.length > 0) return true;
+    if (hasClass && !hasStatus && hasDisc && (discFilter === 'disclosure_gap' || discFilter === 'gap' || discFilter === 'unknown')) {
+      for (const mk of Object.keys(ent.instrument_coverage_matrix)) {
+        if (covHasOwn(ent.instrument_coverage_matrix, mk) && covNormToken(mk) === classFilter) {
+          return true;
+        }
+      }
+    }
+    return false;
+  });
+
+  const segmentCounts = { hyperscalers: 0, neoclouds: 0, enterprise: 0, adjacent: 0 };
+  for (const ent of finalEntities) {
+    if (covHasOwn(segmentCounts, ent.segment_group)) {
+      segmentCounts[ent.segment_group] += 1;
+    } else {
+      segmentCounts.adjacent += 1;
+    }
+  }
+
+  return {
+    entities: finalEntities,
+    instruments: matchedInstruments,
+    instrumentsByEntityId,
+    segmentCounts
+  };
+}
