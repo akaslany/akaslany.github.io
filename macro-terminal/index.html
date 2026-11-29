@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>거시 레짐 터미널 · Macro Regime Terminal</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./vendor/plotly.min.js"></script>
+  <script src="./vendor/sheetjs-0.20.3.min.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div class="masthead-top">
+        <div>
+          <p class="eyebrow">US LONG-RUN VALUATION &amp; MACRO REGIMES</p>
+          <h1>거시 레짐 터미널</h1>
+          <p class="subtitle">Shiller · FRED/BEA 실측 월간·분기 시계열 기반 다차원 밸류에이션 탐색기</p>
+        </div>
+        <div id="status" class="status-bar" role="status" aria-live="polite">데이터 불러오는 중…</div>
+      </div>
+      <p id="cape-source-status" class="footnote" hidden role="status"></p>
+      <section id="kpis" class="kpi-strip" aria-label="핵심 거시 지표 최신 관측치"></section>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="분석 뷰 전환">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="series">1. 동기화 패널</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="phase">2. 2D 위상 궤적</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="space">3. 3D 나선</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="scenario">4. 민감도·유사국면</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="regimes">5. 레짐·CSV·출처</button>
+    </nav>
+
+    <main class="workspace">
+      <section id="panel-series" class="panel" data-panel="series" role="tabpanel">
+        <div class="toolbar">
+          <div class="control-group" role="group" aria-label="기간 프리셋">
+            <span class="ctrl-label">기간</span>
+            <button type="button" class="chip active" data-range="all">전체</button>
+            <button type="button" class="chip" data-range="1947">전후 1947+</button>
+            <button type="button" class="chip" data-range="1962">현대 1962+</button>
+            <button type="button" class="chip" data-range="2003">TIPS 2003+</button>
+            <button type="button" class="chip" data-range="2013">최근 2013+</button>
+          </div>
+          <div class="control-group" role="group" aria-label="CAPE 축 스케일">
+            <span class="ctrl-label">CAPE</span>
+            <button type="button" class="chip active" data-scale="linear">Linear</button>
+            <button type="button" class="chip" data-scale="log">Log</button>
+          </div>
+          <div id="series-toggles" class="control-group check-group" aria-label="표시 패널 선택"></div>
+        </div>
+        <div id="series-regimes" class="regime-legend" aria-label="거시 레짐 범례"></div>
+        <div id="series-chart" class="chart-box chart-tall"></div>
+        <p class="footnote">TIPS 기반 초과 CAPE 수익률(ECY = 100/CAPE − DFII10, 2003-01+)은 Shiller 공표 ECY(물가차감 추정 실질금리)와 산출 기준이 다릅니다. M2 YoY 및 10Y-2Y 금리차의 0% 미만 구간은 붉은 음영으로 표시되며, 분기 지표(실질 GDP·기업이익/GDP)는 분기말 월에만 표기됩니다.</p>
+      </section>
+
+      <section id="panel-phase" class="panel" data-panel="phase" role="tabpanel" hidden>
+        <div class="toolbar">
+          <label class="field">
+            <span>X축 변수</span>
+            <select id="phase-x"></select>
+          </label>
+          <label class="field">
+            <span>색상 변수</span>
+            <select id="phase-color"></select>
+          </label>
+          <label class="field">
+            <span>레짐 필터</span>
+            <select id="phase-regime"></select>
+          </label>
+          <div class="control-group">
+            <button type="button" id="phase-play" class="btn">재생</button>
+            <select id="phase-speed" aria-label="재생 속도">
+              <option value="1">1x</option>
+              <option value="3" selected>3x</option>
+              <option value="6">6x</option>
+            </select>
+          </div>
+          <label class="field slider-field">
+            <span id="phase-step-label">시점</span>
+            <input type="range" id="phase-slider" min="0" max="0" value="0">
+          </label>
+        </div>
+        <div id="phase-hud" class="hud-strip" aria-live="polite"></div>
+        <div id="phase-chart" class="chart-box"></div>
+        <p class="footnote">선택한 X축과 CAPE가 모두 관측된 월만 연결합니다. 점의 크기에는 해당 월 또는 직전 두 달의 분기 실질 GDP를 사용합니다. 없으면 작은 기본 크기로 표시하며, 시계열 값 자체는 채우지 않습니다.</p>
+      </section>
+
+      <section id="panel-space" class="panel" data-panel="space" role="tabpanel" hidden>
+        <div class="toolbar">
+          <label class="field">
+            <span>거시 축</span>
+            <select id="space-y"></select>
+          </label>
+          <label class="field">
+            <span>색상 변수</span>
+            <select id="space-color"></select>
+          </label>
+          <div id="space-cams" class="control-group" role="group" aria-label="3D 카메라 시점">
+            <span class="ctrl-label">시점</span>
+            <button type="button" class="chip active" data-cam="iso">기본 등각</button>
+            <button type="button" class="chip" data-cam="recent">2013–현재</button>
+            <button type="button" class="chip" data-cam="front">시간×CAPE</button>
+            <button type="button" class="chip" data-cam="side">거시×CAPE</button>
+          </div>
+          <label id="space-proj-wrap" class="field" hidden>
+            <span>2D 투영</span>
+            <select id="space-proj">
+              <option value="time">시간 × CAPE</option>
+              <option value="macro">거시 축 × CAPE</option>
+            </select>
+          </label>
+        </div>
+        <div id="space-fallback-note" class="notice-banner" role="alert" hidden></div>
+        <div id="space-chart" class="chart-box"></div>
+        <p class="footnote">3D 궤적은 드래그로 회전하고 스크롤로 확대할 수 있으며, WebGL 비활성화(?nogl=1) 또는 컨텍스트 손실 시 인터랙티브 2D 투영 차트로 자동 전환됩니다.</p>
+      </section>
+
+      <section id="panel-scenario" class="panel" data-panel="scenario" role="tabpanel" hidden>
+        <div class="disclaimer-box">
+          <span class="badge">탐색적 민감도 분석 · 비예측 · 비적정가치</span>
+          <p>초과 CAPE 수익률(ECY)을 고정한 조건부 CAPE 민감도와 과거 유사 국면을 보여줍니다. 60개월 경로는 선택한 기준월까지 관측이 끝난 경우만 표시합니다. 최신 개정 데이터를 사용하므로 당시 공개 시점 기준 백테스트가 아니며, 목표가·적정가치·미래 수익률을 뜻하지 않습니다.</p>
+        </div>
+
+        <div class="toolbar">
+          <label class="field">
+            <span>기준월</span>
+            <select id="scen-ref"></select>
+          </label>
+          <label class="field num-field">
+            <span>기준 CAPE (x)</span>
+            <input type="number" id="scen-cape" step="0.1" min="1" max="200">
+          </label>
+          <label class="field num-field">
+            <span>기준 실질금리 (%)</span>
+            <input type="number" id="scen-real" step="0.05" min="-5" max="15">
+          </label>
+          <label class="field slider-field">
+            <span id="scen-shock-label">실질금리 충격: +1.00pp</span>
+            <input type="range" id="scen-shock" min="-3" max="3" step="0.1" value="1">
+          </label>
+        </div>
+
+        <div class="toolbar toolbar-sub">
+          <div class="control-group" role="group" aria-label="충격 프리셋">
+            <span class="ctrl-label">충격 프리셋</span>
+            <button type="button" class="chip" data-shock="0">기준 0pp</button>
+            <button type="button" class="chip" data-shock="-1.5">완화 -1.5pp</button>
+            <button type="button" class="chip" data-shock="-0.75">인하 -0.75pp</button>
+            <button type="button" class="chip active" data-shock="1">긴축 +1.0pp</button>
+            <button type="button" class="chip" data-shock="1.75">고금리 +1.75pp</button>
+            <button type="button" class="chip" data-shock="2.5">극단 긴축 +2.5pp</button>
+          </div>
+          <div id="scen-dims" class="control-group check-group" aria-label="유사국면 비교 변수 (3개 이상)"></div>
+        </div>
+
+        <div id="scenario-result" class="scenario-result">
+          <div id="scen-metrics" class="metric-row"></div>
+          <div class="split-charts">
+            <div class="card">
+              <h2 class="card-title">실질금리 충격별 조건부 CAPE 곡선 (ECY 불변 가정)</h2>
+              <div id="scenario-sens-chart" class="chart-box chart-mid"></div>
+            </div>
+            <div class="card">
+              <h2 class="card-title">과거 유사 국면 Top-3 이후 60개월 실제 CAPE 경로 (과거 사실)</h2>
+              <div id="scenario-analog-chart" class="chart-box chart-mid"></div>
+            </div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">과거 유사 국면 Top-3 요약 (Z-Score 유클리드 거리 · 과거 데이터 한정)</h2>
+            <div id="scen-analogs-wrap" class="table-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-regimes" class="panel" data-panel="regimes" role="tabpanel" hidden>
+        <div class="toolbar">
+          <div class="control-group">
+            <label class="btn btn-file" for="csv-input">로컬 CSV 불러오기</label>
+            <input type="file" id="csv-input" accept=".csv,text/csv" hidden>
+            <button type="button" id="csv-export" class="btn">CSV 내보내기</button>
+            <button type="button" id="cape-retry" class="btn" hidden>Shiller 원본 다시 불러오기</button>
+            <label class="btn btn-file" id="cape-file-label" for="cape-file" hidden>Shiller 원본 XLS 열기</label>
+            <input type="file" id="cape-file" accept=".xls" hidden>
+            <button type="button" id="csv-reset" class="btn btn-ghost">원본 복원</button>
+          </div>
+          <p class="toolbar-hint">Shiller CAPE는 브라우저가 <a href="https://shillerdata.com/" target="_blank" rel="noopener noreferrer">공식 원본</a>에서 직접 읽습니다. CAPE·ECY 값은 공개 JSON이나 공개 스냅샷의 CSV에 포함되지 않습니다. 선택한 로컬 파일은 서버로 전송되지 않습니다.</p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">6대 거시 레짐 비교 매트릭스 (열 제목 클릭으로 정렬)</h2>
+          <div class="table-wrap">
+            <table id="regime-table" class="data-table"></table>
+          </div>
+        </div>
+
+        <div id="provenance" class="card provenance-card">
+          <h2 class="card-title">데이터 출처 · 관측 기간 · 방법론</h2>
+          <div id="prov-table-wrap" class="table-wrap"></div>
+          <div id="prov-notes" class="notes-block"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>정적 로컬 분석 터미널 · 외부 스크립트/폰트 호출 없음</span>
+      <a href="./vendor/plotly-LICENSE.txt" target="_blank" rel="noopener noreferrer">Plotly.js MIT License</a>
+    </footer>
+  </div>
+</body>
+</html>
