@@ -27,9 +27,10 @@
     <nav class="tabs" role="tablist" aria-label="분석 뷰 전환">
       <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="series">1. 동기화 패널</button>
       <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="phase">2. 2D 위상 궤적</button>
-      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="space">3. 3D 나선</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-space" aria-selected="false" aria-controls="panel-space" data-tab="space">3. 3D 버블 지도</button>
       <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="scenario">4. 민감도·유사국면</button>
       <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="regimes">5. 레짐·CSV·출처</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-valuation" aria-selected="false" aria-controls="panel-valuation" data-tab="valuation">6. 밸류에이션 비교</button>
     </nav>
 
     <main class="workspace">
@@ -87,34 +88,73 @@
         <p class="footnote">선택한 X축과 CAPE가 모두 관측된 월만 연결합니다. 점의 크기에는 해당 월 또는 직전 두 달의 분기 실질 GDP를 사용합니다. 없으면 작은 기본 크기로 표시하며, 시계열 값 자체는 채우지 않습니다.</p>
       </section>
 
-      <section id="panel-space" class="panel" data-panel="space" role="tabpanel" hidden>
-        <div class="toolbar">
+      <section id="panel-space" class="panel" data-panel="space" data-bubble-map role="tabpanel" aria-labelledby="tab-space" hidden>
+        <h2 class="card-title">3D 버블 지도</h2>
+        <div id="space-controls" class="toolbar">
           <label class="field">
-            <span>거시 축</span>
-            <select id="space-y"></select>
+            <span>보기</span>
+            <select id="space-view">
+              <option value="3d">시간 × CAPE × CPI (3D)</option>
+              <option value="time">시간 × CAPE (2D)</option>
+              <option value="cpi">CPI × CAPE (2D)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>CAPE 스케일</span>
+            <select id="space-scale">
+              <option value="log">로그</option>
+              <option value="linear">선형</option>
+            </select>
           </label>
           <label class="field">
             <span>색상 변수</span>
-            <select id="space-color"></select>
-          </label>
-          <div id="space-cams" class="control-group" role="group" aria-label="3D 카메라 시점">
-            <span class="ctrl-label">시점</span>
-            <button type="button" class="chip active" data-cam="iso">기본 등각</button>
-            <button type="button" class="chip" data-cam="recent">2013–현재</button>
-            <button type="button" class="chip" data-cam="front">시간×CAPE</button>
-            <button type="button" class="chip" data-cam="side">거시×CAPE</button>
-          </div>
-          <label id="space-proj-wrap" class="field" hidden>
-            <span>2D 투영</span>
-            <select id="space-proj">
-              <option value="time">시간 × CAPE</option>
-              <option value="macro">거시 축 × CAPE</option>
+            <select id="space-color">
+              <option value="cpi_yoy">CPI YoY</option>
+              <option value="dfii10">10년 TIPS 실질금리</option>
+              <option value="m2_yoy">M2 YoY</option>
+              <option value="neutral">단색</option>
             </select>
           </label>
+          <label id="space-bands-wrap" class="field">
+            <input id="space-bands" type="checkbox" checked>
+            <span>시기 음영</span>
+          </label>
+          <div id="space-cams" class="control-group space-cams" role="group" aria-label="3D 카메라 시점" hidden>
+            <span class="ctrl-label">카메라</span>
+            <button type="button" class="chip" data-cam="iso">기본 등각</button>
+            <button type="button" class="chip" data-cam="recent">최근 구간</button>
+            <button type="button" class="chip" data-cam="front">시간×CAPE</button>
+            <button type="button" class="chip" data-cam="side">CPI×CAPE</button>
+          </div>
         </div>
-        <div id="space-fallback-note" class="notice-banner" role="alert" hidden></div>
-        <div id="space-chart" class="chart-box"></div>
-        <p class="footnote">3D 궤적은 드래그로 회전하고 스크롤로 확대할 수 있으며, WebGL 비활성화(?nogl=1) 또는 컨텍스트 손실 시 인터랙티브 2D 투영 차트로 자동 전환됩니다.</p>
+        <div id="space-fallback-note" class="footnote space-fallback-note" role="status" hidden>이 환경에서는 2D 보기를 제공합니다.</div>
+        <div id="space-chart" class="chart-box" role="img" aria-label="1948년 이후 시간, CAPE, CPI 전년동월비 버블 지도"></div>
+        <p id="space-empty" class="footnote" role="status" hidden>1948년 이후 같은 달에 관측된 양수 CAPE와 CPI YoY가 없습니다.</p>
+        <div id="space-band-key" class="space-band-key" hidden>
+          <ul id="space-periods" class="regime-legend" aria-label="시기 음영 범례"></ul>
+          <p class="footnote">음영은 각 시기의 첫·마지막 공통 관측월을 잇습니다. 폭은 그 기간을 나타내며 불투명도는 모든 시기에 같습니다.</p>
+        </div>
+        <ul id="space-references" class="space-references" aria-label="닷컴 사건월과 CAPE 고점"></ul>
+        <p class="footnote">1948년 이후 같은 달의 CAPE와 CPI YoY(FRED CPIAUCSL)를 사용합니다. 검은 선은 연속 관측월을 잇습니다. 점 크기는 실질 GDP(GDPC1, 십억 2017년 연쇄 달러, SAAR)를 따릅니다. 최근 관측 분기말 값은 이후 두 달까지 점 크기에만 사용하며, 해당 분기말은 호버에 표시합니다. GDP가 없으면 작은 빈 점, 선택한 색상 지표가 없으면 회색으로 표시합니다.</p>
+        <p class="footnote">빨간 빈 마름모는 사건월로, 높이는 그 달의 CAPE 수준이며 주가 하락률과는 별개입니다. 주황 마름모는 기간 내 최고 월간 CAPE를 나타냅니다.</p>
+        <p class="footnote space-sources">사건 날짜 출처 <a href="https://www.federalreserve.gov/boarddocs/speeches/2002/20021015/default.htm" target="_blank" rel="noopener noreferrer">연준 Bernanke 연설 (닷컴)</a> · <a href="https://www.federalreservehistory.org/essays/stock_market_crash_of_1929" target="_blank" rel="noopener noreferrer">Federal Reserve History (1929)</a></p>
+
+        <section class="space-history" aria-labelledby="space-history-title">
+          <div class="space-history-head">
+            <h3 id="space-history-title" class="card-title">1900–1947년 CAPE</h3>
+            <label id="space-history-scale-wrap" class="field">
+              <span>역사 CAPE 스케일</span>
+              <select id="space-history-scale">
+                <option value="log">로그</option>
+                <option value="linear">선형</option>
+              </select>
+            </label>
+          </div>
+          <p class="footnote">대시보드에는 1948년 이전과 호환성이 검증된 CPI 계열이 없어 월별 CAPE만 표시합니다.</p>
+          <ul id="space-history-references" class="space-references" aria-label="1929년 사건월과 CAPE 고점"></ul>
+          <div id="space-history-chart" class="chart-box" role="img" aria-label="1900–1947년 월별 CAPE 차트"></div>
+          <p id="space-history-empty" class="footnote" role="status" hidden>1900–1947년에 유효한 CAPE 관측치가 없습니다. 5번 탭에서 원본 XLS 또는 로컬 CSV를 열 수 있습니다.</p>
+        </section>
       </section>
 
       <section id="panel-scenario" class="panel" data-panel="scenario" role="tabpanel" hidden>
@@ -172,6 +212,10 @@
             <div id="scen-analogs-wrap" class="table-wrap"></div>
           </div>
         </div>
+      </section>
+
+      <section id="panel-valuation" class="panel" data-panel="valuation" role="tabpanel" aria-labelledby="tab-valuation" hidden>
+        <div id="valuation-view" class="card"></div>
       </section>
 
       <section id="panel-regimes" class="panel" data-panel="regimes" role="tabpanel" hidden>

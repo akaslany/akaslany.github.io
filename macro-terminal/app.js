@@ -1,5 +1,7 @@
 import { KEYS, parseCSV, toCSV, sensitivity, analogs, regimeStats, validIndexes } from './model.js';
 import { fetchWorkbook, mergeWorkbook } from './cape.js';
+import { renderValuation } from './valuation.js';
+import { buildBubbleMap } from './bubble-map.js';
 let capeLoad = 0;
 
 const capeMessage = (text) => { const node = qs('#cape-source-status'); node.hidden = !text; node.textContent = text; };
@@ -38,7 +40,7 @@ const REGIME_FILLS = [
 ];
 const PLOT_CFG = { responsive: true, displaylogo: false, modeBarButtonsToRemove: ['lasso2d', 'select2d'] };
 const CAMS = {
-  iso: { eye: { x: 1.55, y: 1.45, z: 0.95 } },
+  iso: { eye: { x: 1.68, y: 1.67, z: 1.15 } },
   recent: { eye: { x: 0.95, y: 1.05, z: 0.65 }, center: { x: 0.35, y: 0, z: 0.1 } },
   front: { eye: { x: 0.05, y: 2.35, z: 0.25 } },
   side: { eye: { x: 2.35, y: 0.05, z: 0.25 } }
@@ -67,10 +69,12 @@ function el(tag, attrs = {}, ...kids) {
 }
 
 const forceNoGL = new URLSearchParams(location.search).get('nogl') === '1';
+const spaceMobile = matchMedia('(max-width: 640px), (hover: none) and (pointer: coarse)');
 function hasWebGL() {
   try {
-    const c = document.createElement('canvas');
-    return Boolean(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+    const gl = document.createElement('canvas').getContext('webgl');
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return Boolean(gl);
   } catch { return false; }
 }
 
@@ -78,8 +82,7 @@ const state = {
   base: null, payload: null, isLocal: false, tab: 'series',
   range: 'all', capeLog: false, panels: [...DEFAULT_PANELS],
   phaseX: 'cpi_yoy', phaseColor: 'dfii10', phaseRegime: 'all', phaseStep: 0, phaseTimer: null, phaseSpeed: 3,
-  spaceY: 'cpi_yoy', spaceColor: 'dfii10', spaceCam: 'iso', spaceProj: 'time',
-  force2D: forceNoGL || !hasWebGL(),
+  spaceView: null, spaceGL: null, spaceCamera: CAMS.iso, spaceCameraRevision: 0,
   refIdx: 0, customCape: null, customReal: null, shockPP: 1.0,
   analogKeys: ['cape', 'cpi_yoy', 'dfii10', 'm2_yoy', 'spread'],
   sortKey: 'start', sortDir: 1
@@ -134,9 +137,7 @@ function initDefaultsForPayload(p) {
   if (!state.panels.length) state.panels = avail.slice(0, 4);
   const macroOpts = allKeys(p).filter((k) => k !== 'cape' && k !== 'rgdp' && isActive(p, k));
   if (!macroOpts.includes(state.phaseX)) state.phaseX = macroOpts[0] || 'cpi_yoy';
-  if (!macroOpts.includes(state.spaceY)) state.spaceY = macroOpts[0] || 'cpi_yoy';
   if (!macroOpts.includes(state.phaseColor)) state.phaseColor = 'year';
-  if (!macroOpts.includes(state.spaceColor)) state.spaceColor = 'year';
   const pairIdx = validIndexes(p.series.cape || [], p.series.dfii10 || []);
   const capeIdx = validIndexes(p.series.cape || [], p.series.cape || []);
   state.refIdx = pairIdx.length ? pairIdx[pairIdx.length - 1] : (capeIdx.length ? capeIdx[capeIdx.length - 1] : 0);
@@ -186,8 +187,6 @@ function populateControls() {
   const cOpts = [...mOpts, ['year', '연도 (시간)']];
   fillSelect('#phase-x', mOpts, state.phaseX);
   fillSelect('#phase-color', cOpts, state.phaseColor);
-  fillSelect('#space-y', mOpts, state.spaceY);
-  fillSelect('#space-color', cOpts, state.spaceColor);
   fillSelect('#phase-regime', [['all', '전체 기간'], ...(p.regimes || []).map((r) => [r.id, r.label_ko])], state.phaseRegime);
 
   const refIdxs = validIndexes(p.series.cape || [], p.series.dfii10 || []);
@@ -345,67 +344,96 @@ function stopPhase() {
   if (btn) btn.textContent = '재생';
 }
 
-function renderSpace() {
-  const p = state.payload;
-  const idxs = validIndexes(p.series[state.spaceY] || [], p.series.cape || []);
-  const ym = metaOf(p, state.spaceY);
-  const cKey = state.spaceColor;
-  const cm = cKey === 'year' ? { label_ko: '연도', unit: '' } : metaOf(p, cKey);
-  const notice = qs('#space-fallback-note');
-  qs('#space-cams').hidden = state.force2D;
-  qs('#space-proj-wrap').hidden = !state.force2D;
-  notice.hidden = !state.force2D;
-  if (state.force2D) {
-    notice.textContent = forceNoGL
-      ? 'URL 옵션(?nogl=1)으로 2D 투영 대체 뷰가 강제 활성화되었습니다. WebGL 없이 모든 좌표와 호버 정보를 확인할 수 있습니다.'
-      : '브라우저에서 WebGL을 사용할 수 없거나 컨텍스트가 손실되어 인터랙티브 2D 투영 대체 뷰로 자동 전환되었습니다.';
-  }
+function renderSpaceReferences(selector, references) {
+  qs(selector).replaceChildren(...references.map(({ kind, label, month, row }) =>
+    el('li', { className: `space-ref-${kind}` },
+      el('span', { 'aria-hidden': 'true', text: kind === 'event' ? '◇ ' : '◆ ' }),
+      `${label} · ${month ? `${month} · ` : ''}${row ? `CAPE ${row.cape.toFixed(2)}x` : '차트 관측 없음'}`
+    )
+  ));
+}
 
-  const cVals = idxs.map((i) => (cKey === 'year' ? Number(p.months[i].slice(0, 4)) : p.series[cKey][i]));
-  const sizes = gdpSizes(p, idxs);
-  const hover = idxs.map((i) => `${p.months[i]}<br>${ym.label_ko}: ${fmt(p.series[state.spaceY][i], ym.unit)}<br>CAPE: ${fmt(p.series.cape[i], 'x')}<br>${cm.label_ko}: ${cKey === 'year' ? p.months[i].slice(0, 4) : fmt(p.series[cKey][i], cm.unit)}`);
+function saveSpaceCamera(changes) {
+  if (changes['scene.camera']) state.spaceCamera = structuredClone(changes['scene.camera']);
+}
+
+async function drawSpace() {
   const target = qs('#space-chart');
-
-  if (state.force2D) {
-    const isTime = state.spaceProj === 'time';
-    Plotly.react(target, [{
-      type: 'scatter', mode: 'lines+markers',
-      x: isTime ? idxs.map((i) => p.months[i]) : idxs.map((i) => p.series[state.spaceY][i]),
-      y: idxs.map((i) => p.series.cape[i]),
-      text: hover, hovertemplate: '%{text}<extra></extra>',
-      line: { color: 'rgba(24,24,27,0.28)', width: 1.2 },
-      marker: { size: sizes, color: cVals, colorscale: 'RdBu', reversescale: true, colorbar: { title: { text: cm.label_ko, font: { size: 11 } }, thickness: 12 } }
-    }], {
-      margin: { l: 58, r: 24, t: 18, b: 48 }, paper_bgcolor: '#ffffff', plot_bgcolor: '#ffffff',
-      xaxis: { title: isTime ? '시점 (월)' : `${ym.label_ko} (${ym.unit})`, gridcolor: '#f1efe9' },
-      yaxis: { title: 'Shiller CAPE (x)', gridcolor: '#f1efe9' }
-    }, PLOT_CFG);
-    return;
+  const viewControl = qs('#space-view');
+  const compact = spaceMobile.matches;
+  const restricted = compact || forceNoGL || state.spaceGL === false;
+  const preferred = state.spaceView || '3d';
+  let view = preferred === '3d' && restricted ? 'time' : preferred;
+  const options = {
+    view, compact,
+    log: qs('#space-scale').value === 'log',
+    historicalLog: qs('#space-history-scale').value === 'log',
+    color: qs('#space-color').value,
+    bands: qs('#space-bands').checked,
+    camera: structuredClone(state.spaceCamera),
+    cameraRevision: state.spaceCameraRevision,
+    fontFamily: getComputedStyle(document.body).fontFamily,
+  };
+  let { current, historical } = buildBubbleMap(state.payload, options);
+  if (view === '3d' && current.count >= 2 && state.spaceGL === null) state.spaceGL = hasWebGL();
+  const canUse3D = !restricted && current.count >= 2 && state.spaceGL !== false;
+  if (view === '3d' && !canUse3D) {
+    view = 'time';
+    ({ current, historical } = buildBubbleMap(state.payload, { ...options, view }));
   }
+  viewControl.querySelector('[value="3d"]').disabled = !canUse3D;
+  viewControl.value = view;
+  qs('#space-controls').hidden = !current.count;
+  qs('#space-cams').hidden = view !== '3d';
+  qs('#space-bands-wrap').hidden = view === 'cpi' || current.count < 2;
+  qs('#space-fallback-note').hidden = !current.count || !(restricted || state.spaceGL === false);
+  qs('#space-band-key').hidden = !current.periods.length;
+  qs('#space-periods').replaceChildren(...current.periods.map(({ label, color }) =>
+    el('li', { className: 'regime-item' },
+      el('span', { className: 'regime-swatch', 'aria-hidden': 'true', style: `--period-color: ${color}` }), label)
+  ));
+  renderSpaceReferences('#space-references', current.references);
+  renderSpaceReferences('#space-history-references', historical.references);
 
+  const historyTarget = qs('#space-history-chart');
+  historyTarget.hidden = !historical.count;
+  qs('#space-history-empty').hidden = Boolean(historical.count);
+  qs('#space-history-scale-wrap').hidden = !historical.count;
+  if (historical.count) await Plotly.react(historyTarget, historical.traces, historical.layout, PLOT_CFG);
+  else if (historyTarget.data) Plotly.purge(historyTarget);
+
+  target.hidden = !current.count;
+  qs('#space-empty').hidden = Boolean(current.count);
+  if (target.data && (!current.count || (target.dataset.view === '3d') !== (view === '3d'))) Plotly.purge(target);
+  target.dataset.view = view;
+  if (!current.count || state.tab !== 'space') return;
   try {
-    const years = idxs.map((i) => Number(p.months[i].slice(0, 4)) + (Number(p.months[i].slice(5, 7)) - 1) / 12);
-    Plotly.react(target, [{
-      type: 'scatter3d', mode: 'lines+markers',
-      x: years, y: idxs.map((i) => p.series[state.spaceY][i]), z: idxs.map((i) => p.series.cape[i]),
-      text: hover, hovertemplate: '%{text}<extra></extra>',
-      line: { color: 'rgba(24,24,27,0.35)', width: 2 },
-      marker: { size: sizes.map((s) => s * 0.55), color: cVals, colorscale: 'RdBu', reversescale: true, colorbar: { title: { text: cm.label_ko, font: { size: 11 } }, thickness: 12 } }
-    }], {
-      margin: { l: 0, r: 0, t: 8, b: 0 }, paper_bgcolor: '#ffffff',
-      scene: {
-        xaxis: { title: '연도' }, yaxis: { title: `${ym.label_ko} (${ym.unit})` }, zaxis: { title: 'CAPE (x)' },
-        camera: CAMS[state.spaceCam] || CAMS.iso
-      }
-    }, PLOT_CFG);
-    const canvas = target.querySelector('canvas');
-    if (canvas && !canvas.dataset.glHook) {
-      canvas.dataset.glHook = '1';
-      canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); state.force2D = true; renderSpace(); });
+    await Plotly.react(target, current.traces, current.layout, PLOT_CFG);
+    if (view === '3d') {
+      if (!target.querySelector('canvas') || target.querySelector('.no-webgl')) throw new Error('WebGL canvas unavailable');
+      target.removeListener('plotly_relayout', saveSpaceCamera);
+      target.on('plotly_relayout', saveSpaceCamera);
     }
-  } catch {
-    state.force2D = true;
-    renderSpace();
+  } catch (error) {
+    if (view !== '3d') throw error;
+    state.spaceGL = false;
+    void renderSpace();
+  }
+}
+
+let spaceDrawing = false;
+let spaceDirty = false;
+async function renderSpace() {
+  spaceDirty = true;
+  if (spaceDrawing) return;
+  spaceDrawing = true;
+  try {
+    while (spaceDirty && state.payload && state.tab === 'space') {
+      spaceDirty = false;
+      await drawSpace();
+    }
+  } finally {
+    spaceDrawing = false;
   }
 }
 
@@ -558,6 +586,7 @@ function renderActiveTab() {
   else if (state.tab === 'space') renderSpace();
   else if (state.tab === 'scenario') renderScenario(true);
   else if (state.tab === 'regimes') renderRegimes();
+  else if (state.tab === 'valuation') renderValuation(qs('#valuation-view'), state.payload, window.Plotly);
 }
 
 function switchTab(tab) {
@@ -612,14 +641,22 @@ function bindEvents() {
     }, 120);
   });
 
-  qs('#space-y').addEventListener('change', (e) => { state.spaceY = e.target.value; renderSpace(); });
-  qs('#space-color').addEventListener('change', (e) => { state.spaceColor = e.target.value; renderSpace(); });
-  qs('#space-proj').addEventListener('change', (e) => { state.spaceProj = e.target.value; renderSpace(); });
+  qs('#space-view').addEventListener('change', (e) => { state.spaceView = e.target.value; renderSpace(); });
+  for (const selector of ['#space-scale', '#space-color', '#space-bands', '#space-history-scale']) {
+    qs(selector).addEventListener('change', renderSpace);
+  }
   qsa('[data-cam]').forEach((b) => b.addEventListener('click', () => {
-    state.spaceCam = b.dataset.cam;
-    qsa('[data-cam]').forEach((n) => n.classList.toggle('active', n === b));
+    state.spaceCamera = CAMS[b.dataset.cam];
+    state.spaceCameraRevision += 1;
     renderSpace();
   }));
+  spaceMobile.addEventListener('change', () => { if (state.tab === 'space') renderSpace(); });
+  qs('#space-chart').addEventListener('webglcontextlost', (e) => {
+    if (e.target.tagName !== 'CANVAS') return;
+    e.stopPropagation();
+    state.spaceGL = false;
+    renderSpace();
+  }, true);
 
   qs('#scen-ref').addEventListener('change', (e) => {
     state.refIdx = Number(e.target.value);
