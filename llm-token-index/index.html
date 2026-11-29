@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>LLM 토큰 가격 지수</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap hero">
+      <div class="kicker"><span>토큰 가격 관측</span><span class="badge">공개 프리뷰</span></div>
+      <h1>LLM 토큰 가격 지수</h1>
+      <p>고정된 모델 경로의 공개 정가를 같은 토큰 사용 조건에서 비교합니다.</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="metadata">
+      <dl>
+        <div><dt>바스켓</dt><dd id="version">—</dd></div>
+        <div><dt>지수 기준일</dt><dd id="baseline">—</dd></div>
+        <div><dt>마지막 검증 관측 (UTC)</dt><dd id="last">—</dd></div>
+      </dl>
+      <p id="freshness" class="freshness" role="status">관측 자료를 불러오는 중입니다.</p>
+    </div>
+    <section class="summary" aria-label="최근 검증 가격">
+      <article class="metric total">
+        <h2>전체</h2>
+        <p class="value" id="price-total">—</p>
+        <p class="detail" id="detail-total">100만 토큰당 USD</p>
+      </article>
+      <article class="metric open_weight">
+        <h2>오픈 웨이트</h2>
+        <p class="value" id="price-open_weight">—</p>
+        <p class="detail" id="detail-open_weight">100만 토큰당 USD</p>
+      </article>
+      <article class="metric proprietary">
+        <h2>독점 모델</h2>
+        <p class="value" id="price-proprietary">—</p>
+        <p class="detail" id="detail-proprietary">100만 토큰당 USD</p>
+      </article>
+    </section>
+    <section class="panel" aria-labelledby="history-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="history-title">관측 추이</h2>
+          <p id="observation" aria-live="polite">관측 자료를 확인하고 있습니다.</p>
+        </div>
+        <div class="controls">
+          <fieldset class="scale">
+            <legend>표시 척도</legend>
+            <label><input type="radio" name="scale" value="usd_per_million" checked> USD</label>
+            <label><input type="radio" name="scale" value="index"> 기준일 = 100</label>
+          </fieldset>
+          <label class="series-control">계열
+            <select id="series">
+              <option value="total">전체</option>
+              <option value="open_weight">오픈 웨이트</option>
+              <option value="proprietary">독점 모델</option>
+              <option value="overlay">세 계열 함께</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div id="plot" class="plot" hidden>
+        <svg id="chart" role="img" aria-labelledby="chart-title chart-description"></svg>
+        <ul id="legend" class="legend" aria-label="차트 범례"></ul>
+      </div>
+    </section>
+    <section class="panel method" aria-labelledby="method-title">
+      <h2 id="method-title">산출 방식</h2>
+      <p id="scenario">시나리오를 불러오는 중입니다.</p>
+      <p>공개 정가를 입력·출력 토큰 비중으로 합산하고, 각 그룹 안에서 경로별 가격을 같은 비중으로 평균합니다. 전체는 두 그룹의 평균을 각각 50% 반영합니다. 전체와 각 그룹의 지수는 각자의 첫 관측값을 100으로 둡니다.</p>
+      <p>캐시, 별도 과금되는 추론·도구, 할인과 실제 사용량은 반영하지 않습니다. 이 표본은 일부 고정 경로를 다루며 전 세계 시장 가격이나 개인 청구액을 나타내지 않습니다. 새 경로는 자동으로 추가되지 않습니다.</p>
+      <details id="disclosure" hidden>
+        <summary id="disclosure-title">바스켓 구성과 근거</summary>
+        <div id="members" class="members"></div>
+      </details>
+    </section>
+    <noscript><p class="panel">관측값과 차트를 보려면 자바스크립트가 필요합니다.</p></noscript>
+  </main>
+  <footer class="wrap footer">
+    <p>출처 <a href="https://github.com/anomalyco/models.dev">Models.dev 저장소</a> · <a href="https://github.com/anomalyco/models.dev/blob/93b1802ef1d74da53cb167b970319e0c87d6f5a4/LICENSE">MIT 라이선스</a></p>
+    <p>독립 관측 프로젝트입니다. Models.dev와 협업하지 않으며, 저장소의 MIT 라이선스가 외부 제공사의 자료 전체에 적용되는 것은 아닙니다.</p>
+  </footer>
+</body>
+</html>
