@@ -1,3 +1,5 @@
+import { renderForwardCapeSection } from "./forward-cape.js";
+
 const YM_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 const ECY_START = "2003-01";
 const STYLE_ID = "valuation-view-styles";
@@ -273,10 +275,12 @@ function ensureView(mount) {
     "하단의 0 pp 점선은 산술적 중립선일 뿐 기준선이나 임계값이 아닙니다.",
   ]) notes.appendChild(el(doc, "li", null, line));
 
-  root.append(head, sourceNoteEl, cardsWrap, stage, notes);
+  const forwardSlotEl = el(doc, "div", "val-forward-slot");
+  forwardSlotEl.setAttribute("data-forward-cape-slot", "true");
+  root.append(head, sourceNoteEl, cardsWrap, stage, notes, forwardSlotEl);
   mount.replaceChildren(root);
 
-  const state = { root, sourceNoteEl, chartEl, emptyEl, buttons, cardRefs, selectedRange: prev?.selectedRange || "all", months: [], summary: null, plotly: null };
+  const state = { root, sourceNoteEl, chartEl, emptyEl, forwardSlotEl, buttons, cardRefs, selectedRange: prev?.selectedRange || "all", months: [], summary: null, plotly: null };
   controls.addEventListener("click", (ev) => {
     const btn = ev.target?.closest?.("button[data-valuation-range]");
     const next = btn && !btn.disabled ? btn.getAttribute("data-valuation-range") : null;
@@ -329,6 +333,11 @@ export function renderValuation(mount, payload, plotly) {
     const ref = state.cardRefs.get(key);
     ref.valEl.textContent = fmtVal(pt, unit);
     ref.metaEl.textContent = pt ? `${pt.month} · ${okNote}` : emptyNote;
+  }
+  try {
+    renderForwardCapeSection(state.forwardSlotEl, payload);
+  } catch {
+    // Keep historical CAPE/ECY view intact if forward scenario rendering fails.
   }
   const hasCape = Boolean(summary.cape.latest);
   syncControls(state, hasCape);

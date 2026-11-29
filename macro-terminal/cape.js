@@ -1,4 +1,6 @@
 // The Shiller workbook goes directly from its official CDN to the viewer.
+import { attachForwardCapeContext, deriveForwardCapeContext } from './forward-cape.js';
+
 const MAX_XLS = 8_000_000;
 const CFB = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
 const finite = (x) => typeof x === 'number' && Number.isFinite(x);
@@ -49,7 +51,9 @@ export function mergeWorkbook(base, bytes, sourceLabel) {
   const header = labels.findIndex((row) => keys.every((key) => row.filter((x) => x === key).length === 1));
   if (header < 0) throw new Error('Shiller 원본의 열 이름이 달라졌습니다.');
   const [dateCol, earningsCol, cpiCol, capeCol] = keys.map((key) => labels[header].indexOf(key));
+  const priceCol = labels[header].filter((x) => x === 'P').length === 1 ? labels[header].indexOf('P') : -1;
   const points = new Map();
+  const rawRows = [];
   let prev = '';
   let ended = false;
   for (const row of rows.slice(header + 1)) {
@@ -61,6 +65,7 @@ export function mergeWorkbook(base, bytes, sourceLabel) {
     if (iso <= prev) throw new Error('Shiller 원본 날짜의 순서나 중복을 확인하세요.');
     prev = iso;
     const cape = row[capeCol], earnings = row[earningsCol], cpi = row[cpiCol];
+    rawRows.push({ month: iso, price: priceCol >= 0 ? row[priceCol] : null, earnings, cpi, cape });
     if (finite(cape) && cape > 0.1 && cape < 500 && finite(earnings) && earnings > 0 && finite(cpi) && cpi > 0) points.set(iso, round(cape));
   }
   const cape = base.months.map((month) => points.get(month) ?? null);
@@ -73,6 +78,12 @@ export function mergeWorkbook(base, bytes, sourceLabel) {
       last_valid: validMonths.at(-1) ?? null, valid_count: validMonths.length,
       convention_ko: key === 'cape' ? `${sourceLabel} · 이익·CPI가 없는 잠정 월 제외` : '브라우저 계산: 100/CAPE − 10년 TIPS 금리. Shiller 공표 ECY와 다른 지표입니다.' };
   }
-  return { ...base, meta: { ...base.meta, cape_in_browser: true, shiller_note: sourceLabel + ' · GitHub 파일에는 CAPE·ECY 월별 값이 없습니다.' },
+  const merged = { ...base, meta: { ...base.meta, cape_in_browser: true, shiller_note: sourceLabel + ' · GitHub 파일에는 CAPE·ECY 월별 값이 없습니다.' },
     series: { ...base.series, cape, ecy }, series_meta };
+  try {
+    attachForwardCapeContext(merged, deriveForwardCapeContext(base, rawRows, { hasPriceColumn: priceCol >= 0, sourceLabel }));
+  } catch {
+    // Degrade only Forward CAPE derivation; existing CAPE/ECY merge results remain intact.
+  }
+  return merged;
 }
