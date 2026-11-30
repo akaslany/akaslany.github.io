@@ -21,7 +21,18 @@
   .status-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}.status-bar #summary{margin:0}
   .state-badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:.8rem;font-weight:700}
   .state-turn-up{background:#fee2e2;color:#b91c1c}.state-turn-down{background:#dbeafe;color:#1d4ed8}.state-soon{background:#f1f5f9;color:#475569}
-  footer{margin-top:28px}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
+  footer{margin-top:28px}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,.tablewrap:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
+  .table-scroll-hint{display:none}
+  @media(min-width:1000px){
+    .tablewrap td.name{max-width:clamp(170px, calc(35vw - 180px), 205px)}
+    .tablewrap th,.tablewrap td{padding-inline:8px}
+    .tablewrap:has(#head-turn:not([hidden])) :is(th,td):is(:nth-child(5),:nth-child(6)){white-space:normal;min-width:136px}
+  }
+  @media(width < 1000px){
+    .table-scroll-hint{display:block;margin:0 0 8px}
+    .tablewrap th:first-child,.tablewrap td:first-child:has(a){position:sticky;left:0;z-index:1}
+    .tablewrap td:first-child:has(a){background:white;box-shadow:1px 0 #dce3eb}
+  }
   @media(max-width:600px){body{padding:20px 12px}h1{font-size:1.4rem}.tabs button{flex:1 1 45%;padding:10px 6px}th,td{padding:11px}}
   .us-nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:26px 0 0;padding-top:14px;border-top:1px solid #cbd5e1}
   .us-nav-label{font-weight:700;color:#64748b;margin-right:2px}
@@ -66,7 +77,8 @@
   <p id="summary" role="status" aria-live="polite"></p>
   <button id="retry" type="button" hidden>다시 시도</button>
 </div>
-<main class="tablewrap">
+<p class="meta table-scroll-hint">표를 좌우로 밀면 나머지 열을 볼 수 있습니다.</p>
+<main class="tablewrap" tabindex="0" aria-label="스크리너 결과 표">
   <table aria-label="미국 이평선 강도 종목">
     <thead>
       <tr id="head-general"><th scope="col">티커</th><th scope="col">종목명</th><th scope="col">시총 (USD)</th><th scope="col">5축</th><th scope="col">20축</th><th scope="col">60축</th><th scope="col">120축</th><th scope="col">등급</th><th scope="col">전환</th><th scope="col">종목 기준일</th></tr>
