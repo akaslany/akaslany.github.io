@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Active Vision Transformers</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Active Vision Transformers</h1>
+<p class="page-meta">논문 · 2026-12-01</p>
+<h2 id="요약">요약</h2>
+<p>능동적 비전 트랜스포머는 시선 중심 토큰화와 공간 메모리로 엣지 추론을 가속한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/paper/">논문</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://arxiv.org/pdf/2611.39952">출처</a> · <a href="https://www.youtube.com/watch?v=SeG6WrJYkjk">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/distillation/">Distillation</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/andrew-j-davison/">앤드루 제이 데이비슨</a></li>
+<li><a href="../../entities/people/david-sella/">데이비드 셀라</a></li>
+<li><a href="../../entities/people/eric-dexheimer/">에릭 덱스하이머</a></li>
+<li><a href="../../entities/people/jae-young-kang/">강재영</a></li>
+<li><a href="../../entities/people/jaeseok-jeong/">정재석</a></li>
+<li><a href="../../entities/people/justine-giroux/">쥐스틴 지루</a></li>
+<li><a href="../../entities/people/maciej-lewandowski/">마체이 레반도프스키</a></li>
+<li><a href="../../entities/people/marwan-taher/">마르완 타허</a></li>
+<li><a href="../../entities/people/nicholas-fry/">니콜라스 프라이</a></li>
+<li><a href="../../entities/people/paul-h-j-kelly/">폴 헐리 켈리</a></li>
+<li><a href="../../entities/people/piotr-dudek/">피오트르 두데크</a></li>
+<li><a href="../../entities/people/shinjeong-kim/">김신정</a></li>
+<li><a href="../../entities/people/tanner-schmidt/">태너 슈미트</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/energy-compute/">에너지·컴퓨팅</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="능동적-비전-트랜스포머-active-vision-transformers-avits-기술-해설-보고서">능동적 비전 트랜스포머(Active Vision Transformers, aViTs) 기술 해설 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 엣지 디바이스(Edge Devices)의 엄격한 연산 및 전력 제약 환경에서 고성능 비전 파운데이션 모델(Vision Foundation Models, VFMs)을 실시간으로 구동하기 위해 제안된 <strong>능동적 비전 트랜스포머(Active Vision Transformers, aViTs)</strong> 구조를 컴퓨터 비전 및 딥러닝 시스템 아키텍처 관점에서 정밀하게 분석합니다. [사실]</p>
+<p>기존의 비전 트랜스포머(ViT)는 입력 이미지 전체 패치에 대한 자가 어텐션(Self-Attention) 연산을 수행하므로, 토큰 수 $N$의 제곱($O(N^2)$)에 비례하는 연산 복잡도와 메모리 대역폭 소모를 유발하여 임베디드 및 엣지 디바이스 적용에 심각한 병목을 초래했습니다. [사실] 이에 대응하여 aViT 기술은 사전 학습된 타깃 모델(예: DINOv3, DINOv2, VGGT-Omega 등)의 강력한 표현 능력을 상속받으면서, 시선 고정점 중심의 포비에이티드 토큰화(Foveated Tokenisation)와 시간 및 시점 변화에 따라 조밀한(Dense) 공간 피처를 누적하는 <strong>캔버스 공간 메모리(Canvas Spatial Memory)</strong> 모듈을 유기적으로 결합하는 신개념 아키텍처를 제시합니다. [소구 주장]</p>
+<p>aViTs 파이프라인은 단일 GPU 기준 22시간 미만의 효율적인 미세조정(Fine-tuning)을 통해 학습이 완료되며, 단일 시선 고정(Glimpse) 추론 시 기존 원본 모델 대비 연산량을 최대 10배 이상 절감하면서도 교사 모델(Teacher Model) 피처 표현력의 대부분을 성공적으로 복원합니다. [사실] 실시간 엣지 구동 성능 검증 결과, iPhone 13 모바일 환경에서 VGGT-Omega 인코더 기반 37 fps, DINOv3-B 인코더 기반 최대 92 fps(단일 Glimpse 및 메모리 업데이트 포함 10.9 ms)의 파격적인 실행 속도를 달성하였습니다. [사실] 이는 능동적 시각 어텐션 제어와 영속적 메모리 구조의 결합이 엣지 하드웨어 상에서 파운데이션 모델 추론 효율을 극대화하는 핵심 돌파구가 될 수 있음을 입증합니다. [해석]</p>
+<hr />
+<h4 id="2-주요-논점-key-points-논점-근거-사례">2. 주요 논점 (Key Points: 논점, 근거, 사례)</h4>
+<h5 id="2-1-기존-비전-트랜스포머-vit-의-연산-한계-및-능동적-비전-도입">2.1 기존 비전 트랜스포머(ViT)의 연산 한계 및 능동적 비전 도입</h5>
+<ul>
+<li><strong>[핵심 논점]</strong> 기존 ViT의 전역 자가 어텐션 연산 방식은 토큰 수 $N$의 제곱($O(N^2)$)으로 연산 비용과 전력 소모가 증가하여 엣지 디바이스 구동 시 심각한 지연 시간 및 발열 문제를 유발하므로, 생물학적 시인 영역(Fovea) 구조에 기반한 능동적 비전(Active Vision) 메커니즘의 도입이 필수적입니다. (소스 위치: Section 1)</li>
+<li><strong>[근거(Evidence)]</strong>
+<ul>
+<li>Linear Attention이나 FlashAttention 등 기존의 연산 절감 기법은 토큰당 어텐션 연산 유닛 비용을 낮추거나 메모리 트래픽을 최적화하지만, 배경을 포함한 모든 영역의 토큰을 동일하게 인코딩하므로 불필요한 정보 추출 연산이 지속됩니다. (소스 위치: Section 1)</li>
+<li>Token Pruning 및 Merging 기법은 전체 이미지를 읽고 임베딩을 생성한 이후 레이어 내부에서 토큰을 축소하므로, 센서 입력 단계에서의 초기 컴퓨팅 및 데이터 전송 비용 절감에는 한계가 있습니다. (소스 위치: Section 2)</li>
+<li>생물학적 시각 시스템은 고해상도 포비아(Fovea) 영역을 시선 고정점(Fixation)에 맞추고 복잡하거나 변화하는 영역에 selective하게 연산 자원을 집중 배치합니다. (소스 위치: Section 1)</li>
+</ul>
+</li>
+<li><strong>[사례 및 실험(Examples)]</strong>
+<ul>
+<li>720px 해상도 프레임 기준 DINOv3 전체 프레임 인코딩 시 2,025개의 패치 토큰이 처리되어 어텐션 연산이 인코더 전체 FLOPs의 30%를 차지하는 반면, aViT는 1회 시선 고정당 평균 97개(43~121개)의 토큰만을 생성함으로써 인코더 FLOPs 내 어텐션 비중을 2% 수준으로 극적으로 낮추었습니다. (소스 위치: Section 3.2)</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-2-avit-핵심-구조-및-메커니즘">2.2 aViT 핵심 구조 및 메커니즘</h5>
+<ul>
+<li><strong>[핵심 논점]</strong> aViT는 3단계 추론 파이프라인, 포비에이션 패치 샘플링, 캔버스 공간 메모리(Canvas Memory) 모듈 및 동적 위치 인코딩을 결합하여 최소한의 토큰 수로 장면 전체의 고해상도 피처를 정밀하게 복원합니다. (소스 위치: Section 3.1~3.5, Figure 2)</li>
+<li><strong>[근거(Evidence)]</strong>
+<ul>
+<li><strong>3단계 추론 파이프라인 (3-Stage Pipeline):</strong>
+<ol>
+<li><strong>Foveate Stage:</strong> 입력 프레임의 고정점 $f$를 중심으로 중심부는 고해상도(16px), 외곽부는 저해상도(최대 128px)로 구성된 포비아 패턴 토큰(약 100개)을 동적으로 추출합니다.</li>
+<li><strong>Encode Stage:</strong> 미세조정된 ViT 인코더가 캔버스 메모리를 참조하지 않고 수집된 포비아 토큰을 독립적으로 인코딩합니다.</li>
+<li><strong>Update Canvas Stage:</strong> 인코딩된 토큰 피처를 캔버스 공간 메모리 모듈에 전달하여 기존 피처를 업데이트합니다.</li>
+</ol>
+</li>
+<li><strong>캔버스 공간 메모리 (Canvas Spatial Memory) 구조 및 사양:</strong>
+<ul>
+<li>캔버스는 교사 모델이 생성하는 전체 해상도 조밀 피처 맵과 동일한 공간 격자 구조를 가집니다. DINOv3 ViT-B/16 기준 720px 장면은 <strong>$45 \times 45$ 그리드 (채널 $d=768$)</strong>, 512px 장면은 <strong>$32 \times 32$ 그리드 (채널 $d=768$)</strong> 사양을 가지며, 각 셀은 $16 \times 16$ 패치에 대응합니다.</li>
+</ul>
+</li>
+<li><strong>Canvas 업데이트 4단계 메커니즘:</strong>
+<ol>
+<li><strong>Read:</strong> 교차 어텐션(Cross-Attention)의 잔차(Residual) 연결을 적용하여 캔버스 메모리 토큰으로부터 이전 피처 정보를 읽어 포비아 토큰을 업데이트합니다.</li>
+<li><strong>Self-Attention Block:</strong> 업데이트된 포비아 토큰을 2개의 자가 어텐션 레이어에 통과시켜 토큰 간 문맥적 상호작용을 수행합니다.</li>
+<li><strong>Write:</strong> 교차 어텐션 잔차 연결을 통해 고해상도로 인코딩된 포비아 토큰 정보를 캔버스 공간 셀에 추가 기록합니다.</li>
+<li><strong>Rescale:</strong> 비디오 프레임 간 캔버스 피처 전파 시 다중 쓰기로 인한 피처 값의 과도한 누적 및 폭발을 방지하기 위해 <strong>RMS Normalization</strong>을 적용합니다.</li>
+</ol>
+</li>
+<li><strong>동적 위치 인코딩 (RoPE vs SR-RoPE):</strong>
+<ul>
+<li><strong>RoPE (foveated tokens용):</strong> 시선 고정점 $f$로부터의 상대 좌표($p_i - f$)를 위치 인코딩으로 적용합니다. 상대 거리차를 기반으로 하므로, 패치 중심 간 거리가 멀어지는 현상을 통해 인코더가 토큰의 크기(해상도)를 암묵적으로 추론할 수 있도록 지원합니다.</li>
+<li><strong>SR-RoPE (canvas tokens용):</strong> 캔버스 모듈에는 장면 중심 기준 normalized $[-1, 1]$ 상대 좌표계를 사용하는 SR-RoPE를 적용합니다. 이를 통해 인코더 토큰과 캔버스 토큰 간의 공간 격자 해상도가 서로 달라도 유연한 교차 어텐션 공간 정보 정렬이 가능해집니다.</li>
+</ul>
+</li>
+<li><strong>줌(Zooming, $z$) 메커니즘 변환 수식:</strong>
+<ul>
+<li>Zoom Factor $z=1$일 때 $i$번째 패치의 중심 좌표를 $p_i$, 변의 길이를 $s_i$라 할 때, 줌 $z$ 적용 시 패치 변의 길이는 $s_i / z$, 변환된 중심 좌표는 $f + (p_i - f)/z$ 로 매핑됩니다.</li>
+<li>$z &gt; 1$은 시선 고정점 주변의 좁은 영역을 더 미세한 고해상도 토큰으로 포착하며, $z &lt; 1$은 넓은 영역을 거친 저해상도 토큰으로 관측합니다.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>[사례 및 실험(Examples)]</strong>
+<ul>
+<li><strong>STT-B 모델과의 구조적 한계 비교:</strong> STT-B(Segment This Thing)는 172개의 고정된 슬롯 위치 임베딩(Slot Position Embedding)에 의존하므로 단일 고정점 외의 다중 고정점(Multi-fixation) 중첩이나 타일링 환경에서 공간 인코딩이 붕괴됩니다. 반면 aViT는 RoPE 및 SR-RoPE를 도입함으로써 학습 과정에서 경험하지 못한 다중 고정점(Obj-Tile, Obj-Overlap) 및 Zoom 환경에서도 성능 저하 없이 유연하게 확장되는 구조적 우수성을 보여줍니다. (소스 위치: Section 3.2, 3.5, 4.3, Figure 7)</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-3-학습-방식-및-고정점-정책-training-recipe-glimpse-policies">2.3 학습 방식 및 고정점 정책 (Training Recipe &amp; Glimpse Policies)</h5>
+<ul>
+<li><strong>[핵심 논점]</strong> aViT는 교사 비전 파운데이션 모델의 전체 프레임 피처를 정답(Ground Truth)으로 삼아 교사-학생 증류(Distillation) 기법으로 학습되며, 무작위 고정점 정책(U-IID)으로 범용성을 확보한 후 추론 시 다양한 목표 지향적 정책으로 전환됩니다. (소스 위치: Section 3.3, 3.6, Section 4)</li>
+<li><strong>[근거(Evidence)]</strong>
+<ul>
+<li><strong>MSE 손실 함수 및 RMS Norm 정의:</strong>
+교사 모델의 정규화된 피처 $y_{g,i}$와 캔버스 읽기 출력 $\hat{y}<em>{g,i}$ 간의 손실 함수 $L$은 다음과 같이 정의됩니다.
+$$L = \frac{1}{GN} \sum</em>{g=1}^{G} \sum_{i=1}^{N} |\hat{y}<em>{g,i} - y</em>{g,i}|^2$$
+여기서 $|\cdot|$는 단순 유클리드 거리가 아닌 768개 채널 차원에 대한 RMS(Root Mean Square)를 의미합니다. 평균 피처를 무조건 예측할 경우 손실 값이 약 1이 되도록 설계되었으며, 마지막 단계뿐만 아니라 매 시선 고정 단계 $g$마다 손실을 감독(Supervision)하여 임의 시점에서의 캔버스 읽기 정밀도를 보장합니다.</li>
+<li><strong>백본 파라미터 미세조정 전략:</strong>
+<ul>
+<li>DINOv3 기반 학생 파이프라인 학습 시에는 인코더의 전체 가중치(Full Weight Fine-tuning)를 미세조정합니다.</li>
+<li>VGGT-Omega 백본 적용 시에는 메모리 효율성을 위해 <strong>LoRA(Low-Rank Adaptation)</strong> 기법을 채택하여 가중치 업데이트 전략을 최적화했습니다.</li>
+</ul>
+</li>
+<li><strong>고정점 정책 (Glimpse Policies):</strong>
+<ul>
+<li><strong>U-IID (학습용):</strong> 이미지 공간 내 균일 무작위 샘플링 정책. 특정 탐색 패턴에 대한 편향을 방지하여 평가 시 임의의 고정점 정책과 호환되도록 합니다.</li>
+<li><strong>Obj / Obj-Tile / Obj-Overlap (평가용):</strong> YOLO11 객체 추적기를 결합한 목표 지향적 정책. 단일 객체 추적(Obj), 4개 타일링 고정점(Obj-Tile), 4개 중첩 고정점(Obj-Overlap)으로 확장하여 연산 예산(Compute Budget)에 맞춰 유연하게 적용합니다.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>[사례 및 실험(Examples)]</strong>
+<ul>
+<li>U-IID 무작위 정책으로만 학습된 aViT 인코더는 평가 시 YOLO11 기반의 객체 추적 고정점(Obj-Tile 등)이 주어졌을 때 별도의 추가 파라미터 업데이트 없이 피처 복원 성능이 크게 향상되는 일반화 성능을 시연했습니다. (소스 위치: Section 4.1, Figure 8)</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-4-실험-결과-및-하드웨어-성능-분석">2.4 실험 결과 및 하드웨어 성능 분석</h5>
+<ul>
+<li><strong>[핵심 논점]</strong> aViT는 세그멘테이션 및 깊이 추정 등 주요 다운스트림 과제에서 교사 모델의 성능을 유지하면서, 연산량(FLOPs)과 지연 시간을 대폭 축소하고 프레임 간 메모리 유지 지속성을 입증했습니다. (소스 위치: Section 4.1, 4.2, 4.4, Figure 1, Figure 6, Figure 8)</li>
+<li><strong>[근거(Evidence)]</strong>
+<ul>
+<li><strong>성능 유지율 (Performance Retention Ratio):</strong> 단일 시선 고정(교사 연산량의 1/10 수준) 시 교사 모델 성능의 70%~90%를 유지하며, 16회 고정 시 90% 이상의 성능을 보존합니다. (MOSE 객체 세그멘테이션 데이터셋에서는 Obj 정책의 위치 Prior 주입 효과로 교사 모델 성능을 상회함).</li>
+<li><strong>메모리 유지 지속성 (Memory Carry vs Reset):</strong> CanViT 등 기존 능동 비전 모델은 비디오 프레임 간 메모리를 유지(Carry)할 때 피처 드리프트로 인해 성능이 저하되어 매 프레임 초기화(Reset)가 강제되었으나, aViT는 RMS Normalization과 캔버스 업데이트를 통해 프레임 간 메모리를 지속 이동시킬수록 피처 정확도가 향상됨을 보여주었습니다. (Figure 8 (d))</li>
+<li><strong>하드웨어 연산 시간 점유율 분석 (Execution Breakdown, Figure 8(e)):</strong>
+<ul>
+<li>iPhone 13 환경에서 aViT-B의 지연 시간 비중을 분석한 결과: <strong>Canvas Update 55%</strong>, <strong>DINOv3-B Encoder 24%</strong>, Foveation/Tokenisation 21%로 측정되었습니다.</li>
+<li>이는 인코더의 자가 어텐션 연산량이 24% 수준으로 획기적으로 감축된 반면, 캔버스 공간 메모리의 교차 어텐션 업데이트(55%)가 모바일 하드웨어의 주요 실행 병목 구간임을 명시합니다.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>[사례 및 실험(Examples)]</strong>
+<ul>
+<li><strong>하드웨어 플랫폼별 지연 시간 및 프레임 레이트 비교 (Figure 1, Section 4.4 기준):</strong></li>
+</ul>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">하드웨어 플랫폼</th>
+<th style="text-align:left">aViT-B 지연시간 (1 glimpse + 메모리 업데이트)</th>
+<th style="text-align:left">DINOv3-B 전체 프레임 지연시간</th>
+<th style="text-align:left">실행 속도 개선 배수 (Speedup)</th>
+<th style="text-align:left">비고 / 최고 프레임 레이트</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>iPhone 13 (Mobile)</strong></td>
+<td style="text-align:left"><strong>10.9 ms</strong></td>
+<td style="text-align:left">93.8 ms</td>
+<td style="text-align:left"><strong>8.6배 감축</strong></td>
+<td style="text-align:left">aViT-B 최대 <strong>92 fps</strong> / VGGT-Omega (aViT-L) <strong>37 fps</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Ryzen 9950X (16-core CPU)</strong></td>
+<td style="text-align:left"><strong>39.2 ms</strong></td>
+<td style="text-align:left">283.7 ms</td>
+<td style="text-align:left"><strong>7.2배 감축</strong></td>
+<td style="text-align:left">데스크톱 CPU 실시간 처리 가능</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Jetson Nano (Edge Device)</strong></td>
+<td style="text-align:left"><strong>166.0 ms</strong></td>
+<td style="text-align:left">1629.1 ms</td>
+<td style="text-align:left"><strong>9.8배 감축</strong></td>
+<td style="text-align:left">저전력 엣지 모듈 성능 대폭 개선</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>iPhone 13 다중 고정점 타일링 지연 시간 (Multi-fixation Tiling Latency):</strong>
+<ul>
+<li>2개 고정점 타일링 단일 패스: <strong>14.4 ms</strong></li>
+<li>4개 고정점 타일링 단일 패스: <strong>29.4 ms</strong> (단일 glimpse를 독립 4회 수행하는 것보다 연산 효율성이 극대화됨).</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-persons-and-roles">3. 등장 인물 및 화자 (Persons and Roles)</h4>
+<p>본 연구를 수행한 저자진, 감사의 글에 명시된 지원 인력 및 시스템 개발에 사용된 기술 도구 정보는 다음과 같습니다.</p>
+<h5 id="3-1-주요-저자-authors">3.1 주요 저자 (Authors)</h5>
+<ul>
+<li><strong>니콜라스 프라이 (Nicholas Fry):</strong> 저자/연구진 (임페리얼 칼리지 런던) <em>[주요 저자 - 공동 제1저자]</em></li>
+<li><strong>김신정 (Shinjeong Kim):</strong> 저자/연구진 (임페리얼 칼리지 런던) <em>[주요 저자 - 공동 제1저자]</em></li>
+<li><strong>마체이 레반도프스키 (Maciej Lewandowski):</strong> 저자/연구진 (맨체스터 대학교)</li>
+<li><strong>마르완 타허 (Marwan Taher):</strong> 저자/연구진 (임페리얼 칼리지 런던)</li>
+<li><strong>피오트르 두데크 (Piotr Dudek):</strong> 저자/연구진 (맨체스터 대학교)</li>
+<li><strong>폴 헐리 켈리 (Paul H. J. Kelly):</strong> 저자/연구진 (임페리얼 칼리지 런던)</li>
+<li><strong>앤드루 제이 데이비슨 (Andrew J. Davison):</strong> 저자/연구진 (임페리얼 칼리지 런던)</li>
+</ul>
+<h5 id="3-2-감사의-글-acknowledgements-언급-인물">3.2 감사의 글 (Acknowledgements) 언급 인물</h5>
+<ul>
+<li><strong>태너 슈미트 (Tanner Schmidt):</strong> 연구 토론 및 피드백 지원 (세부 역할: 확인 불가)</li>
+<li><strong>데이비드 셀라 (David Sella):</strong> 연구 토론 및 피드백 지원 (세부 역할: 확인 불가)</li>
+<li><strong>쥐스틴 지루 (Justine Giroux):</strong> 연구 토론 및 피드백 지원 (세부 역할: 확인 불가)</li>
+<li><strong>에릭 덱스하이머 (Eric Dexheimer):</strong> 연구 토론 및 피드백 지원 (세부 역할: 확인 불가)</li>
+<li><strong>강재영 (Jae-Young Kang):</strong> 연구 토론 및 피드백 지원 (세부 역할: 확인 불가)</li>
+<li><strong>정재석 (Jaeseok Jeong):</strong> 연구 토론 및 피드백 지원 (세부 역할: 확인 불가)</li>
+</ul>
+<p><em>(참고: 소스 내 별도의 모더레이터/발표 진행자는 포함되어 있지 않으므로 &quot;특정 진행자 없음&quot;으로 표기함)</em></p>
+<h5 id="3-3-논문-개발-및-실험-보조-기술-도구-llm-technical-tool-usage">3.3 논문 개발 및 실험 보조 기술 도구 (LLM / Technical Tool Usage)</h5>
+<ul>
+<li><strong>Claude Code (Anthropic):</strong> 연구진은 코드 작성, 실험 데이터 전처리 및 다운로드, 실제 실험 진행 및 시스템 유지보수 전반에 걸쳐 Claude Code의 지원을 받았으며, 원고 다듬기 및 번역 과정에 핵심 도구로 활용했음을 논문 Section 6에 명시하였습니다.</li>
+</ul>
+<hr />
+<h4 id="4-주요-수치-및-시점-quantitative-data-and-timestamps-timeframes">4. 주요 수치 및 시점 (Quantitative Data and Timestamps/Timeframes)</h4>
+<p>소스 논문 분석을 통해 수집된 정량적 기술 지표 및 데이터 리스트는 다음과 같습니다.</p>
+<h5 id="4-1-하드웨어-실행-성능-및-지연-시간-figure-1-section-4-4-tab-6">4.1 하드웨어 실행 성능 및 지연 시간 (Figure 1, Section 4.4, Tab. 6)</h5>
+<ul>
+<li><strong>iPhone 13 (aViT-B vs DINOv3-B):</strong> 10.9 ms vs 93.8 ms (8.6배 감축, 최대 92 fps 구동).</li>
+<li><strong>iPhone 13 (VGGT-Omega aViT-L 인코더):</strong> 실시간 37 fps (기존 원본 인코더 3 fps 대비 12.3배 향상).</li>
+<li><strong>iPhone 13 Multi-fixation Tiling 지연 시간:</strong> 2개 고정점 14.4 ms, 4개 고정점 29.4 ms.</li>
+<li><strong>Ryzen 9950X CPU:</strong> 39.2 ms vs 283.7 ms (7.2배 감축).</li>
+<li><strong>Jetson Nano:</strong> 166.0 ms vs 1629.1 ms (9.8배 감축).</li>
+</ul>
+<h5 id="4-2-연산량-지표-flops-및-토큰-제약-section-3-1-3-2-4-4-tab-3">4.2 연산량 지표 (FLOPs) 및 토큰 제약 (Section 3.1, 3.2, 4.4, Tab. 3)</h5>
+<ul>
+<li><strong>720px 프레임 1회 Glimpse 인코더 연산량:</strong> 17.8 GFLOPs (전체 프레임 DINOv3 499 GFLOPs 대비 28배 감축, 캔버스 메모리 업데이트 연산 포함 시 27.2 GFLOPs로 약 21배 감축).</li>
+<li><strong>Obj-Tile (4개 타일링 고정점):</strong> 인코더 연산량 43.1 GFLOPs, 메모리 업데이트 포함 54.1 GFLOPs (DINOv3 ViT-B 전체 프레임 연산 대비 9.2배 연산 절감).</li>
+<li><strong>Obj-Overlap (4개 중첩 고정점):</strong> 인코더 연산량 77.3 GFLOPs.</li>
+<li><strong>720px 프레임 단일 Glimpse 토큰 수:</strong> 평균 97개 (범위: 43 ~ 121개) vs DINOv3 전체 프레임 2,025개 패치.</li>
+<li><strong>512px 장면 기준 타일링 토큰 수:</strong> 단일 고정점 타일링 115개 토큰 vs 4개 고정점 타일링 평균 155개 토큰.</li>
+<li><strong>포비아 패턴 구조 (STT 기반):</strong> 5개 레벨, 172개 사각형 상자 (16px ~ 128px 패치 크기, 포비아 기본 필드 1,280px).</li>
+</ul>
+<h5 id="4-3-학습-환경-및-하이퍼파라미터-section-3-6-section-4">4.3 학습 환경 및 하이퍼파라미터 (Section 3.6, Section 4)</h5>
+<ul>
+<li><strong>학습 소요 시간:</strong> 단일 GPU 기준 22시간 미만 미세조정.</li>
+<li><strong>옵티마이저 파라미터:</strong> AdamW ($\beta_1=0.9, \beta_2=0.95$, Weight Decay 0.05, Gradient Clipping Norm 1.0).</li>
+<li><strong>최고 학습률 (Peak Learning Rate):</strong> Canvas 모듈 $5 \times 10^{-4}$, DINOv3 인코더 $2 \times 10^{-5}$ (500 스텝 Warmup 후 Cosine Decay 적용).</li>
+<li><strong>최종 모델 학습 조건:</strong> NVIDIA GH200 Superchip 1대, 배치 크기 32, 총 100,000 스텝.</li>
+<li><strong>소규모 소형 실험 조건:</strong> NVIDIA RTX 6000 Ada GPU 1대, 배치 크기 8, 총 20,000 스텝.</li>
+<li><strong>학습 비디오 데이터 프레임 레이트:</strong> 6 fps.</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-and-uncertainties">5. 한계와 불확실성 (Limitations and Uncertainties)</h4>
+<p>본 보고서의 소스 논문 분석을 통해 도출된 기술적 한계점 및 소스에서 명시적으로 확인되지 않는 항목은 다음과 같습니다.</p>
+<ol>
+<li><strong>장기 가림 및 비디오 피처 드리프트 오차 (Memory Drift):</strong>
+<ul>
+<li>연속된 프레임 간 캔버스 메모리가 안정적으로 유지 전파되지만, 비디오에서 긴 시간 동안 객체가 가려지는 장기 가림(Long-term Occlusion)이나 카메라 시점이 극심하게 변할 때 캔버스 메모리에 누적되는 피처 드리프트 오차를 복원/정정하는 구체적 메커니즘은 소스 논문에서 다루지 않았습니다.</li>
+</ul>
+</li>
+<li><strong>외부 객체 추적기 의존성:</strong>
+<ul>
+<li>평가 시 최고 성능을 내기 위해 YOLO11 등의 외부 실시간 추적기에 의존하므로, 추적 실패나 추가적인 추적 모듈의 하드웨어 오버헤드가 전체 시스템에 미치는 영향에 대한 상세 분석이 요구됩니다.</li>
+</ul>
+</li>
+<li><strong>하드웨어 실측 전력 소비량 미기재 (확인 불가):</strong>
+<ul>
+<li>논문 서두에서 엣지 디바이스의 전력 제약(Power Constraints)을 강하게 지적하였으나, 실제 각 디바이스(iPhone 13, Jetson Nano 등) 구동 시 측정된 와트(Wattage) 단위의 정확한 소모 전력 수치는 소스 텍스트에 기재되어 있지 않으므로 [확인 불가]로 명시합니다.</li>
+</ul>
+</li>
+<li><strong>특정 비디오 구간 및 프레임 필터링 통계 (확인 불가):</strong>
+<ul>
+<li>데이터셋 전처리 과정에서 제외된 특정 비디오 구간이나 구체적인 프레임 예외 처리 수치는 소스 문헌상에 존재하지 않습니다 (<strong>[소스에서 다루지 않음]</strong>).</li>
+</ul>
+</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>21개 페이지</summary><ul><li><a href="../../concepts/distillation/">Distillation</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/andrew-j-davison/">앤드루 제이 데이비슨</a></li>
+<li><a href="../../entities/people/david-sella/">데이비드 셀라</a></li>
+<li><a href="../../entities/people/eric-dexheimer/">에릭 덱스하이머</a></li>
+<li><a href="../../entities/people/jae-young-kang/">강재영</a></li>
+<li><a href="../../entities/people/jaeseok-jeong/">정재석</a></li>
+<li><a href="../../entities/people/justine-giroux/">쥐스틴 지루</a></li>
+<li><a href="../../entities/people/maciej-lewandowski/">마체이 레반도프스키</a></li>
+<li><a href="../../entities/people/marwan-taher/">마르완 타허</a></li>
+<li><a href="../../entities/people/nicholas-fry/">니콜라스 프라이</a></li>
+<li><a href="../../entities/people/paul-h-j-kelly/">폴 헐리 켈리</a></li>
+<li><a href="../../entities/people/piotr-dudek/">피오트르 두데크</a></li>
+<li><a href="../../entities/people/shinjeong-kim/">김신정</a></li>
+<li><a href="../../entities/people/tanner-schmidt/">태너 슈미트</a></li>
+<li><a href="../../kinds/paper/">논문</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/energy-compute/">에너지·컴퓨팅</a></li></ul></details></section>
+</main>
+</body>
+</html>

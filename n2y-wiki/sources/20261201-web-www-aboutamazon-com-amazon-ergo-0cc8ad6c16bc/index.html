@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introducing Amazon Ergo: A fast, cost-effective open-weights model</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Introducing Amazon Ergo: A fast, cost-effective open-weights model</h1>
+<p class="page-meta">웹 · 2026-12-01</p>
+<h2 id="요약">요약</h2>
+<p>아마존의 공개 가중치 모델 에르고의 코딩 성능, 추론 비용, 아키텍처와 보안 조건을 정리한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.aboutamazon.com/amazon-ergo">출처</a> · <a href="https://www.youtube.com/watch?v=z7a5g1MU7iQ">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/scaling-laws/">Scaling Laws</a></li>
+<li><a href="../../concepts/zero-data-retention/">Zero data retention</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="amazon-ergo-기술-및-성능-해설-보고서">Amazon Ergo 기술 및 성능 해설 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p><code>[사실/Fact]</code> 아마존 프론티어 모델 리서치(Amazon Frontier Model Research, FMR)는 2026년 12월 1일, 에이전틱 추론(Agentic reasoning) 및 소프트웨어 엔지니어링 작업에 특화된 파운데이션 모델인 '아마존 에르고(Amazon Ergo)'를 완전한 오픈 웨이트(Open-weights) 라이선스로 정식 발표했다.</p>
+<p><code>[소측 주장/Source Claims]</code> 아마존 FMR은 에르고가 기업용 자율 에이전트 워크플로우와 소프트웨어 개발 현장에 최적화되도록 설계되었으며, 기존 파운데이션 모델 생태계에서 최고 수준의 속도와 비용 효율성을 동시에 제시한다고 밝히고 있다. 에르고는 닫힌 구조의 폐쇄형(Closed-weights) 모델과 달리 모델 가중치 전체를 무료로 공개함으로써, 기업 고객이 자체 온프레미스 하드웨어에 직접 모델을 배포하거나 고유 데이터를 활용한 파인 튜닝(Fine-tuning)을 자유롭게 수행할 수 있는 유연성을 제공한다.</p>
+<p><code>[분석가 해석/Interpretation]</code> 이는 기존 독점적 폐쇄형 파운데이션 모델이 가졌던 데이터 프라이버시 불안 요소와 벤더 종속(Lock-in) 문제를 해결하는 동시에, 오픈 웨이트 모델도 최상위권의 추론 능력과 처리 성능을 보유할 수 있음을 증명하려는 기술 전략으로 해석된다.</p>
+<p><code>[사실/Fact]</code> 에르고는 복잡한 다단계(Multi-step) 과제를 자율적으로 완수하는 데 탁월한 성능을 보인다. 프롬프트를 수신하면 자체적으로 최적의 해결 경로를 탐색하고, 수행 결과를 검증하며, 과제 완료 시점을 독립적으로 판단하여 프로세스를 종료하도록 설계되었다. 소매(Retail) 업무부터 반도체 칩 디자인에 이르는 아마존 내부 실제 비즈니스 데이터 기반 평가 및 다양한 외부 공용 벤치마크에서 기존 오픈 웨이트 모델 수준을 능가하는 성과를 달성했다.</p>
+<hr />
+<h4 id="2-주요-논점-및-근거-key-arguments-evidence">2. 주요 논점 및 근거 (Key Arguments &amp; Evidence)</h4>
+<h5 id="2-1-모델-성능-및-벤치마크-평가-결과">2.1 모델 성능 및 벤치마크 평가 결과</h5>
+<p><code>[사실/Fact]</code> 아마존 FMR은 데이터 오염(Data contamination)을 방지하기 위해 사전 학습 과정에서 엄격히 배제된 내부 평가 체계인 FMR-벤치(FMR-Bench)와 주요 공개 벤치마크를 통해 에르고의 성능을 정밀 측정했다.</p>
+<p><code>[소측 주장/Source Claims]</code> 아마존 FMR이 제시한 내부 및 공개 벤치마크 수치는 다음과 같다.</p>
+<ul>
+<li>
+<p><strong>내부 블라인드 평가(FMR-Bench) 성과</strong>:</p>
+<ul>
+<li><strong>AI SWE (pass@1)</strong>: 65.4%를 기록하여 평가 대상 모든 오픈 웨이트 모델 중 1위를 기록했다. 이는 이전 세대 폐쇄형 파운데이션 모델인 GPT-5.5(55.3%) 및 Opus 4.8(40.8%)을 상회하는 수치이다.</li>
+<li><strong>울트라 롱 호라이즌 (Ultra Long Horizon pass@1)</strong>: 20.5%를 달성하며 오픈 웨이트 모델 범주에서 최고점을 기록했다 (Kimi K3.1 Pro 13.1%, GLM 5.3 9.7%).</li>
+<li><strong>코드 품질 루브릭 점수 (Code Quality Rubric score)</strong>: <strong>32.1점</strong>으로 오픈 웨이트 모델 중 1위를 차지했다 (Kimi K3.1 Pro 28.1점).</li>
+</ul>
+</li>
+<li>
+<p><strong>공개 에이전틱, 코딩 및 과학 벤치마크 결과</strong>:</p>
+<ul>
+<li><strong>DeepSWE (pass@1)</strong>: 74.2% (미국 개발 오픈 웨이트 모델 중 1위, 전체 오픈 웨이트 중 2위)</li>
+<li><strong>FrontierSWE v2 (Score)</strong>: 31.5% (오픈 웨이트 모델 중 1위)</li>
+<li><strong>Terminal-Bench 4.0 (pass@1)</strong>: 46.2% (미국 오픈 웨이트 모델 중 1위)</li>
+<li><strong>AutomationBench-AA (AA score)</strong>: 70.0 (독립 운영 공개 리더보드 기준 오픈 웨이트 2위)</li>
+<li><strong>Terminal-Bench Science 0.1 (pass@1)</strong>: 21.3% (오픈 웨이트 4위)</li>
+<li><strong>ProgramBench (Almost resolved)</strong>: 23.5% (오픈 웨이트 2위)</li>
+<li><strong>FrontierML (Score)</strong>: 24.5% (오픈 웨이트 2위)</li>
+<li><strong>GDPval-AA 1.0 (Weighted score)</strong>: 86.2</li>
+<li><strong>Briefcase-AA 1.1 (Elo)</strong>: 1615 (독립 운영 공개 리더보드 기준)</li>
+</ul>
+</li>
+</ul>
+<h6 id="주요-오픈-웨이트-및-폐쇄형-모델과의-종합-벤치마크-비교표">주요 오픈 웨이트 및 폐쇄형 모델과의 종합 벤치마크 비교표</h6>
+<p><code>[사실/Fact]</code> 아래 표는 소스 컨텍스트에 명시된 모든 비교 대상 모델과 벤치마크 수치를 종합 정리한 데이터이다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">카테고리</th>
+<th style="text-align:left">벤치마크 (평가 지표)</th>
+<th style="text-align:center">Ergo (자사 OW)</th>
+<th style="text-align:center">Kimi K3.1 Pro (OW)</th>
+<th style="text-align:center">GLM 5.3 (OW)</th>
+<th style="text-align:center">Mistral Large 4 (OW)</th>
+<th style="text-align:center">Muse Spark Open (OW)</th>
+<th style="text-align:center">Beam (OW)</th>
+<th style="text-align:center">Inkling 2 Small (OW)</th>
+<th style="text-align:center">Nemotron 3 Ultra (OW)</th>
+<th style="text-align:center">Fable 5.2 (참고)</th>
+<th style="text-align:center">Opus 5.5 (폐쇄형)</th>
+<th style="text-align:center">GPT-6 Astra (폐쇄형)</th>
+<th style="text-align:center">GPT-5.5 (폐쇄형)</th>
+<th style="text-align:center">Opus 4.8 (폐쇄형)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>내부 평가</strong></td>
+<td style="text-align:left">FMR AI SWE (pass@1)</td>
+<td style="text-align:center"><strong>65.4%</strong></td>
+<td style="text-align:center">58.6%</td>
+<td style="text-align:center">44.3%</td>
+<td style="text-align:center">39.4%</td>
+<td style="text-align:center">28.1%</td>
+<td style="text-align:center">26.4%</td>
+<td style="text-align:center">51.3%</td>
+<td style="text-align:center">4.1%</td>
+<td style="text-align:center">78.7%</td>
+<td style="text-align:center">85.3%</td>
+<td style="text-align:center">80.8%</td>
+<td style="text-align:center">55.3%</td>
+<td style="text-align:center">40.8%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Ultra Long Horizon (pass@1)</td>
+<td style="text-align:center"><strong>20.5%</strong></td>
+<td style="text-align:center">13.1%</td>
+<td style="text-align:center">9.7%</td>
+<td style="text-align:center">7.5%</td>
+<td style="text-align:center">1.2%</td>
+<td style="text-align:center">0.8%</td>
+<td style="text-align:center">6.0%</td>
+<td style="text-align:center">0.0%</td>
+<td style="text-align:center">72.6%</td>
+<td style="text-align:center">60.1%</td>
+<td style="text-align:center">44.9%</td>
+<td style="text-align:center">7.3%</td>
+<td style="text-align:center">5.7%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Code Quality Rubric (Score)</td>
+<td style="text-align:center"><strong>32.1</strong></td>
+<td style="text-align:center">28.1</td>
+<td style="text-align:center">19.7</td>
+<td style="text-align:center">20.4</td>
+<td style="text-align:center">8.3</td>
+<td style="text-align:center">5.4</td>
+<td style="text-align:center">26.6</td>
+<td style="text-align:center">1.4</td>
+<td style="text-align:center">51.6</td>
+<td style="text-align:center">49.6</td>
+<td style="text-align:center">45.2</td>
+<td style="text-align:center">22.4</td>
+<td style="text-align:center">16.7</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>에이전틱 코딩</strong></td>
+<td style="text-align:left">DeepSWE (pass@1)</td>
+<td style="text-align:center">74.2%</td>
+<td style="text-align:center"><strong>77.9%</strong></td>
+<td style="text-align:center">69.5%</td>
+<td style="text-align:center">59.1%</td>
+<td style="text-align:center">56.6%</td>
+<td style="text-align:center">42.0%</td>
+<td style="text-align:center">67.3%</td>
+<td style="text-align:center">3.7%</td>
+<td style="text-align:center">75.2%</td>
+<td style="text-align:center">71.3%</td>
+<td style="text-align:center">71.2%</td>
+<td style="text-align:center">69.2%</td>
+<td style="text-align:center">60.1%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">FrontierSWE v2 (Score)</td>
+<td style="text-align:center"><strong>31.5%</strong></td>
+<td style="text-align:center">29.3%</td>
+<td style="text-align:center">30.2% *</td>
+<td style="text-align:center">15.8%</td>
+<td style="text-align:center">11.1%</td>
+<td style="text-align:center">9.0%</td>
+<td style="text-align:center">25.9% *</td>
+<td style="text-align:center">3.6%</td>
+<td style="text-align:center">69.9% *</td>
+<td style="text-align:center">62.3% *</td>
+<td style="text-align:center">65.5% *</td>
+<td style="text-align:center">9.3%</td>
+<td style="text-align:center">31.2%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Terminal-Bench 4.0 (pass@1)</td>
+<td style="text-align:center">46.2%</td>
+<td style="text-align:center"><strong>63.3%</strong></td>
+<td style="text-align:center">36.9%</td>
+<td style="text-align:center">30.1%</td>
+<td style="text-align:center">5.1%</td>
+<td style="text-align:center">4.5%</td>
+<td style="text-align:center">12.9%</td>
+<td style="text-align:center">0.0%</td>
+<td style="text-align:center">65.2% *</td>
+<td style="text-align:center">65.2% *</td>
+<td style="text-align:center">58.3%</td>
+<td style="text-align:center">13.1%</td>
+<td style="text-align:center">20.8%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">ProgramBench (Almost resolved)</td>
+<td style="text-align:center">23.5%</td>
+<td style="text-align:center"><strong>24.1%</strong></td>
+<td style="text-align:center">14.8%</td>
+<td style="text-align:center">12.7%</td>
+<td style="text-align:center">2.0%</td>
+<td style="text-align:center">2.5%</td>
+<td style="text-align:center">12.2%</td>
+<td style="text-align:center">0.0%</td>
+<td style="text-align:center">63.5% *</td>
+<td style="text-align:center">68.8%</td>
+<td style="text-align:center">54.8%</td>
+<td style="text-align:center">10.1%</td>
+<td style="text-align:center">21.7%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>과학/ML</strong></td>
+<td style="text-align:left">Terminal-Bench Science 0.1 (pass@1)</td>
+<td style="text-align:center">21.3%</td>
+<td style="text-align:center"><strong>35.7%</strong></td>
+<td style="text-align:center">5.7% *</td>
+<td style="text-align:center">3.1%</td>
+<td style="text-align:center">1.0%</td>
+<td style="text-align:center">1.0%</td>
+<td style="text-align:center">2.9%</td>
+<td style="text-align:center">0.2%</td>
+<td style="text-align:center">70.2%</td>
+<td style="text-align:center">61.2%</td>
+<td style="text-align:center">67.9%</td>
+<td style="text-align:center">6.3%</td>
+<td style="text-align:center">9.0%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">FrontierML (Score)</td>
+<td style="text-align:center">24.5%</td>
+<td style="text-align:center"><strong>29.6%</strong> *</td>
+<td style="text-align:center">19.6% *</td>
+<td style="text-align:center">12.7%</td>
+<td style="text-align:center">2.3%</td>
+<td style="text-align:center">4.1%</td>
+<td style="text-align:center">8.8%</td>
+<td style="text-align:center">0.0%</td>
+<td style="text-align:center">53.5%</td>
+<td style="text-align:center">57.5%</td>
+<td style="text-align:center">42.9%</td>
+<td style="text-align:center">6.4%</td>
+<td style="text-align:center">16.9%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>전문 업무</strong></td>
+<td style="text-align:left">AutomationBench-AA (AA score)</td>
+<td style="text-align:center">70.0 *</td>
+<td style="text-align:center"><strong>73.3%</strong> *</td>
+<td style="text-align:center">62.2 *</td>
+<td style="text-align:center">57.8 *</td>
+<td style="text-align:center">49.7 *</td>
+<td style="text-align:center">48.5 *</td>
+<td style="text-align:center">45.6 *</td>
+<td style="text-align:center">3.0 *</td>
+<td style="text-align:center">76.4 *</td>
+<td style="text-align:center">69.5 *</td>
+<td style="text-align:center">68.5 *</td>
+<td style="text-align:center">47.3 *</td>
+<td style="text-align:center">45.6 *</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">GDPval-AA 1.0 (Weighted)</td>
+<td style="text-align:center">86.2</td>
+<td style="text-align:center"><strong>89.0</strong></td>
+<td style="text-align:center">87.4</td>
+<td style="text-align:center">86.7</td>
+<td style="text-align:center">86.3</td>
+<td style="text-align:center">81.9</td>
+<td style="text-align:center">88.4</td>
+<td style="text-align:center">78.7</td>
+<td style="text-align:center">84.4</td>
+<td style="text-align:center">90.8</td>
+<td style="text-align:center">87.5</td>
+<td style="text-align:center">83.3</td>
+<td style="text-align:center">86.5</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Briefcase-AA 1.1 (Elo)</td>
+<td style="text-align:center">1615 *</td>
+<td style="text-align:center"><strong>1672</strong> *</td>
+<td style="text-align:center">1498 *</td>
+<td style="text-align:center">1347 *</td>
+<td style="text-align:center">1281 *</td>
+<td style="text-align:center">976 *</td>
+<td style="text-align:center">1527 *</td>
+<td style="text-align:center">879 *</td>
+<td style="text-align:center">1783 *</td>
+<td style="text-align:center">1797 *</td>
+<td style="text-align:center">1570 *</td>
+<td style="text-align:center">1135 *</td>
+<td style="text-align:center">1321 *</td>
+</tr>
+</tbody>
+</table>
+<p><em>(참고 1: OW는 오픈 웨이트(Open-weights) 모델을 의미함)</em><br />
+<em>(참고 2: 굵은 글씨는 오픈 웨이트 모델 그룹 내 최상위 점수임)</em><br />
+<em>(참고 3: * 기호가 첨부된 수치는 독립적으로 운영되는 공개 리더보드에서 획득한 결과 데이터임)</em></p>
+<p><code>[분석가 해석/Interpretation]</code> 에르고는 FMR-Bench 내부 블라인드 테스트 및 FrontierSWE v2 등 고도화된 엔지니어링 벤치마크에서 오픈 웨이트 모델 중 1위를 석권했다. 이는 단순 텍스트 생성이 아닌 실제 독립적 코드 실행 및 장기(Long-horizon) 에이전트 추론 영역에서 에르고가 오픈 웨이트 생태계의 기술적 임계치를 한 단계 격상시켰음을 보여준다.</p>
+<hr />
+<h5 id="2-2-추론-속도-및-비용-효율성">2.2 추론 속도 및 비용 효율성</h5>
+<p><code>[사실/Fact]</code> 아마존 베드록(Amazon Bedrock) 인프라상에서 AWS 트레이니움3(Trainium3) 가속기를 통해 제공되는 에르고는 고성능 추론 인프라와의 결합을 통해 뛰어난 처리 속도와 비용 구조를 제공한다.</p>
+<ul>
+<li>
+<p><strong>표준 서비스 처리 속도 및 비용 구조</strong>:</p>
+<ul>
+<li><strong>출력 속도</strong>: 초당 400개 이상의 출력 토큰(400+ output tokens/sec)을 생성하며, 이는 동급 성능 모델 대비 2배 이상 빠른 속도이다.</li>
+<li><strong>요금 체계</strong>: 입력 토큰 백만 개당 $1, 캐시된 입력 토큰 백만 개당 $0.03, 출력 토큰 백만 개당 $3로 책정되었다.</li>
+</ul>
+</li>
+<li>
+<p><strong>실무 태스크 처리 성능 대조 (FMR-Bench AI SWE 기준)</strong>:</p>
+<ul>
+<li>작업당 평균 소요 시간: 에르고 <strong>14.3분</strong> vs Kimi K3.1 Pro <strong>21.7분</strong> (<strong>50% 빠른 처리 속도</strong>)</li>
+<li>작업당 평균 처리 비용: 에르고 <strong>$1.41</strong> vs Kimi K3.1 Pro <strong>$1.58</strong> (<strong>약 10% 비용 절감</strong>)</li>
+</ul>
+</li>
+</ul>
+<p><code>[분석가 해석/Interpretation]</code> <strong>터보 모드(Turbo mode) 및 온칩(On-chip) 아키텍처 분석</strong>:<br />
+에르고는 <strong>AWS 트레이니움3SR(Trainium3SR)</strong> 가속기 기반의 터보 모드를 별도로 지원한다. 트레이니움3SR은 기존 트레이니움3 연산 코어에 SRAM(Static Random-Access Memory) 기반의 특수 제어 칩을 온칩 형태로 결합한 아키텍처이다. 거대 언어 모델 추론의 주요 병목 구간인 '토큰 생성(Token generation) 단계'에서 메모리 대역폭 한계(Memory bandwidth bottleneck)를 SRAM 칩으로 분산 흡수함으로써 연산 지연을 극적으로 단축한다. 이를 통해 터보 모드 구동 시 초당 2,200개의 출력 토큰(표준 베드록 모드의 약 5.5배, 타사 대비 약 11배)을 생성하는 성능을 달성한다. (단, 터보 모드는 현재 제한된 프리뷰로 제공되며 요금 정책은 비공개 상태이다.)</p>
+<hr />
+<h5 id="2-3-실무-응용-및-자율-에이전트-활용-사례">2.3 실무 응용 및 자율 에이전트 활용 사례</h5>
+<p><code>[사실/Fact]</code> 아마존 FMR은 인간의 개입(No human input) 없이 오직 단일 프롬프트(Single prompt) 입력만으로 완수한 7가지 정교한 실무 애플리케이션 사례를 공개했으며, 각 사례별 독립적 정밀 검증 수치를 통과했음을 입증했다.</p>
+<ol>
+<li><strong>컴퓨터 대진 웹 체스 게임 구현 (Coding / Interactive demo)</strong>
+<ul>
+<li><strong>검증 조건 및 성과</strong>: 31단어 프롬프트, 인간 개입 없음. 모델이 작성한 체스 이동 생성 엔진은 정밀 연산 검증 지표인 <strong>perft 카운트 수치와 완벽히 일치</strong>.</li>
+<li><strong>구현 내용</strong>: 캐슬링, 앙파상, 프로모션, 체크, 체크메이트, 스테일메이트 및 기물 부족/50수/동수 반복 드로 등 체스 국제 표준 규칙을 예외 없이 처리하는 룰 엔진 제작. 기보 기록(Scoresheet) 기능과 다단계 난이도 설정이 가능한 AI 컴퓨터 대진 기능 구현.</li>
+</ul>
+</li>
+<li><strong>블랙홀 빛 굴절 시뮬레이션 (Coding / Interactive demo)</strong>
+<ul>
+<li><strong>검증 조건 및 성과</strong>: 24단어 프롬프트, 인간 개입 없음. <strong>독립적 수치 적분(Integration) 결과와 광학 궤적이 정확히 일치</strong>.</li>
+<li><strong>구현 내용</strong>: GPU 기반 슈바르츠실트 시공간 광선 추적(Ray tracing)을 통해 시공간 굴절 현상 시각화. 배경 별빛이 아인슈타인 링(Einstein ring)으로 왜곡되는 현상을 구현하고, 1.5 슈바르츠실트 반지름 위치의 포톤 구역(Photon sphere) 및 광학 임계 충격 파라미터 기반 그림자 경계 시각화. 질량, 거리, 시야각(FOV) 인터랙티브 컨트롤러 탑재.</li>
+</ul>
+</li>
+<li><strong>푸리에 급수 회전 원 그리기 (Coding / Interactive demo)</strong>
+<ul>
+<li><strong>검증 조건 및 성과</strong>: 42단어 프롬프트, 인간 개입 없음. 추출된 <strong>598개 전체 급수 계수에서 NumPy 파이썬 라이브러리 연산 결과와 완벽 일치</strong>.</li>
+<li><strong>구현 내용</strong>: 마우스 단일 스트로크 드로잉 궤적을 푸리에 급수 회전 원의 조합으로 재구성하는 웹 페이지 개발. 원의 개수를 조절하는 슬라이더를 제공하여 원 개수 증가 시 오차율 감소 시각화. 산출물 전달 전 <strong>실제 웹 헤드리스 브라우저(Headless browser) 환경에서 자동 테스트 절차를 완료</strong>.</li>
+</ul>
+</li>
+<li><strong>물리 실험실 공기 저항 시뮬레이션 (Coding / Interactive demo)</strong>
+<ul>
+<li><strong>검증 조건 및 성과</strong>: 173단어 프롬프트, 인간 개입 없음. 교사 정답지 기준 <strong>7개 테스트 케이스 모두에서 100억 분의 1(1/10,000,000,000) 이하의 오차율 달성</strong>.</li>
+<li><strong>구현 내용</strong>: 교사의 실험 안내서 및 이메일 사양에 기반하여 단일 파일(<code>projectile.html</code>) 제작. 외부 라이브러리 연동 없이 크롬북(Chromebook, 1240x760) 및 스마트폰(390x700) 해상도에 스크롤 없이 최적화. 학교 LMS 자동 검증 시스템 연동을 위한 <strong>전망 글로벌 훅(<code>window.demo</code> - <code>setSpeed</code>, <code>setAngle</code>, <code>setCd</code>, <code>setMass</code>, <code>getState</code>)</strong> 탑재.</li>
+</ul>
+</li>
+<li><strong>레이트키퍼(Ratekeeper) 속도 제한 라이브러리 개발 (Coding / Design doc to library)</strong>
+<ul>
+<li><strong>검증 조건 및 성과</strong>: 13단어 프롬프트, 인간 개입 없음. 작성된 코드 슈트는 비공개 자율 검증 테스트 <strong>48개 항목을 모두 통과(48/48 통과)</strong>.</li>
+<li><strong>구현 내용</strong>: <code>DESIGN.md</code> 명세서에 완벽히 부합하는 토큰 버킷(Token bucket), 슬라이딩 윈도우 로그(Sliding-window log), 키 관리 레지스트리, WSGI 미들웨어, 재실행 CLI 및 테스트 슈트를 외부 라이브러리 없이 파이썬 표준 라이브러리만으로 독자 구축.</li>
+</ul>
+</li>
+<li><strong>외상매입금(AP) 3자 일치 검증 (Professional work / Dashboard)</strong>
+<ul>
+<li><strong>검증 조건 및 성과</strong>: 135단어 프롬프트, 인간 개입 없음. <strong>62개 전 송장의 승인·거절 판단 결과 및 지급 금액이 정답지와 100% 일치</strong>.</li>
+<li><strong>구현 내용</strong>: 62개의 저품질 스캔 송장 이미지 텍스트를 읽고 ERP 구매 주문서(PO) 및 입고 내역과 3자 일치(Three-way match) 검증 실행. 위장 중복 송장 2건 식별 및 거절 처리. <code>ap_decisions.csv</code>, 컨트롤러 보고용 <code>ap_summary.md</code>, 자체 포함형 대시보드(<code>ap_dashboard.html</code>) 일괄 생성.</li>
+</ul>
+</li>
+<li><strong>주말 지원 편지함 자동 분류 및 답장 (Professional work / Dashboard)</strong>
+<ul>
+<li><strong>검증 조건 및 성과</strong>: 122단어 프롬프트, 인간 개입 없음. <strong>60개 이메일의 카테고리 분류 및 긴급 플래그 지정 결과가 정답지와 완벽 일치</strong>.</li>
+<li><strong>구현 내용</strong>: 주말 간 수신된 60개 지원 이메일 분류, 에스컬레이션 정책에 따른 긴급 이메일 7건 플래그 설정, 동일 시스템 장애 관련 건에 동일 <code>group_id</code> 부여. 다국어(영어, 독일어, 스페인어) 응대 답장 초안(<code>drafts.md</code>) 및 시각화 대시보드(<code>triage_dashboard.html</code>) 자동 작성.</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h5 id="2-4-모델-아키텍처-연산-효율성-및-스케일링-법칙">2.4 모델 아키텍처, 연산 효율성 및 스케일링 법칙</h5>
+<p><code>[사실/Fact]</code> 아마존 에르고의 기술 스펙 및 아키텍처 세부사항은 다음과 같다.</p>
+<ul>
+<li><strong>아키텍처 스펙</strong>:
+<ul>
+<li><strong>구조</strong>: 혼합 전문가(Mixture-of-Experts, MoE) 트랜스포머 아키텍처</li>
+<li><strong>총 파라미터 수</strong>: 1조 1,000억 개 (1.1T / 1.1 Trillion)</li>
+<li><strong>토큰당 활성 파라미터 수</strong>: 550억 개 (55B / 55 Billion)</li>
+<li><strong>컨텍스트 윈도우</strong>: 1,000,000 토큰 (1M)</li>
+<li><strong>최대 출력 토큰</strong>: 128,000 토큰 (128K)</li>
+</ul>
+</li>
+</ul>
+<p><code>[분석가 해석/Interpretation]</code> <strong>MoE 아키텍처와 연산 효율성 간의 기술적 연계</strong>:<br />
+전체 1.1조 개의 파라미터 중 각 토큰 추론 시 550억 개(약 5%)의 라우팅된 전문가 파라미터만 활성화하는 MoE 구조를 채택함으로써, 에르고는 거대한 표현 능력을 유지하면서도 레이턴시(Latency)와 메모리 입출력 비용을 대폭 줄였다. 이는 베이스 모델 단계에서 Kimi K2 Base 대비 코드 19.6배, 문서 5.9배라는 높은 연산 효율성(Compute Efficiency)을 달성하는 핵심 기술적 토대가 되었다.</p>
+<p><code>[사실/Fact]</code> <strong>인프라 구축 및 굿풋(Goodput)</strong>:</p>
+<ul>
+<li>아마존 FMR은 데이터 수집, 사전 학습 및 사후 학습에 이르는 인프라 전체를 <strong>11개월</strong> 만에 처음부터 전면 구축했다.</li>
+<li>사전 학습 인프라는 결함 허용(Fault-tolerant) 및 비트 단위 확정성(Bitwise deterministic) 구조를 갖추어 사전 학습 전체 기간 동안 96%의 높은 굿풋(Goodput)을 지속 유지했다.</li>
+</ul>
+<p><code>[사실/Fact]</code> <strong>베이스 모델 연산 효율성 대조 (Kimi K2 Base = 1.00x 기준)</strong>:
+고정 손실률(NPB 지표) 달성에 필요한 연산량을 대조한 측정 데이터는 다음과 같다.</p>
+<ul>
+<li><strong>코드 데이터 영역</strong>: <strong>Ergo 베이스 19.6배</strong>, Muse Spark(자체 보고) 3.3배, Kimi K3(자체 보고) 2.5배, Kimi K2 Base 1.00배, DeepSeek V4 Pro 0.80배, DeepSeek V3.1 0.53배, DeepSeek V3 0.28배, Nemotron 3 Ultra 0.22배, Nova 2 0.10배.</li>
+<li><strong>문서 데이터 영역</strong>: <strong>Ergo 베이스 5.9배</strong>, DeepSeek V4 Pro 1.10배, Nemotron 3 Ultra 1.01배, Kimi K2 Base 1.00배, DeepSeek V3.1 0.77배, DeepSeek V3 0.65배, Nova 2 0.08배.</li>
+</ul>
+<p><code>[사실/Fact]</code> <strong>미학습 텍스트 손실률 (Nats Per Byte, NPB) 비교</strong>:</p>
+<ul>
+<li><strong>미학습 코드 데이터</strong>: Ergo 베이스 모델은 <strong>0.1559 NPB</strong>를 기록하여, 사후 학습된 Kimi K3.1 Pro*(0.1564 NPB), Kimi K3*(0.1564 NPB), 사후 학습된 Ergo*(0.1568 NPB), DeepSeek V4 Pro(0.1626 NPB), Kimi K2 Base(0.1664 NPB), Inkling 2 Small*(0.1664 NPB), DeepSeek V3.1(0.1687 NPB), Nemotron 3 Ultra(0.1715 NPB), DeepSeek V3(0.1725 NPB), Nova 2(0.1782 NPB)를 제치고 가장 뛰어난(낮은) 손실률을 달성했다. (* 표시는 사후 학습된 모델임)</li>
+<li><strong>미학습 문서 데이터</strong>: Kimi K3*(0.4299 NPB)에 이어 <strong>Ergo 베이스가 0.4301 NPB</strong>로 2위를 기록했으며, 이는 Kimi K3.1 Pro*(0.4308 NPB), 사후 학습된 Ergo*(0.4332 NPB), DeepSeek V4 Pro(0.4369 NPB), Inkling 2 Small*(0.4423 NPB), Nemotron 3 Ultra(0.4432 NPB), Kimi K2 Base(0.4479 NPB)보다 정밀한 수준이다.</li>
+</ul>
+<p><code>[분석가 해석/Interpretation]</code> <strong>사후 학습(Post-training)에 따른 손실률 미세 변동 해석</strong>:<br />
+사후 학습을 거친 Ergo* 모델의 코드 손실률(0.1568 NPB) 및 문서 손실률(0.4332 NPB)은 베이스 모델(코드 0.1559 NPB, 문서 0.4301 NPB) 대비 미세하게 증가한다. 이는 사후 학습 과정에서 정렬(Alignment), 안전성 가이드라인 및 서식 제약 조건이 반영되면서 일반 텍스트 당혹감(Perplexity)이 미세하게 축소되는 전형적인 현상이다. 그럼에도 불구하고 경쟁사의 최신 사후 학습 모델인 Kimi K3.1 Pro(코드 0.1564 NPB)와 팽팽한 최상위권을 유지한다는 점은 에르고의 기초 표현 능력이 대단히 견고함을 입증한다.</p>
+<p><code>[사실/Fact]</code> <strong>스케일링 법칙(Scaling Laws) 예측의 정밀도</strong>:
+아마존 FMR은 5개의 소형 모델 계층 데이터를 기반으로 스케일링 법칙 추세선을 도출하고, 연산량이 2개 차수(Orders of magnitude) 이상 큰 에르고 55B 활성 파라미터 모델의 성능을 사전 예측했다.</p>
+<ul>
+<li><em>코드 데이터 손실률</em>: 스케일링 법칙 예측치 0.1562 NPB $\rightarrow$ 실제 측정치 <strong>0.1559 NPB</strong></li>
+<li><em>문서 데이터 손실률</em>: 스케일링 법칙 예측치 0.4311 NPB $\rightarrow$ 실제 측정치 <strong>0.4301 NPB</strong><br />
+두 영역 모두 예측선과 실제 측정값이 거의 정확히 일치하였으며, 학습 과정에서 손실 폭발(Loss spike) 현상이 전혀 발생하지 않았다.</li>
+</ul>
+<hr />
+<h5 id="2-5-안전성-프라이버시-및-라이선스">2.5 안전성, 프라이버시 및 라이선스</h5>
+<p><code>[사실/Fact]</code> <strong>안전성 평가 및 정밀 검증 프레임워크</strong>:</p>
+<ul>
+<li>유해 콘텐츠 차단, 에이전틱 행동 위험 제어, 프라이버시 보호의 3대 핵심 분야에서 평가를 진행했다.</li>
+<li>역할극, 소설 작성, 권위 위장 등으로 우회하는 악의적 요청을 무력화하며, 샌드박스 에이전트 환경에서 파일 삭제나 자격 증명 노출과 같은 위험 작업 실행 전 사용자 승인을 거치도록 훈련되었다.</li>
+<li>외부 전문 평가 기관과의 협업을 통해 아마존 프론티어 모델 안전 프레임워크(Amazon Frontier Model Safety Framework) 기준 아래 4가지 고위험 영역인 <strong>공격적 사이버 작전(Offensive Cyberoperations)</strong>, <strong>CBRN(화학·생물·방사능·핵) 무기화 위험</strong>, <strong>제어권 손실(Loss of Control)</strong>, 그리고 <strong>유해적 조작(Harmful Manipulation)</strong> 가능성에 대한 독립 검증을 수행했다.</li>
+<li>세부 평가 데이터는 출간 예정인 <strong>'AI Service Card'</strong> 및 'Frontier Model Safety Report'를 통해 추가 공개될 예정이다.</li>
+</ul>
+<p><code>[사실/Fact]</code> <strong>아마존 베드록 구동 시 프라이버시 및 보안</strong>:</p>
+<ul>
+<li><strong>제로 데이터 보류(Zero data retention)</strong> 정책이 기본 적용되어, 고객의 프롬프트 및 출력 데이터가 베드록 인프라에 저장되지 않으며 모델 재학습에 활용되지 않는다.</li>
+<li>하드웨어 레벨 보안인 <strong>AWS 니트로 시스템(AWS Nitro System)</strong> 기반으로 격리 구동되어 아마존 내부 운영자의 데이터 접근(Zero operator access)이 기술적으로 차단된다.</li>
+</ul>
+<p><code>[사실/Fact]</code> <strong>라이선스 조건 (Amazon Ergo Open-Weights License)</strong>:</p>
+<ul>
+<li>에르고 가중치는 무상 라이선스로 제공되며, 허용 가능한 사용 정책(Acceptable use policy) 준수 하에 구동, 수정, 파인 튜닝, 재배포 및 상용 제품 탑재가 허용된다.</li>
+<li>단, 모델 가중치를 다운로드하여 오픈소스 환경에서 자체 호스팅(Self-hosting)하거나 파인 튜닝하는 사용자 및 기업은 베드록의 제로 보류 보호가 자동 적용되지 않으므로, 실행 환경 데이터 보호 및 자체 보안 제어에 대한 최종 책임을 직접 부담한다.</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-people-speakers">3. 등장 인물 및 화자 (People &amp; Speakers)</h4>
+<p><code>[사실/Fact]</code> 본 기술 보고서 및 소스 데이터에서 명확히 확인 가능한 주체와 에코시스템 요소는 다음과 같다.</p>
+<ul>
+<li><strong>작성 기관 / 발행 주체</strong>: 아마존 프론티어 모델 리서치 (Amazon Frontier Model Research, FMR)</li>
+<li><strong>개인 저자 / 연구자 성명</strong>: <strong>확인 불가</strong> (소스 텍스트상에 특정 개인 저자나 핵심 연구진의 실명은 기재되어 있지 않으며, FMR 팀 기관 명의로 발표됨)</li>
+<li><strong>관련 인프라, 구동 프레임워크 및 도구 에코시스템</strong>:
+<ul>
+<li><em>AWS 및 아마존 내부 제품군</em>: 아마존 베드록(Amazon Bedrock), 세이지메이커 AI(Amazon SageMaker AI), 키로(Kiro), AWS 트레이니움(AWS Trainium), AWS 트레이니움3(AWS Trainium3), AWS 트레이니움3SR(AWS Trainium3SR), AWS 니트로 시스템(AWS Nitro System)</li>
+<li><em>개발 도구 및 프레임워크</em>: 허깅 페이스(Hugging Face), SGLang, vLLM, 클로드 코드(Claude Code), 코덱스(Codex), 오픈코드(OpenCode)</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="4-주요-수치-및-시점-metrics-timelines">4. 주요 수치 및 시점 (Metrics &amp; Timelines)</h4>
+<p><code>[사실/Fact]</code> 본 보고서에 포함된 핵심 수치 데이터 및 시간/시점 지표를 정돈한 종합 표는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분 항목</th>
+<th style="text-align:left">세부 수치 및 기술 지표</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>시점 및 타임라인</strong></td>
+<td style="text-align:left">· 정식 발표일: 2026년 12월 1일&lt;br&gt;· 사전/사후 학습 인프라 전면 구축 기간: 11개월</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>아키텍처 스펙</strong></td>
+<td style="text-align:left">· 총 파라미터 수: 1.1조 개 (1.1T)&lt;br&gt;· 토큰당 활성 파라미터 수: 550억 개 (55B)&lt;br&gt;· 컨텍스트 윈도우 크기: 1,000,000 토큰 (1M)&lt;br&gt;· 최대 출력 토큰 크기: 128,000 토큰 (128K)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>속도 및 인프라 효율</strong></td>
+<td style="text-align:left">· Amazon Bedrock 표준 속도: 초당 400+ 출력 토큰 (400+ tokens/sec)&lt;br&gt;· Trainium3SR 터보 모드 속도: 초당 2,200 출력 토큰 (2,200 tokens/sec)&lt;br&gt;· Pretraining 전구간 인프라 굿풋(Goodput): 96%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>비용 구조 (Bedrock)</strong></td>
+<td style="text-align:left">· 입력 토큰 백만 개당: $1.00&lt;br&gt;· 캐시된 입력 토큰 백만 개당: $0.03&lt;br&gt;· 출력 토큰 백만 개당: $3.00</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>FMR-Bench AI SWE 실무 효율</strong></td>
+<td style="text-align:left">· 작업당 평균 소요 시간: 14.3분 (Kimi K3.1 Pro 대비 50% 단축)&lt;br&gt;· 작업당 평균 연산 비용: $1.41 (Kimi K3.1 Pro 대비 약 10% 절감)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>연산 효율성 (vs Kimi K2 Base)</strong></td>
+<td style="text-align:left">· 코드 데이터 영역: 19.6배 효율적&lt;br&gt;· 문서 데이터 영역: 5.9배 효율적</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>미학습 텍스트 손실률 (NPB)</strong></td>
+<td style="text-align:left">· 미학습 코드 손실률: 0.1559 NPB (전체 평가 모델 중 1위)&lt;br&gt;· 미학습 문서 손실률: 0.4301 NPB (전체 평가 모델 중 2위)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>스케일링 법칙 예측 정확도</strong></td>
+<td style="text-align:left">· 코드 손실률: 예측치 0.1562 NPB $\rightarrow$ 실제 측정치 0.1559 NPB&lt;br&gt;· 문서 손실률: 예측치 0.4311 NPB $\rightarrow$ 실제 측정치 0.4301 NPB</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<p><code>[사실/Fact]</code> 소스 텍스트를 검토하여 확인된 기술적, 제도적 한계점 및 불확실 요소는 다음과 같다.</p>
+<ul>
+<li><strong>터보 모드(Turbo mode) 요금 정책의 미정</strong>: 초당 2,200개 토큰을 처리하는 Trainium3SR 가속기 기반의 터보 모드는 현재 제한된 프리뷰(Limited preview) 단계로만 운용 중이며, 정식 요금 단가는 소스 상에 명시되지 않았다 (추후 발표 예정).</li>
+<li><strong>자체 호스팅 시 프라이버시 및 보안 책임의 이관</strong>: 오픈 웨이트 모델 특성상 고객이 모델을 직접 다운로드하여 자체 서버 환경에 호스팅하거나 파인 튜닝할 경우, Amazon Bedrock이 제공하는 Nitro 기반 제로 데이터 보류(Zero retention) 및 보안 제어가 제공되지 않는다. 이 경우 런타임 데이터 보호 및 에이전트 제어의 책임은 완전히 고객에게 이관된다.</li>
+<li><strong>외부 모델 보고 수치 및 리더보드 데이터의 의존성</strong>: 연산 효율성 수치 중 일부 경쟁 모델(Muse Spark, Kimi K3 등) 데이터는 해당 연구소가 블로그 및 논문을 통해 자체 발표(Self-reported)한 수치에 기반하며, 일부 벤치마크 점수는 외부 독립 리더보드 데이터에 의존하고 있어 직접 검증의 한계가 존재한다.</li>
+<li><strong>개인 저자 정보 미상</strong>: 본 기술 발표 문서의 주체는 아마존 FMR(Amazon Frontier Model Research) 팀 기관 명의로 되어 있어, 연구를 이끈 개별 책임자나 작성자 개인의 성명은 확인할 수 없다.</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/scaling-laws/">Scaling Laws</a></li>
+<li><a href="../../concepts/zero-data-retention/">Zero data retention</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></section>
+</main>
+</body>
+</html>

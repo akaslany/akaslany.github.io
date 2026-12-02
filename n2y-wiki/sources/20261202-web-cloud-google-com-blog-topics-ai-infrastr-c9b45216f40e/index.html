@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Google Cloud Uses AI to Diagnose and Repair Hardware Faster | Google Cloud Blog</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>How Google Cloud Uses AI to Diagnose and Repair Hardware Faster | Google Cloud Blog</h1>
+<p class="page-meta">웹 · 2026-12-02</p>
+<h2 id="요약">요약</h2>
+<p>구글의 HardwareDx는 그래프 신경망과 언어 모델로 서버 결함을 진단해 QA 인도와 수리 시간을 줄였다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://cloud.google.com/blog/topics/ai-infrastructure/how-google-cloud-uses-ai-to-diagnose-and-repair-hardware-faster?e=48754805&amp;hl=en">출처</a> · <a href="https://www.youtube.com/watch?v=cuIm1g4puLs">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/large-language-model/">Large Language Model</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/google-cloud/">Google Cloud</a></li>
+<li><a href="../../entities/orgs/nvidia/">NVIDIA</a></li>
+<li><a href="../../entities/people/aayush-gupta/">아유시 구프타</a></li>
+<li><a href="../../entities/people/ali-parviz/">알리 파비즈</a></li>
+<li><a href="../../entities/people/amin-vahdat/">아민 바흐닷</a></li>
+<li><a href="../../entities/people/aravind-akella/">아라빈드 아켈라</a></li>
+<li><a href="../../entities/people/bryan-perozzi/">브라이언 페로치</a></li>
+<li><a href="../../entities/people/daniel-j-frame/">대니얼 J. 프레임</a></li>
+<li><a href="../../entities/people/elan-markowitz/">엘란 마코위츠</a></li>
+<li><a href="../../entities/people/griffin-hadfield/">그리핀 해드필드</a></li>
+<li><a href="../../entities/people/mikhail-galkin/">미하일 갈킨</a></li>
+<li><a href="../../entities/people/sami-abu-el-haija/">사미 아부-엘-하이자에</a></li>
+<li><a href="../../entities/people/vahab-mirrokni/">바합 미로크니</a></li>
+<li><a href="../../entities/people/venkata-chivukula/">벤카타 치부쿨라</a></li>
+<li><a href="../../entities/people/yuanlin-wen/">위안린 웬</a></li>
+<li><a href="../../entities/people/zubo-gu/">주보 구</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="hardwaredx-기반-구글-클라우드-데이터센터-하드웨어-ai-진단-및-수리-시스템-분석-보고서">HardwareDx 기반 구글 클라우드 데이터센터 하드웨어 AI 진단 및 수리 시스템 분석 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>구글 클라우드(Google Cloud)는 구글 클라우드 TPU(Cloud TPU) 및 엔비디아(NVIDIA) GPU 기반의 머신러닝 컴퓨팅 플릿을 역대 최고 속도로 확장하고 있다. 신규 클러스터가 실제 서비스에 투입되기 전, 엔지니어링 팀은 수천 대의 기기를 조립하고 모든 서버 트레이(Server Tray)를 대상으로 품질 보증(QA) 스트레스 테스트를 수행한다. 클러스터가 고객에게 인도되기 위해서는 플릿 내 모든 기기가 QA를 통과해야 하므로, 복합 다중 부품 결함을 신속하게 진단하고 수리하는 프로세스는 신규 컴퓨팅 용량을 서비스에 투입하는 속도를 결정짓는 핵심 요소다.</p>
+<p>이러한 신속한 진단 및 수리의 중요성은 클러스터가 실제 프로덕션 환경에 투입된 이후에도 동일하게 유지된다. 대형 파운데이션 모델(Foundation Model)의 학습 및 서빙을 위해 업계 전반에서는 수만 개의 가속기를 동기화하여 연결한다. 이와 같은 초대규모 인프라 환경에서는 가속기, 네트워크, 호스트 부품 등의 장애가 상시적으로 발생하므로, 대규모 클러스터의 전체 생산성을 유지하기 위해서는 고장 난 기기를 신속하게 진단하여 복구하는 능력이 필수적이다.</p>
+<p>구글 AI &amp; 인프라(Google AI &amp; Infrastructure) 및 구글 리서치(Google Research) 팀은 빠른 용량 증설과 동적인 프로덕션 유지보수를 지원하기 위해 하드웨어 고장 진단 자동화 AI 시스템인 'HardwareDx'를 개발했다. HardwareDx는 그래프 신경망(GNN)과 대형 언어 모델(LLM)을 결합하여 결함 부품을 95% 이상의 정밀도(Precision)와 소환율(Recall)로 지적한다.</p>
+<p>기존의 규칙 기반(Rule-based) 시스템은 수백 개의 수동 작성 규칙에 의존함으로써 부품 간 연쇄 알람 처리에 구조적 한계를 나타냈으며, 신규 칩 세대가 도입될 때마다 규칙 튜닝에 수개월이 소요되었다. 반면 HardwareDx는 라이브 프로덕션 A/B 테스트에서 엔비디아 H100 GPU 기준 QA 인도 시간을 28.3%, 라이브 수리 다운타임을 18.3% 단축했고, 구글 클라우드 TPU 기준 QA 인도 시간을 25.1%, 라이브 수리 다운타임을 16.1% 단축했다. 본 연구 성과는 동료 평가(Peer-review)를 거쳐 NeurIPS 2026 논문(&quot;HardwareDx: A Foundational Graph Model System for Datacenter Machine Repairs&quot;)으로 발표되었다.</p>
+<hr />
+<h4 id="2-주요-논점-key-issues-arguments">2. 주요 논점 (Key Issues &amp; Arguments)</h4>
+<p>본 장에서는 소스 텍스트에 근거하여 <strong>[사실(Fact)]</strong>, <strong>[소스의 주장(Claim)]</strong>, [작성자의 해석(Interpretation)]의 구분을 명확히 표기하여 서술한다.</p>
+<h5 id="2-1-기존-규칙-기반-rules-based-진단-시스템의-한계">2.1. 기존 규칙 기반(Rules-based) 진단 시스템의 한계</h5>
+<ul>
+<li>
+<p><strong>논점 서술:</strong>
+Modern AI 서버 트레이는 가속기, CPU, 메모리 DIMM, 스위치, 전원 공급 장치, 메인보드, 수십 개의 케이블 등 100개 이상의 교체 가능한 부품으로 구성된다. 기존의 규칙 기반 시스템은 부품 결함 발생 시 연쇄적인 알람 구조를 제대로 해석하지 못해 수리 효율성을 저하시키는 한계를 보였다.</p>
+</li>
+<li>
+<p><strong>근거 및 사례:</strong></p>
+<ul>
+<li><strong>[사실(Fact)]</strong> 서버 트레이 내 부품 고장 시 QA 단계나 라이브 서빙 단계에 관계없이 '스트레스 테스트 - 결함 부품 진단 - 수리 - 재테스트'로 이어지는 수 시간 소요의 루프에 진입한다.</li>
+<li><strong>[사실(Fact)]</strong> 역사적으로 엔지니어가 직접 작성한 수백 개의 규칙을 통해 부품의 고장 가능성 점수를 부여했으나, 하나의 부품 고장이 연결된 타 하드웨어 전체에 연쇄적 알람(Cascading alarms)을 일으킬 경우 정확한 원인 분석 능력이 상실된다.</li>
+<li><strong>[사실(Fact)]</strong> 정상 부품을 오진단하여 교체할 경우 하드웨어 자원이 낭비되고 수 시간이 걸리는 재테스트를 다시 거쳐야 한다.</li>
+<li><strong>[사실(Fact)]</strong> 새로운 칩 세대가 도입될 때마다 엔지니어들이 규칙을 작성하고 튜닝하는 데 수개월이 소요된다.</li>
+<li><strong>[소스의 주장(Claim)]</strong> 규칙 기반 시스템은 고립된 단일 결함은 잘 처리하지만 복합적 연쇄 알람 상황에서는 한계에 도달(Hit a wall)한다.</li>
+<li><strong>[작성자의 해석(Interpretation)]</strong> 하드웨어의 물리적 연결성 및 토폴로지 변화를 정적으로 처리하는 규칙 기반 방식은 초대규모 데이터센터 확장에 따른 운영 병목의 주요 원인으로 작동했음을 알 수 있다.</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-2-그래프-신경망-gnn-및-대형-언어-모델-llm-기반의-물리적-기계-모델링">2.2. 그래프 신경망(GNN) 및 대형 언어 모델(LLM) 기반의 물리적 기계 모델링</h5>
+<ul>
+<li>
+<p><strong>논점 서술:</strong>
+HardwareDx는 서버 트레이의 물리적 배선을 그래프(Graph) 구조로 모델링하고, GNN과 LLM 기술을 결합하여 물리적/소프트웨어적 증상을 하드웨어 토폴로지에 통합 매핑한다.</p>
+</li>
+<li>
+<p><strong>근거 및 사례:</strong></p>
+<ul>
+<li><strong>[사실(Fact)] 범용 그래프 포맷 (Universal Graph Format):</strong> H100 GPU 기준 중앙값 1,613개의 노드(칩, 스위치, 포트, 케이블 등)와 연결 에지(Edge)로 서버 트레이를 모델링한다. 부품별 엔코더(Part-specific encoders)를 통해 GPU 및 TPU 간 서로 다른 부품 유형과 센서 데이터를 하나의 공통 포맷으로 변환한다.</li>
+<li><strong>[사실(Fact)] LLM 로그 임베딩 (LLM Log Embeddings):</strong> 릴리스별 오류 명칭 변경(예: GPU의 <code>gpu-pcie-bus-error</code> -&gt; <code>nvfdpilot-gpu-pcie-bus-error</code>, TPU의 <code>hbm-ecc-error</code> -&gt; <code>tpu-hbm-ecc-error</code>)이 발생하더라도, 언어 모델이 변경된 문자열을 거의 동일한 표현 공간으로 매핑한다. 이를 통해 손상되기 쉬운 취약한 파서(Brittle parsers)를 제거하고 ~400여 개 증상의 설정 기간을 2개 공학월(Engineering months)에서 1개 공학월로 단축했다.</li>
+<li><strong>[사실(Fact)] 국소/전역 그래프 레이어 (Local GATv2 &amp; Global Graph Transformer):</strong> 국소 그래프 어텐션(GATv2) 레이어는 물리적으로 직접 연결된 부품 간 메시지를 전달한다. 전역 그래프 트랜스포머(Global Graph Transformer) 레이어는 최대 8단계 떨어진 부품 간 신호 비교는 물론, 물리적 배선이 존재하지 않는 비물리적 소프트웨어 증상(Software symptoms with no physical wire)을 하드웨어 노드와 전역적으로 결합하여 직관적으로 비교할 수 있게 한다. 이 두 레이어의 결합을 통해 TPU v7x 수리의 98.8%에서 결함 부품을 정확히 지적했다.</li>
+<li><strong>[작성자의 해석(Interpretation)]</strong> 비구조화된 로그 데이터(LLM 처리)와 구조화된 물리적 배선 정보(GNN 처리)를 이종 매핑 기술로 통합함으로써, 복잡한 데이터센터 환경에서 하드웨어 진단의 뛰어난 범용성과 정확성을 확보한 것으로 평가된다.</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-3-다중-부품-복합-결함-multi-part-hardware-mysteries-해결-능력">2.3. 다중 부품 복합 결함(Multi-part Hardware Mysteries) 해결 능력</h5>
+<ul>
+<li>
+<p><strong>논점 서술:</strong>
+HardwareDx는 기기의 배선 그래프 정보를 활용하여 규칙 기반 시스템이 진단하기 어려운 다중 부품 장애 및 교차 장애 상황을 명확히 구별하고 정확한 수리를 처방한다.</p>
+</li>
+<li>
+<p><strong>근거 및 사례:</strong></p>
+<ul>
+<li><strong>[사실(Fact)] GPU 2개 누락 사례:</strong> 트레이에서 2개의 GPU가 누락된 것으로 보고될 때, 두 GPU가 동일한 PCIe 체인에 연결된 경우 HardwareDx는 PCIe 스위치 수리를 처방한다(다중 GPU 누락 케이스의 76.3%에 적용됨). 반면 서로 다른 PCIe 체인에 위치한 경우 GPU 자체 또는 백플레인(Backplane)을 수리 대상으로 지정한다.</li>
+<li><strong>[사실(Fact)] DIMM 결함과 PCIe 저속 현상 혼동 사례:</strong> 메모리 에러와 낮은 PCIe 대역폭 저하가 동시에 보고될 때, 기존 규칙 기반 시스템은 두 하위 시스템 모두에 수리를 실행한다. 그러나 HardwareDx는 성능이 저하된 DIMM이 버스 대역폭을 떨어뜨려 PCIe 알람을 유발한다는 연관성을 학습하여, DIMM 수리 단 한 번으로 두 가지 문제를 동시에 해결한다.</li>
+<li><strong>[소스의 주장(Claim)]</strong> 배선 그래프 기반의 AI 모델링을 통해 원인과 결과(증상) 간의 인과관계를 식별함으로써 불필요한 하드웨어 교체를 방지한다.</li>
+<li><strong>[작성자의 해석(Interpretation)]</strong> 진단 정확도 향상은 단순한 시간 절감을 넘어 불필요한 공용 부품 교체로 인한 자원 낭비를 방지하는 경제적 이점을 제공한다.</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-4-신규-칩-세대-온보딩-시간-및-학습-효율성-10배-빠른-온보딩">2.4. 신규 칩 세대 온보딩 시간 및 학습 효율성 (10배 빠른 온보딩)</h5>
+<ul>
+<li>
+<p><strong>논점 서술:</strong>
+초기 수리 데이터가 전무한 신규 칩 세대(예: H200) 도입 시, HardwareDx는 다중 플랫폼 사전 학습(Pre-training)과 파인튜닝(Fine-tuning) 구조 및 자율 학습 헤드를 활용해 콜드 스타트(Cold start) 문제를 해결한다.</p>
+</li>
+<li>
+<p><strong>근거 및 사례:</strong></p>
+<ul>
+<li><strong>[사실(Fact)] 다중 플랫폼 사전 학습 구조 및 자기지도 학습(Self-supervised nature):</strong> TPU v5p, v7x, v7 등 기존 플랫폼의 그래프 데이터를 활용해 공유 노드 엔코더와 GATv2 + Transformer 코어 모델을 사전 학습시킨다. 이때 플랫폼별로 유지되는 3개의 소형 예측 헤드(부품 결함 여부, 수리 조치 가능성, 수리 성공 여부)는 기술자들의 수리 수행 기록과 이후 테스트 통과 여부 자체로부터 직접 학습하므로, 사람이 일일이 수동 라벨링(Manual labels)을 할 필요 없이 데이터 자체로부터 자기지도 방식으로 학습이 이루어진다.</li>
+<li><strong>[사실(Fact)] H200 파인튜닝 성과:</strong> H100 텔레메트리로 사전 학습된 코어 모델에 단 100개의 H200 수리 예시로 파인튜닝을 진행한 결과, 바닥부터 학습(Scratch)하는 방식 대비 10배 적은 데이터로 동일 정밀도를 확보했다.</li>
+<li><strong>[사실(Fact)] H200 GA 당일 정확도 비교:</strong> H200 일반 사용 가능(GA) 당일 기준, 바닥부터 학습한 모델의 정확도는 52.1%로 기존 규칙 기반 시스템(59.6%)보다 낮았으나, HardwareDx는 당일 72.2%의 정확도를 달성했고 4개월 후 94.2%에 도달했다.</li>
+<li><strong>[소스의 주장(Claim)]</strong> 파인튜닝 기법을 통해 신규 하드웨어의 GA 준비 완료 시점을 최소 4개월 이상 앞당길 수 있다.</li>
+<li><strong>[작성자의 해석(Interpretation)]</strong> 차세대 가속기의 빠른 교체 주기 속에서 수동 라벨링 없는 진단 모델의 전이 학습(Transfer Learning) 능력이 데이터센터 가동률을 결정하는 핵심 지표가 됨을 보여준다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-people-speakers">3. 등장 인물 및 화자 (People &amp; Speakers)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">이름 (한글 표기 및 로마자 원문)</th>
+<th style="text-align:left">역할 / 소속</th>
+<th style="text-align:left">소스 상 확인 가능 여부</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">엘란 마코위츠 (Elan Markowitz)</td>
+<td style="text-align:left">머신러닝 엔지니어 (Machine Learning Engineer) / Google Cloud</td>
+<td style="text-align:left">확인 가능</td>
+</tr>
+<tr>
+<td style="text-align:left">위안린 웬 (Yuanlin Wen)</td>
+<td style="text-align:left">수석 스태프 소프트웨어 엔지니어 (Sr. Staff Software Engineer) / Google Cloud</td>
+<td style="text-align:left">확인 가능</td>
+</tr>
+<tr>
+<td style="text-align:left">주보 구 (Zubo Gu)</td>
+<td style="text-align:left">NeurIPS 2026 논문 공저자 / Google AI and Infrastructure 또는 Google Research</td>
+<td style="text-align:left">확인 가능 (구체적 개별 역할은 확인 불가)*</td>
+</tr>
+<tr>
+<td style="text-align:left">사미 아부-엘-하이자에 (Sami Abu-El-Haija)</td>
+<td style="text-align:left">NeurIPS 2026 논문 공저자 / Google AI and Infrastructure 또는 Google Research</td>
+<td style="text-align:left">확인 가능 (구체적 개별 역할은 확인 불가)*</td>
+</tr>
+<tr>
+<td style="text-align:left">브라이언 페로치 (Bryan Perozzi)</td>
+<td style="text-align:left">NeurIPS 2026 논문 공저자 / Google AI and Infrastructure 또는 Google Research</td>
+<td style="text-align:left">확인 가능 (구체적 개별 역할은 확인 불가)*</td>
+</tr>
+<tr>
+<td style="text-align:left">미하일 갈킨 (Mikhail Galkin)</td>
+<td style="text-align:left">NeurIPS 2026 논문 공저자 / Google AI and Infrastructure 또는 Google Research</td>
+<td style="text-align:left">확인 가능 (구체적 개별 역할은 확인 불가)*</td>
+</tr>
+<tr>
+<td style="text-align:left">알리 파비즈 (Ali Parviz)</td>
+<td style="text-align:left">NeurIPS 2026 논문 공저자 / Google AI and Infrastructure 또는 Google Research</td>
+<td style="text-align:left">확인 가능 (구체적 개별 역할은 확인 불가)*</td>
+</tr>
+<tr>
+<td style="text-align:left">아유시 구프타 (Aayush Gupta)</td>
+<td style="text-align:left">NeurIPS 2026 논문 공저자 / Google AI and Infrastructure 또는 Google Research</td>
+<td style="text-align:left">확인 가능 (구체적 개별 역할은 확인 불가)*</td>
+</tr>
+<tr>
+<td style="text-align:left">벤카타 치부쿨라 (Venkata Chivukula)</td>
+<td style="text-align:left">NeurIPS 2026 논문 공저자 / Google AI and Infrastructure 또는 Google Research</td>
+<td style="text-align:left">확인 가능 (구체적 개별 역할은 확인 불가)*</td>
+</tr>
+<tr>
+<td style="text-align:left">그리핀 해드필드 (Griffin Hadfield)</td>
+<td style="text-align:left">NeurIPS 2026 논문 공저자 / Google AI and Infrastructure 또는 Google Research</td>
+<td style="text-align:left">확인 가능 (구체적 개별 역할은 확인 불가)*</td>
+</tr>
+<tr>
+<td style="text-align:left">아라빈드 아켈라 (Aravind Akella)</td>
+<td style="text-align:left">NeurIPS 2026 논문 공저자 / Google AI and Infrastructure 또는 Google Research</td>
+<td style="text-align:left">확인 가능 (구체적 개별 역할은 확인 불가)*</td>
+</tr>
+<tr>
+<td style="text-align:left">대니얼 J. 프레임 (Daniel J. Frame)</td>
+<td style="text-align:left">NeurIPS 2026 논문 공저자 / Google AI and Infrastructure 또는 Google Research</td>
+<td style="text-align:left">확인 가능 (구체적 개별 역할은 확인 불가)*</td>
+</tr>
+<tr>
+<td style="text-align:left">바합 미로크니 (Vahab Mirrokni)</td>
+<td style="text-align:left">NeurIPS 2026 논문 공저자 / Google AI and Infrastructure 또는 Google Research</td>
+<td style="text-align:left">확인 가능 (구체적 개별 역할은 확인 불가)*</td>
+</tr>
+<tr>
+<td style="text-align:left">아민 바흐닷 (Amin Vahdat)</td>
+<td style="text-align:left">NeurIPS 2026 논문 공저자 / Google AI and Infrastructure 또는 Google Research</td>
+<td style="text-align:left">확인 가능 (구체적 개별 역할은 확인 불가)*</td>
+</tr>
+</tbody>
+</table>
+<p><em>* 주: 소스 텍스트상 논문 공저자 12인의 경우 Google AI and Infrastructure 및 Google Research 소속임은 명시되어 있으나, 개인별 세부 소속 구분은 기재되어 있지 않음.</em></p>
+<hr />
+<h4 id="4-수치-및-시점-metrics-timelines">4. 수치 및 시점 (Metrics &amp; Timelines)</h4>
+<h5 id="4-1-정량적-성과-비교-표">4.1. 정량적 성과 비교 표</h5>
+<p>라이브 프로덕션 A/B 테스트(TPU 수리 2,567건, NVIDIA H100 수리 225건 대상) 결과는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">하드웨어 플랫폼</th>
+<th style="text-align:left">평균 수리 시간 감소율</th>
+<th style="text-align:left">QA 인도 시간 감소율</th>
+<th style="text-align:left">자동 진단 커버리지 (기존 대비 증가율)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">NVIDIA H100 GPU</td>
+<td style="text-align:left">18.3% (± 7.6%)</td>
+<td style="text-align:left">28.3% (± 10.7%)</td>
+<td style="text-align:left">93.9% (+10.7% over baseline)</td>
+</tr>
+<tr>
+<td style="text-align:left">Google Cloud TPU</td>
+<td style="text-align:left">16.1% (± 2.6%)</td>
+<td style="text-align:left">25.1% (± 2.5%)</td>
+<td style="text-align:left">82.8% (+9.9% over baseline)</td>
+</tr>
+</tbody>
+</table>
+<h5 id="4-2-주요-수치-및-시점-목록">4.2. 주요 수치 및 시점 목록</h5>
+<ul>
+<li><strong>발표 및 게시 시점:</strong>
+<ul>
+<li>블로그 게시일: 2026년 12월 2일</li>
+<li>학술 발표: NeurIPS 2026 학회 논문 발표 (<code>arXiv:2611.23398</code>)</li>
+</ul>
+</li>
+<li><strong>진단 정밀도 및 소환율:</strong>
+<ul>
+<li>결함 부품 지적 정밀도(Precision) 및 소환율(Recall): 95% 이상</li>
+</ul>
+</li>
+<li><strong>TPU 수리 시간 단축 성과 (A/B 테스트 2,567건 대상):</strong>
+<ul>
+<li>중앙값(P50) 수리 시간 감소율: 27.1% 감소</li>
+<li>90백분위수(P90) 수리 시간 감소율: 22.6% 감소</li>
+</ul>
+</li>
+<li><strong>적용 하드웨어 칩 세대:</strong>
+<ul>
+<li>총 6개 세대 (Google Cloud TPU v5p, TPU v7x, TPU v7, NVIDIA H100, H200, Blackwell)</li>
+</ul>
+</li>
+<li><strong>규모 및 물리 모델 수치:</strong>
+<ul>
+<li>H100 GPU 트레이 노드 수: 중앙값 1,613개 노드</li>
+<li>증상 설정 공학월 단축: ~400개 증상 기준 2개 공학월에서 1개 공학월로 단축</li>
+<li>TPU v7x 결함 부품 정확 파악률: 98.8%</li>
+<li>2개 GPU 누락 시 PCIe 수리 처방 비율: 76.3%</li>
+</ul>
+</li>
+<li><strong>H200 온보딩 및 정확도 수치:</strong>
+<ul>
+<li>파인튜닝에 필요한 H200 예시 수: 100개 (처음부터 학습 대비 10배 적은 데이터)</li>
+<li>H200 GA 당일 정확도: HardwareDx 72.2% (규칙 기반 59.6%, 처음부터 학습 52.1%)</li>
+<li>H200 GA 4개월 후 정확도: 94.2%</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<h5 id="5-1-기술적-운영적-한계">5.1. 기술적/운영적 한계</h5>
+<ul>
+<li><strong>세부 모델 파라미터 및 구동 비용 정보 불확실성:</strong>
+HardwareDx 시스템의 내부 신경망 모델 파라미터 개수, 사용된 LLM의 구체적 모델 크기, 사전 학습 및 추론 과정에서 소비된 전력량, 전체 모델 운영 비용 등은 <strong>[소스에서 다루지 않음 / 확인 불가]</strong>.</li>
+<li><strong>신규 칩 세대 도입 초기의 성과 한계:</strong>
+H200 사례에서 나타나듯 학습 데이터가 전무한 극초기(GA 당일) 정확도는 72.2% 수준으로, 운영 4개월 후 도달한 최고 정밀도(94.2%) 대비 초반 정확도 공백이 발생한다.</li>
+</ul>
+<h5 id="5-2-출처-표기-위치-관련-명시">5.2. 출처 표기 위치 관련 명시</h5>
+<p>본 보고서에 기록된 주요 정량 지표와 기술 검증 수치는 소스 텍스트 내 특정 단락에 근거하고 있다. 라이브 프로덕션 A/B 테스트 성과 데이터(TPU 2,567건 및 H100 225건 대상 수리 수치)는 소스 텍스트의 'Cutting repair time and speeding up cluster QA' 섹션 및 수록된 성과 표에서 확인할 수 있다.</p>
+<p>아울러 신규 칩 세대인 H200 온보딩 속도 및 데이터 효율성 관련 정량 수치는 'Onboarding new chip generations 10x faster' 단락과 포함된 챠트 해설에 근거한다. 또한 시스템 개발 주체, 연구진 저작 정보 및 학회 발표 사항은 블로그 포스트의 작성자 서명란, 'Building reliable AI infrastructure at scale' 단락, 그리고 하단 감사의 글(Acknowledgments) 단락에 기술되어 있다. 본 보고서의 모든 분석과 해석은 상기 명시된 소스 텍스트 범위 내로 엄격히 제한되어 작성되었다.</p>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>24개 페이지</summary><ul><li><a href="../../concepts/large-language-model/">Large Language Model</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/google-cloud/">Google Cloud</a></li>
+<li><a href="../../entities/orgs/nvidia/">NVIDIA</a></li>
+<li><a href="../../entities/people/aayush-gupta/">아유시 구프타</a></li>
+<li><a href="../../entities/people/ali-parviz/">알리 파비즈</a></li>
+<li><a href="../../entities/people/amin-vahdat/">아민 바흐닷</a></li>
+<li><a href="../../entities/people/aravind-akella/">아라빈드 아켈라</a></li>
+<li><a href="../../entities/people/bryan-perozzi/">브라이언 페로치</a></li>
+<li><a href="../../entities/people/daniel-j-frame/">대니얼 J. 프레임</a></li>
+<li><a href="../../entities/people/elan-markowitz/">엘란 마코위츠</a></li>
+<li><a href="../../entities/people/griffin-hadfield/">그리핀 해드필드</a></li>
+<li><a href="../../entities/people/mikhail-galkin/">미하일 갈킨</a></li>
+<li><a href="../../entities/people/sami-abu-el-haija/">사미 아부-엘-하이자에</a></li>
+<li><a href="../../entities/people/vahab-mirrokni/">바합 미로크니</a></li>
+<li><a href="../../entities/people/venkata-chivukula/">벤카타 치부쿨라</a></li>
+<li><a href="../../entities/people/yuanlin-wen/">위안린 웬</a></li>
+<li><a href="../../entities/people/zubo-gu/">주보 구</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li></ul></details></section>
+</main>
+</body>
+</html>

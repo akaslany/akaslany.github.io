@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sakana AI: From Continuous Thought to Continuous Memory (전문)</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Sakana AI: From Continuous Thought to Continuous Memory (전문)</h1>
+<p class="page-meta">문서 · 2026-12-01</p>
+<h2 id="요약">요약</h2>
+<p>Sakana AI의 CMM과 Plastic CTM이 CTM의 메모리 병목을 해결하는 방식과 실험 결과를 비교한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/document/">문서</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.youtube.com/watch?v=5Y3M4xG-9CM">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/continual-learning/">Continual Learning</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="sakana-ai의-연속적-사고에서-연속적-메모리로-cmm과-plastic-ctm-심층-기술-보고서">Sakana AI의 연속적 사고에서 연속적 메모리로: CMM과 Plastic CTM 심층 기술 보고서</h3>
+<hr />
+<h4 id="1-서론-및-ctm의-기초-개념-introduction-core-concepts-of-ctm">1. 서론 및 CTM의 기초 개념 (Introduction &amp; Core Concepts of CTM)</h4>
+<p>인간의 복잡한 인지 연산과 환경 적응 능력은 과거의 경험을 효율적으로 저장하고 필요에 따라 동적으로 인출하는 다중 메모리 시스템에 의존한다. 기존 인공 신경망 역시 영구적 혹은 단기적 정보를 유지하기 위해 다양한 아키텍처적 시도를 지속해 왔다. 예를 들어 LSTM 네트워크는 고정된 차원의 은닉 벡터(Hidden vector)에 과거 컨텍스트를 압축하며, Autoregressive Transformer는 행렬 형태의 Key-Value (KV) cache를 통해 전체 컨텍스트를 토큰 단위로 유지한다. 또한 Fast Weight Programmers나 Memory-Augmented Neural Networks (MANN; DNC, NTM 등)는 외부 메모리 행렬을 조작하거나 활성화 상태에 따라 가중치를 동적으로 변환하는 방식을 활용한다.</p>
+<p>그러나 뇌과학의 상보적 학습 시스템(Complementary Learning Systems, CLS) 이론에 따르면, 생물학적 메모리는 단일 벡터나 정적 행렬이 아닌 서로 다른 시간 규모(Timescale)와 동역학적 특성을 지닌 다중 연관 시스템의 유기적 결합으로 작동한다. 이러한 생물학적 신경 동역학을 인공 신경망에 이식하기 위해 Sakana AI는 2025년 Continuous Thought Machine (CTM)을 제안했다.</p>
+<h5 id="ctm의-핵심-메커니즘-neuron-level-models-neural-synchronization">CTM의 핵심 메커니즘 (Neuron-Level Models &amp; Neural Synchronization)</h5>
+<p>CTM은 기존 recurrent neural network(RNN)가 단순한 점단위(Pointwise) 활성화 함수로 뉴런의 temporal dynamics를 지나치게 단순화했던 한계를 극복하고자 두 가지 구조적 혁신을 도입했다.</p>
+<ol>
+<li>
+<p><strong>Neuron-Level Models (NLMs)</strong>: CTM 내부의 각 뉴런은 독자적인 파라미터 집합을 보유한 MLP 구조의 $g_i$로 모델링된다. 뉴런은 개별적인 pre-activation 슬라이딩 윈도우 $A^t$($M_S$ 개의 short-term memory 토큰)를 입력받아 다음 활성화 상태 $z_i^{t+1}$를 동적으로 계산한다.
+$$\begin{aligned} a^t &amp;= f(z^t, o^t) \ z_i^{t+1} &amp;= g_i(A_i^t) \end{aligned}$$
+여기서 $o^t$는 외부 관측 데이터, $z^t$는 현재 뉴런 활성화 상태 벡터, $f$는 feedforward synapse 네트워크를 의미한다.</p>
+</li>
+<li>
+<p><strong>Neural Synchronization (신경 동기화)</strong>: CTM은 개별 뉴런의 활성화 값 자체뿐만 아니라 뉴런 간의 시간적 상관관계를 모델의 잠재 표현(Latent Representation)으로 사용한다. 동기화 행렬 $S_{ij}^{t+1}$은 내부 틱(Internal ticks) 동안 축적된 활성화 상태의 지수 가중 점곱(Exponentially weighted dot product)으로 산출된다.
+$$S_{ij}^{t+1} \propto \sum_{\tau=1}^{t+1} \mathrm{e}^{-r_{ij}(t+1-\tau)} z_i^\tau z_j^\tau$$
+여기서 $r_{ij}$는 뉴런 쌍별로 학습된 감쇠(Decay) 파라미터이다. 최종 예측 출력은 동기화 행렬의 선형 변환 $y^{t+1} = W_{\text{out}}\text{vec}(S^{t+1})$을 통해 도출된다.</p>
+</li>
+</ol>
+<h5 id="ctm의-메모리-병목-현상-memory-bottleneck">CTM의 메모리 병목 현상 (Memory Bottleneck)</h5>
+<p>CTM은 정적 입력을 복수의 내부 틱 동안 반복 순환 처리하며 우수한 추론 능력과 공간적 주의 집중(Attention) 궤적의 해석 가능성을 입증했다. 그러나 근본적인 메모리 병목 현상에 직면한다. CTM의 정보 저장 용량은 고정된 길이의 슬라이딩 윈도우 $A^t$와 지수적으로 감쇠하는 동기화 요약 정보 $S^{t+1}$에 엄격히 제한되어 있다. 장기적인 시퀀스 의존성이나 대규모 컨텍스트의 유지 및 재구성 능력이 필요한 복잡한 과제에서 CTM은 이전 정보를 안정적으로 저장하지 못한다. Sakana AI는 이러한 병목 현상을 해결하고자 Continuous Memory Machine (CMM)과 <strong>Plastic CTM</strong>이라는 두 가지 직교적인 메모리 확장 아키텍처를 제시했다.</p>
+<hr />
+<h4 id="2-cmm과-plastic-ctm의-메모리-확장-접근법-비교-comparative-analysis-cmm-vs-plastic-ctm">2. CMM과 Plastic CTM의 메모리 확장 접근법 비교 (Comparative Analysis: CMM vs. Plastic CTM)</h4>
+<p>Sakana AI가 제안한 두 모델은 생물학적 뇌의 고유한 메모리 형성 메커니즘을 서로 다른 관점에서 구현한다. CMM은 해마와 대뇌피질의 상보적 역할에 기초하여 외부 상태 저장소를 분리 조작하며, Plastic CTM은 신경 동기화 기반의 시냅스 가소성(Synaptic Plasticity)을 활용해 추론 시점의 가중치를 동적으로 변환한다.</p>
+<h5 id="cmm-접근법-외부-상태-읽기-쓰기-external-state-read-write">CMM 접근법: 외부 상태 읽기/쓰기 (External State Read/Write)</h5>
+<p>CMM은 빠르게 변하는 단기 정보와 오랜 기간 유지되어야 하는 장기 정보를 물리적으로 분리하는 CLS 이론을 따른다. 슬라이딩 윈도우 형태의 단기 메모리 토큰($A^t$, $M_S$ 개) 외에 행렬 구조의 장기 메모리 토큰($B^t$, $M_L$ 개)을 추가로 운용한다. 공유 Transformer는 두 메모리 저장소를 동시에 조작하여 정보의 저장, 인출, 교차 재구성(Rewriting)을 양방향으로 수행한다.</p>
+<h5 id="plastic-ctm-접근법-추론-시점-고속-가중치-inference-time-fast-weights">Plastic CTM 접근법: 추론 시점 고속 가중치 (Inference-Time Fast Weights)</h5>
+<p>Plastic CTM은 경사하강법(Gradient descent)으로 오프라인 학습되는 고정된 느린 가중치(Slow weights, $W$)에 추론 시점 동안 실시간 활성화 동기화 패턴에 따라 연산되는 동적 가중치(Fast weights, $P^t$)를 결합한다. NLMs가 생성한 활성화 상태의 동기화 정보는 역전파 연산 없이 추론 프로세스 내에서 $P^t$를 지속적으로 업데이트하며 모델의 연산 구조를 즉각적으로 적응시킨다.</p>
+<h5 id="아키텍처-비교-요약">아키텍처 비교 요약</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">비교 항목</th>
+<th style="text-align:left">Continuous Memory Machine (CMM)</th>
+<th style="text-align:left">Plastic Continuous Thought Machine (Plastic CTM)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>생물학적 동기</strong></td>
+<td style="text-align:left">Complementary Learning Systems (CLS; 해마-대뇌피질 상보적 시스템)</td>
+<td style="text-align:left">Synaptic Plasticity (시냅스 가소성 및 신경 동기화)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>메모리 표현</strong></td>
+<td style="text-align:left">행렬 형태의 분리된 단기/장기 순환 상태 ($A^t$, $B^t$)</td>
+<td style="text-align:left">동적 가중치 행렬 (Fast Weights, $P^t$)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>상호작용 메커니즘</strong></td>
+<td style="text-align:left">공유 Transformer Attention 기반 양방향 읽기/쓰기/재구성</td>
+<td style="text-align:left">신경 동기화(Synchronization) 기반 시냅스 업데이트 규칙</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>업데이트 시점</strong></td>
+<td style="text-align:left">순환 단계별 상태 변환 (Recurrent step state transformation)</td>
+<td style="text-align:left">테스트/추론 시점 가중치 수정 (Inference-time weight modification)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="3-continuous-memory-machine-cmm-구조-및-실험-결과-cmm-architecture-experimental-results">3. Continuous Memory Machine (CMM): 구조 및 실험 결과 (CMM: Architecture &amp; Experimental Results)</h4>
+<h5 id="3-1-cmm-아키텍처-및-상태-역학-architecture-state-dynamics">3.1 CMM 아키텍처 및 상태 역학 (Architecture &amp; State Dynamics)</h5>
+<p>CMM은 단기 메모리 $A^t$와 장기 메모리 $B^{t-1}$를 하나의 공유 Transformer로 통제하는 동적 시스템이다. 각 순환 단계에서 공유 Transformer의 입력과 출력 연산은 다음과 같이 정립된다.</p>
+<p>$$\tilde{s}^{t},,\tilde{B}^{t},,\tilde{A}^{t} = \operatorname{Transformer}!\left(s,,B^{t-1},,A^t\right)$$</p>
+<ul>
+<li><strong>Sink Token ($s$)</strong>: 메모리 연산 중 불필요한 장/단기 메모리 읽기-쓰기 작업을 차단하거나 선택적으로 우회할 수 있는 싱크 토큰 역할을 수행한다.</li>
+<li><strong>상태 업데이트 및 메모리 생명주기</strong>: 갱신된 장기 메모리 $\tilde{B}^t$는 다음 순환 단계로 보전되어 이월되며, 변환된 단기 메모리 $\tilde{A}^t$는 각 뉴런의 NLM 연산에 입력되어 다음 활성화 상태 $z_i^{t+1} = g_i(\tilde{A}_i^t)$를 생성한다.</li>
+<li><strong>단기 메모리 폐기 메커니즘의 기술적 사유</strong>: NLM 계산 완료 직후 변환된 $\tilde{A}^t$는 즉시 버려지고, 본래의 $A^t$가 순수한 physical pre-activation 윈도우 기록으로 유지된다. 이는 물리적 슬라이딩 윈도우 내의 신호가 변형되지 않고 오염 없이 유지되도록 보장하면서, 변환된 $\tilde{A}^t$는 오직 현재 틱 $t+1$의 $z^{t+1}$ 생성을 위한 일시적 컨텍스트 제공 역할에만 집중되도록 설계되었기 때문이다.</li>
+</ul>
+<h5 id="3-2-cmm-비교-평가-프레임워크-baseline-comparison-framework">3.2 CMM 비교 평가 프레임워크 (Baseline Comparison Framework)</h5>
+<p>CMM의 정밀한 성능 검증을 위해 11개의 대표 베이스라인 아키텍처와 3개의 CMM 소거 연구(Ablation) 모델을 동일한 실험 환경에서 비교 평가했다.</p>
+<ul>
+<li><strong>비교 베이스라인</strong>:
+<ul>
+<li><strong>CTM</strong>: 기준이 되는 백본 모델인 Continuous Thought Machine.</li>
+<li><strong>Standard RNNs</strong>: Layer normalization이 적용된 기본 RNN 및 LSTM.</li>
+<li><strong>Multiscale RNNs</strong>: 다중 시간 규모를 제어하는 Fast-Slow LSTM (FS-LSTM).</li>
+<li><strong>Fast Weight RNNs</strong>: 연산 행렬을 가중치로 활용하는 Gated Delta Network (GDN).</li>
+<li><strong>Memory-Augmented Neural Networks</strong>: Differentiable Neural Computer (DNC), Relational Memory Core (RMC), Long Short-Term Attention Memory (LSAM), Neural Attention Memory Turing Machine (NAM-TM).</li>
+<li><strong>Transformer 기반</strong>: Recurrent Memory Transformer (RMT) 및 전체 컨텍스트 접근 권한을 가진 Causal Transformer.</li>
+</ul>
+</li>
+<li><strong>소거 연구 (Ablation Variants)</strong>:
+<ul>
+<li><strong>CMM-LSTM</strong>: CTM 백본을 Layer-normalized LSTM으로 대체하여 NLM의 기여도를 검증하는 아키텍처.</li>
+<li><strong>CTM-Ext.</strong>: CMM과 동일한 총 메모리 슬롯 수를 보장하기 위해 단기 메모리 슬라이딩 윈도우 크기를 단순 확장한 CTM.</li>
+<li><strong>CMM-STM</strong>: 장기 메모리 $B^t$ 없이 단기 메모리 $A^t$에만 Transformer 연산을 적용하여 분리된 저장소의 필요성을 검증하는 아키텍처.</li>
+</ul>
+</li>
+</ul>
+<h5 id="3-3-cmm-실험-결과-experimental-outcomes">3.3 CMM 실험 결과 (Experimental Outcomes)</h5>
+<h6 id="algorithmic-tasks-알고리즘-과제">Algorithmic Tasks (알고리즘 과제)</h6>
+<p>Sequence copying, recall, sorting, parity 과제 평가에서 CMM은 모든 베이스라인 대비 최저 손실 수치를 기록했다. 특히 sequence sorting 과제에서는 대표적 메모리 증강 모델인 DNC를 상회하는 압도적 성능을 나타냈다.</p>
+<pre><code>Sorting Accuracy Generalization (Sequence Length 50)
+--------------------------------------------------
+CMM  : [█████████████████████████████████████     ] 72%(원문 작성자의 주장)
+RMT  : [██████████████████████████████████       ] 68%(원문 작성자의 주장)
+DNC  : [██████████████████████████               ] 56%(원문 작성자의 주장)
+</code></pre>
+<p>학습 시 제공된 시퀀스 길이(길이 4~16)를 넘어서는 길이 50의 외삽(Out-of-distribution) sorting 테스트에서 CMM은 72%(원문 작성자의 주장)의 정확도를 기록하여 RMT의 68%(원문 작성자의 주장) 및 DNC의 56%(원문 작성자의 주장)를 크게 웃도는 일반화 능력을 보였다.</p>
+<h6 id="maze-solving-미로-탐색">Maze-Solving (미로 탐색)</h6>
+<p>50개의 내부 틱 동안 39×39 미로의 출발점부터 도달점까지의 경로를 추론하는 과제(파라미터 수 10M 고정)에서, 기존 CTM의 full-maze accuracy가 37.4%(원문 작성자의 주장)에 그쳤던 반면, CMM은 61.6%(원문 작성자의 주장)의 완수율을 달성했다 (Action accuracy는 96.3%(원문 작성자의 주장) 기록). cross-attention 궤적 시각화 결과 CMM은 위치 임베딩 없이도 미로의 경로를 실시간으로 정확하게 추적하는 해석 가능성을 유지했다.</p>
+<h6 id="few-shot-regression-퓨샷-회귀">Few-Shot Regression (퓨샷 회귀)</h6>
+<p>12차원 선형 함수 $\phi:\mathbb{R}^{12}\to\mathbb{R}$의 입출력 데이터에 대한 메타 학습 평가에서 다음과 같은 정밀 수치가 측정되었다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">모델</th>
+<th style="text-align:left">K = 10 예시 정확도 (%)</th>
+<th style="text-align:left">K = 20 예시 정확도 (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>CMM</strong></td>
+<td style="text-align:left"><strong>9.86%</strong>(원문 작성자의 주장)</td>
+<td style="text-align:left"><strong>30.63%</strong>(원문 작성자의 주장)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>CTM</strong></td>
+<td style="text-align:left">9.09%(원문 작성자의 주장)</td>
+<td style="text-align:left">29.75%(원문 작성자의 주장)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>LSTM</strong></td>
+<td style="text-align:left">4.81%(원문 작성자의 주장)</td>
+<td style="text-align:left">5.39%(원문 작성자의 주장)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>DNC</strong></td>
+<td style="text-align:left">6.68%(원문 작성자의 주장)</td>
+<td style="text-align:left">10.65%(원문 작성자의 주장)</td>
+</tr>
+</tbody>
+</table>
+<p>$K=20$ 환경에서 CMM은 30.63%(원문 작성자의 주장)의 최고 정확도를 기록해 CTM의 29.75%(원문 작성자의 주장)를 뛰어넘었으며, $K=10$ 환경에서도 CMM이 9.86%(원문 작성자의 주장)로 CTM의 9.09%(원문 작성자의 주장) 대비 우월한 적응력을 입증했다.</p>
+<h6 id="imagenet-100-이미지-분류">ImageNet-100 (이미지 분류)</h6>
+<p>사전 학습 후 동결된 vision Transformer 패치 피처를 입력받아 25번의 내부 스텝을 거치는 ImageNet-100 분류 과제에서 CMM은 90%(원문 작성자의 주장)의 정확도를 기록하며 최상위 베이스라인과 대등한 성능을 보이는 동시에 CTM 고유의 시각적 Attention 이동 궤적을 보존했다.</p>
+<h6 id="memory-access-patterns-메모리-접근-패턴">Memory Access Patterns (메모리 접근 패턴)</h6>
+<p>CMM의 Transformer 내부 Attention 가중치 시각화 결과, Task 특성에 따른 동적 메모리 운용 전략이 확인되었다.</p>
+<ul>
+<li><strong>Sequence copying</strong>: short-term memory가 long-term memory 영역을 집중적으로 읽어냄.</li>
+<li><strong>Sorting</strong>: 출력 단계에서 각 메모리 슬롯이 자기 자신(Self-attention)을 정밀 탐색함.</li>
+<li><strong>Maze-solving</strong>: short-term memory가 싱크 토큰 $s$에 주의 집중을 할당하여 불필요한 long-term memory 읽기 연산을 적절히 억제함.</li>
+</ul>
+<hr />
+<h4 id="4-plastic-continuous-thought-machine-plastic-ctm-구조-및-실험-결과-plastic-ctm-architecture-experimental-results">4. Plastic Continuous Thought Machine (Plastic CTM): 구조 및 실험 결과 (Plastic CTM: Architecture &amp; Experimental Results)</h4>
+<h5 id="4-1-plastic-ctm-수학적-정립-mathematical-formulation">4.1 Plastic CTM 수학적 정립 (Mathematical Formulation)</h5>
+<p>Plastic CTM은 추론 시 신경 동기화 값으로 가중치를 실시간 수정하는 플라스틱 시냅스 구조를 정의한다.</p>
+<ol>
+<li>
+<p><strong>시냅스 결합 및 입출력 관계</strong>:
+$$G^t = \frac{W+P^t}{|W+P^t|<em>F}, \quad a^t = G^t W</em>{\text{down}}\operatorname{concat}(z^t, o^t)$$
+$W$는 경사하강법으로 고정된 느린 가중치이며, $P^t$는 추론 시 업데이트되는 플라스틱 고속 가중치이다.</p>
+</li>
+<li>
+<p><strong>신경 동기화 기반 상태 업데이트</strong>:
+$$\tilde{P}^{t+1} = (\mathbf{1}-\boldsymbol{\eta}) \odot \tilde{P}^{t} + z^{t+1}(z^{t+1})^\top, \quad \eta_{ij} = 1-\mathrm{e}^{-r_{ij}}$$
+$z^{t+1}$은 NLMs가 생성한 뉴런 활성화 벡터이며, 이들의 outer product $z^{t+1}(z^{t+1})^\top$가 지속적으로 누적되어 플라스틱 상태 행렬 $\tilde{P}^{t+1}$를 형성한다.</p>
+</li>
+<li>
+<p><strong>Frobenius Norm 재스케일링 및 폭발 방지 메커니즘</strong>:
+$$P^t = \alpha^t \tilde{P}^t, \quad \alpha^t = \beta \frac{|W|_F}{|\tilde{P}^t|_F}$$</p>
+<ul>
+<li><strong>재스케일링 연산의 필수성 사유</strong>: 추론 과정에서 뉴런 활성화 외적 $z^{t+1}(z^{t+1})^\top$이 지속적으로 누적되면 플라스틱 행렬 $\tilde{P}^t$의 노름(Norm)이 무제한으로 증가하게 된다. $|W|_F$ 대비 $\tilde{P}^t$의 상대적 크기를 정규화하는 Frobenius norm 스케일링 $\alpha^t$가 적용되지 않을 경우, 동적 가중치가 오프라인에서 정밀하게 학습된 느린 가중치 $W$를 압도하여 추론 시 연산 및 동역학적 안정성이 붕괴된다. 학습 가능한 스칼라 $\beta$는 플라스틱 영향력의 상대적 강도를 조절한다.</li>
+</ul>
+</li>
+<li>
+<p><strong>Plastic CTM 소거 아키텍처 (Ablations)</strong>:</p>
+<ul>
+<li><strong>Plastic CTM (No NLMs)</strong>: 뉴런 수준 모델 $g_i$를 제거하고, synapse 모델의 pre-activation $a^t$로부터 직접 신경 동기화를 계산하는 변형 아키텍처.</li>
+<li><strong>Plastic CTM (Hebbian)</strong>: NLM 구조는 유지하되 신경 동기화 대신 연계된 pre-activation의 전통적 Hebbian 업데이트 규칙 및 시냅스별 가소성 계수를 적용한 변형 아키텍처.</li>
+</ul>
+</li>
+</ol>
+<h5 id="4-2-plastic-ctm-실험-결과-experimental-outcomes">4.2 Plastic CTM 실험 결과 (Experimental Outcomes)</h5>
+<h6 id="memory-recall-시퀀스-복사">Memory &amp; Recall (시퀀스 복사)</h6>
+<p>시퀀스 길이를 5에서 40까지 변화시키는 벡터 복사 과제에서, 가소성 매개변수의 추가는 LSTM의 복사 오차를 비약적으로 감소시켰으나 CTM 구조에서는 성능 이점이 매우 미미했다. 이는 시냅스 가소성의 효과가 모든 네트워크 아키텍처에 보편적으로 작동하는 것이 아니라 기저 아키텍처의 고유 동역학 구조에 의존함을 시사한다.</p>
+<h6 id="few-shot-image-classification-퓨샷-이미지-분류">Few-Shot Image Classification (퓨샷 이미지 분류)</h6>
+<p>5-way 1-shot 이미지 분류에 대한 베이스라인과의 정밀 비교 결과는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">모델</th>
+<th style="text-align:left">CIFAR-100 (CIFAR-FS) 정확도 (%)</th>
+<th style="text-align:left">MiniImageNet 정확도 (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Plastic CTM</strong></td>
+<td style="text-align:left"><strong>60.0%</strong>(원문 작성자의 주장)</td>
+<td style="text-align:left"><strong>51.5%</strong>(원문 작성자의 주장)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>CTM</strong></td>
+<td style="text-align:left">50.5%(원문 작성자의 주장)</td>
+<td style="text-align:left">46.8%(원문 작성자의 주장)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>MAML</strong></td>
+<td style="text-align:left">59.3%(원문 작성자의 주장)</td>
+<td style="text-align:left">37.1%(원문 작성자의 주장)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>ProtoNet</strong></td>
+<td style="text-align:left">63.3%(원문 작성자의 주장)</td>
+<td style="text-align:left">53.0%(원문 작성자의 주장)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Plastic LSTM (Simple)</strong></td>
+<td style="text-align:left">55.7%(원문 작성자의 주장)</td>
+<td style="text-align:left">49.6%(원문 작성자의 주장)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>STPN</strong></td>
+<td style="text-align:left">59.4%(원문 작성자의 주장)</td>
+<td style="text-align:left">48.9%(원문 작성자의 주장)</td>
+</tr>
+</tbody>
+</table>
+<p>Plastic CTM은 순환 신경망 계열 모델 중 두 데이터셋 모두에서 가장 높은 정확도를 달성했으며, 대표적 메타 학습 알고리즘인 MAML(CIFAR-100: 59.3%(원문 작성자의 주장), MiniImageNet: 37.1%(원문 작성자의 주장))의 성능을 상회했다. 전체 최상위는 비순환 메타 아키텍처인 ProtoNet(CIFAR-100: 63.3%(원문 작성자의 주장), MiniImageNet: 53.0%(원문 작성자의 주장))이 기록했다.</p>
+<h6 id="maze-exploration-미로-탐색-및-벤치마크-포화">Maze Exploration (미로 탐색 및 벤치마크 포화)</h6>
+<p>PPO 알고리즘과 Pop-Art 정규화를 결합하여 학습시킨 11×11 미로 탐색 과제에서는 비플라스틱(Non-plastic) 베이스라인 모델들도 플라스틱 모델들과 거의 동일한 수준의 리워드를 수렴 형성했다. 이는 현대의 강력한 강화학습 최적화 기법 하에서 기존의 표준 가소성 평가 벤치마크들이 성능 포화(Saturation) 상태에 도달했음을 나타낸다.</p>
+<h6 id="disabling-plasticity-state-trajectories-가소성-비활성화-및-은닉-상태-궤적-분석">Disabling Plasticity &amp; State Trajectories (가소성 비활성화 및 은닉 상태 궤적 분석)</h6>
+<p>Sequential Split-MNIST 지속 학습(Continual learning) 과제에서 추론 시 플라스틱 가중치를 강제로 차단($P^t=0$)하는 소거 실험을 진행했다.</p>
+<pre><code>Continual Learning Accuracy Drop when Plasticity Disabled (P^t = 0)
+--------------------------------------------------------------------
+Plastic CTM  : [████████████████████████████████████████] 대폭 하락 (높은 의존도)
+STPN         : [██████████████████████████████████████  ] 대폭 하락 (높은 의존도)
+Plastic LSTM : [████████                                ] 미미한 하락 (낮은 의존도)
+</code></pre>
+<ul>
+<li><strong>의존도 검증</strong>: Plastic CTM 및 STPN은 가소성 차단 시 정확도가 급락하여 추론 시 Fast Weights에 높은 실제 의존성을 나타낸 반면, Plastic LSTM은 성능 하락이 매우 적어 가소성을 단지 보조적 메모리로만 사용함을 보였다.</li>
+<li><strong>PCA 궤적 분석</strong>: 은닉 상태 및 플라스틱 가중치 공간의 PCA 주성분 분석 결과, Plastic CTM은 학습 단계와 테스트 단계 사이에서 완전히 분리된 독자적 궤적 공간을 형성하며 근본적으로 다른 연산 솔루션을 구축함을 확인했다.</li>
+</ul>
+<h6 id="accuracy-vs-latency-trade-off-정확도-및-연산-지연-시간">Accuracy vs Latency Trade-off (정확도 및 연산 지연 시간)</h6>
+<p>NVIDIA H100 GPU 환경(Batch size 64)에서 CIFAR-100 에피소드 처리 지연 시간 대비 정확도를 측정한 결과, Plastic CTM은 순환 모델 중 최고 정확도를 달성했으며, STPN은 Plastic CTM 대비 약 절반의 지연 시간에서 단 0.8% 포인트(원문 작성자의 주장) 낮은 정확도를 기록하며 효율성 측면의 대안을 제시했다.</p>
+<hr />
+<h4 id="5-제한-사항-및-결론-limitations-conclusion">5. 제한 사항 및 결론 (Limitations &amp; Conclusion)</h4>
+<h5 id="5-1-연구-결과의-시사점-research-takeaways-field-implications">5.1 연구 결과의 시사점 (Research Takeaways &amp; Field Implications)</h5>
+<p>Sakana AI의 CMM 및 Plastic CTM 연구는 neuromorphic AI 및 가소성 신경망 분야에 다음과 같은 세 가지 핵심 시사점을 제공한다.</p>
+<ol>
+<li><strong>가소성 성능의 구조 의존성</strong>: 시냅스 가소성 도입으로 인한 이점은 단일하지 않으며, 백본 신경망의 고유 동동역학 구조와 풀고자 하는 과제의 특성에 매우 엄격하게 의존한다.</li>
+<li><strong>평가 벤치마크의 포화 및 월드 모델 필요성</strong>: 현대 RL 최적화 기법(PPO, Pop-Art 등)은 정적인 과제 환경에서 정책 파라미터 자체를 과도하게 최적화함으로써 추론 시점의 가소성 없이도 문제를 해결할 수 있게 만든다. 따라서 에이전트가 추론 시점에 환경의 동적 규칙을 내재적으로 학습해야 하는 non-stationary 월드 모델(World model) 벤치마크로의 전환이 시급하다.</li>
+<li><strong>추론 시점 가소성의 엄밀한 소거 검증</strong>: 모델이 단지 가소성 파라미터를 보유하는 것을 넘어 실제 추론 연산에 활용하는지 입증하기 위해서는 추론 시 Fast Weights 업데이트를 차단($P^t=0$)하는 소거 평가가 필수적으로 수반되어야 한다.</li>
+</ol>
+<h5 id="5-2-최종-한계-고지-final-required-limitation-statement">5.2 최종 한계 고지 (Final Required Limitation Statement)</h5>
+<p>이 해설은 원문 하나만을 근거로 했고 외부 검증을 거치지 않았다</p>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/continual-learning/">Continual Learning</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../kinds/document/">문서</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></section>
+</main>
+</body>
+</html>

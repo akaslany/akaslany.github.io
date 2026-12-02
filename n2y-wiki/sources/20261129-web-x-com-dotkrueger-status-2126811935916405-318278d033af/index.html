@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P vs NP for Bitcoin</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>P vs NP for Bitcoin</h1>
+<p class="page-meta">소셜 · 2026-11-29</p>
+<h2 id="요약">요약</h2>
+<p>P vs NP의 해법이 비트코인 보안에 미칠 영향과 양자 컴퓨터의 위협, AI 해법 전망을 분석한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/social/">소셜</a> · <a href="../../timeline/2026-11/">2026년 11월</a> · <a href="https://x.com/dotkrueger/status/2126811935916405147?a=Rm41E0VY9-Ei2-is0hI&amp;s=19">출처</a> · <a href="https://www.youtube.com/watch?v=x6ntB8DHwg4">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/bitcoin/">Bitcoin</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/babbush/">Babbush</a></li>
+<li><a href="../../entities/people/bill-gasarch/">빌 가사치</a></li>
+<li><a href="../../entities/people/christos-papadimitriou/">크리스토스 파파디미트리우</a></li>
+<li><a href="../../entities/people/constantinos-daskalakis/">콘스탄티노스 다스칼라키스</a></li>
+<li><a href="../../entities/people/fred-krueger/">프레드 크루거</a></li>
+<li><a href="../../entities/people/george-dantzig/">조지 단치히</a></li>
+<li><a href="../../entities/people/gidney/">Gidney</a></li>
+<li><a href="../../entities/people/karl-heinz-borgwardt/">칼-하인츠 보그바르트</a></li>
+<li><a href="../../entities/people/leonid-khachiyan/">레오니드 카치얀</a></li>
+<li><a href="../../entities/people/narendra-karmarkar/">나렌드라 카르마카르</a></li>
+<li><a href="../../entities/people/paul-erdos/">폴 에르되시</a></li>
+<li><a href="../../entities/people/paul-goldberg/">폴 골드버그</a></li>
+<li><a href="../../entities/people/satoshi/">사토시</a></li>
+<li><a href="../../entities/people/seutibeun-kuk/">스티븐 쿡</a></li>
+<li><a href="../../entities/people/steve-smale/">스티븐 스마일</a></li>
+<li><a href="../../entities/people/zalcman/">Zalcman</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="p-vs-np-문제와-비트코인-보안의-상관관계-및-영향-분석-해설-보고서">P vs NP 문제와 비트코인 보안의 상관관계 및 영향 분석 해설 보고서</h3>
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p><strong>[사실]</strong> 본 보고서는 2026년 11월 28일 프레드 크루거(Fred Krueger / @dotkrueger)가 발표한 기술 분석을 바탕으로, 이론 컴퓨터 과학의 최대 미해결 난제인 P vs NP 문제와 비트코인(Bitcoin) 암호학적 보안 구조 사이의 상관관계를 해설한다. 비트코인 네트워크는 검증의 용이성과 탐색의 어려움이라는 계산 복잡도 이론(Computational Complexity Theory)의 비대칭성에 기반하여 작동한다. 비트코인 노드가 블록의 유효성이나 서명을 검증하는 작업은 1밀리초 미만에 즉각 수행할 수 있는 반면, 채굴자가 유효한 블록 넌스(Nonce)를 찾거나 공격자가 공개키로부터 개인키(Private Key)를 추출하는 작업은 현실적으로 불가능에 가까운 막대한 계산 노력을 요구한다.</p>
+<p><strong>[소스 주장]</strong> P vs NP 문제는 &quot;검증하기 쉬운 모든 문제가 해결하기도 쉬운가?&quot;를 묻는 질문이다. 클레이 수학연구소(Clay Mathematics Institute)의 7대 밀레니엄 문제 중 하나로 100만 달러의 상금이 걸려 있으며 1971년 제시된 이후 미해결 상태로 남아 있다. 컴퓨터 과학자의 약 88%는 P ≠ NP일 것으로 추정하지만, P = NP가 증명된다 하더라도 그것이 곧 비트코인 개인키의 즉각적인 붕괴를 의미하지는 않는다. 비트코인의 서명 알고리즘인 ECDSA의 기초 난제(타원곡선 이산로그 문제)는 NP-완전(NP-Complete) 문제에 속하지 않으며, 이론적 '다항 시간'과 현실적 '실용적 속도' 사이에는 거대한 간극이 존재하기 때문이다.</p>
+<p><strong>[작성자 해석]</strong> 비트코인의 본질은 크리스토스 파파디미트리우(Christos Papadimitriou) 교수의 지적처럼 &quot;게임 이론과 암호학의 결합(Game Theory plus Cryptography)&quot;으로 설명된다. 즉, 경제적 인센티브 설계와 계산 복잡도 이론의 비대칭성이 맞물려 시스템의 안정성을 유지한다. 본 보고서에서는 P vs NP의 학술적 개념과 비트코인 메커니즘의 연관성을 심층 분석하고, 선형 계획법(Linear Programming) 사례를 통해 이론과 실무의 차이를 제시한다. 아울러 P vs NP 해법 시나리오별 ECDSA/secp256k1 보안 영향, 양자 컴퓨터(Quantum Computing)의 쇼어(Shor) 알고리즘이 갖는 실질적 위협 및 포스트 양자 암호(PQC)로의 전환 가능성, 인공지능(AI)을 활용한 수학적 난제 해독 확률과 한계를 체계적으로 종합 분석한다.</p>
+<hr />
+<h4 id="2-주요-논점-key-issues-technical-analysis">2. 주요 논점 (Key Issues &amp; Technical Analysis)</h4>
+<h5 id="2-1-p-vs-np의-이론적-개념과-비트코인-구조">2.1 P vs NP의 이론적 개념과 비트코인 구조</h5>
+<p>컴퓨터 과학 이론에서 P(Polynomial Time)는 결정론적 튜링 머신(Deterministic Turing Machine)이 다항 시간(입력 크기 $n$에 대해 최댓값 $n^k$ 단계) 내에 해결할 수 있는 문제의 집합이다. 결정론적 머신은 매 단계마다 정확히 하나의 다음 동작만을 수행한다.</p>
+<p>반면 NP(Nondeterministic Polynomial Time)는 비결정론적 튜링 머신(Nondeterministic Turing Machine)이 다항 시간 내에 해결할 수 있는 문제의 집합으로, 제시된 해답의 유효성을 다항 시간 내에 검증할 수 있는 문제들의 집합과 동일하다. 비결정론적 머신은 모든 가능한 이동 경로로 동시에 분기하거나, 매번 단 한 번에 올바른 선택을 '추측(Guessing)'하는 가상의 장치다.</p>
+<p>비결정론적 채굴자를 상정해 보면, 이 장치는 넌스를 일일이 대입하며 고통스럽게 탐색하는 것이 아니라 단 한 단계 만에 성공 넌스를 맞춰낸 뒤 몇 마이크로초 만에 유효성을 검증한다. 물론 현실에는 이러한 비결정론적 머신이 존재하지 않으므로 비트코인 채굴자는 수조 회의 해시 연산을 수행해야 한다.</p>
+<p>이 두 개념과 비트코인 구조의 연관성은 아래 4가지 예시를 통해 명확히 구분된다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">예시 구분</th>
+<th style="text-align:left">문제 내용</th>
+<th style="text-align:left">P / NP 분류</th>
+<th style="text-align:left">검증 속도</th>
+<th style="text-align:left">해결 속도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>UTXO 정렬</strong></td>
+<td style="text-align:left">UTXO를 금액순으로 정렬</td>
+<td style="text-align:left"><strong>P</strong></td>
+<td style="text-align:left">빠름</td>
+<td style="text-align:left">빠름</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>대형 스도쿠</strong></td>
+<td style="text-align:left">대규모 스도쿠 퍼즐 풀이</td>
+<td style="text-align:left"><strong>NP</strong></td>
+<td style="text-align:left">빠름</td>
+<td style="text-align:left">알려진 빠른 해법 없음</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>블록 넌스 탐색</strong></td>
+<td style="text-align:left">유효한 블록 넌스(Nonce) 찾기</td>
+<td style="text-align:left"><strong>NP</strong></td>
+<td style="text-align:left">빠름 (해시 1회)</td>
+<td style="text-align:left">느림 (전수 조사/Brute Force)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>개인키 추출</strong></td>
+<td style="text-align:left">공개키로부터 개인키 구하기</td>
+<td style="text-align:left"><strong>NP</strong></td>
+<td style="text-align:left">빠름 (스칼라 곱셈 1회)</td>
+<td style="text-align:left">알려진 빠른 해법 없음</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>💡 핵심 오해 교정 및 인용</strong></p>
+<ul>
+<li><strong>'N'의 의미:</strong> NP에서 N은 '비다항식(Non-polynomial)'이 아니라 '비결정론적(Nondeterministic)'을 의미한다.</li>
+<li><strong>양자 컴퓨터의 본질:</strong> 양자 컴퓨터는 비결정론적 튜링 머신이 아니다. 정답을 공짜로 추측해낼 수 없으며, 학계에서는 양자 컴퓨터가 NP-완전 문제를 효율적으로 해결할 수 있다고 믿지 않는다.</li>
+</ul>
+</blockquote>
+<hr />
+<h5 id="2-2-np-완전-np-complete-문제와-비트코인-채굴">2.2 NP-완전(NP-Complete) 문제와 비트코인 채굴</h5>
+<p>NP-완전 문제는 NP 집합에 속하는 문제들 중 가장 어려운 문제군을 의미하며, 서로 강력하게 연결되어 있다. NP-완전 문제 중 단 하나라도 다항 시간 내에 해결하는 알고리즘을 찾아낸다면, 모든 NP 문제를 다항 시간 내에 해결할 수 있는 연쇄 효과가 발생한다.</p>
+<p>비트코인 채굴 과정에서 채굴자는 트랜잭션 수수료를 최대화하는 동시에 블록 용량 제한(Weight Limit)을 준수하는 블록 템플릿을 구성해야 한다. 이 문제는 컴퓨터 과학의 대표적인 NP-완전 문제인 배낭 문제(Knapsack Problem)의 변형이다.</p>
+<ul>
+<li><strong>근사 알고리즘(Shortcuts)의 사용:</strong> 모든 트랜잭션 조합을 계산하여 완벽한 최적 블록을 찾는 것은 지수 수치 수준의 계산 시간이 걸린다. 따라서 실제 비트코인 채굴 소프트웨어는 완벽한 블록을 탐색하는 대신, 수수료율(Fee rate) 기준으로 트랜잭션을 정렬하여 채우는 등 현실적으로 뛰어난 성능을 보이는 근사 알고리즘을 사용한다.</li>
+</ul>
+<hr />
+<h5 id="2-3-다항-시간-polynomial-time-과-실용성의-간극-선형-계획법-사례">2.3 다항 시간(Polynomial Time)과 실용성의 간극: 선형 계획법 사례</h5>
+<p>이론상 '다항 시간(P)'에 속한다는 사실이 실제 소프트웨어 실행 환경에서의 '빠른 속도(Practical Speed)'를 보장하는 것은 아니다. 제약 조건 하에서 최적의 결과를 도출하는 선형 계획법(Linear Programming)의 발전사는 이론과 실무의 격차를 극명하게 보여준다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">알고리즘</th>
+<th style="text-align:left">개발 연도 및 개발자</th>
+<th style="text-align:left">이론적 성능 (Worst Case)</th>
+<th style="text-align:left">실무적 성능 (Practical Speed)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>심플렉스법 (Simplex Method)</strong></td>
+<td style="text-align:left">1947년, 조지 단치히 (George Dantzig, 후일 스탠퍼드대 교수)</td>
+<td style="text-align:left">지수 시간 (이론상 느림)</td>
+<td style="text-align:left">매우 빠름 (실무 현장에서 주류 사용)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>타원체법 (Ellipsoid Method)</strong></td>
+<td style="text-align:left">1979년, 레오니드 카치얀 (Leonid Khachiyan)</td>
+<td style="text-align:left">최초의 다항 시간 (이론상 빠름)</td>
+<td style="text-align:left">심플렉스법보다 훨씬 느림</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>내점법 (Interior-Point Method)</strong></td>
+<td style="text-align:left">1984년, 나렌드라 카르마카르 (Narendra Karmarkar, 벨 연구소)</td>
+<td style="text-align:left">다항 시간 (이론상 빠름)</td>
+<td style="text-align:left">매우 빠름 (현대 최적화 솔버의 기초)</td>
+</tr>
+</tbody>
+</table>
+<p>1980년대 초 칼-하인츠 보그바르트(Karl-Heinz Borgwardt)와 스티븐 스마일(Steve Smale) 연구진은 심플렉스법이 최악의 경우(Worst Case)에는 지수 시간이 걸리지만, 평균적인 입력(Average Case)에서는 다항 시간으로 작동한다는 사실을 수학적으로 증명했다.</p>
+<ul>
+<li><strong>암호학에 주는 시사점:</strong> NP-완전 문제라 하더라도 최악의 경우에만 어렵고 평균적으로는 현대 SAT 솔버처럼 손쉽게 풀리는 경우가 존재한다. 하지만 암호학은 일부 최악의 케이스에 의존해서는 안 되며, <strong>무작위로 생성된 모든 일반적 키(Average Case)에 대해 일관되게 단단한 난이도를 유지</strong>해야 한다. P vs NP가 보장하는 난이도보다 암호학이 요구하는 평균적 난이도의 조건이 훨씬 강력하다.</li>
+<li><strong>구체적 공격 비용의 중요성:</strong> 비트코인의 고정된 256비트 키 크기를 갖는 secp256k1 타원곡선 보안은 $n^k$ 형태의 점근적 다항식 정리(Theorem)에 의존하는 것이 아니다. 현재 알려진 가장 강력한 고전적 공격법인 폴라드 로(Pollard's rho) 알고리즘을 수행할 때 요구되는 약 <strong>$2^{128}$ 단계의 구체적 연산 비용</strong>에 기반한다.</li>
+</ul>
+<hr />
+<h5 id="2-4-p-vs-np-해법-시나리오와-ecdsa-secp256k1-보안">2.4 P vs NP 해법 시나리오와 ECDSA/secp256k1 보안</h5>
+<p>P vs NP 난제가 어떻게 해독되는지에 따라 비트코인 암호 체계가 받는 영향은 다음과 같이 다르게 나타난다.</p>
+<h6 id="1-p-np로-증명되고-실용적인-알고리즘이-발견될-경우">1) P = NP로 증명되고 실용적인 알고리즘이 발견될 경우</h6>
+<p>SHA-256 탐색 및 개인키 역산이 순식간에 가능해져 현대 암호학 및 비트코인 보안이 붕괴되는 도둠스데이(Doomsday) 시나리오가 도래한다. 다만 복잡도 이론 학자들은 이 가능성을 매우 낮게 평가한다.</p>
+<h6 id="2-p-np로-증명되나-알고리즘이-비실용적인-경우">2) P = NP로 증명되나 알고리즘이 비실용적인 경우</h6>
+<p>예를 들어 해독에 필요한 연산 단계가 $n^{1000}$에 달하는 알고리즘이라면 이론상 P에 속하더라도 실제 구동은 불가능하므로 현실 세계의 비트코인 보안에는 아무런 영향이 없다.</p>
+<h6 id="3-p-np로-증명될-경우">3) P ≠ NP로 증명될 경우</h6>
+<p>P ≠ NP가 확정되더라도 비트코인의 개인키 보안이 자동으로 완전하다고 증명되는 것은 아니다. 비트코인에서 사용하는 타원곡선 이산로그 문제(ECDSA 및 Schnorr 서명)는 <strong>NP-완전에 속하지 않기 때문</strong>이다.</p>
+<h6 id="ecdsa가-np-완전-문제가-아닌-2가지-이유">ECDSA가 NP-완전 문제가 아닌 2가지 이유</h6>
+<ul>
+<li><strong>NP ∩ coNP 클래스 속성:</strong> 특정 범위 내에 키가 존재함을 검증하는 문제와 존재하지 않음을 증명하는 문제 모두 쉽게 검증 가능한 영역(NP ∩ coNP)에 속한다. RSA의 기반인 정수 인수분해(Integer Factoring) 역시 이 중간 지대에 속한다. 만약 이 범주에 속한 문제가 NP-완전이라면 복잡도 이론의 대전제(NP = coNP)가 무너지게 되는데, 학계에서는 이를 부정한다.</li>
+<li><strong>양자 알고리즘을 통한 해독 가능성:</strong> 충분한 규모의 양자 컴퓨터가 존재할 경우 쇼어(Shor) 알고리즘을 사용해 이산로그와 정수 인수분해를 효율적으로 풀 수 있다. 학계에서는 양자 컴퓨터가 NP-완전 문제를 효율적으로 풀 수 없다고 보므로, 쇼어 알고리즘으로 풀리는 ECDSA 및 RSA는 NP-완전 문제보다 쉬운 중간 난이도 계층에 위치한다.</li>
+</ul>
+<hr />
+<h5 id="2-5-비트코인의-실질적-위협-양자-컴퓨터와-포스트-양자-암호-전환">2.5 비트코인의 실질적 위협: 양자 컴퓨터와 포스트 양자 암호 전환</h5>
+<p>비트코인의 개인키에 대한 실질적이고 구체적인 위협은 P vs NP 문제 해독이 아니라 <strong>쇼어 알고리즘을 구동하는 양자 컴퓨터의 발전</strong>이다.</p>
+<p>2026년 구글(Google) 연구진(Babbush, Zalcman, Gidney)은 secp256k1 타원곡선 암호를 해독하는 데 필요한 양자 컴퓨터 자원 추정치를 담은 논문(IACR ePrint 2026/625)을 발표하였으며, 해독에 필요한 자원 규모는 지속적으로 하향 조정되고 있다. 이에 따라 미국 표준기술연구소(NIST)는 <strong>ML-DSA</strong>, <strong>SLH-DSA</strong> 등 포스트 양자 서명(PQC) 표준화를 완료했다.</p>
+<p>비트코인은 이미 2021년 탭루트(Taproot) 소프트포크를 통해 슈노르(Schnorr) 서명을 성공적으로 도입했듯, 포스트 양자 암호 체계 역시 소프트포크 방식으로 수용할 수 있는 기술적 유연성을 갖추고 있다.</p>
+<blockquote>
+<p>⚠️ <strong>경고: 온체인 공개키 노출 및 주소 재사용 위험성</strong></p>
+<p>비트코인 네트워크에서 가장 위험한 상태는 <strong>공개키(Public Key)가 온체인에 직접 노출된 주소를 재사용하는 것</strong>이다.
+트랜잭션을 전송하여 공개키가 블록체인에 공개되면, 양자 컴퓨터는 쇼어 알고리즘을 사용해 해당 공개키로부터 개인키를 역산해 낼 수 있다. 따라서 포스트 양자 서명 체계로 전환되기 전까지 동일한 주소를 재사용하지 않는 보안 습관이 필수적이다.</p>
+</blockquote>
+<hr />
+<h5 id="2-6-ai의-수학적-난제-해독-가능성-및-확률-추정">2.6 AI의 수학적 난제 해독 가능성 및 확률 추정</h5>
+<p>2026년 5월, OpenAI의 추론 모델이 80년 동안 미해결 상태였던 폴 에르되시(Paul Erdős)의 점들 사이의 거리에 관한 추측을 해독(기초 아이디어 제공)해 내면서 AI의 수학적 탐구 능력에 대한 주목도가 높아졌다. 이후 수주 만에 인간 수학자들이 머신의 초기 성과를 한 단계 더 발전시키기도 했다.</p>
+<p>그러나 에르되시 추측 해독 사례와 P vs NP 문제는 차원이 다르다. 에르되시 문제는 정교한 예시를 구성(Construction)해내는 방식이었으나, P ≠ NP 증명은 <strong>&quot;어떠한 다항 시간 알고리즘도 존재할 수 없다&quot;는 불가능성(Impossibility)을 증명</strong>해야 하므로 완전히 다른 형태의 난제다.</p>
+<p>프레드 크루거가 제시한 AI의 난제 해독 및 암호 해독 확률 추정치는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">평가 대상 및 시나리오</th>
+<th style="text-align:left">1년 이내</th>
+<th style="text-align:left">5년 이내</th>
+<th style="text-align:left">10년 이내</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>AI가 P vs NP 문제를 해독할 확률</strong></td>
+<td style="text-align:left">약 1%</td>
+<td style="text-align:left">5%</td>
+<td style="text-align:left">15%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>AI가 secp256k1을 고전적으로 해독할 알고리즘을 찾을 확률</strong></td>
+<td style="text-align:left">약 0.5%</td>
+<td style="text-align:left">2~3%</td>
+<td style="text-align:left">6%</td>
+</tr>
+</tbody>
+</table>
+<p>AI가 P vs NP를 해결한다 하더라도 그 결과가 P ≠ NP로 판명될 확률은 약 90%(9 to 1 승률)에 달하므로, <strong>AI가 P = NP를 증명하고 실용적 알고리즘까지 도출해 낼 확률은 5% 미만</strong>으로 매우 낮다.</p>
+<hr />
+<h4 id="3-등장-인물-및-화자-key-figures-roles">3. 등장 인물 및 화자 (Key Figures &amp; Roles)</h4>
+<p>소스 텍스트에서 언급된 주요 인물들과 보고서 맥락에서의 역할 및 기여는 다음과 같다.</p>
+<ul>
+<li><strong>프레드 크루거 (Fred Krueger / @dotkrueger)</strong>
+<ul>
+<li><strong>소속/직책:</strong> 원문 저자</li>
+<li><strong>주요 기여 및 역할:</strong> 1980년대 스탠퍼드 대학교에서 크리스토스 파파디미트리우의 강의를 수강함. P vs NP 문제와 비트코인 보안 구조 간의 관계를 해설하고 위협 확률 수치를 추정함.</li>
+</ul>
+</li>
+<li><strong>크리스토스 파파디미트리우 (Christos Papadimitriou)</strong>
+<ul>
+<li><strong>소속/직책:</strong> 컬럼비아 대학교 도노반 패밀리 전산학 교수 (전 하버드, MIT, 스탠퍼드, 버클리 대학교 교수)</li>
+<li><strong>주요 기여 및 역할:</strong> 저자의 스탠퍼드 시절 스승. 1994년 교재 《Computational Complexity》 집필. 중간 난이도 계층인 PPAD 클래스 창시 및 내시 균형의 계산 복잡도 증명. 알고리즘 게임 이론(Algorithmic Game Theory)을 구축하여 &quot;게임 이론 + 암호학&quot;이라는 비트코인의 기틀에 이론적 토대를 제공함.</li>
+</ul>
+</li>
+<li><strong>조지 단치히 (George Dantzig)</strong>
+<ul>
+<li><strong>소속/직책:</strong> 전 스탠퍼드 대학교 교수</li>
+<li><strong>주요 기여 및 역할:</strong> 1947년 선형 계획법의 '심플렉스법(Simplex Method)' 개발.</li>
+</ul>
+</li>
+<li><strong>레오니드 카치얀 (Leonid Khachiyan)</strong>
+<ul>
+<li><strong>소속/직책:</strong> 소스에 명시되지 않음 (확인 불가)</li>
+<li><strong>주요 기여 및 역할:</strong> 1979년 선형 계획법 최초의 다항 시간 알고리즘인 '타원체법(Ellipsoid Method)' 발표.</li>
+</ul>
+</li>
+<li><strong>나렌드라 카르마카르 (Narendra Karmarkar)</strong>
+<ul>
+<li><strong>소속/직책:</strong> 벨 연구소(Bell Labs) 출신</li>
+<li><strong>주요 기여 및 역할:</strong> 1984년 이론적·실무적으로 모두 뛰어난 선형 계획법 알고리즘인 '내점법(Interior-Point Method)' 개발.</li>
+</ul>
+</li>
+<li><strong>칼-하인츠 보그바르트 (Karl-Heinz Borgwardt)</strong>
+<ul>
+<li><strong>소속/직책:</strong> 소스에 명시되지 않음 (확인 불가)</li>
+<li><strong>주요 기여 및 역할:</strong> 1980년대 초 스티븐 스마일과 함께 심플렉스법의 평균 케이스(Average Case) 다항 시간 작동을 증명.</li>
+</ul>
+</li>
+<li><strong>스티븐 스마일 (Steve Smale)</strong>
+<ul>
+<li><strong>소속/직책:</strong> 소스에 명시되지 않음 (확인 불가)</li>
+<li><strong>주요 기여 및 역할:</strong> 1980년대 초 심플렉스법의 평균 입력 시 성능의 우수성을 수학적으로 증명.</li>
+</ul>
+</li>
+<li><strong>빌 가사치 (Bill Gasarch)</strong>
+<ul>
+<li><strong>소속/직책:</strong> 소스에 명시되지 않음 (확인 불가)</li>
+<li><strong>주요 기여 및 역할:</strong> 2019년 컴퓨터 과학자들을 대상으로 P vs NP에 대한 설문조사 진행 (응답자의 88%가 P ≠ NP 예측).</li>
+</ul>
+</li>
+<li><strong>콘스탄티노스 다스칼라키스 (Constantinos Daskalakis)</strong>
+<ul>
+<li><strong>소속/직책:</strong> 소스에 명시되지 않음 (확인 불가)</li>
+<li><strong>주요 기여 및 역할:</strong> 크리스토스 파파디미트리우, 폴 골드버그와 함께 내시 균형(Nash Equilibrium) 탐색이 PPAD-완전임을 증명.</li>
+</ul>
+</li>
+<li><strong>폴 골드버그 (Paul Goldberg)</strong>
+<ul>
+<li><strong>소속/직책:</strong> 소스에 명시되지 않음 (확인 불가)</li>
+<li><strong>주요 기여 및 역할:</strong> 크리스토스 파파디미트리우, 콘스탄티노스 다스칼라키스와 함께 내시 균형 탐색의 PPAD-완전성 증명.</li>
+</ul>
+</li>
+<li><strong>폴 에르되시 (Paul Erdős)</strong>
+<ul>
+<li><strong>소속/직책:</strong> 수학자</li>
+<li><strong>주요 기여 및 역할:</strong> 80년 동안 미해결 상태였던 기하학적 거리 관련 수학적 추측(Conjecture)의 제시자.</li>
+</ul>
+</li>
+<li><strong>사토시 (Satoshi)</strong>
+<ul>
+<li><strong>소속/직책:</strong> 비트코인 창시자</li>
+<li><strong>주요 기여 및 역할:</strong> 비트코인 백서(Whitepaper) 집필 및 네트워크 창시자.</li>
+</ul>
+</li>
+<li><strong>구글 연구진 (Babbush, Zalcman, Gidney)</strong>
+<ul>
+<li><strong>소속/직책:</strong> 구글(Google) 소속 연구진</li>
+<li><strong>주요 기여 및 역할:</strong> 2026년 secp256k1 해독에 필요한 양자 컴퓨터 자원 추정 연구 논문 발표.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="4-수치-및-시점-key-metrics-timeline">4. 수치 및 시점 (Key Metrics &amp; Timeline)</h4>
+<h5 id="4-1-타임라인-chronological-timeline">4.1 타임라인 (Chronological Timeline)</h5>
+<ul>
+<li><strong>1947년:</strong> 조지 단치히, 선형 계획법 심플렉스법(Simplex Method) 발표.</li>
+<li><strong>1971년:</strong> P vs NP 문제 최초 제시 (스티븐 쿡 / 현재까지 미해결).</li>
+<li><strong>1979년:</strong> 레오니드 카치얀, 선형 계획법 타원체법(Ellipsoid Method) 발표.</li>
+<li><strong>1982년 ~ 1986년:</strong> 프레드 크루거가 스탠퍼드 대학교에서 크리스토스 파파디미트리우 교수의 강의를 수강함.</li>
+<li><strong>1984년:</strong> 나렌드라 카르마카르, 내점법(Interior-Point Method) 발표.</li>
+<li><strong>1994년:</strong> 크리스토스 파파디미트리우, 교재 《Computational Complexity》 출판.</li>
+<li><strong>2019년:</strong> 빌 가사치의 연구자 대상 P vs NP 설문조사 실시 (88%가 P ≠ NP 응답).</li>
+<li><strong>2021년:</strong> 비트코인, 탭루트(Taproot) 소프트포크를 통해 슈노르 서명 수용.</li>
+<li><strong>2026년 5월:</strong> OpenAI 추론 모델, 폴 에르되시의 80년 된 수학 추측 해독에 아이디어 제공.</li>
+<li><strong>2026년 8월:</strong> Quanta Magazine, AI의 수학계 영향에 관한 기사 보도.</li>
+<li><strong>2026년 11월 28일:</strong> 프레드 크루거, &quot;P vs NP for Bitcoin&quot; 분석글 게시.</li>
+<li><strong>2026년 11월 29일:</strong> 소스 데이터 수집 완료(UTC 20:53:52).</li>
+</ul>
+<h5 id="4-2-주요-수치-데이터-요약">4.2 주요 수치 데이터 요약</h5>
+<ul>
+<li><strong>밀레니엄 문제 현상금:</strong> 1,000,000 달러 ($1M)</li>
+<li><strong>학자들의 P ≠ NP 지지 비율 (2019년 설문):</strong> 약 88%</li>
+<li><strong>secp256k1 대상 가장 강력한 고전적 공격 비용 (Pollard's rho):</strong> 약 $2^{128}$ 단계</li>
+<li><strong>비트코인 암호화 키 크기:</strong> 256비트 (256-bit)</li>
+<li><strong>AI의 P vs NP 해독 확률 예측:</strong> 1년 내 1%, 5년 내 5%, 10년 내 15%</li>
+<li><strong>AI의 secp256k1 고전적 해독 알고리즘 발견 확률 예측:</strong> 1년 내 0.5%, 5년 내 2~3%, 10년 내 6%</li>
+<li><strong>AI 해독 시 P ≠ NP일 확률 승률:</strong> 9 대 1 (약 90%)</li>
+<li><strong>AI가 P = NP를 증명해 낼 실질적 확률:</strong> 5% 미만</li>
+<li><strong>소스 게시물 소셜 미디어 지표 (X/Twitter):</strong>
+<ul>
+<li>좋아요(Likes): 811개</li>
+<li>리트윗(Retweets): 117회</li>
+<li>답글(Replies): 39개</li>
+<li>북마크(Bookmarks): 791회</li>
+<li>조회수(Views): 0회 (수집 시스템상 0 표기)</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<p>본 보고서의 기초가 된 소스 텍스트에 포함되지 않아 직접적으로 확인할 수 없는 불확실한 사항은 아래와 같다.</p>
+<ul>
+<li><strong>양자 컴퓨터의 구체적인 큐비트 요구 수치:</strong> 2026년 구글 연구진(Babbush, Zalcman, Gidney) 논문이 언급되었으나, secp256k1을 해독하는 데 필요한 정확한 물리적/논리적 큐비트(Qubit) 수는 소스에 명시되지 않음 <em>(소스에서 다루어지지 않음)</em>.</li>
+<li><strong>비트코인 노드의 정확한 개수:</strong> 네트워크를 구성하는 구체적인 비트코인 노드(Node) 수량에 대한 언급 없음 <em>(소스에서 다루어지지 않음)</em>.</li>
+<li><strong>P vs NP 구체적 해법 알고리즘:</strong> P = NP 또는 P ≠ NP를 증명할 수 있는 구체적인 수학적 증명 구조나 알고리즘 자체는 현재 존재하지 않음 <em>(미해결 상태)</em>.</li>
+<li><strong>등장 인물 일부의 소속 기관:</strong> 레오니드 카치얀, 칼-하인츠 보그바르트, 스티븐 스마일, 빌 가사치, 콘스탄티노스 다스칼라키스, 폴 골드버그 등의 소속 및 정확한 직책 정보는 소스에 서술되지 않음 <em>(확인 불가)</em>.</li>
+<li><strong>AI 확률 수치의 객관적 근거:</strong> 저자 프레드 크루거가 제시한 AI 해독 확률 수치(1%, 5%, 15% 등)는 정량적 데이터가 아닌 저자의 주관적 직관(Gut calls)에 의존함 <em>(소스 명시 사항)</em>.</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>24개 페이지</summary><ul><li><a href="../../concepts/bitcoin/">Bitcoin</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/babbush/">Babbush</a></li>
+<li><a href="../../entities/people/bill-gasarch/">빌 가사치</a></li>
+<li><a href="../../entities/people/christos-papadimitriou/">크리스토스 파파디미트리우</a></li>
+<li><a href="../../entities/people/constantinos-daskalakis/">콘스탄티노스 다스칼라키스</a></li>
+<li><a href="../../entities/people/fred-krueger/">프레드 크루거</a></li>
+<li><a href="../../entities/people/george-dantzig/">조지 단치히</a></li>
+<li><a href="../../entities/people/gidney/">Gidney</a></li>
+<li><a href="../../entities/people/karl-heinz-borgwardt/">칼-하인츠 보그바르트</a></li>
+<li><a href="../../entities/people/leonid-khachiyan/">레오니드 카치얀</a></li>
+<li><a href="../../entities/people/narendra-karmarkar/">나렌드라 카르마카르</a></li>
+<li><a href="../../entities/people/paul-erdos/">폴 에르되시</a></li>
+<li><a href="../../entities/people/paul-goldberg/">폴 골드버그</a></li>
+<li><a href="../../entities/people/satoshi/">사토시</a></li>
+<li><a href="../../entities/people/seutibeun-kuk/">스티븐 쿡</a></li>
+<li><a href="../../entities/people/steve-smale/">스티븐 스마일</a></li>
+<li><a href="../../entities/people/zalcman/">Zalcman</a></li>
+<li><a href="../../kinds/social/">소셜</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/2026-11/">2026년 11월</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li></ul></details></section>
+</main>
+</body>
+</html>

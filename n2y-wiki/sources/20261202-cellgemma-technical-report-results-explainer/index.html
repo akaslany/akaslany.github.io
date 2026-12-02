@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predicting Transcriptional Responses to Diverse Perturbations with CellGemma</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Predicting Transcriptional Responses to Diverse Perturbations with CellGemma</h1>
+<p class="page-meta">PDF · 2026-12-02</p>
+<h2 id="요약">요약</h2>
+<p>CellGemma의 세포 집단 유전자 발현 예측 성능과 갑상샘암 전임상 검증의 한계를 분석한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/pdf/">PDF</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://storage.googleapis.com/deepmind-media/gemma/cellgemma-report.pdf">출처</a> · <a href="https://www.youtube.com/watch?v=bWco87lV8LQ">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/cellgemma/">CellGemma</a></li>
+<li><a href="../../concepts/generalization/">Generalization</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/eric-wang/">Eric Wang</a></li>
+<li><a href="../../entities/people/parsa-mahmoudieh/">Parsa Mahmoudieh</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="cellgemma-기술-보고서-분석-및-해설-연구-결과와-한계">CellGemma 기술 보고서 분석 및 해설: 연구 결과와 한계</h3>
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 구글 딥마인드(Google DeepMind), 펜실베이니아 대학교(University of Pennsylvania), 구글 리서치(Google Research), 미시간 대학교(University of Michigan) 연구진이 2026년 12월 1일에 발표한 기술 보고서 &quot;Predicting Transcriptional Responses to Diverse Perturbations with CellGemma&quot;(주요 저자: Eric Wang, Parsa Mahmoudieh 외, 원문 출처: https://storage.googleapis.com/deepmind-media/gemma/cellgemma-report.pdf )를 기반으로 핵심 연구 성과와 한계점을 분석 및 해설한 자료입니다.</p>
+<p>본 문서의 주된 목적은 화합물 처리, 유전자 수준 교란, 사이토카인 자극 등 다양한 조건 변화에 따른 세포 집단의 유전자 발현 변화를 예측하는 인공지능 모델인 CellGemma의 모델링 메커니즘, 평가 지표, 데이터 다양성의 중요성, 그리고 종양학 분야에서의 개념 검증(Proof of Concept, PoC) 결과를 객관적으로 설명하는 데 있습니다.</p>
+<p>본 해설 보고서의 분석 범위는 총 92쪽에 달하는 원문 기술 보고서 내용 중 초록(Abstract), 2절(결과), 3절(종양학 개념 검증), 4–5절(토의 및 결론)로 한정됩니다. 모델 카드(Model Card)나 공식 블로그의 홍보성 내용은 포함하지 않았으며, 실험 절차, 벡터 생산 및 전달, 세부 실험 조건 재현을 위한 상세 부록(Appendix) 역시 작성 범위 밖임을 명시합니다.</p>
+<hr />
+<h4 id="2-주요-논점-main-arguments-evidence">2. 주요 논점 (Main Arguments &amp; Evidence)</h4>
+<h5 id="2-1-예측-대상-및-잔차-residual-중심-메커니즘">2.1. 예측 대상 및 잔차(Residual) 중심 메커니즘</h5>
+<p>CellGemma는 다양한 교란 조건(화합물, 유전자 교란, 사이토카인 등)에 의해 변화하는 세포 집단의 유전자 발현 반응을 예측하는 연구용 모델입니다.</p>
+<ul>
+<li><strong>잔차(Residual) 중심 모델링:</strong> 모델의 핵심 메커니즘은 단순한 평균 반응만을 예측하는 데 그치지 않고, '집단 평균 반응'을 기준선(Baseline)으로 설정한 뒤 특정 세포 맥락에서 추가로 발생하는 잔차(Residual)를 예측하도록 설계되었습니다.</li>
+<li><strong>유전자 토큰화:</strong> 개별 유전자는 전용 토큰(Token)으로 표현되어 입력 및 처리됩니다. 이를 통해 집단 평균 반응을 단순 적중했는지 여부와, 평균만으로는 알 수 없는 개별 세포 맥락별 특이적 반응을 포착했는지를 정교하게 구분하여 평가할 수 있습니다.</li>
+<li><strong>입력 데이터와 출력 결과의 특성:</strong>
+<ul>
+<li><strong>입력:</strong> 대조 세포(Control cells) 데이터와 학습 데이터셋에서 계산된 사전 정보만을 사용하며, 평가 단계에서 자극에 실제로 반응한 세포 데이터를 미리 입력받지 않습니다.</li>
+<li><strong>출력:</strong> 예측 결과는 동일한 세포를 자극 전후에 일대일로 연속 추적한 측정값이 아니며, 주로 조건별 세포 집단 간 발현 변화에 관한 통계적 비교에 기반한 결과물입니다.</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-2-학습-데이터-규모-및-신호-회복-성능-지표">2.2. 학습 데이터 규모 및 신호 회복 성능 지표</h5>
+<p>CellGemma의 사전 학습 및 미세조정(Fine-tuning)에 사용된 데이터 규모는 다음과 같습니다:</p>
+<ul>
+<li><strong>사전 학습 데이터 규모:</strong> 5억 6,400만 개 이상의 단일세포 프로필 (약 5,000억 개의 토큰)</li>
+<li><strong>미세조정 데이터 범주:</strong> 10개 데이터셋, 15,905개 교란 조건, 235개 세포주, 20개 조직 계통</li>
+</ul>
+<p>학습된 모델의 성능 평가를 위해 겹치는 홀드아웃(Holdout) 조건에서 비교 대상 모델들과 신호 회복(Signal Recovery) 지표를 평가한 결과는 다음과 같습니다:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">신호 회복 지표 (Signal Recovery)</th>
+<th style="text-align:left">비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">CellGemma</td>
+<td style="text-align:left"><strong>49%</strong></td>
+<td style="text-align:left">겹치는 홀드아웃 조건 비교</td>
+</tr>
+<tr>
+<td style="text-align:left">집단 평균 반응 기준선</td>
+<td style="text-align:left"><strong>33%</strong></td>
+<td style="text-align:left">기본 비교군</td>
+</tr>
+<tr>
+<td style="text-align:left">넓은 범위를 다룬 기존 모델 최고치</td>
+<td style="text-align:left"><strong>31%</strong></td>
+<td style="text-align:left">저자 비교 대상 모델 중 최고</td>
+</tr>
+</tbody>
+</table>
+<p><strong>49% 지표의 정확한 정의 및 비교 맥락:</strong>
+49%라는 정량 수치는 분류 정확도, 암세포 사멸률, 또는 환자의 치료 성공률을 의미하는 것이 <strong>아닙니다</strong>. 이는 세포의 발현 변화 상관성을 기준하여 모델이 실제로 회복한 신호의 양을 정규화한 통계적 값입니다. 각 비교 모델마다 지원하는 실험 유형과 적용 범주가 다르며, 특정 지표나 좁은 설정에 특화되어 높은 성능을 내는 전용 모델이 별도로 존재하므로, 본 보고서의 비교는 동일한 조건을 적용할 수 있는 겹치는 홀드아웃 상에서 범용 모델의 성능을 비교한 결과입니다.</p>
+<h5 id="2-3-홀드아웃-설정과-데이터-다양성의-중요성">2.3. 홀드아웃 설정과 데이터 다양성의 중요성</h5>
+<p>본 연구에서는 기존 약물과 세포주의 새로운 조합, 새로운 세포 맥락, 미지의 교란 기전 등 난도가 다른 조건에 대한 모델의 일반화 성능을 평가하기 위해 7가지 일반화 조건 유형을 포함하는 32개 홀드아웃 설정을 구축했습니다. 유사한 약물이 학습과 평가 데이터에 동시에 포함될 경우 일반화 성능이 부풀려질 수 있으므로, 연구진은 데이터셋 간 연관된 교란과 맥락을 엄격히 분리했습니다.</p>
+<p>보고서 2.3절의 학습 데이터 축소 비교 실험 결과에 따르면:</p>
+<ul>
+<li>관측된 <strong>'조건당 세포 수'를 줄이는 것</strong>보다 <strong>'교란 및 세포 맥락의 다양성'을 축소하는 것</strong>이 모델의 성능 저하에 훨씬 더 결정적인 영향을 미쳤습니다.</li>
+<li>이는 해당 연구에 사용된 데이터 범위 내에서 관찰된 결과이며, 모든 단일세포 실험에 보편적으로 적용되는 절대적 규칙이거나 임의로 실험 표본 수를 무작정 축소해도 된다는 근거로 과장되어서는 안 됩니다.</li>
+</ul>
+<h5 id="2-4-갑상샘암-표적-항원-gpnmb-개념-검증-poc">2.4. 갑상샘암 표적 항원(GPNMB) 개념 검증 (PoC)</h5>
+<p>연구진은 표면 항원인 GPNMB를 적게 발현하여 면역치료가 어려운 갑상샘암 세포 모델을 대상으로, 항원 발현량을 높여 CAR-T 세포의 표적 인식을 돕는 후보 물질을 발굴하는 전임상 개념 검증(PoC)을 수행했습니다.</p>
+<ol>
+<li><strong>In silico 후보 선별:</strong> 계산 모델을 통해 항원 발현을 유도할 후보 물질을 1차적으로 선별했습니다.</li>
+<li><strong>별도 전임상 검증:</strong> 학습 및 평가 단계에 포함되지 않았던 새로운 후보 물질을 대상으로 별도의 실험실 검증을 진행했습니다.</li>
+<li><strong>검증 결과:</strong> 일부 후보 물질이 세포 표면의 GPNMB 항원 발현량과 종양세포에 대한 CAR-T 세포의 활성을 유의미하게 증가시켰으나, 그 효과는 세포주마다 차이를 보였습니다.</li>
+<li><strong>결과의 성격:</strong> 본 결과는 실제 환자에 대한 치료 효능이나 안전성을 증명한 것이 아니며, 향후 연구에서 검증해야 할 가설을 구체화하는 세포주 수준의 전임상 개념 검증 단계입니다.</li>
+</ol>
+<hr />
+<h4 id="3-등장-인물-및-화자-figures-roles">3. 등장 인물 및 화자 (Figures &amp; Roles)</h4>
+<p>본 기술 보고서 출처를 통해 확인된 관련 인물 및 연구 기관의 정보는 다음과 같습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">이름 / 기관명</th>
+<th style="text-align:left">확인된 역할 및 범위</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">주요 저자</td>
+<td style="text-align:left">Eric Wang, Parsa Mahmoudieh 외</td>
+<td style="text-align:left">보고서 공동 작성 및 연구 수행</td>
+</tr>
+<tr>
+<td style="text-align:left">연구 기관</td>
+<td style="text-align:left">Google DeepMind, University of Pennsylvania, Google Research, University of Michigan</td>
+<td style="text-align:left">기술 보고서 공동 연구 기관</td>
+</tr>
+<tr>
+<td style="text-align:left">특정 발표자/진행자</td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">소스 내 개별 발표자 구분 없음 (&quot;확인 불가&quot;)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-수치-및-시점-정리-key-metrics-timestamps">4. 수치 및 시점 정리 (Key Metrics &amp; Timestamps)</h4>
+<p>보고서 원문에 기술된 정량적 수치와 주요 시점을 정리한 내용은 다음과 같습니다.</p>
+<ul>
+<li><strong>발행 시점:</strong> 2026년 12월 1일</li>
+<li><strong>학습 데이터 수치:</strong>
+<ul>
+<li>단일세포 프로필: 5억 6,400만 개 이상</li>
+<li>학습 토큰 수: 약 5,000억 개</li>
+</ul>
+</li>
+<li><strong>미세조정 및 평가 범주 수치:</strong>
+<ul>
+<li>미세조정 데이터셋: 10개</li>
+<li>적용된 교란 조건: 15,905개</li>
+<li>포함된 세포주: 235개</li>
+<li>조직 계통: 20개</li>
+<li>평가 일반화 조건 유형: 7종류</li>
+<li>홀드아웃 설정: 32개</li>
+</ul>
+</li>
+<li><strong>성능 평가 수치 (Signal Recovery):</strong>
+<ul>
+<li>CellGemma: <strong>49%</strong></li>
+<li>집단 평균 반응 기준선: <strong>33%</strong></li>
+<li>넓은 범위를 다룬 기존 모델 최고치: <strong>31%</strong></li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<p>원문 기술 보고서에서 명시하고 있는 연구의 주요 한계점 및 불확실성은 다음과 같습니다.</p>
+<ol>
+<li><strong>임상적 한계:</strong> 본 연구의 결과는 세포주 수준의 전임상 개념 검증(PoC) 단계이며, 실제 인체 환자에 대한 치료 효능이나 임상적 안전성을 보증하지 않습니다.</li>
+<li><strong>정상 조직 발현 위험:</strong> 암세포 표면 항원 발현이 증가하더라도 건강한 정상 조직에서도 동일 표적 항원이 발현될 가능성이 존재하므로, 종양 세포에 대한 효과만으로 실제 치료 안전성을 판단할 수 없습니다.</li>
+<li><strong>데이터 편향:</strong> 모델 학습에 사용된 데이터가 암 세포주와 면역 세포에 집중되어 있어, 다른 정상 조직, 질환 상태, 또는 보다 복잡한 실제 종양 미세환경(Tumor Microenvironment)에서 모델이 동일한 성능을 발휘할지 여부는 추가적인 검증이 필요합니다.</li>
+<li><strong>의료적 표현 금지:</strong> CellGemma 모델이 예측한 유전자 발현 변화 결과는 계산 연구용 정보일 뿐이며, 이를 실제 의료 현장의 처방, 진단, 또는 치료 권고로 해석하거나 표현해서는 안 됩니다.</li>
+<li><strong>재현 절차 미포함:</strong> 본 해설의 바탕이 된 근거 자료는 92쪽 보고서의 일부 섹션만을 다루고 있으며, 실험 절차, 벡터 생산 및 전달 조건 등 실험을 완전하게 재현하기 위한 상세 부록 정보는 포함되어 있지 않습니다.</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/cellgemma/">CellGemma</a></li>
+<li><a href="../../concepts/generalization/">Generalization</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/eric-wang/">Eric Wang</a></li>
+<li><a href="../../entities/people/parsa-mahmoudieh/">Parsa Mahmoudieh</a></li>
+<li><a href="../../kinds/pdf/">PDF</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li></ul></section>
+</main>
+</body>
+</html>

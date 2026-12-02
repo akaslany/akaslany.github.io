@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FP64 Is All You Want, INT8 Is All You Need, FP4/6/8 Is All You Have</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>FP64 Is All You Want, INT8 Is All You Need, FP4/6/8 Is All You Have</h1>
+<p class="page-meta">논문 · 2026-12-01</p>
+<h2 id="요약">요약</h2>
+<p>Ozaki II의 저정밀도 FP64 행렬 곱셈을 최적화해 B300에서 최대 83배 가속을 측정하고 정확도 한계를 분석했다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/paper/">논문</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://arxiv.org/pdf/2609.37693">출처</a> · <a href="https://www.youtube.com/watch?v=rL81YKGbXIk">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/alexandru-calotoiu/">알렉산드루 칼로토이우</a></li>
+<li><a href="../../entities/people/k-ozaki/">오자키 카츠요시</a></li>
+<li><a href="../../entities/people/pratyai-mazumder/">프라티아이 마줌더</a></li>
+<li><a href="../../entities/people/torsten-hoefler/">토르스텐 회플러</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="저정밀도-연산-기반-fp64-행렬-곱셈-에뮬레이션-ozaki-ii-기술-분석-보고서">저정밀도 연산 기반 FP64 행렬 곱셈 에뮬레이션(Ozaki II) 기술 분석 보고서</h3>
+<hr />
+<h5 id="1-개요-overview">1. 개요 (Overview)</h5>
+<p>최근 엔비디아(NVIDIA) 및 AMD의 고성능 컴퓨팅(HPC) 및 AI 가속기 아키텍처에서는 네이티브 배정밀도(FP64) 연산의 이론적 최고 성능(Throughput) 증가가 정체되거나 일부 최신 아키텍처(NVIDIA B300 등)에서 하드웨어 지원 축소로 감소하는 경향을 보이는 반면, 저정밀도 부동소수점 및 정수 포맷(INT8, FP8, FP6, FP4) 텐서 코어(Tensor Cores)의 최고 연산 성능은 비약적으로 향상되고 있다. 이러한 하드웨어 아키텍처적 격차를 극복하고 고정밀도 과학 계산 성능을 보장하기 위해, 잉여류 수계(Residue Number System, RNS) 및 모듈러 연산을 활용하여 복수의 저정밀도 행렬 곱셈(GEMM) 연산으로 FP64 연산을 정확하게 에뮬레이션하는 Ozaki II 스키마가 핵심 솔루션으로 주목받고 있다.</p>
+<p>본 보고서는 스위스 취리히 연방 공과대학교(ETH Zurich)의 프라티아이 마줌더(Pratyai Mazumder), 알렉산드루 칼로토이우(Alexandru Calotoiu), 토르스텐 회플러(Torsten Hoefler) 연구진이 발표한 Ozaki II 스키마의 종합적 정식화 및 기술 분석 결과를 다룬다. 본 연구는 다양한 저정밀도 데이터 포맷, 축적기(Accumulator) 비트 한계, 내적 차원 조건하에서 FP64 GEMM을 완전히 에뮬레이션하는 데 필요한 최소 저정밀도 GEMM 연산 횟수 $Q$를 도출하는 단일 조합 최적화 프레임워크(Combinatorial Program)를 정립하고, 해당 모듈로 범주 내에서의 엄밀한 수학적 하한선(Lower Bound Certificate)을 증명하였다.</p>
+<p>이 조합 최적화 탐색을 통해 연구진은 기존 최첨단 연구 대비 $K=2^{14}$ 기준 FP8(E4M3/E2M3) GEMM 연산 횟수를 기존 42회에서 30회로 절감하였고, FP4(E2M1)에서는 Toom 폼 구조를 도입하여 59회를 달성하였다. 특히 6비트 부동소수점 포맷(E3M2, E2M3 6비트 파트너)은 8비트 FP8과 지정된 반경 내 저장 가능 정수 집합이 동일하여 FP8과 완벽히 동일한 최적 $Q$ 연산 곡선을 공유함을 밝혔다. 이를 바탕으로 최초의 FP6 기반 에뮬레이션 스키마를 제시하였다.</p>
+<p>또한 연구진은 5단계 파이프라인 및 타일링 최적화를 포함한 고성능 CUDA 기반 에뮬레이션 라이브러리를 구축하고 엔비디아 블랙웰(Blackwell) 아키텍처 가속기(B200, B300 SXM6, RTX PRO 6000 Server Edition)에서 실측 평가를 단행하였다. 그 결과 B300 GPU 상에서 FP4 기반 스키마 구동 시 네이티브 FP64(<code>cublasDgemm</code>) 대비 최대 <strong>83배</strong>의 괄목할 만한 속도 향상(Speedup)을 달성하여, 차세대 AI 가속기를 FP64 과학 계산에 즉시 투입할 수 있는 소프트웨어적 아키텍처 최적화 기법의 실효성을 입증하였다.</p>
+<hr />
+<h5 id="2-주요-논점-main-issues-technical-arguments">2. 주요 논점 (Main Issues &amp; Technical Arguments)</h5>
+<h6 id="2-1-저정밀도-gemm-최소화의-조합-최적화-정식화-및-연산-모델">2.1. 저정밀도 GEMM 최소화의 조합 최적화 정식화 및 연산 모델</h6>
+<ul>
+<li>
+<p><strong>논점:</strong><br />
+Ozaki II 스키마에서 서로소 모듈로(Coprime Moduli) 선택, 잉여류의 림(Limb) 분할 및 표현 방식, 그리고 모듈러 곱셈 폼(Form) 형성을 단일 조합 최적화 문제로 정식화하여 최소 GEMM 연산 횟수 $Q^\star$ 및 내적 차원 제약 $K_{max}$를 엄밀하게 산출한다.</p>
+</li>
+<li>
+<p><strong>근거 및 사례:</strong></p>
+<ul>
+<li><strong>연산 모델 (Form &amp; Limb):</strong> 정밀도 알파벳 $S$ 상에서 모듈로 $m$에 대한 랭크(Rank) $r$의 폼을 정의한다. 기저 $b \ge 2$ 조건에서 각 잉여류 클래스는 $\ell$개의 림 $c_i \in S$로 표현되며, 스쿨북(Schoolbook) 폼, 툼(Toom) 폼({0, 1, $\infty$} 또는 {0, 1, -1, 2, $\infty$} 평가점 활용), 부분집합(Subset) 폼 구조에 의해 랭크가 결정된다.</li>
+<li><strong>스쿨북 폼의 랭크 수학적 정식화:</strong> 스쿨북 폼의 연산 횟수(Rank)는 다음 공식으로 정밀하게 결정된다.
+$$q(m, b_m, \ell_m) = \ell_m^2 - \sum_{g: m | b_m^g} n_g$$
+여기서 $n_g = #{(i, j) : i + j = g}$는 대각 차수 그룹 $T_g$의 크기이다. 모듈로 $m$이 가중치 기저의 거듭제곱 $b_m^g$의 배수가 되면 해당 차수의 잉여류 그룹이 모듈로 연산상 상쇄(Vanish)되어 실제 발행되는 저정밀도 GEMM 랭크가 직접적으로 감소한다.</li>
+<li><strong>정확성 제약조건 (Exactness Caps):</strong> 내적 차원 $K$에 대한 exactness를 보장하기 위해 재구성 한계Cap ($\kappa_{rec}$), 축적 한계Cap ($\kappa_{acc}$), 합성 한계Cap ($\kappa_{com}$)을 산출한다. 모듈로 곱 $P_M = \prod_{m \in M} m &gt; 2 K B_A B_B$ (입력 스케일 상한 $B_A = B_B = 2^{53}-1$ 조건 시 $P_M &gt; K \cdot 2^{107}$) 제약을 통해 $\kappa_{rec} = (P_M-1)/2^{107}$이 결정된다.</li>
+<li><strong>포맷별 $K_{max}$ 제약 메커니즘 차이:</strong> 6비트 및 8비트 부동소수점 포맷(FP8, FP6)은 축적기 한계 비트 $\Lambda$($2^{24}$)에 직접 종속되는 축적 한계Cap ($\kappa_{acc} = \min_{m, G} \frac{\Lambda}{\sum_{k \in G} \rho_k^A \rho_k^B}$)에 의해 $K_{max}$가 주로 제한된다. 반면 4비트 포맷(FP4, INT4)은 좁은 범위의 모듈로 결합으로 인해 CRT 재구성 한계Cap ($\kappa_{rec}$)이 $K_{max}$를 제한하는 결정적 요소로 작동한다.</li>
+<li><strong>에필로그 순서의 아키텍처적 영향 ($R \triangleright C$ vs $C \triangleright R$):</strong> 부동소수점 포맷에서 $C \triangleright R$ (Combine-then-Reduce) 방식을 적용할 경우, 에필로그 축적 시 합성 한계Cap ($\kappa_{com} = \min_m \frac{\Lambda_{ep}}{\sum_k |\lambda_k| \rho_k^A \rho_k^B}$)의 직격탄을 맞아 FP8의 $K_{max}$가 243으로 극단적으로 제약된다. 반면 각 채널별로 먼저 축소한 뒤 가중 합산하는 $R \triangleright C$ (Reduce-then-Combine) 방식을 채택해야 $\kappa_{com}$의 제약에서 벗어나 $K=2^{14}$ 이상의 대규모 차원에서도 $Q=30$의 최적 연산성을 유지할 수 있다.</li>
+<li><strong>5단계 최적화 탐색 알고리즘:</strong> 풀(Pool) $A$ 내 후보 모듈로들을 소수 절단값 $\tau$ 기준(집합 $H$ 및 $L$)으로 분할하고, $L$의 소수 집합 $P$에 동적 계획법(Dynamic Programming)을 적용하여 $Q = Q_H + Q_L$을 최소화하는 서로소 모듈로 집합 $M$을 도출한다.</li>
+</ul>
+</li>
+<li>
+<p><strong>분석 구분:</strong></p>
+<ul>
+<li><strong>[객관적 사실(Facts)]</strong>: Ozaki II 스키마의 exactness 조건 제약식 및 $C \triangleright R$ 적용 시 FP8의 $K_{max}$가 243으로 제한된다는 점, 그리고 $R \triangleright C$ 적용을 통해 이를 극복한다는 사실은 소스 Context(Table I 주석 및 Section III-C)의 명확한 분석 결과이다.</li>
+<li><strong>[소스의 주장(Claims)]</strong>: 임의의 포맷, 축적기 및 내적 차원에 대해 candidate 폼 집합상에서 완전 탐색 조합 최적화를 수행하면 기존의 단일 기저 중심 개별 연구보다 월등히 적은 GEMM 수로 동일한 정확도를 보장할 수 있다.</li>
+<li><strong>[보고서 해석(Interpretation)]</strong>: 본 조합 최적화 정식화는 정밀도 포맷별 텐서 코어 사양과 축적 한계($\Lambda$)가 복잡하게 얽힌 최신 가속기 환경에서 최적의 연산 횟수와 정확도 한계($K_{max}$)를 유기적으로 조율하는 수학적·아키텍처적 가이드라인을 제공한다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h6 id="2-2-포맷별-최적-구성을-통한-연산-횟수-q-절감-성과">2.2. 포맷별 최적 구성을 통한 연산 횟수($Q$) 절감 성과</h6>
+<ul>
+<li>
+<p><strong>논점:</strong><br />
+FP8, FP6, FP4, INT8, INT4 등 저정밀도 포맷 환경에서 최적화 탐색 알고리즘과 수학적 증명서를 기반으로 기존 연구 대비 GEMM 연산 횟수 $Q$를 극적으로 단축한다.</p>
+</li>
+<li>
+<p><strong>근거 및 사례:</strong></p>
+<ul>
+<li><strong>FP8 (E4M3/E2M3) 및 FP6 (E3M2/E2M3 6비트):</strong> 내적 차원 $K=2^{14}$ 기준 기존 OzII-FP8의 42회 GEMM 요구치를 30회(15개의 1-림 스쿨북 + 5개의 2-림 스쿨북)로 크게 단축하였다. E4M3와 E2M3는 동일한 최적 $Q$ 곡선을 공유하며, 본 연구는 최초로 FP6 포맷 스키마를 성공적으로 정률화하였다.</li>
+<li><strong>FP4 (E2M1):</strong> $K=2^{14}$ 기준 기존 OzII-FP4의 75회 및 AWE 기법의 59회 대비, Toom 폼 구조를 도입하여 59회 GEMM을 구현하였다. 연구진은 474 이하의 모듈로 범위 및 246,568,393 이하의 소수 범위 내에서 59회 미만의 GEMM을 갖는 FP4 스키마가 존재하지 않음을 수학적 하한선 증명서(Lower Bound Certificate)로 엄밀히 입증하였다.</li>
+<li><strong>INT8:</strong> 1바이트 정수 범위 내에서 모든 잉여류 클래스가 정밀도 alphabet $S$에 1:1 대응하는 전사적 모듈로(Surjective Moduli) 특성을 활용하였다. 카운팅 하한선(Counting Bound) 기법을 기반으로 최대 모듈로 239 이하의 16개 서로소 모듈로를 선택하여 이론적 최저치인 $Q=16$회 GEMM 및 $K_{max} = 151,647$을 확보하였다.</li>
+</ul>
+</li>
+<li>
+<p><strong>분석 구분:</strong></p>
+<ul>
+<li><strong>[객관적 사실(Facts)]</strong>: $K=2^{14}$에서 최적 GEMM 연산 횟수 $Q$는 FP8/FP6 30회, FP4 59회, INT8 16회이며, 474 이하 모듈로 범위에서 FP4의 59회 미만 스키마 부재가 증명되었다.</li>
+<li><strong>[소스의 주장(Claims)]</strong>: 도출된 카운팅 하한선 및 증명서를 통해 제시된 스키마들이 해당 모듈로 범위 내에서 존재 가능한 최적의 GEMM 연산 횟수임을 입증하였다.</li>
+<li><strong>[보고서 해석(Interpretation)]</strong>: 포맷의 비트 폭이 극단적으로 줄어들수록 Toom 폼 및 가변 기저 조합을 통한 잉여류 수계 표현의 다변화가 하드웨어 연산 효율성을 결정짓는 핵심 기법임을 알 수 있다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h6 id="2-3-cuda-기반-라이브러리-구현-및-5단계-파이프라인">2.3. CUDA 기반 라이브러리 구현 및 5단계 파이프라인</h6>
+<ul>
+<li>
+<p><strong>논점:</strong><br />
+수학적으로 검증된 최적 스키마를 고성능 GPU 라이브러리로 변환하기 위해 5단계 커널 파이프라인 및 메모리 오버헤드 최적화 기법을 적용한다.</p>
+</li>
+<li>
+<p><strong>근거 및 사례:</strong></p>
+<ul>
+<li><strong>5단계 파이프라인 구조:</strong>
+<ol>
+<li><strong>Scale:</strong> 행/열 단위 공유 지수를 추출한다.</li>
+<li><strong>Reduce:</strong> 지수를 적용하고 모듈로 축소를 수행하여 각 채널별 평면(Planes)을 생성한다. 1바이트 크기 모듈로 축소 시 128비트 곱셈 연산 대신 레지스터/캐시 수준의 2단계 32비트 Barrett reduction 최적화를 적용하여 연산 속도를 획기적으로 개선한다.</li>
+<li><strong>GEMMs:</strong> 저정밀도 텐서 코어 연산을 구동한다 (cuBLASLt 및 CUTLASS 활용).</li>
+<li><strong>Epilogue:</strong> 축적기를 Combine하기 전 먼저 모듈로 축소를 진행하는 $R \triangleright C$ 순서로 각 채널별 가중 합산을 수행하여 FP32/INT32 축적기 내 정확성을 보장한다.</li>
+<li><strong>Reconstruct:</strong> CRT 재구성, 단일 반올림(Single Rounding) 및 지수 복원을 단행한다.</li>
+</ol>
+</li>
+<li><strong>FP4 Block-scaled MMA 구동 기법:</strong> 엔비디아 블랙웰 아키텍처에서 FP4(E2M1) 연산 시 최대 처리율(Throughput)을 확보하기 위해 Block-scaled Tensor Core 명령어를 활용한다. 이때 모든 블록 스케일(Block Scale) 값을 1로 고정하여 입력 곱셈 결과를 전혀 변형시키지 않으면서 4비트 텐서 코어의 최고 성능 레이트를 완전하게 이끌어낸다.</li>
+<li><strong>슬랩(Slabs) 분할 및 Banding 타일링:</strong> $K &gt; K_{max}$ 조건인 경우 내적 차원 $K$를 $K_t$ 단위의 슬랩으로 분할하여 순환 축적을 수행한다. 또한 CUTLASS swizzle 매개변수를 조정하여 L2 캐시 재사용성을 극대화하는 밴딩(Banding) 타일링 기법을 도입한다.</li>
+</ul>
+</li>
+<li>
+<p><strong>분석 구분:</strong></p>
+<ul>
+<li><strong>[객관적 사실(Facts)]</strong>: 라이브러리는 Scale, Reduce, GEMMs, Epilogue, Reconstruct 5단계로 구동되며, FP4 연산 시 Block Scale=1 고정 트릭 및 2단계 32비트 Barrett reduction을 활용한다.</li>
+<li><strong>[소스의 주장(Claims)]</strong>: 파이프라인 4개 단계의 비-GEMM 오버헤드는 점근적으로 $\Theta(|M|MN)$ 또는 $\Theta(|M|(MK+KN))$에 불과하여 행렬 차원이 커질수록 GEMM 연산이 전체 구동 시간을 완전히 지배하게 된다.</li>
+<li><strong>[보고서 해석(Interpretation)]</strong>: 저정밀도 텐서 코어의 하드웨어 연산 속도가 아무리 뛰어나더라도 메모리 대역폭 제약 및 리듀스 단계의 병목을 제어하지 못하면 실효 성능이 급감하므로, Barrett reduction과 Banding 타일링 같은 저수준 메모리 최적화가 에뮬레이션 성능 달성의 필수 조건이다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h6 id="2-4-엔비디아-블랙웰-blackwell-gpu-성능-평가-결과">2.4. 엔비디아 블랙웰(Blackwell) GPU 성능 평가 결과</h6>
+<ul>
+<li>
+<p><strong>논점:</strong><br />
+엔비디아 차세대 가속기(Blackwell 아키텍처) 환경에서 네이티브 FP64 연산 및 벤더 제공 에뮬레이션 모드 대비 압도적인 execution time 단축 및 속도 향상을 입증한다.</p>
+</li>
+<li>
+<p><strong>근거 및 사례:</strong></p>
+<ul>
+<li><strong>평가 환경:</strong> NVIDIA B200 (sm_100), B300 SXM6 (sm_103), RTX PRO 6000 Server Edition (sm_120) 가속기 상에서 측정 단행.</li>
+<li><strong>성능 향상 폭:</strong> B300 GPU에서 FP4(E2M1 Toom) 스키마 실행 시 네이티브 FP64 연산(<code>cublasDgemm</code>) 대비 최대 <strong>83배</strong>의 속도 향상을 달성하였다 (B200 최대 25배, RTX PRO 6000 최대 19배).</li>
+<li><strong>cuBLAS 벤더 에뮬레이션과의 정밀 비교:</strong> 엔비디아 cuBLAS 제공 에뮬레이션 모드는 Dynamic 모드와 Pinned 모드(가수부 55비트 고정)로 나뉜다. $n=16384$ ($K=2^{14}$) 차원에서 Pinned 모드는 108~134 ms의 지연 시간을 보여 가장 강인한 벤더 베이스라인을 형성한다. 본 제안 FP4/FP8 스키마는 B300의 Dynamic 모드 전체 및 Pinned 모드의 대부분 조건에서 월등한 속도 우위를 나타내었다.</li>
+<li><strong>B300 GPU에서의 INT8 연산 성능 하락 원인:</strong> B300 GPU에서는 하드웨어 제약으로 인해 INT8 텐서 코어 연산 레이트가 167 TOP/s로 제한(Reduced INT8 Rate)된다. 이로 인해 B300 환경에서 제안 기법의 INT8 에뮬레이션 연산은 cuBLAS 벤더 에뮬레이션 모드 대비 최소 <strong>3.1배 이상 느린</strong> 실측 결과를 보인다.</li>
+<li><strong>기존 라이브러리(GEMMul8) 대비 성능:</strong> 동일 스키마 조건에서 제안 기법의 INT8 라이브러리 구현체는 기존 GEMMul8 구현 대비 B300 및 RTX PRO 6000 상에서 최소 1.08배 이상 빠른 처리 속도를 보였다.</li>
+</ul>
+</li>
+<li>
+<p><strong>분석 구분:</strong></p>
+<ul>
+<li><strong>[객관적 사실(Facts)]</strong>: B300에서 $n=32768$ 기준 FP4 스키마는 네이티브 FP64 대비 83배 속도 향상을 기록한 반면, B300의 INT8 연산률 감소(167 TOP/s)로 인해 INT8 에뮬레이션은 cuBLAS 에뮬레이션보다 최소 3.1배 느렸다.</li>
+<li><strong>[소스의 주장(Claims)]</strong>: 본 연구의 조합 최적화 저정밀도 스키마는 네이티브 FP64 연산 장치의 연산율이 저하된 차세대 AI 가속기에서 DGEMM을 고속으로 에뮬레이션할 수 있는 완벽한 대체 솔루션이다.</li>
+<li><strong>[보고서 해석(Interpretation)]</strong>: 하드웨어 포맷별 텐서 코어의 실효 클록 및 처리율 특성을 정밀하게 파악하여 최적의 저정밀도 포맷(B300의 경우 FP4/FP8)을 선택하는 것이 에뮬레이션 성능 극대화의 핵심이다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="3-등장-인물-화자-figures-and-speakers">3. 등장 인물·화자 (Figures and Speakers)</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">이름 (Name)</th>
+<th style="text-align:left">소속 (Affiliation) / 역할 (Role)</th>
+<th style="text-align:left">소스 내 확인 위치 (Source Context)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>프라티아이 마줌더 (Pratyai Mazumder)</strong></td>
+<td style="text-align:left">ETH Zurich (논문 주저자 / pmazumder@ethz.ch)</td>
+<td style="text-align:left">논문 p.1 제목 하단 저자란</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>알렉산드루 칼로토이우 (Alexandru Calotoiu)</strong></td>
+<td style="text-align:left">ETH Zurich (논문 공저자 / acalotoiu@ethz.ch)</td>
+<td style="text-align:left">논문 p.1 제목 하단 저자란</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>토르스텐 회플러 (Torsten Hoefler)</strong></td>
+<td style="text-align:left">ETH Zurich (교신저자 및 연구 책임자 / htor@ethz.ch)</td>
+<td style="text-align:left">논문 p.1 제목 하단 저자란</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>오자키 카츠요시 (K. Ozaki)</strong></td>
+<td style="text-align:left">Kagawa University (Ozaki I 및 Ozaki II 스키마 원저자)</td>
+<td style="text-align:left">Section I, II 및 참고문헌 [1], [2]</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>기타 실험 수행자/검증자</strong></td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">확인 불가</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="4-수치-시점-key-quantitative-data-timeframes">4. 수치·시점 (Key Quantitative Data &amp; Timeframes)</h5>
+<h6 id="4-1-정밀도-포맷별-최적-gemm-연산-횟수-q-비교-k-2-14-기준">4.1. 정밀도 포맷별 최적 GEMM 연산 횟수 ($Q$) 비교 ($K=2^{14}$ 기준)</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">정밀도 포맷 (Format)</th>
+<th style="text-align:left">기존 연구 연산 횟수 ($Q$)</th>
+<th style="text-align:left">제안 기법 연산 횟수 ($Q$)</th>
+<th style="text-align:left">비고 및 하한선 검증</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>FP8 (E4M3 / E2M3)</strong></td>
+<td style="text-align:left">42 (OzII-FP8)</td>
+<td style="text-align:left"><strong>30</strong></td>
+<td style="text-align:left">15개 1-림 + 5개 2-림 스쿨북 형태 (6비트 파트너와 $Q$ 곡선 공유)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>FP4 (E2M1)</strong></td>
+<td style="text-align:left">75 (OzII-FP4) / 59 (AWE)</td>
+<td style="text-align:left"><strong>59</strong></td>
+<td style="text-align:left">474 이하 모듈로 및 소수 246,568,393 이하 범위 내 최저 하한 증명서 보유</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>INT8</strong></td>
+<td style="text-align:left">16 (OzII-INT8)</td>
+<td style="text-align:left"><strong>16</strong></td>
+<td style="text-align:left">16개 서라이어블(Surjective) 모듈로 사용 (최대 모듈로 239)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>INT4</strong></td>
+<td style="text-align:left">확인 불가 (기존 연구 없음)</td>
+<td style="text-align:left"><strong>50</strong></td>
+<td style="text-align:left">B200/B300 상 4비트 정수 MMA 부재로 연산 횟수 대비 실효 성능 낮아 실측 제외</td>
+</tr>
+</tbody>
+</table>
+<h6 id="4-2-주요-수치-및-기술-사양">4.2. 주요 수치 및 기술 사양</h6>
+<ul>
+<li><strong>가속기 사양 및 최고 속도 향상 수치:</strong>
+<ul>
+<li><strong>NVIDIA B300 SXM6:</strong> FP4 스키마 적용 시 네이티브 FP64 대비 최대 <strong>83배</strong> 속도 향상. 단, INT8 연산 시 제한된 연산율(167 TOP/s)로 인해 cuBLAS 에뮬레이션 대비 3.1배 이상 저하.</li>
+<li><strong>NVIDIA B200:</strong> FP4 스키마 적용 시 네이티브 FP64 대비 최대 <strong>25배</strong> 속도 향상.</li>
+<li><strong>NVIDIA RTX PRO 6000 Server Edition:</strong> FP4 스키마 적용 시 네이티브 FP64 대비 최대 <strong>19배</strong> 속도 향상.</li>
+</ul>
+</li>
+<li><strong>cuBLAS 벤더 에뮬레이션 베이스라인 지연 시간:</strong>
+<ul>
+<li>$n=16384$ ($K=2^{14}$) 크기 기준 cuBLAS Pinned 모드(가수부 55비트 고정) 지연 시간: <strong>108 ms ~ 134 ms</strong>.</li>
+</ul>
+</li>
+<li><strong>행렬 차원 및 정확성 한계 파라미터:</strong>
+<ul>
+<li><strong>평가 적용 행렬 차원 ($n$):</strong> $M = N = K = n \in {8192, 16384, 32768}$.</li>
+<li><strong>축적기 비트 한계 ($\Lambda$):</strong> FP32 축적기 $2^{24}$, INT32 축적기 $2^{31}-1$.</li>
+<li><strong>CRT 재구성 윈도우 조건:</strong> $P_M &gt; K \cdot 2^{107}$ (입력 요소 단위 $B_A = B_B = 2^{53}-1$ 조건 적용 시).</li>
+</ul>
+</li>
+<li><strong>소프트웨어 환경 및 드라이버 버전 정보:</strong>
+<ul>
+<li><strong>NVIDIA Driver:</strong> 580.95.05 / <strong>CUDA Toolkit:</strong> 13.4.1 / <strong>cuBLAS:</strong> 13.8.0.4 / <strong>CUTLASS:</strong> 4.7.0.</li>
+</ul>
+</li>
+<li><strong>타임프레임 및 문헌 연도 정보:</strong>
+<ul>
+<li>Ozaki I 최초 발표: 2012년 [1].</li>
+<li>Ozaki II 스키마 및 저정밀도 연구 발표 시점: 2025년 ~ 2026년.</li>
+<li>최신 가속기(Blackwell, Vera Rubin 등) 데이터시트 기준 시점: 2025년 ~ 2026년 8월.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="5-한계와-불확실성-limitations-and-uncertainties">5. 한계와 불확실성 (Limitations and Uncertainties)</h5>
+<p>소스 문서의 <strong>Section VIII (LIMITATIONS)</strong> 분석에 기반하여 본 에뮬레이션 기술 및 보고서가 갖는 제약 사항과 불확실성을 5개 항목으로 명확히 정리한다.</p>
+<ol>
+<li><strong>연산 횟수($Q$) 최소화의 점근적 실행 시간 단축 한계 (Non-GEMM 오버헤드):</strong>
+<ul>
+<li>본 조합 최적화의 목적 함수는 오직 GEMM 연산 횟수 $Q$만을 최소화한다. 지수 추출 및 모듈로 축소(Reduce: $\Theta(|M|(MK+KN))$)와 재구성(Epilogue 및 Reconstruct: $\Theta(|M|MN)$) 단계의 오버헤드가 존재하며, non-GEMM 대 GEMM 작업 비율은 $\Theta((|M|/Q)(1/M + 1/N + 1/K))$로 나타난다. 따라서 행렬 차원이 충분히 크지 않은 경우 $Q$ 절감이 전체 실행 시간의 직접적인 단축으로 이어지지 않을 수 있다.</li>
+</ul>
+</li>
+<li><strong>비대칭 행렬 차원에서의 점근적 비효율성:</strong>
+<ul>
+<li>한쪽 차원이 극단적으로 작거나 큰 비대칭 행렬(예: $K \ll M, N$ 또는 $K \gg M, N$)의 경우, GEMM 외의 파이프라인 단계 오버헤드($\Theta(|M|MN)$ 또는 $\Theta(|M|(MK+KN))$)가 전체 실행 시간을 지배하게 된다. 이 경우 GEMM 연산 횟수를 최소화하는 접근법의 점근적 최적성(Asymptotic Optimality)이 성립하지 않는다.</li>
+</ul>
+</li>
+<li><strong>진정한 의미의 배정밀도(DGEMM) 완전 에뮬레이션 미달:</strong>
+<ul>
+<li>에뮬레이션 시작 시 공유 지수 변환 단계에서 비트 자름(Truncation) 손실이 발생한다. 행 또는 열 내부 요소 간 값의 차이가 극단적으로 큰(동적 범위가 넓은) 입력에 대해서는 네이티브 FP64 연산 결과인 <code>fl(AB)</code>와 완전히 동일한 결과를 반환하지 않는다. (단, 동적 범위가 $2^d$ 이내로 제한될 경우 윈도우를 확장에 의해 완벽한 DGEMM 에뮬레이션이 가능하나 더 많은 GEMM 연산이 요구됨).</li>
+</ul>
+</li>
+<li><strong>문서화되지 않은 하드웨어 축적(Accumulation) 정밀도 의존성:</strong>
+<ul>
+<li>본 기법이 수학적 정확성을 보장받으려면 엔비디아 블랙웰 아키텍처(B200, B300)의 <code>tcgen05</code> 연산자가 FP32 정밀도로 중간 반올림(Rounding) 없이 $[-2^{24}, 2^{24}]$ 범위의 정수를 완벽하게 축적해 주어야 한다. 그러나 이에 대한 명확한 사양이 엔비디아 공식 ISA 문서에 기술되어 있지 않아, 호스트 CRT 기반의 정밀 검증 코드 및 실행 결과에 의존하고 있다.</li>
+</ul>
+</li>
+<li><strong>편향된 요소 값을 가진 행/열(Skewed Rows)에서의 정밀도 하락 위험:</strong>
+<ul>
+<li>행렬 내 특정 행이나 열의 최대 절대값이 다른 요소들의 평균값에 비해 극단적으로 큰 편향(Skew)을 가질 경우, 절단 과정에서 발생하는 1차 오차 한계($2u a_{max}^i |b_{hj}| + b_{max}^j |a_{ih}|$)가 네이티브 FP64 연산의 오차 한계를 초과하여 최종 연산 정밀도가 네이티브 FP64 연산보다 낮아질 위험성이 존재한다.</li>
+</ul>
+</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/alexandru-calotoiu/">알렉산드루 칼로토이우</a></li>
+<li><a href="../../entities/people/k-ozaki/">오자키 카츠요시</a></li>
+<li><a href="../../entities/people/pratyai-mazumder/">프라티아이 마줌더</a></li>
+<li><a href="../../entities/people/torsten-hoefler/">토르스텐 회플러</a></li>
+<li><a href="../../kinds/paper/">논문</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></section>
+</main>
+</body>
+</html>

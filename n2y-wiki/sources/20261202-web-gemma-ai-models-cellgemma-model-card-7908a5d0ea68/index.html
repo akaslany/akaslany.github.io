@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CellGemma model card</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>CellGemma model card</h1>
+<p class="page-meta">웹 · 2026-12-02</p>
+<h2 id="요약">요약</h2>
+<p>CellGemma의 단일 세포 유전자 발현 예측 구조와 벤치마크 성능, 연구용 한계를 분석한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://gemma.ai/models/cellgemma/model-card">출처</a> · <a href="https://www.youtube.com/watch?v=6d0B1zwUq7c">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/cellgemma/">CellGemma</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/google-deepmind/">Google DeepMind</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="cellgemma-모델-카드-심층-분석-및-해설-보고서">CellGemma 모델 카드 심층 분석 및 해설 보고서</h3>
+<hr />
+<h5 id="1-개요-overview">1. 개요 (Overview)</h5>
+<p>CellGemma는 구글 딥마인드(Google DeepMind)가 개발한 경량 오픈 모델로, 젬마 4 E4B(Gemma 4 E4B) 아키텍처를 기반으로 구축되었습니다. 이 모델은 대화형 인공지능이 아닌, 단일 세포 RNA 시퀀싱(scRNA-seq) 데이터에서 다양한 자극이나 처치에 따른 세포의 Transcriptome 수준 반응, 즉 변섭(perturbation) 결과를 전문적으로 예측하도록 설계 및 미세조정된 생물정보학 전용 모델입니다.</p>
+<p>이 모델은 인간 단백질 코딩 유전자 기호를 토크나이저 어휘 사전 상에 20,000개 추가 확장함으로써, 유전자 단위를 하위 단어(subword)로 분할하지 않고 단일 토큰으로 정교하게 처리하는 아키텍처적 특성을 지닙니다. 사전 학습 단계에서는 <code>scBaseCount</code>, <code>HCA(Human Cell Atlas)</code>, <code>CZ CELLxGENE Discover</code> 등 비변섭 단일 세포 유전자 발현 아틀라스와 함께, 인간 단백질 코딩 유전자의 기능, 생물학적 경로, 작용 기전을 담은 문헌 기반 요약 코퍼스인 <code>WikiCrow</code>를 활용하여 유전자 간 생물학적 맥락과 텍스트 정보를 학습했습니다. 이후 10개의 공공 변섭 데이터셋을 통해 미세조정을 거쳤습니다.</p>
+<p>작동 메커니즘 관점에서 CellGemma는 변섭 후의 전역적 발현 상태 전체를 직접 복원하는 대신, 데이터셋 전체의 평균 이동 베이스라인(mean-shift baseline)과의 잔차(residual)를 예측하는 2단계(Two-stage) 시스템 구조를 채택하고 있습니다. 여러 변섭 조건 간에 공유되는 보편적 반응은 평균 이동 베이스라인이 흡수하고, CellGemma 언어 모델은 해당 변섭에만 특화된 고유한 차등 발현 유전자 잔차만을 효율적으로 추론합니다.</p>
+<hr />
+<h5 id="2-주요-논점-key-arguments-technical-details">2. 주요 논점 (Key Arguments &amp; Technical Details)</h5>
+<h6 id="2-1-2단계-예측-시스템-아키텍처-two-stage-system-architecture">2.1 2단계 예측 시스템 아키텍처 (Two-Stage System Architecture)</h6>
+<p>CellGemma 예측 시스템은 언어 모델의 텍스트 생성 능력과 다층 인공신경망의 연속적 수치 복원 능력을 결합하기 위해 1단계(Stage 1)와 2단계(Stage 2)로 역할을 철저히 분리하여 작동합니다.</p>
+<ul>
+<li><strong>Stage 1 (CellGemma)</strong>: 유전자 전용 토큰 어휘를 확장 탑재한 디코더 전용(decoder-only) 언어 모델입니다. 평균 이동 베이스라인 대비 발현이 증가한 유전자는 <code>+GENE</code>, 감소한 유전자는 <code>-GENE</code> 형태의 텍스트 토큰 목록으로 출력합니다. 생성되는 유전자의 순서(rank)는 잔차 변화 폭의 크기 순위를 의미합니다.</li>
+<li><strong>Stage 2 (ExpressionDecoder)</strong>: 데이터셋별로 개별 최적화된 경량 다층 인공신경망(MLP) 구조입니다. Stage 1에서 출력된 유전자 순위 정보와 대조군(control) 기저 발현량을 입력받아 최종 유전자 발현량 및 로그 변화율(Log-Fold Change, LFC) 벡터로 변환합니다. <code>ExpressionDecoder</code> 내부에는 대조군 발현량에 의해 스케일링되는 ELU 형태의 활성화 메커니즘이 적용되어 있어, 예측된 음의 변화량(negative delta)이 기저 발현량을 초과하여 감소하지 않도록 수학적으로 제약함으로써 최종 예측 발현량(<code>baseline + delta</code>)이 항상 0 이상이 되도록 보장합니다(<code>baseline + delta &gt;= 0</code>).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">Stage 1: CellGemma</th>
+<th style="text-align:left">Stage 2: ExpressionDecoder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>모델 유형</strong></td>
+<td style="text-align:left">확장 어휘 기반 디코더 전용 언어 모델 (LLM)</td>
+<td style="text-align:left">데이터셋 전용 경량 다층 인공신경망 (MLP)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>주요 역할</strong></td>
+<td style="text-align:left">잔차 차등 발현 유전자(<code>+GENE</code>/<code>-GENE</code>) 순위 예측</td>
+<td style="text-align:left">텍스트 순위 출력을 연속적 발현량 및 LFC 벡터로 변환</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>적용 범위</strong></td>
+<td style="text-align:left">단일 체크포인트로 모든 데이터셋 및 변섭 유형 처리</td>
+<td style="text-align:left">데이터셋, 어세이(assay), 정규화 방식별 개별 디코더 적용</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>수학적 보호장치</strong></td>
+<td style="text-align:left">텍스트 토큰 생성을 통한 잔차 순위화</td>
+<td style="text-align:left">ELU 기반 스케일링으로 비음수 발현량(<code>baseline + delta &gt;= 0</code>) 보장</td>
+</tr>
+</tbody>
+</table>
+<p>소스 문서에서 제공하는 3가지 카테고리별 사전 학습된 디코더 목록은 다음과 같습니다:</p>
+<ol>
+<li><strong>소분자 화합물 (Small Molecules)</strong>: <code>tahoe</code>, <code>l1000</code>, <code>emeraldbay</code>, <code>sciplex</code></li>
+<li><strong>크리스퍼 유전자 변섭 (CRISPR Genetic Perturbations)</strong>: <code>nadig/replogle</code>, <code>vcc</code>, <code>norman</code></li>
+<li><strong>사이토카인 및 임상 (Cytokines &amp; Clinical)</strong>: <code>parse</code>, <code>dong</code>, <code>tisch</code></li>
+</ol>
+<h6 id="2-2-모델-세부-사양-및-하드웨어-효율성-model-specifications">2.2 모델 세부 사양 및 하드웨어 효율성 (Model Specifications)</h6>
+<p>CellGemma는 Gemma 4 E4B 아키텍처를 기반으로 설계되어 대용량 컨텍스트 처리와 하드웨어 메모리 효율성을 동시에 구현했습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">항목 (Property)</th>
+<th style="text-align:left">세부 사양 (Value)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>기반 아키텍처 (Base Architecture)</strong></td>
+<td style="text-align:left">Gemma 4 E4B (Dense)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>총 임베딩 포함 파라미터 수 (Total Parameters)</strong></td>
+<td style="text-align:left">80억 개 (8B with embeddings)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>유효 파라미터 수 (Effective Parameters)</strong></td>
+<td style="text-align:left">45억 개 (4.5B)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>레이어 수 (Layers)</strong></td>
+<td style="text-align:left">42개</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>슬라이딩 윈도우 크기 (Sliding Window)</strong></td>
+<td style="text-align:left">512 토큰</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>컨텍스트 길이 (Context Length)</strong></td>
+<td style="text-align:left">16,384 (16K) 토큰</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>어휘 사전 크기 (Vocabulary Size)</strong></td>
+<td style="text-align:left">282,000 (282K)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>지원 모달리티 (Supported Modalities)</strong></td>
+<td style="text-align:left">텍스트 (Text)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>출력 형태 (Output)</strong></td>
+<td style="text-align:left">순위가 매겨진 잔차 DEGs (<code>+GENE</code> / <code>-GENE</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>핵심 기술 요소 및 이점</strong>:</p>
+<ul>
+<li><strong>레이어별 임베딩 (Per-Layer Embeddings, PLE)</strong>: E4B 아키텍처의 핵심 파라미터 구조입니다. 각 디코더 레이어가 토큰별 고유 소형 임베딩 테이블을 독립적으로 유지합니다. 이 정적 임베딩 테이블들은 메모리 조회(lookup) 연산에만 사용되므로, 전체 파라미터 수(8B)에서 정적 테이블의 비중이 큼에도 불구하고 순방향 전파(forward pass) 시 실제로 계산에 참여하는 유효 파라미터 수(4.5B)는 대폭 줄어들어 연산 자원 점유율을 최적화합니다.</li>
+<li><strong>하이브리드 어텐션 (Hybrid Attention)</strong>: 512 토큰 크기의 국소적 슬라이딩 윈도우 어텐션(Sliding Window Attention)과 전역 어텐션(Global Attention)을 교차 배치하여 메모리 사용량을 낮추고 추론 속도를 향상시킵니다.</li>
+<li><strong>프로포셔널 로프 (p-RoPE) 및 통합 KV</strong>: 긴 컨텍스트 연산 시 메모리 병목을 해결하기 위해 전역 레이어에 통합 Key/Value(KV) 구조와 프로포셔널 RoPE(Proportional RoPE) 위치 인코딩을 적용했습니다.</li>
+</ul>
+<h6 id="2-3-벤치마크-평가-결과-및-성능-분석-benchmark-results">2.3 벤치마크 평가 결과 및 성능 분석 (Benchmark Results)</h6>
+<p>CellGemma의 성능은 관찰되지 않은 변섭, 신규 작용 기전, 미지의 공여자, 신규 세포주, 조합 변섭 등을 포함하는 10개 평가 데이터셋과 32개 일반화 분할(held-out splits)에서 검증되었습니다. 평가지표는 피어슨 델타(Pearson Δ)를 사용하였습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">데이터셋 (Dataset)</th>
+<th style="text-align:left">분할 조건 (Split)</th>
+<th style="text-align:left">CellGemma (피어슨 델타, Pearson Δ)</th>
+<th style="text-align:left">평균 이동 베이스라인 (Mean Shift) (Pearson Δ)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Tahoe</strong></td>
+<td style="text-align:left">Unseen Pert./Cell</td>
+<td style="text-align:left">0.76 ± 0.01</td>
+<td style="text-align:left">0.56 ± 0.02</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Tahoe</strong></td>
+<td style="text-align:left">Unseen Perturbation</td>
+<td style="text-align:left">0.56 ± 0.02</td>
+<td style="text-align:left">0.26 ± 0.02</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Tahoe</strong></td>
+<td style="text-align:left">Unseen Mechanism</td>
+<td style="text-align:left">0.56 ± 0.01</td>
+<td style="text-align:left">0.30 ± 0.02</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Tahoe</strong></td>
+<td style="text-align:left">Unseen Cell Line</td>
+<td style="text-align:left">0.73 ± 0.01</td>
+<td style="text-align:left">0.59 ± 0.02</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>EmeraldBay</strong></td>
+<td style="text-align:left">Unseen Pert./Cell</td>
+<td style="text-align:left">0.48 ± 0.02</td>
+<td style="text-align:left">0.30 ± 0.02</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>EmeraldBay</strong></td>
+<td style="text-align:left">Unseen Perturbation</td>
+<td style="text-align:left">0.25 ± 0.01</td>
+<td style="text-align:left">0.05 ± 0.01</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>EmeraldBay</strong></td>
+<td style="text-align:left">Unseen Mechanism</td>
+<td style="text-align:left">0.34 ± 0.02</td>
+<td style="text-align:left">0.08 ± 0.01</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>EmeraldBay</strong></td>
+<td style="text-align:left">Unseen Cell Line</td>
+<td style="text-align:left">0.43 ± 0.02</td>
+<td style="text-align:left">0.25 ± 0.02</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>SciPlex</strong></td>
+<td style="text-align:left">Unseen Pert./Cell</td>
+<td style="text-align:left">0.23 ± 0.02</td>
+<td style="text-align:left">0.09 ± 0.02</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>SciPlex</strong></td>
+<td style="text-align:left">Unseen Perturbation</td>
+<td style="text-align:left">0.28 ± 0.02</td>
+<td style="text-align:left">0.10 ± 0.01</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>SciPlex</strong></td>
+<td style="text-align:left">Unseen Mechanism</td>
+<td style="text-align:left">0.24 ± 0.04</td>
+<td style="text-align:left">0.11 ± 0.03</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>LINCS L1000</strong></td>
+<td style="text-align:left">Unseen Pert./Cell</td>
+<td style="text-align:left">0.38 ± 0.01</td>
+<td style="text-align:left">0.28 ± 0.01</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>LINCS L1000</strong></td>
+<td style="text-align:left">Unseen Perturbation</td>
+<td style="text-align:left">0.34 ± 0.01</td>
+<td style="text-align:left">0.18 ± 0.01</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>LINCS L1000</strong></td>
+<td style="text-align:left">Unseen Cell Line</td>
+<td style="text-align:left">0.15 ± 0.01</td>
+<td style="text-align:left">0.13 ± 0.01</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Parse</strong></td>
+<td style="text-align:left">Unseen Pert./Cell</td>
+<td style="text-align:left">0.30 ± 0.01</td>
+<td style="text-align:left">0.20 ± 0.01</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Parse</strong></td>
+<td style="text-align:left">Unseen Perturbation</td>
+<td style="text-align:left">0.16 ± 0.01</td>
+<td style="text-align:left">0.06 ± 0.01</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Parse</strong></td>
+<td style="text-align:left">Unseen Donor</td>
+<td style="text-align:left">0.20 ± 0.02</td>
+<td style="text-align:left">0.16 ± 0.01</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Parse</strong></td>
+<td style="text-align:left">Unseen Cell Type</td>
+<td style="text-align:left">0.29 ± 0.02</td>
+<td style="text-align:left">0.21 ± 0.02</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Dong</strong></td>
+<td style="text-align:left">Unseen Pert./Cell</td>
+<td style="text-align:left">0.56 ± 0.10</td>
+<td style="text-align:left">0.39 ± 0.11</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Dong</strong></td>
+<td style="text-align:left">Unseen Perturbation</td>
+<td style="text-align:left">0.47 ± 0.06</td>
+<td style="text-align:left">0.36 ± 0.06</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Dong</strong></td>
+<td style="text-align:left">Unseen Donor</td>
+<td style="text-align:left">0.58 ± 0.05</td>
+<td style="text-align:left">0.47 ± 0.06</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Dong</strong></td>
+<td style="text-align:left">Unseen Cell Type</td>
+<td style="text-align:left">0.53 ± 0.06</td>
+<td style="text-align:left">0.50 ± 0.06</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Nadig/Replogle HepG2</strong></td>
+<td style="text-align:left">Unseen Perturbation</td>
+<td style="text-align:left">0.57 ± 0.01</td>
+<td style="text-align:left">0.44 ± 0.01</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Nadig/Replogle Jurkat</strong></td>
+<td style="text-align:left">Unseen Perturbation</td>
+<td style="text-align:left">0.45 ± 0.02</td>
+<td style="text-align:left">0.35 ± 0.01</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Nadig/Replogle K562</strong></td>
+<td style="text-align:left">Unseen Perturbation</td>
+<td style="text-align:left">0.45 ± 0.02</td>
+<td style="text-align:left">0.34 ± 0.01</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Nadig/Replogle RPE1</strong></td>
+<td style="text-align:left">Unseen Perturbation</td>
+<td style="text-align:left">0.61 ± 0.02</td>
+<td style="text-align:left">0.54 ± 0.02</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>VCC</strong></td>
+<td style="text-align:left">Unseen Perturbation</td>
+<td style="text-align:left">0.16 ± 0.02</td>
+<td style="text-align:left">0.11 ± 0.01</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Norman</strong></td>
+<td style="text-align:left">Both Genes Seen</td>
+<td style="text-align:left">0.74 ± 0.02</td>
+<td style="text-align:left">0.53 ± 0.05</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Norman</strong></td>
+<td style="text-align:left">One Gene Seen</td>
+<td style="text-align:left">0.49 ± 0.02</td>
+<td style="text-align:left">0.46 ± 0.02</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Norman</strong></td>
+<td style="text-align:left">Both Genes Unseen</td>
+<td style="text-align:left">0.55 ± 0.03</td>
+<td style="text-align:left">0.48 ± 0.05</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>TISCH</strong></td>
+<td style="text-align:left">Within-Study</td>
+<td style="text-align:left">0.53 ± 0.01</td>
+<td style="text-align:left">0.22 ± 0.01</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>TISCH</strong></td>
+<td style="text-align:left">Cross-Study</td>
+<td style="text-align:left">0.28 ± 0.02</td>
+<td style="text-align:left">0.05 ± 0.01</td>
+</tr>
+</tbody>
+</table>
+<h6 id="2-4-권장-모범-사례-및-프롬프트-규격-best-practices-prompt-format">2.4 권장 모범 사례 및 프롬프트 규격 (Best Practices &amp; Prompt Format)</h6>
+<p>최적의 예측 성능 및 유효성을 확보하기 위해 다음 6가지 권장 모범 사례 영역의 요구사항을 엄격히 준수해야 합니다.</p>
+<ol>
+<li><strong>샘플링 파라미터 (Sampling Parameters)</strong>:
+<ul>
+<li><code>do_sample=True</code></li>
+<li><code>temperature=0.7</code></li>
+<li><code>max_new_tokens=8192</code></li>
+</ul>
+</li>
+<li><strong>프롬프트 포맷 규격 (Prompt Format)</strong>:
+<ul>
+<li>프롬프트 전체를 Gemma 4 턴 포맷인 <code>&lt;bos&gt;&lt;|turn&gt;user\n{prompt}&lt;turn|&gt;\n&lt;|turn&gt;model\n</code> 구조로 감싸야 합니다.</li>
+<li>토크나이저 호출 시 <code>&lt;bos&gt;</code> 토큰이 중복으로 붙지 않도록 <code>add_special_tokens=False</code> 옵션을 지정합니다.</li>
+<li>섹션 서술 순서는 반드시 <code>서문 지침(preamble)</code> → <code>변섭 설명</code> → <code>Source:</code> → <code>Mean Global prediction:</code> → <code>Target:</code> 구조를 정합하게 유지해야 합니다.</li>
+<li>서문 지침(<code>PREAMBLE</code>)은 다음 원문 문자열을 토씨 하나 바꾸지 않고 영문 그대로 사용해야 합니다:
+<code>&quot;Examine how the single-cell sample, captured in 'Source:', responds transcriptionally to the perturbation under the stated experimental conditions. You are given the dataset-wide average prediction in 'Mean Global prediction:' and you need to predict the residual from that mean to the true final expression.&quot;</code>
+(한국어 의미: &quot;'Source:'에 캡처된 단일 세포 샘플이 명시된 실험 조건 하에서 변섭에 대해 전사적으로 어떻게 반응하는지 조사하십시오. 'Mean Global prediction:'에는 데이터셋 전체의 평균 예측값이 제공되며, 사용자는 해당 평균으로부터 실제 최종 발현량까지의 잔차를 예측해야 합니다.&quot;)</li>
+<li>대화형 시스템 프롬프트를 추가하거나 <code>&lt;|think|&gt;</code> 토큰 및 자유 형식의 질문을 포함해서는 안 됩니다.</li>
+</ul>
+</li>
+<li><strong>입력 발현량 전처리 (Input Expression Preprocessing)</strong>:
+<ul>
+<li>원시 유전자 카운트 데이터를 의사벌크(pseudobulk) 처리하고, 단백질 코딩 유전자로 선별한 후, 라이브러리 크기 정규화 및 <code>log1p</code> 변환을 적용합니다. 유전자 기호는 대문자 HGNC 표준을 따릅니다.</li>
+<li><code>Source:</code> 항목에는 발현량이 0보다 큰 상위 1,000개 유전자를 내림차순으로 정렬하여 나열합니다.</li>
+<li><code>Mean Global prediction:</code> 항목에는 각 디코더에 해당하는 <code>mean_delta_global.json</code> 파일을 활용해 <code>max(0, control + mean_delta_global)</code>을 산출한 후, 동일하게 상위 1,000개 유전자를 내림차순으로 정렬하여 입력합니다.</li>
+</ul>
+</li>
+<li><strong>변섭 기술 방식 (Describing Perturbations)</strong>:
+<ul>
+<li><strong>소분자 화합물</strong>: <code>Drug name:</code>, <code>Drug SMILES:</code>, 단위가 포함된 <code>Concentration:</code>(예: <code>0.5 uM</code>) 항목을 명시합니다.</li>
+<li><strong>유전자 변섭</strong>: 단일 유전자 기호 대신 <code>Gene knockdown:</code> 뒤에 <code>kg_sentences.json</code> 파일에 정의된 해당 유전자의 지식 그래프 문장을 첨부합니다.</li>
+<li><strong>사이토카인</strong>: 유전자 이름과 함께 <code>kg_sentences.json</code>의 지식 그래프 문장을 결합하여 작성합니다 (예: <code>IFNG</code> 및 관련 지식 그래프 문장).</li>
+<li><strong>임상 치료법</strong>: 일반 텍스트 명칭으로 기술합니다.</li>
+<li><strong>조합 변섭</strong>: 각 변섭 규격을 단독 작성할 때와 동일하게 나열하여 연달아 작성합니다 (예: 이중 유전자 녹다운 시 두 개의 <code>Gene knockdown:</code> 항목을 순차 작성).</li>
+</ul>
+</li>
+<li><strong>ExpressionDecoder 선택 (Choosing an ExpressionDecoder)</strong>:
+<ul>
+<li>실험 어세이, 세포 맥락, 정규화 방식이 평가하려는 데이터와 가장 잘 부합하는 디코더를 선택해야 합니다 (예: 암 세포주 소분자 스크린은 <code>tahoe</code>, K562 CRISPRi 스크린은 <code>k562</code> 사용).</li>
+<li>데이터 정규화 방식이나 측정 기술이 다른 어세이(예: 벌크 L1000 대 단일 세포 어세이) 간에는 기존 디코더를 그대로 전이하여 사용할 수 없으며, 신규 어세이 적용 시 소규모 맞춤 데이터로 디코더를 재학습해야 합니다.</li>
+</ul>
+</li>
+<li><strong>출력 처리 (Output Handling)</strong>:
+<ul>
+<li>CellGemma가 생성한 토큰 중 <code>+</code>(발현 증가) 또는 <code>-</code>(발현 감소) 접두사가 붙은 토큰을 파싱하고, 대상 데이터셋 유전자 목록에 존재하지 않는 토큰은 폐기합니다.</li>
+<li>모델이 출력하는 유전자의 순서(rank)는 잔차 변화의 크기 순위를 나타내므로, <code>ExpressionDecoder</code>에 입력 시 이 순서를 그대로 유지해야 합니다.</li>
+</ul>
+</li>
+</ol>
+<h6 id="2-5-데이터셋-구성-및-윤리-안전성-검증-datasets-preprocessing-safety">2.5 데이터셋 구성 및 윤리·안전성 검증 (Datasets, Preprocessing &amp; Safety)</h6>
+<ul>
+<li><strong>사전 학습 데이터셋</strong>:
+<ul>
+<li><code>CZ CELLxGENE Discover</code> 및 <code>Human Cell Atlas (HCA)</code>: 다양한 인간 주조직, 개발 단계, 질환 상태의 단일 세포 RNA-seq 데이터셋.</li>
+<li><code>scBaseCount</code>: 인간 및 24개 주요 모델 생물종을 아우르는 다종 단일 세포 유전자 발현 코퍼스.</li>
+<li><code>WikiCrow</code>: 인간 단백질 코딩 유전자의 기능, 생물학적 경로, 작용 메커니즘을 서술한 문헌 기반 텍스트 요약 정보.</li>
+</ul>
+</li>
+<li><strong>변섭 미세조정 데이터셋</strong>:
+<ul>
+<li>소분자 화학 스크린: <code>Tahoe-100M</code>, <code>SciPlex 3</code>, <code>EmeraldBay</code>, <code>LINCS L1000</code>.</li>
+<li>유전자 변섭 스크린: <code>Norman Combinatorial CRISPRa</code>, <code>Nadig &amp; Replogle Perturb-seq</code>, <code>Virtual Cell Challenge (VCC)</code>.</li>
+<li>사이토카인 및 임상 코호트: <code>Parse 10M PBMC</code>, <code>Dong PBMC</code>, <code>TISCH2 Clinical Cohorts</code>.</li>
+</ul>
+</li>
+<li><strong>데이터 정제 및 안전 조치</strong>:
+<ul>
+<li>아동 성학대물(CSAM) 필터링을 다단계로 적용하여 유해 콘텐츠를 전면 배제했습니다.</li>
+<li>자동화 기술을 도입해 개인식별정보(PII) 및 민감한 개인 정보를 사전에 필터링했습니다.</li>
+<li>구글 AI 원칙(Google's AI Principles) 및 콘텐츠 품질 기준에 따른 정제 절차를 적용했습니다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="3-등장-인물-및-화자-persons-and-speakers">3. 등장 인물 및 화자 (Persons and Speakers)</h5>
+<ul>
+<li><strong>개발 및 작성 주체</strong>: 구글 딥마인드 (Google DeepMind)</li>
+<li><strong>개별 연구자 성명</strong>: 소스 문서 내에 모델 개발 및 보고서 작성에 참여한 개별 연구진의 실명은 기재되어 있지 않음 (<strong>확인 불가</strong>).</li>
+</ul>
+<hr />
+<h5 id="4-수치-및-시점-정리-key-metrics-and-timestamps">4. 수치 및 시점 정리 (Key Metrics and Timestamps)</h5>
+<ul>
+<li><strong>모델 규모 및 아키텍처 수치</strong>:
+<ul>
+<li>총 파라미터 수: 80억 개 (8B with embeddings)</li>
+<li>유효 파라미터 수: 45억 개 (4.5B)</li>
+<li>레이어 수: 42개</li>
+<li>컨텍스트 길이: 16,384 (16K) 토큰</li>
+<li>슬라이딩 윈도우 크기: 512 토큰</li>
+</ul>
+</li>
+<li><strong>어휘 및 입력 규격</strong>:
+<ul>
+<li>전체 어휘 사전 크기: 282,000 (282K) 토큰</li>
+<li>확장된 인간 단백질 코딩 유전자 기호: 20,000 (20K)개</li>
+<li>입력 및 기준 유전자 목록 정렬 크기: 상위 1,000개 유전자</li>
+</ul>
+</li>
+<li><strong>추론 하이퍼파라미터</strong>:
+<ul>
+<li>샘플링 온도(<code>temperature</code>): 0.7</li>
+<li>최대 생성 토큰 수(<code>max_new_tokens</code>): 8,192개</li>
+<li>샘플링 여부(<code>do_sample</code>): <code>True</code></li>
+</ul>
+</li>
+<li><strong>저작권 및 라이선스</strong>:
+<ul>
+<li>저작권 연도: Copyright © 2026 Google DeepMind</li>
+<li>오픈 라이선스: Apache 2.0 라이선스</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="5-한계와-불확실성-limitations-and-uncertainties">5. 한계와 불확실성 (Limitations and Uncertainties)</h5>
+<ul>
+<li><strong>임상 사용 금지 (Not for Clinical Use)</strong>: CellGemma는 순수 학술 및 전임상 연구 목적으로만 설계되었으며, 임상 진단, 환자 치료, 의료 의사결정 용도로 사용하는 것은 엄격히 금지됩니다.</li>
+<li><strong>실험적 검증 필수성</strong>: 모델이 출력하는 결과는 고속 대용량 스크린 데이터에서 학습된 통계적 패턴에 기반한 추론이므로, 모든 생물학적 가설과 타깃 유전자는 습식 실험실(in vitro/in vivo)에서 독립적으로 검증되어야 합니다.</li>
+<li><strong>디코더 호환성 및 재학습 한계</strong>: <code>ExpressionDecoder</code>는 특정 데이터셋의 정규화 및 실험 어세이 방식에 종속되므로, 실험 어세이나 정규화 방식이 다른 새로운 조건에 적용할 경우 기존 디코더를 그대로 전이할 수 없으며 소규모 맞춤 데이터로 디코더를 재학습해야 합니다.</li>
+<li><strong>대화형 정렬 미비</strong>: 범용 대화형 언어 모델과 달리 지시 이행(instruction-following) 안전성 튜닝이나 대화 수준의 검열을 거치지 않았으며, 유전자 기호 출력에만 전용화되어 있어 프롬프트 엔지니어링을 통한 대화형 모델로의 전환이 불가능합니다.</li>
+<li><strong>소스 내 확인 불가 항목</strong>: 개별 연구진 실명, 모델 학습에 투입된 구체적인 컴퓨팅 자원 규모(GPU/TPU 수량 및 학습 시간), 세부 개발 비용 등은 소스 문서에 명시되어 있지 않아 <strong>확인 불가</strong>합니다.</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/cellgemma/">CellGemma</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/google-deepmind/">Google DeepMind</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li></ul></section>
+</main>
+</body>
+</html>
