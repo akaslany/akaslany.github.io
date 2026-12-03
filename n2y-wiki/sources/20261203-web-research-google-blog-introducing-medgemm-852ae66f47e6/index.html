@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introducing MedGemma 2: Our most capable open model for health AI developers</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Introducing MedGemma 2: Our most capable open model for health AI developers</h1>
+<p class="page-meta">웹 · 2026-12-03</p>
+<h2 id="요약">요약</h2>
+<p>MedGemma 2의 의료 도구 호출, 임상 벤치마크 성능, 배포 옵션과 임상 검증 한계를 분석한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers">출처</a> · <a href="https://www.youtube.com/watch?v=CaIEbyX3eKU">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/chain-of-thought/">Chain-of-Thought</a></li>
+<li><a href="../../concepts/mixture-of-experts/">Mixture-of-Experts</a></li>
+<li><a href="../../concepts/quantization/">Quantization</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/fereshteh-mahvar/">페레스테 마바르</a></li>
+<li><a href="../../entities/people/maddie-traverse/">매디 트래버스</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="medgemma-2-기술-공개-및-성능-분석-해설-보고서">MedGemma 2 기술 공개 및 성능 분석 해설 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 2026년 12월 3일 구글 리서치(Google Research)의 소프트웨어 엔지니어인 페레스테 마바르(Fereshteh Mahvar)와 매디 트래버스(Maddie Traverse)가 발표한 의료 특화 오픈 AI 모델 <strong>MedGemma 2</strong>의 기술적 구조, 벤치마크 성능, 하드웨어 배포 생태계 및 개발자 지원 자원을 종합 분석한 해설서이다.</p>
+<p>MedGemma 2는 2025년에 처음 공개되어 연구·개발 생태계에 입증된 오픈 기초 모델 MedGemma(1 및 1.5)의 후속 버전으로, 구글의 최신 차세대 기초 모델인 <strong>Gemma 4</strong>를 기반으로 설계 및 구축되었다. 단순한 문맥적 질문 응답(Question-Answering) 중심이었던 이전 세대와 달리, MedGemma 2는 네이티브 의료 도구 호출(Native Medical Tool Calling)과 출처 고정(Grounding) 기능을 모델 자체에 기본 탑재하여 고도화된 임상 추론 및 에이전트 워크플로우 구축이 가능하도록 진화하였다.</p>
+<p>입출력 모달리티 측면에서 MedGemma 2는 다중 모달 입력(Multimodal Input - 의료 텍스트, 이미지, 오디오, 비디오)을 지원하고 텍스트 출력(Text Output)을 생성하는 입출력 구조를 가진다. 본 모델의 핵심 개발 목적은 의료 AI 개발자가 전자의무기록(EHR) 및 의료영상저장전송시스템(PACS) 등 복잡한 임상 데이터 체계와 연동되는 다단계 에이전틱(Agentic) 워크플로우를 효율적으로 구축할 수 있도록 돕는 데 있다.</p>
+<p>이를 위해 서버급 고성능 컴퓨팅 환경을 위한 <strong>26B MoE(Mixture-of-Experts)</strong> 모델과, 모바일 및 에지(Edge) 기기 환경에 최적화된 <strong>E4B(Effective 4-billion)</strong> 모델 두 가지 파라미터 규격으로 상용화되어 제공된다.</p>
+<hr />
+<h4 id="2-주요-논점-key-points-analysis">2. 주요 논점 (Key Points &amp; Analysis)</h4>
+<h5 id="2-1-의료-도구-호출-및-추론-연계-native-medical-tool-calling-reasoning">2.1. 의료 도구 호출 및 추론 연계 (Native Medical Tool Calling &amp; Reasoning)</h5>
+<ul>
+<li>
+<p><strong>[사실 (Fact)]</strong>
+MedGemma 2는 사슬형 사고(Chain-of-thought) 추론 능력과 구조화된 기능 호출(Structured function calling) 방식을 결합하도록 훈련되었다. 이를 통해 모델은 단일 대화 또는 다단계(Multi-turn) 연계 과정에서 외부 의료 도구 및 데이터베이스의 호출 필요성을 스스로 판단하고, 실행 결과를 수용하여 응답을 정제할 수 있다.</p>
+</li>
+<li>
+<p><strong>[소스의 주장 (Source Claim)]</strong>
+실제 임상 환경에서 AI 시스템이 유효하게 작동하려면 환자의 가변적인 전자의무기록(EHR) 및 의료영상저장전송시스템(PACS) 이력을 조회하는 것 외에도, 용어 서버(Terminology servers), 약물 상호작용 데이터베이스, 생의학 문헌, 병원 내부 임상 지침 등 실시간으로 업데이트되는 자원을 지속적으로 참조해야 한다. MedGemma 2는 추가 정보가 필요한 시점을 스스로 식별하여 적절한 도구를 호출하고 결과를 종합하는 '임상 에이전트의 추론 및 조율 백본(Reasoning and orchestration backbone)' 역할을 수행한다.</p>
+</li>
+<li>
+<p><strong>[작성자 해석 (Synthesizer Interpretation)]</strong>
+기존 대형 언어 모델(LLM)이 파라미터 내부에 축적된 정적 지식에만 의존해 환각(Hallucination) 현상을 야기하거나 최신 임상 지침을 반영하지 못하던 한계를 완화하기 위해, MedGemma 2는 외부 동적 데이터베이스와의 실시간 연동 인터페이스를 모델 추론 루프 내에 표준화된 구조로 구현하였다.</p>
+</li>
+</ul>
+<h5 id="2-2-벤치마크-기반-성능-향상-검증-benchmark-evaluation-performance">2.2. 벤치마크 기반 성능 향상 검증 (Benchmark Evaluation &amp; Performance)</h5>
+<ul>
+<li>
+<p><strong>[사실 (Fact)]</strong>
+MedGemma 2는 4가지 대표적 임상 도구 활용 및 에이전트 EHR 평가 벤치마크에서 기반 모델인 Gemma 4 대비 일관된 상대적 성능 향상을 기록했다.</p>
+</li>
+<li>
+<p><strong>[소스의 주장 (Source Claim)]</strong>
+경량 하네스(Harness) 추론 환경을 활용하여 평가를 진행한 결과, 정보 검색, SQL 및 FHIR 쿼리 생성, 임상 계산을 위한 코드 생성, 출처 근거 제시 질의응답 분야 전반에 걸쳐 Gemma 4 대비 명확한 성능 우위를 입증했다.</p>
+</li>
+<li>
+<p><strong>벤치마크 평가 결과 비교 (Gemma 4 대비 상대적 향상치)</strong></p>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">벤치마크 명칭</th>
+<th style="text-align:left">평가 내용 및 작업 성격</th>
+<th style="text-align:left">26B MoE 모델 향상치</th>
+<th style="text-align:left">E4B 모델 향상치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong><code>MedAgentBench</code></strong></td>
+<td style="text-align:left">가상 FHIR EHR 기반 다단계 정보 검색, 임상 계산 및 처방 주문 작업</td>
+<td style="text-align:left">상대적 정확도 <strong>6%</strong> 향상</td>
+<td style="text-align:left">상대적 정확도 <strong>9%</strong> 향상</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>AgentEHR</code></strong></td>
+<td style="text-align:left">SQL 기반 EHR 데이터베이스 쿼리 및 F1 점수 평가</td>
+<td style="text-align:left">상대적 F1 점수 <strong>31%</strong> 향상</td>
+<td style="text-align:left">Gemma 4 대비 F1 점수 <strong>2.5배 이상</strong> 달성</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>MedCalc-Bench-Verified</code></strong></td>
+<td style="text-align:left">임상 계산식/공식 평가를 위한 파이썬(Python) 코드 생성 및 샌드박스 실행 평가</td>
+<td style="text-align:left">상대적 정확도 <strong>10%</strong> 향상</td>
+<td style="text-align:left">상대적 정확도 <strong>56%</strong> 향상</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>내부 근거 기반 임상 질의응답</code></strong></td>
+<td style="text-align:left">기관 지침 및 문헌 등 제공된 출처에 답변을 고정(Grounding)하고 구절 인용(Citing)</td>
+<td style="text-align:left">상대적 고정 정확도 <strong>5%</strong> 향상</td>
+<td style="text-align:left">상대적 고정 정확도 <strong>11%</strong> 향상</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>[작성자 해석 (Synthesizer Interpretation)]</strong>
+상대적으로 파라미터 규격이 작은 E4B 모델에서 Gemma 4 대비 성능 향상 폭(AgentEHR F1 점수 2.5배 이상, MedCalc-Bench 56% 향상)이 대형 모델(26B MoE)보다 월등히 크게 나타났다. 이는 온디바이스 및 에지 환경을 겨냥한 소형 모델 전용 임상 데이터 미세조정(Fine-tuning) 및 최적화 전략이 성공적이었음을 보여준다.</li>
+</ul>
+<h5 id="2-3-하드웨어-환경별-맞춤형-모델-구성-및-개발자-생태계-infrastructure-ecosystem">2.3. 하드웨어 환경별 맞춤형 모델 구성 및 개발자 생태계 (Infrastructure &amp; Ecosystem)</h5>
+<ul>
+<li>
+<p><strong>[사실 (Fact)]</strong>
+MedGemma 2는 16-bit(bfloat16) 정밀도의 2가지 기본 크기로 제공되며, 에지 및 모바일 기기를 위해 4-bit 및 4/8-bit 혼합 정밀도 퀀타이즈 옵션을 지원한다.</p>
+</li>
+<li>
+<p><strong>모델 및 배포 선택 가이드 (Model and Deployment Selection Guide)</strong></p>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">모델 규격</th>
+<th style="text-align:left">계산 요구량&lt;br&gt;(Compute Requirement)</th>
+<th style="text-align:left">추론 메모리</th>
+<th style="text-align:left">권장 하드웨어&lt;br&gt;(Target Hardware)</th>
+<th style="text-align:left">주요 선택 기준 및 용도&lt;br&gt;(When to Choose)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>MedGemma 2 26B MoE</strong>&lt;br&gt;(16-bit bfloat16,&lt;br&gt;토큰당 4B 활성화)</td>
+<td style="text-align:left"><strong>High (높음)</strong></td>
+<td style="text-align:left">~58 GB</td>
+<td style="text-align:left">원내 서버, 공공/민간 클라우드, VPC, 단일 80GB+ GPU (NVIDIA A100 80GB, H100, RTX PRO 6000)</td>
+<td style="text-align:left">- 다단계 임상 추론 및 도구 활용 작업&lt;br&gt;- 다중 사용자 연동 및 고처리량 배치 서빙&lt;br&gt;- 26B 밀집 모델 대비 빠른 응답 및 고효율 처리</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>MedGemma 2 E4B</strong>&lt;br&gt;(16-bit bfloat16)</td>
+<td style="text-align:left"><strong>Medium (보통)</strong></td>
+<td style="text-align:left">~18 GB</td>
+<td style="text-align:left">단일 24GB GPU (NVIDIA L4 24GB, RTX 4090) 또는 24GB+ RAM 맥북 프로</td>
+<td style="text-align:left">- 퀀타이즈 손실 없는 최상 품질의 E4B 모델 활용&lt;br&gt;- 풀-정밀도 미세조정 및 평가 레퍼런스 구축</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>MedGemma 2 E4B</strong>&lt;br&gt;(4/8-bit 혼합 정밀도&lt;br&gt;<code>/ .litertlm</code>)</td>
+<td style="text-align:left"><strong>Low (낮음)</strong></td>
+<td style="text-align:left">~4–5 GB</td>
+<td style="text-align:left">안드로이드 및 iOS 스마트폰, 태블릿, 데스크톱 (CPU, GPU, Pixel TPU 지원)</td>
+<td style="text-align:left">- 오프라인 모바일 및 데스크톱 애플리케이션 구축/테스트&lt;br&gt;- CLI/API 서버를 통한 로컬 프로토타이핑&lt;br&gt;- <code>.litertlm</code> 형식으로 양자화 및 내보내기</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>
+<p><strong>[소스의 주장 (Source Claim)]</strong>
+26B MoE 모델은 토큰당 4B 파라미터만 활성화하므로, 일반적인 26B 밀집(Dense) 모델 대비 월등히 빠른 응답과 높은 처리량을 제공하면서도 단순 4B 모델보다 뛰어난 임상 기능을 수행한다.</p>
+</li>
+<li>
+<p><strong>지원 배포 생태계 (Deployment Ecosystem)</strong></p>
+<ul>
+<li><strong>프레임워크 및 프론트엔드:</strong> Hugging Face Transformers, vLLM</li>
+<li><strong>경량 및 로컬 배포 런타임:</strong> Ollama, Unsloth, llama.cpp, MLX</li>
+<li><strong>온디바이스 최적화 엔진:</strong> LiteRT-LM (Pixel TPU, CPU, GPU 지원, Hugging Face 내 <code>.litertlm</code> 체크포인트 및 튜토리얼 제공)</li>
+<li><strong>엔터프라이즈 클라우드:</strong> Google Cloud (Gemini 플랫폼 내 Model Garden을 통해 제공되며, VPC 환경 내 평가, 미세조정, 배치 작업 및 엔드포인트 구축 지원)</li>
+</ul>
+</li>
+<li>
+<p><strong>개발자 지원 자원 및 에코시스템 (Start Building Resources)</strong></p>
+<ul>
+<li><strong><code>HAI-DEF Cookbook</code>:</strong> 일반적인 개발 과제를 해결할 수 있도록 MedGemma 2 활용 코딩 예제 모음을 제공하는 오픈소스 리포지토리.</li>
+<li><strong>공식 모델 카드 (Model Card):</strong> 사용 목적, 한계점, 데이터 출처, 벤치마크 수치 명시.</li>
+<li><strong>시작하기 페이지 (Get Started Page):</strong> 모델 선택, 배포 설정 및 튜토리얼 제공.</li>
+<li><strong>커뮤니티 및 소통 자원:</strong> <code>HAI-DEF Forum</code>(개발자 토론), 개발자 뉴스레터, <code>HAI-DEF Showcase</code>(개발자 구축 사례 공유 및 소개 채널).</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-people-speakers">3. 등장 인물 및 화자 (People &amp; Speakers)</h4>
+<h5 id="3-1-확인된-인물-및-저자">3.1. 확인된 인물 및 저자</h5>
+<ul>
+<li><strong>페레스테 마바르 (Fereshteh Mahvar)</strong>
+<ul>
+<li><strong>소속:</strong> 구글 리서치 (Google Research)</li>
+<li><strong>역할:</strong> 소프트웨어 엔지니어 (Software Engineer) 및 기술 블로그 공동 저자</li>
+</ul>
+</li>
+<li><strong>매디 트래버스 (Maddie Traverse)</strong>
+<ul>
+<li><strong>소속:</strong> 구글 리서치 (Google Research)</li>
+<li><strong>역할:</strong> 소프트웨어 엔지니어 (Software Engineer) 및 기술 블로그 공동 저자</li>
+</ul>
+</li>
+</ul>
+<h5 id="3-2-참여-조직-및-팀">3.2. 참여 조직 및 팀</h5>
+<ul>
+<li><strong>구글 헬스 (Google Health / Health AI)</strong></li>
+<li><strong>구글 클라우드 (Google Cloud)</strong></li>
+<li><strong>구글 AI 에지 (Google AI Edge)</strong></li>
+<li><strong>구글 딥마인드 (Google DeepMind)</strong></li>
+<li><strong>구글 리서치 (Google Research)</strong></li>
+</ul>
+<h5 id="3-3-확인-불가-항목-unspecified-information">3.3. 확인 불가 항목 (Unspecified Information)</h5>
+<ul>
+<li>연구 및 모델 훈련 데이터셋에 참여한 연구 참가자 및 환자 개인 성명: <strong>확인 불가</strong></li>
+<li>외부 생태계 기여 개발자 개별 성명: <strong>확인 불가</strong></li>
+</ul>
+<hr />
+<h4 id="4-수치-및-시점-figures-timelines">4. 수치 및 시점 (Figures &amp; Timelines)</h4>
+<h5 id="4-1-타임라인-및-시점-데이터">4.1. 타임라인 및 시점 데이터</h5>
+<ul>
+<li><strong>2025년:</strong> 1세대 MedGemma 모델 최초 오픈소스 공개.</li>
+<li><strong>2026년 12월 3일:</strong> MedGemma 2 공식 발표 및 일반 제공(General Availability, GA) 개시.</li>
+<li><strong>2026년 11월 (관련 기술 블로그 게시 시점):</strong>
+<ul>
+<li><strong>2026년 11월 30일:</strong> GenFocal 관련 기술 게시글</li>
+<li><strong>2026년 11월 25일:</strong> LLM 어시스턴트를 위한 검증 가능한 사회적 추론 (Verifiable Social Reasoning) 게시글</li>
+<li><strong>2026년 11월 20일:</strong> Gemini 내 구글 두플렉스(Google Duplex) 비즈니스 통화 기술 발전 관련 게시글</li>
+</ul>
+</li>
+</ul>
+<h5 id="4-2-생태계-성과-수치-및-통계">4.2. 생태계 성과 수치 및 통계</h5>
+<ul>
+<li><strong>MedGemma 누적 다운로드 수:</strong> 1,000만 회 (10 million) 이상</li>
+<li><strong>고유 사용자 수:</strong> 60,000명 이상</li>
+<li><strong>파생 모델 수:</strong> 1,000개 이상</li>
+<li><strong>논문 인용 횟수:</strong> 2,000회 이상</li>
+<li><strong>학술지 게재:</strong> <em>Nature Medicine</em> 저널에 연구 논문 게재</li>
+</ul>
+<h5 id="4-3-모델-파라미터-및-하드웨어-수치">4.3. 모델 파라미터 및 하드웨어 수치</h5>
+<ul>
+<li><strong>26B MoE 모델:</strong>
+<ul>
+<li>총 파라미터 수: 260억 개 (26-billion)</li>
+<li>토큰당 활성화 파라미터 수: 40억 개 (4-billion)</li>
+<li>16-bit 추론 메모리 요구량: 약 58 GB (<code>~58 GB</code>)</li>
+<li>권장 GPU 용량: 80GB 이상 (<code>80 GB+</code>)</li>
+</ul>
+</li>
+<li><strong>E4B 모델:</strong>
+<ul>
+<li>유효 파라미터 수: 40억 개 (Effective 4-billion)</li>
+<li>16-bit 추론 메모리 요구량: 약 18 GB (<code>~18 GB</code>)</li>
+<li>16-bit 권장 GPU/RAM 용량: 24GB 이상 (<code>24 GB</code>)</li>
+<li>4/8-bit 혼합 정밀도 추론 메모리 요구량: 약 4–5 GB (<code>~4–5 GB</code>)</li>
+</ul>
+</li>
+<li><strong>지원 디바이스 예시:</strong> Pixel 11 Pro, Samsung Galaxy S26 등</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<h5 id="5-1-임상적-한계-및-법적-면책-조항-disclaimer">5.1. 임상적 한계 및 법적 면책 조항 (Disclaimer)</h5>
+<ul>
+<li><strong>다운스트림 개발의 시작점 규정:</strong> MedGemma 2를 비롯한 HAI-DEF 모델들은 의료 텍스트, 이미지, 오디오, 비디오 및 도구 호출 워크플로우를 처리하는 애플리케이션 개발을 돕는 '시작점(Starting point)'으로 제공된다.</li>
+<li><strong>개발자의 검증 및 수정 의무:</strong> 개발자의 적절한 검증, 환경 적응 및 의미 있는 직접적 수정 없이 모델을 그대로 임상 현장에 적용해서는 안 된다.</li>
+<li><strong>직접적 임상 진단 및 치료 사용 금지:</strong> 본 모델이 생성한 출력값은 독립적인 임상 진단, 환자 관리 결정, 치료 권고, 정신 및 행동 건강 응용 분야 등 직접적인 임상 실무에 직접 사용되도록 제작되지 않았다.</li>
+<li><strong>벤치마크 수치 해석의 한계:</strong> 보고된 벤치마크 성과는 모델의 기초 역량을 보여줄 뿐이며, 특정 임상 애플리케이션에서의 안전성을 직접 입증하거나 보장하지 않는다.</li>
+<li><strong>예비적 출력값 규정:</strong> 보고서에 제시된 항목 외의 부정확한 출력이 발생할 가능성이 존재하므로, 모든 모델 출력은 예비적인(Preliminary) 것으로 간주해야 하며 기존 연구 개발 방법론을 통한 독립적 검증 및 임상적 연관성 확인이 필수적이다.</li>
+</ul>
+<h5 id="5-2-소스-문서-내-확인-불가-및-미다룬-사항">5.2. 소스 문서 내 확인 불가 및 미다룬 사항</h5>
+<ul>
+<li><strong>데이터셋 비식별화 세부 절차:</strong> 공공 및 비공개 비식별 데이터셋(mix of public and private de-identified datasets)을 혼합하여 사용했음은 명시되어 있으나, 데이터 수량, 출처 비율, 세부 암호화 및 비식별화 알고리즘은 <strong>확인 불가</strong>.</li>
+<li><strong>특정 환자군 임상 시험 결과:</strong> 실제 특정 질환군이나 환자 집단을 대상으로 수행된 상세 임상 시험(Clinical Trial) 결과 데이터는 소스 문서 내 <strong>확인 불가</strong>.</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/chain-of-thought/">Chain-of-Thought</a></li>
+<li><a href="../../concepts/mixture-of-experts/">Mixture-of-Experts</a></li>
+<li><a href="../../concepts/quantization/">Quantization</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/fereshteh-mahvar/">페레스테 마바르</a></li>
+<li><a href="../../entities/people/maddie-traverse/">매디 트래버스</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></section>
+</main>
+</body>
+</html>

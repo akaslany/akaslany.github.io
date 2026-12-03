@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniMax_M4_Technical_Report</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>MiniMax_M4_Technical_Report</h1>
+<p class="page-meta">PDF · 2026-12-03</p>
+<h2 id="요약">요약</h2>
+<p>MiniMax-M4의 다중모달 구조와 학습·서빙 최적화, 가속기 성능 주장 및 한계를 분석한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/pdf/">PDF</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/main/docs/MiniMax_M4_Technical_Report.pdf">출처</a> · <a href="https://www.youtube.com/watch?v=OJOldQYhyus">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/high-bandwidth-memory/">High Bandwidth Memory</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/amsel/">Amsel</a></li>
+<li><a href="../../entities/people/ao/">Ao</a></li>
+<li><a href="../../entities/people/chen/">Chen</a></li>
+<li><a href="../../entities/people/cheng/">Cheng</a></li>
+<li><a href="../../entities/people/deng/">덩</a></li>
+<li><a href="../../entities/people/huang/">황</a></li>
+<li><a href="../../entities/people/hutter/">Hutter</a></li>
+<li><a href="../../entities/people/jiang/">장</a></li>
+<li><a href="../../entities/people/jordan/">Jordan</a></li>
+<li><a href="../../entities/people/lai/">Lai</a></li>
+<li><a href="../../entities/people/liu/">류</a></li>
+<li><a href="../../entities/people/loshchilov/">Loshchilov</a></li>
+<li><a href="../../entities/people/ma/">마</a></li>
+<li><a href="../../entities/people/qiu/">칠</a></li>
+<li><a href="../../entities/people/shazeer/">Shazeer</a></li>
+<li><a href="../../entities/people/su/">Su</a></li>
+<li><a href="../../entities/people/tao/">Tao</a></li>
+<li><a href="../../entities/people/wang/">왕</a></li>
+<li><a href="../../entities/people/wei/">Wei</a></li>
+<li><a href="../../entities/people/wu/">Wu</a></li>
+<li><a href="../../entities/people/zhao/">Zhao</a></li>
+<li><a href="../../entities/people/zhenjie-hong/">Zhenjie Hong</a></li>
+<li><a href="../../entities/people/zhennan-shen/">Zhennan Shen</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/energy-compute/">에너지·컴퓨팅</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="minimax-m4-기술-해설-및-분석-보고서">MiniMax-M4 기술 해설 및 분석 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 MiniMax가 발표한 기술 문서 *&quot;MiniMax-M4: Scaling Model Intelligence Under Compute Constraints&quot;*를 바탕으로, 네이티브 다중모달 Mixture-of-Experts(MoE) 언어 모델인 MiniMax-M4의 아키텍처, 분산 학습 인프라, 양자화 및 최적화 기법, 서빙 시스템 프레임워크와 하드웨어 벤치마크 성과를 분석하고 정보 구조화 전문가의 관점에서 정밀하게 정리한 자료이다.</p>
+<p>MiniMax-M4는 전체 2.74T(2조 7,400억 개) 파라미터, 토큰당 66B(660억 개) 활성 파라미터, 1M(100만) 토큰 맥락 창(Context Window)을 보유한 개방형 가중치(Open-weight) 네이티브 다중모달 모델이다. 본 모델의 개발 목적은 연산 전력 한계(Power Wall)와 HBM(고대역폭 메모리) 용량 및 대역폭 제약이 엄존하는 이종(Heterogeneous) 가속기 인프라 환경에서, 딥 모델-시스템 공동 설계(Deep Model–System Co-design)를 통해 학습 및 추론 처리 효율성을 최극단으로 끌어올리고 프론티어급 모델 지능(Model Intelligence)을 구현하는 것이다.</p>
+<p>소스 문서 분석 시 명확히 구분되는 확인된 사실(Fact)과 소스 측의 주장(Source Claim)은 다음과 같다.</p>
+<ul>
+<li><strong>사실 (Fact)</strong>: MiniMax-M4는 텍스트, 이미지, 비디오를 사전 학습(Pre-training) 초기 단계부터 하나의 공통 백본에서 직접 처리하는 네이티브 다중모달 아키텍처를 채택하였다. 메모리 트래픽과 하드웨어 수용 한계를 극복하기 위해 혁신적인 주의집중 구조인 MSA2(MiniMax Sparse Attention 2)와 SSD 기반 KV 캐시 오프로딩 프레임워크인 MFlashKV를 탑재하였다. 사후 학습(Post-training) 과정에서는 28개의 도메인 특화 강화학습(RL) 전문가 모델을 다중 클러스터상에서 수평 확장(Scale-Out)하여 독립 병렬 학습시킨 후, MOPD(Multi-Teacher On-Policy Distillation) 기법을 통해 단일 통합 모델로 수축 집약(Scale-In)하는 학습 전략을 성공적으로 이행하였다.</li>
+<li><strong>소스 주장 (Source Claim)</strong>: 소스 문서에 따르면 MiniMax-M4는 FrontierCode-AA 2.0, Code Arena (WebDev), Agent Arena, Posttrain Bench v1.2, Finance Agent v2.1, Design Arena (HTML) 등 6개 핵심 에이전트 벤치마크에서 최신 개방형 모델(Open-weight Peers) 중 최고의 성능(State-of-the-Art)을 달성하였으며, 상용 프론티어 모델(Proprietary Peers)에 근접하거나 일부 영역에서 상회하는 지능을 입증하였다. 또한 Huawei Ascend 950DT 환경에서 NVIDIA GB300 대비 HBM 용량 0.50배, HBM 대역폭 0.50배, FP8 Peak 0.20배, FP4 Peak 연산 성능 0.13배에 불과한 하드웨어적 열세 속에서도 칩당 1,589 tps(사용자당 100 tps)의 추론 처리량을 달성하여 GB300 피어 모델급 성능 및 GB200 기반 베이스라인 전체를 능가하는 서빙 효율성을 기록했다고 주장한다.</li>
+</ul>
+<hr />
+<h4 id="2-주요-논점-key-claims-arguments">2. 주요 논점 (Key Claims &amp; Arguments)</h4>
+<h5 id="2-1-연산-제약-극복을-위한-아키텍처-혁신-msa2-및-네이티브-다중모달">2.1. 연산 제약 극복을 위한 아키텍처 혁신: MSA2 및 네이티브 다중모달</h5>
+<p>MSA2(MiniMax Sparse Attention 2)는 기존 희소 주의집중(Sparse Attention) 구조가 지닌 KV 캐시 용량 과다, 커널 연산 집적도(Arithmetic Intensity) 저하, 인덱싱 연산 병목 및 I/O 파편화 문제를 극복하기 위해 4가지 핵심 기술 혁신을 결합하였다.</p>
+<ol>
+<li>
+<p><strong>Shared-KV MQA 및 Rotary-Free Values</strong>:</p>
+<ul>
+<li>Main Branch는 $H_q = 128$개의 쿼리 헤드가 단 1개의 KV 헤드($H_{kv} = 1$)를 공유하는 Shared-KV Multi-Query Attention 구조를 채택한다. 토큰당 $d_h = 256$ 차원의 단일 공유 벡터 $c_j \in \mathbb{R}^{d_h}$만 레이어별로 캐싱함으로써 기존 MSA 대비 KV 메모리 풋프린트를 4배 절감하고 커널 연산 집적도를 10배 이상 향상시킨다.</li>
+<li>RoPE(Rotary Position Embedding)는 헤드 차원 중 $d_R = 64$ 차원에만 적용되며, Value 벡터 $v_j$는 non-rotary 부분 공간인 $d_N = 192$ 차원($c_N$)으로 엄격히 제한된다 ($c_j = [c_j^R; c_j^N], k_j = [R_j c_j^R; c_j^N], v_j = c_j^N$). 이를 통해 DeepSeek-V4의 VO-RoPE 방식처럼 역회전(Inverse rotation) 연산 시 BF16/FP8 정밀도 한계 및 아웃라이어 채널로 인해 발생하는 비가역적 반올림 오류와 아웃라이어 채널 정밀도 파손 현상을 근본적으로 차단한다.</li>
+<li><strong>메모리 트래픽 감소 수식 근거</strong>: Q-outer/KV-inner 순회 구조하에서 키와 Value를 단일 텐서로 공유함으로써, 역전파 시 발생하는 원자적 가중치 누적(atomic accumulation) 트래픽 비율을 기존 분리형 baseline ($IO_{separate} = 8 H_{kv} N T (d_k + d_v)$) 대비 공유형 ($IO_{shared} = 8 H_{kv} N T d_k$)으로 전환한다. 이로써 원자적 트래픽이 $\frac{d_k}{d_k + d_v} = \frac{256}{256 + 192} = \frac{4}{7} (\approx 57.1%)$ 비율로 대폭 감소하여 글로벌 메모리 경합을 해소한다.</li>
+</ul>
+</li>
+<li>
+<p><strong>미세 블록 희소 주의집중 (Fine-Grained Block-Sparse Attention)</strong>:</p>
+<ul>
+<li>인과적 맥락을 $B_k = 16$ 토큰 크기의 미세 블록으로 분할하고, 쿼리 토큰당 $k = 128$개의 블록을 선택한다. 총 2,048 토큰의 선택 예산을 유지하되, 기존 MSA($B_k = 128, k = 16$) 대비 8배 정교한 선택 입도(Granularity)를 확보하여 맥락 전체에 산재된 핵심 정보를 정밀하게 포착한다.</li>
+<li>$B_k = 16$ 블록 단위는 8비트 KV 캐시 기준 4 KiB 크기로 SSD 및 HBM의 물리적 페이징 전송 단위와 완벽히 정렬(Alignment)되어 read amplification과 I/O 파편화를 방지한다.</li>
+</ul>
+</li>
+<li>
+<p><strong>압축 다중헤드 인덱서 (Compressed Multi-Head Indexer)</strong>:</p>
+<ul>
+<li>인덱서 분기(Index Branch)는 다양한 검색 패턴을 포착하기 위해 $H_I = 16$개의 인덱스 쿼리 헤드와 $d_I = 128$ 차원의 인덱스 키 헤드를 활용한다. Main Branch의 $H_q = 128$개 헤드와 매핑 시 인덱스 헤드당 쿼리 헤드 그룹 비율은 $H_q / H_I = 8$로 구성된다.</li>
+<li>역전파 학습 시 인덱서 분기는 백본에서 분리(detached)되어, 각 인덱스 헤드가 매핑된 8개 쿼리 헤드 그룹의 평균 주의집중 분포(averaged attention distribution)를 모사하도록 KL 손실(KL divergence loss)을 통해 독립 최적화된다.</li>
+<li>풀 맥락 인덱싱 연산의 이차 비례 증가를 막기 위해, 연속된 4개 인덱스 키 Window($W=4$)를 레이어별 학습 파라미터 $\hat{q} \in \mathbb{R}^{d_I}$ 기반의 소프트맥스 가중 합으로 풀링하여 1개의 대표 키 $\bar{k}^I_W$로 압축한다. 이를 통해 인덱서 연산량 및 인덱스 캐시 수용량을 4배 절감한다.</li>
+</ul>
+</li>
+<li>
+<p><strong>인덱서 룩어헤드 (Indexer Lookahead, $m=2$)</strong>:</p>
+<ul>
+<li>$n$번째 레이어의 주의집중 블록 선택을 $n-2$번째 레이어의 Pre-MoE 잔차 상태 $x'_{n-2}$ ($n \ge 2$)에서 사전 수행한다 ($x_n^I = \text{RMSNorm}<em>n(x'</em>{n-2})$).</li>
+<li>이를 통해 2개의 MoE 블록 연산과 1개의 Attention 연산 시간에 해당하는 파이프라인 스케줄링 윈도우를 확보하여, 인덱서 scoring 및 SSD/Host 메모리 비동기 prefetch I/O를 디코딩 임계 경로(Critical Path) 밖으로 완벽히 이탈시킨다.</li>
+</ul>
+</li>
+</ol>
+<p>비전 경로(Vision Pathway) 아키텍처는 631M 파라미터 규모의 MiniMax ViT(32 레이어, ViT-H 아키텍처 기반)를 활용하며, 동적 해상도 및 시공간 토큰 압축 메커니즘을 다음과 같이 실행한다.</p>
+<ul>
+<li><strong>입출력 시공간 압축 규칙</strong>:
+<ul>
+<li><strong>입력 단계 (2-frame temporal merge)</strong>: 28픽셀 배수로 정렬된 입력에서 비디오는 연속된 2개 프레임을 짝지어 묶고(홀수 프레임 시 마지막 프레임 복제), 정적 이미지는 동일한 이미지를 2번 복제하여 페어링(t=0)한다. $2 \times 14 \times 14$ 패치 3D 컨벌루션(stride $2 \times 14 \times 14$)을 통해 입력 시점에서 시간 축 2배 압축을 이행한다.</li>
+<li><strong>출력 단계 (2-stage spatial merge)</strong>: ViT 인코더 출력 $h_i$를 $z_i = \text{MLP}<em>{proj}(h_i)$로 1차 투영한 후, 공간상의 $2 \times 2$ 인접 윈도우 4개 벡터를 결합하여 $e_m = \text{MLP}</em>{merge}[z_{4m}, \dots, z_{4m+3}]$로 2차 융합한다. 이로써 최종 언어 모델 입력 시 이미지는 4배, 비디오는 8배의 토큰 압축률을 달성한다.</li>
+</ul>
+</li>
+<li><strong>3D RoPE 위치 임베딩</strong>:
+<ul>
+<li>시간($t$), 높이($h$), 너비($w$) 3차원 그리드 상대 좌표를 기반으로 쿼리/키에 RoPE를 분할 적용한다. 80차원 주의집중 헤드당 $t, h, w$ 각 축에 26차원씩 할당하고 2차원은 미적용 상태로 유지한다 ($\theta_j = 10000^{-2j/26}, j=0,\dots,12$). 보정(Interpolation) 없이 다양한 해상도 및 종횡비를 직접 수용한다.</li>
+</ul>
+</li>
+<li><strong>Cross-frame Attention</strong>:
+<ul>
+<li>비디오 세그먼트 내(최대 $F_{max}=4$ 압축 프레임 = 최대 8개 샘플링 프레임) 양방향 교차 주의집중을 허용하되, 세그먼트 간 경계를 엄격히 구분하여 독립 처리한다.</li>
+</ul>
+</li>
+</ul>
+<p>아래 표는 소스 문서에 명시된 아키텍처 혁신의 기술적 근거, 논점 및 소스 위치를 구조화한 결과이다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">논점</th>
+<th style="text-align:left">근거</th>
+<th style="text-align:left">사례 및 소스 위치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Shared-KV MQA 및 Rotary-Free Values</strong></td>
+<td style="text-align:left">$H_q=128, H_{kv}=1$ 구성으로 KV 메모리 4배 절감 및 커널 연산 집적도 10배 향상. Value를 192차원 non-rotary 영역으로 제한하여 역회전 정밀도 오류 차단. Q-outer 순회 시 shared KV를 통해 원자적 누적 트래픽을 $\frac{d_k}{d_k+d_v} (\approx 57.1%)$로 절감.</td>
+<td style="text-align:left">Section 2.1, Equation 1, 11–17</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>미세 블록 희소 주의집중</strong></td>
+<td style="text-align:left">$B_k=16, k=128$ 분할로 2,048 토큰 예산하에서 기존 MSA 대비 8배 정교한 선택 입도 제공. 4 KiB SSD 페이지 단위와 완벽히 정렬되어 I/O 파편화 방지.</td>
+<td style="text-align:left">Section 2.1, Equation 2, Section 3.1</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>압축 다중헤드 인덱서 및 KL 최적화</strong></td>
+<td style="text-align:left">$H_I=16, d_I=128$ 구성. $H_q/H_I=8$ 그룹화 적용. 연속 4개 인덱스 키를 1개 대표 키로 소프트맥스 풀링 연산하여 인덱스 캐시 4배 절감. 8개 헤드 평균 주의집중 분포 기준 KL loss 학습.</td>
+<td style="text-align:left">Section 2.1, Equation 3–5</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>인덱서 룩어헤드 ($m=2$)</strong></td>
+<td style="text-align:left">$n$ 레이어 블록 선택을 $n-2$ 레이어 Pre-MoE 잔차 연산 시점($x'_{n-2}$)에서 수행. 2개 MoE 블록 및 1개 Attention 연산 시간 동안 I/O fetch 오버랩.</td>
+<td style="text-align:left">Section 2.1, Equation 6, Figure 11</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>비전 경로 시공간 압축 및 3D RoPE</strong></td>
+<td style="text-align:left">정적 이미지(동일 이미지 2회 페어링) 및 비디오의 $2\times14\times14$ 패치화와 $2\times2$ spatial merge로 이미지 4배, 비디오 8배 토큰 압축. 80차원 헤드 내 $26\times3$ 축 분할 3D RoPE 적용.</td>
+<td style="text-align:left">Section 2.2, Figure 4, Equation 7–8</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="2-2-최적화-양자화-및-학습-인프라-구축">2.2. 최적화, 양자화 및 학습 인프라 구축</h5>
+<p>MiniMax-M4는 하드웨어 연산 전력 한계(Power Wall) 속에서 연산 효율성을 극대화하기 위해 최적화기, 양자화 및 대규모 학습 인프라를 통합 설계하였다.</p>
+<ol>
+<li>
+<p><strong>Muon 최적화기 및 10단계 Newton-Schulz 스케줄링</strong>:</p>
+<ul>
+<li>2차원 행렬 파라미터의 직교화 업데이트를 $0.2 \max(m, n)$으로 스케일링하여 AdamW 파라미터와의 업데이트 RMS 균형(약 0.2)을 유지함.</li>
+<li><strong>의미적 행렬 경계 분할 (Semantic Matrix Boundaries)</strong>: QKV 프로젝션을 헤드별로 분리하고, MLP fc1을 gate와 up 프로젝션으로 분리하며, MTP 임베딩-은닉 융합 프로젝션을 임베딩 및 은닉 프로젝션으로 분리하고, MSA2 인덱스 쿼리 프로젝션을 헤드별로 독립 분할함. 각 분할 블록은 자체 차원에 따라 독립 직교화 및 재스케일링을 거친 후 재조립됨.</li>
+<li>초기/후기 레이어의 momentum 행렬 내 미세 고유값($10^{-5}$ 수준)이 1로 수렴하지 못하는 현상을 보완하기 위해 10단계 Newton-Schulz 스케줄을 독자 개발하여 반영함 (Appendix C Table 3 참조).</li>
+<li>임베딩, LM Head, ViT 인코더 파라미터에는 AdamW를 적용하고 나머지 모든 2D 행렬에 Muon을 적용함.</li>
+</ul>
+</li>
+<li>
+<p><strong>QAT (Quantization-Aware Training)</strong>:</p>
+<ul>
+<li>1M 토큰 Mid-training 시점부터 SFT 및 RL 전 단계에 걸쳐 연속 적용함.</li>
+<li>Routed MoE Linear 레이어에 블록 스케일 1D FP4 양자화를 적용(Hadamard 변환 미사용, per-token 스케일과 FP4 패킹 융합)하고, Attention 및 Shared Expert Linear에는 FP8을 적용함.</li>
+<li>Sparse Attention의 QKV 연산에는 FP8 E4M3을 사용하고, 인덱서 쿼리/키에는 블록 스케일 FP4 양자화를 적용함. 역방향 Pass 시 수치 정밀도 보정을 위해 Forward-backward precision matching 기법을 도입함.</li>
+</ul>
+</li>
+<li>
+<p><strong>DSpark 드래프트 모델</strong>:</p>
+<ul>
+<li>메인 모델과 동시 학습되던 MTP(Multi-token prediction) 모듈을 1M 토큰 장기 맥락 학습 시점부터 5레이어 Dense 구조의 DSpark 드래프트 모델로 교체함.</li>
+<li>DSpark 손실 함수의 역구배가 메인 모델 표현형을 오염시키지 않도록 메인 모델 방향 그래디언트 차단(Cutoff)을 이행하여 독립 최적화함.</li>
+</ul>
+</li>
+<li>
+<p><strong>Real-Time Redundant Experts (UltraEP 재설계)</strong>:</p>
+<ul>
+<li>마이크로배치 및 레이어별 핫 엑스퍼트(Hot expert)를 실시간 동적 복제함.</li>
+<li>Paired attention forward 구간 동안 비동기 가중치 동기화(Async weight sync)를 진행하여 디스패치 임계 경로 상의 대기 시간을 제거함.</li>
+<li>GPU DMA 복사 엔진 기반의 Compute-light 동량 그래디언트 리덕션을 수행하여 Attention backward 연산과 통신을 오버랩함.</li>
+</ul>
+</li>
+<li>
+<p><strong>비전 인코더 3단계 계층적 로드 밸런싱</strong>:</p>
+<ul>
+<li><strong>Tier 1 (DP 수준)</strong>: 데이터 로딩 전 예상 ViT 연산 비용에 따라 전체 샘플을 DP 랭크에 재배치.</li>
+<li><strong>Tier 2 (이미지 수준)</strong>: LPT(Longest-Processing-Time-First) min-heap 알고리즘 기반으로 개별 이미지를 비대칭 랭크 간 이송 (비용 모델: $cost \approx p + \alpha p^2$, $p$는 패치 수).</li>
+<li><strong>Tier 3 (토큰 수준)</strong>: 테일 리소스 과부하 상황($max/mean &gt; 1.5$) 발생 시 동적 ViT-CP(Context Parallelism) 분격을 활성화함.</li>
+</ul>
+</li>
+<li>
+<p><strong>MagiSparse CP 프레임워크 &amp; KL Backward Prefetch</strong>:</p>
+<ul>
+<li>sparse-indexer-KL 구조에 특화된 MagiSparse CP를 도입함.</li>
+<li>KL 역방향 연산이 전방향 텐서에만 의존한다는 점에 착안하여, 1F1B 파이프라인상에서 KL 그래디언트 계산을 MoE 디스패치 의존성 앞으로 배치(Prefetch)함으로써 MoE 통신과 Attention 역방향 연산을 오버랩시킴.</li>
+</ul>
+</li>
+<li>
+<p><strong>MGraph 텔레메트리 및 고장 회복 시스템</strong>:</p>
+<ul>
+<li>Hardware, Middleware, Application 3계층 텔레메트리 기반 전체 랭크 의존성 그래프 분석기인 <strong>MGraph</strong>를 구축함.</li>
+<li>LLM 에이전트와 MGraph의 전 가상 심층 경로 분석(Critical-path analysis &amp; What-if replay)을 연동하여 루트 원인(Root-cause) 장애 랭크를 자동 진단함.</li>
+<li>비동기 덤프(/dev/shm 인메모리 노드 버퍼) 및 비동기 체크포인팅을 통해 훈련 중단 복구 시간($T_{restart}, T_{reload}$)과 지연 손실을 최저 수준으로 제어함.</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h5 id="2-3-서빙-및-추론-효율성-극대화-mflashkv-afd-및-슈퍼노드-최적화">2.3. 서빙 및 추론 효율성 극대화: MFlashKV, AFD 및 슈퍼노드 최적화</h5>
+<p>MiniMax-M4는 긴 맥락 세션 디코딩 시 HBM 병목을 제거하고 서빙 처리량을 극대화하기 위해 MFlashKV 및 AFD 메커니즘을 도입했으며, 국산 가속기 슈퍼노드 환경에 맞춤형 커널 최적화를 적용하였다.</p>
+<ol>
+<li>
+<p><strong>MFlashKV (SSD 기반 KV 캐시 오프로딩)</strong>:</p>
+<ul>
+<li>MSA2 인덱서 룩어헤드($m=2$)로 사전 도출된 블록 인덱스를 기반으로, HBM에는 압축 인덱스, 씽크(Sink)/로컬 블록, 캐시된 KV만 유지하고 전체 KV 이력은 SSD(로컬/원격)에 보관함.</li>
+<li>GPU-driven 비동기 I/O 엔진(Submission 커널과 Completion 커널의 이분화)을 통해 CPU 대기 시간 없이 4 KiB SSD 페이지 단위 디스크 읽기 통신을 다음 레이어 연산과 오버랩시킴.</li>
+</ul>
+</li>
+<li>
+<p><strong>Attention-FFN Disaggregation (AFD) 연산 집적도 분석 및 EP16 구성</strong>:</p>
+<ul>
+<li>Attention 영역과 MoE FFN 영역을 물리적으로 독립된 GPU 풀로 분리하고 마이크로배치 파이프라이닝을 적용함.</li>
+<li><strong>SwiGLU FFN 연산 집적도 수식 근거</strong>: 은닉 차원 $h = 7168$, 중간 차원 $f = 5120$, FP4 양자화 메타데이터 포함 원소당 비트 수 $\beta_4$ 조건에서 $n_e$개 토큰을 처리하는 SwiGLU 엑스퍼트의 연산 집적도 $I_{FFN}(n_e)$는 소스 Equation 19에 따라 다음과 같이 정률 정의됨:
+$$I_{FFN}(n_e) = \frac{6hf n_e}{3\beta_4 hf + c n_e} = \frac{I_{max} n_e}{n_e + n_{1/2}}$$
+여기서 점근적 연산 집적도 $I_{max} = \frac{6hf}{c}$, Half-saturation 스케일 $n_{1/2} = \frac{3\beta_4 hf}{c}$이며, 복원 트래픽 계수 $c = \beta_4 h + 2\beta_4 f + 2h$임.</li>
+<li><strong>EP16 그룹 선택 근거</strong>: FFN 연산 시 SwiGLU 엑스퍼트 수용 한계 및 통신 지연을 고려하여 <strong>EP16</strong>을 최적 FFN 그룹 크기로 결정함. EP8은 EP16 대비 FFN 가중치 읽기 시간이 2배 증가하여 레이어 지연시간을 악화시키고, EP32는 combine 통신 병목으로 인해 FFN 연산이 roofline에 도달하기 전에 통신 임계점에 다다르므로 Attention 마이크로배치 크기를 지나치게 축소시켜 전체 TPS를 저하시킴.</li>
+<li><strong>Cross-micro-batch shared-expert fusion</strong>: 복수 마이크로배치의 Shared Expert 입력 연산을 단일 GEMM으로 병합 처리하여 가중치 읽기 오버헤드를 분산시킴.</li>
+</ul>
+</li>
+<li>
+<p><strong>슈퍼노드(Zhenwu M890, Ascend 950DT) 커널 최적화 성과</strong>:</p>
+<ul>
+<li><strong>Speculative Online Softmax</strong>: 인덱서 스코어 상위 블록이 Main attention의 Max 값과 거의 일치한다는 점을 활용, 첫 블록 스코어를 기본 참조값으로 가정한 연산을 수행하여 per-block max reduction을 제거함 (MSA2 커널 속도 약 10% 향상).</li>
+<li><strong>Standalone Lookahead Indexer Placement</strong>: 독립된 디바이스 그룹에 2-layer lookahead indexer를 분리 배치하여 메인 모델 임계 경로 이탈시킴 (종단간 디코딩 지연시간 약 10% 단축).</li>
+<li><strong>Fused TP GEMMs</strong>: QK GEMM 내부로 RMSNorm, RoPE, FP8 양자화, KV 캐시 기록 연산을 융합하고, O GEMM 내부에 Reduce-scatter를 융합하여 HBM 메모리 왕복 트래픽 제거 (지연시간 약 8% 단축).</li>
+</ul>
+</li>
+</ol>
+<h6 id="ascend-950dt-vs-nvidia-gb300-gb200-성능-비교-분석">Ascend 950DT vs NVIDIA GB300/GB200 성능 비교 분석</h6>
+<p>소스 문서(Section 1 및 Figure 1)에 명시된 칩 단위 성능 수치 및 하드웨어 사양 비교 결과는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">항목</th>
+<th style="text-align:left">Huawei Ascend 950DT (M4 적용)</th>
+<th style="text-align:left">NVIDIA GB300 (피어 모델)</th>
+<th style="text-align:left">상대 비율 (950DT / GB300)</th>
+<th style="text-align:left">소스 표기 위치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>HBM 용량</strong></td>
+<td style="text-align:left">144 GB</td>
+<td style="text-align:left">288 GB</td>
+<td style="text-align:left"><strong>0.50×</strong></td>
+<td style="text-align:left">Figure 1 inset</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>HBM 대역폭</strong></td>
+<td style="text-align:left">4 TB/s</td>
+<td style="text-align:left">8 TB/s</td>
+<td style="text-align:left"><strong>0.50×</strong></td>
+<td style="text-align:left">Figure 1 inset</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>FP8 Peak 연산</strong></td>
+<td style="text-align:left">1 PF</td>
+<td style="text-align:left">5 PF</td>
+<td style="text-align:left"><strong>0.20×</strong></td>
+<td style="text-align:left">Figure 1 inset</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>FP4 Peak 연산</strong></td>
+<td style="text-align:left">2 PF</td>
+<td style="text-align:left">15 PF</td>
+<td style="text-align:left"><strong>0.13×</strong></td>
+<td style="text-align:left">Figure 1 inset</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Per-Chip Decoding Throughput</strong></td>
+<td style="text-align:left"><strong>1,589 tps/chip</strong> (100 tps/user)</td>
+<td style="text-align:left">대등 또는 상회 수준</td>
+<td style="text-align:left"><strong>GB300 동등 이상</strong></td>
+<td style="text-align:left">Section 1, Figure 1</td>
+</tr>
+</tbody>
+</table>
+<p>Ascend 950DT 가속기는 FP4 Peak 연산 성능이 GB300의 0.13배, HBM 용량 및 대역폭이 0.50배 수준임에도 불구하고, M4 아키텍처 및 추론 최적화를 통해 칩당 1,589 tps(사용자당 100 tps 기준)를 기록하여 GB300 기반 동급 피어 모델(DeepSeek-V4-Pro, GLM-5.3, Kimi K3.1 등)의 디코딩 처리량과 대등하거나 GB200 기반 전체 베이스라인을 상회하는 서빙 효율성을 달성하였다.</p>
+<hr />
+<h4 id="3-등장-인물-및-화자-key-entities-authors">3. 등장 인물 및 화자 (Key Entities &amp; Authors)</h4>
+<p>본 보고서의 소스 문서에서 확인되는 주체 조직, 공식 문의처 및 인용 문헌 연구자 그룹의 기술적 역할 분담은 다음과 같다.</p>
+<ul>
+<li><strong>발행 조직 (Publisher)</strong>: MiniMax</li>
+<li><strong>공식 문의처 (Contact)</strong>: <code>model@minimax.io</code></li>
+<li><strong>핵심 기술 기여 연구자 및 참조 문헌 그룹</strong>:
+<ul>
+<li><strong>MSA &amp; MSA2 아키텍처 원작자</strong>: <em>Lai et al. (2026a, 2026b)</em> - 2단계 희소 주의집중 및 MSA2 아키텍처 제안.</li>
+<li><strong>Muon 최적화기 및 Polar Express 연산자</strong>: <em>Jordan et al. (2024)</em> (Muon 제안), <em>Amsel et al. (2026)</em> (Polar Express 알고리즘), <em>Liu et al. (2025)</em> (업데이트 스케일링).</li>
+<li><strong>Multi-Teacher On-Policy Distillation (MOPD)</strong>: <em>Ma et al. (2026)</em> - 다중 RL 전문가 수축 통합 기법 제안.</li>
+<li><strong>Attn-QAT 및 양자화 최적화</strong>: <em>Zhang et al. (2026a)</em> - Forward-backward precision matching 기법.</li>
+<li><strong>주의집중 및 위치 임베딩 기본 이론</strong>: <em>Shazeer (2019)</em> (Multi-Query Attention), <em>Su et al. (2023)</em> 및 <em>Su (2025)</em> (RoPE 및 VO-RoPE 기술 분석).</li>
+<li><strong>드래프트 모델 및 희소 인덱싱</strong>: <em>Chen et al. (2026)</em> (MTP 모듈), <em>DeepSeek-AI (2026a, 2026b)</em> (DeepSeek-V4/V4.1-Flash, CSA 및 DSpark), <em>Qiu et al. (2026)</em> (QSA 및 키 압축), <em>Cheng et al. (2026)</em> (DSpark).</li>
+<li><strong>병렬 인프라 및 시스템 프레임워크</strong>: <em>Tao &amp; Huang (2025)</em> (MagiAttention 및 MagiSparse CP), <em>Wei et al. (2026)</em> (UltraEP 동적 핫 엑스퍼트 복제), <em>Zhao et al. (2025)</em> (DeepEP), <em>Ao et al. (2026)</em> (MGraph 의존성 분석기).</li>
+<li><strong>기타 주요 문헌 인용 저자/조직</strong>: Anthropic (2026b), OpenAI (2026b, 2026c), Dosovitskiy et al. (2021), Loshchilov &amp; Hutter (2019), Henry et al. (2020), Wang et al. (2024), Chen et al. (2016), Korthikanti et al. (2023), Kokolis et al. (2025), Graham (1969), Grattafiori et al. (2024), Salpekar et al. (2026), Wan et al. (2025a, 2025b), Lei et al. (2026), Ma et al. (2025), Wu et al. (2025), Xiong et al. (2024), Frederickson (2026), Deng et al. (2025), Gu et al. (2026), Jiang et al. (2024), Zhou et al. (2026), Lin et al. (2025), Tillet et al. (2019), Mohan et al. (2021), Wang et al. (2023), Zhu et al. (2025), StepFun Team (2025), Kimi Team et al. (2026), Meituan LongCat Team (2025), GLM-5 Team et al. (2026), Qi et al. (2024), Yao et al. (2025).</li>
+</ul>
+</li>
+<li><strong>개인 저자 명단 (Individual Authors)</strong>: 소스 문서의 미단부(Section 3.3.4 끝 &quot;n, Zhenjie Hong, Zhennan Shen...&quot;)에서 인쇄 저자 텍스트가 단절되어 있어, 논문의 전체 개인 저자 명단 및 개인별 세부 역할 분담은 소스 범위 내에서 &quot;확인 불가&quot;임.</li>
+</ul>
+<hr />
+<h4 id="4-수치-및-시점-quantitative-data-timestamps">4. 수치 및 시점 (Quantitative Data &amp; Timestamps)</h4>
+<p>소스 문서 전체에서 추출한 명확한 정량 수치 및 시점 정보는 영역별로 다음과 같다.</p>
+<h5 id="4-1-모델-및-아키텍처-규격-수치">4.1. 모델 및 아키텍처 규격 수치</h5>
+<ul>
+<li><strong>전체 파라미터 수</strong>: <strong>2.74T</strong> (2조 7,400억 개)</li>
+<li><strong>토큰당 활성 파라미터 수</strong>: <strong>66B</strong> (660억 개)</li>
+<li><strong>맥락 창(Context Window) 크기</strong>: <strong>1M 토큰</strong> (100만 토큰)</li>
+<li><strong>MiniMax ViT 인코더 규격</strong>: 약 <strong>631M</strong> 파라미터 (32 레이어, ViT-H 기반, 패치 크기 $14 \times 14$, 공간 융합 $2 \times 2$)</li>
+<li><strong>Routed MoE 레이어 규격</strong>: 토큰당 선택 전문가 $K = 4$, 전체 라우팅 전문가 $E = 384$, 은닉 차원 $h = 7168$, 중간 차원 $f = 5120$</li>
+</ul>
+<h5 id="4-2-msa2-주의집중-하이퍼파라미터-및-수식-정량치">4.2. MSA2 주의집중 하이퍼파라미터 및 수식 정량치</h5>
+<ul>
+<li><strong>Main Branch 헤드 구성</strong>: Q/KV 헤드 비율 $G = 128$ ($H_q = 128, H_{kv} = 1$)</li>
+<li><strong>메인 헤드 차원 수치</strong>: $d_h = 256$ (RoPE 적용 차원 $d_R = 64$, Non-rotary 차원 $d_N = 192$)</li>
+<li><strong>희소 선택 규격</strong>: 블록 크기 $B_k = 16$ 토큰, 선택 블록 수 $k = 128$ (총 선택 예산: 2,048 토큰)</li>
+<li><strong>인덱서 헤드 및 압축 규격</strong>: 인덱서 헤드 수 $H_I = 16$, 인덱서 차원 $d_I = 128$, 인덱서당 쿼리 헤드 그룹 비율 $H_q / H_I = 8$, 키 압축 창 $W = 4$ (4배 압축)</li>
+<li><strong>인덱서 룩어헤드 거리</strong>: $m = 2$ 레이어</li>
+<li><strong>Shared KV 원자적 메모리 트래픽 절감 비율</strong>: $\frac{d_k}{d_k + d_v} = \frac{256}{448} \approx 57.1%$</li>
+</ul>
+<h5 id="4-3-학습-최적화-및-컴퓨팅-예산-수치">4.3. 학습, 최적화 및 컴퓨팅 예산 수치</h5>
+<ul>
+<li><strong>컴퓨팅 예산 배분 비율</strong>: Pre-training 예산 대비 Mid-training <strong>20%</strong>, RL(강화학습) <strong>21%</strong></li>
+<li><strong>Post-training RL 전문가 수</strong>: <strong>28개</strong> 도메인 특화 전문가</li>
+<li><strong>Muon 스케줄링</strong>: 10단계 Newton-Schulz 스케줄 적용, singular value 수렴 범위 $10^{-5} \to 1$, 업데이트 RMS 스케일링 계수 $0.2 \max(m, n)$</li>
+<li><strong>장기 맥락 확장 단계</strong>: 1단계 24K $\to$ 192K, 2단계 192K $\to$ 1M 토큰</li>
+</ul>
+<h5 id="4-4-하드웨어-연산-트래픽-및-추론-성능-벤치마크-수치">4.4. 하드웨어, 연산 트래픽 및 추론 성능 벤치마크 수치</h5>
+<ul>
+<li><strong>Huawei Ascend 950DT 서빙 성능</strong>: 칩당 <strong>1,589 tps/chip</strong> (사용자당 <strong>100 tps</strong>)</li>
+<li><strong>Ascend 950DT 사양 하드웨어 데이터</strong>: HBM 144GB, 대역폭 4TB/s, FP8 1PF, FP4 2PF</li>
+<li><strong>NVIDIA GB300 사양 데이터</strong>: HBM 288GB, 대역폭 8TB/s, FP8 5PF, FP4 15PF</li>
+<li><strong>MSA2 커널 성능 향상 배율 (기존 MSA 1× 대비)</strong>: BF16 Forward <strong>3.98×</strong>, BF16 Backward <strong>1.54×</strong>, FP8 Prefill <strong>4.48×</strong>, FP8 Decode <strong>8.00×</strong></li>
+<li><strong>슈퍼노드 커널 최적화 단축 효과</strong>: Speculative online softmax 약 <strong>10%</strong> 지연 단축, Standalone lookahead indexer 약 <strong>10%</strong> 지연 단축, Fused TP GEMMs 약 <strong>8%</strong> 지연 단축</li>
+<li><strong>I/O 및 캐시 기본 블록 크기</strong>: <strong>4 KiB</strong> (8비트 KV 캐시 $B_k=16$ 토큰과 1:1 매핑)</li>
+</ul>
+<h5 id="4-5-시점-저작권-및-기타-정보">4.5. 시점, 저작권 및 기타 정보</h5>
+<ul>
+<li><strong>저작권 표시</strong>: <strong>© 2026 MiniMax</strong></li>
+<li><strong>인용 문헌 발행 연도</strong>: 1969년, 2016년, 2019년, 2020년, 2021년, 2023년, 2024년, 2025년, 2026년</li>
+<li><strong>문서 작성 일/월 단위 구체적 일시</strong>: 소스 상에 기재되어 있지 않아 <strong>&quot;확인 불가&quot;</strong></li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<p>본 보고서의 분석 결과, 소스 문서 자체에서 지적한 기술적 한계점, 텍스트 절단으로 인한 분석 불확실성 및 소스에서 다루지 않은 외부 항목은 다음과 같다.</p>
+<ol>
+<li>
+<p><strong>소스 문서상의 기술적 한계 제기</strong>:</p>
+<ul>
+<li><strong>SSD 오프로딩(MFlashKV) Latency Spike</strong>: MFlashKV는 SSD 오프로딩으로 HBM 수용 한계를 극복하였으나, 극단적인 Cold-miss 상황 발생 시 SSD 물리적 I/O 병목으로 인해 롱테일 디코딩 지연(Tail latency spike)이 발생할 수 있음.</li>
+<li><strong>Power Wall 주파수 스레틀링(Power-aware Throttling)</strong>: 대용량 Prefill 처리 시 연산 장치가 전력 한계(Power Wall) 상태에 지속 도달함에 따라 주파수 스레틀링(Frequency throttling)이 발생, 연산자 단위 지연시간 예측 가변성이 증대됨.</li>
+</ul>
+</li>
+<li>
+<p><strong>소스 텍스트 누락/절단으로 인한 불확실성</strong>:</p>
+<ul>
+<li>제공된 소스 파일의 마지막 페이지(Section 3.3.4 하단부 &quot;n, Zhenjie Hong, Zhennan Shen,&quot;) 이후 텍스트가 중단되어 있음. 이로 인해 <strong>Section 3.3.4의 최종 결론, 저자 전원 명단, 결론부(Section 7)의 상세 서술은 소스 상에서 확인 불가</strong>함.</li>
+</ul>
+</li>
+<li>
+<p><strong>소스 미다룸 (Unaddressed in source)</strong>:</p>
+<ul>
+<li><strong>실무 상용 서비스 TCO 절감 데이터</strong>: 실제 상용 인프라 운용 시 발생하는 총소요비용(TCO) 절감 비율 및 전력 효율의 구체적 달성 수치: <strong>소스 미다룸</strong> 및 <strong>확인 불가</strong>.</li>
+<li><strong>타사 클라우드 인프라(AWS, Google Cloud TPU 등) 호환성</strong>: Ascend 950DT 및 Zhenwu M890 외 기타 글로벌 클라우드 가속기 인프라 환경에서의 최적화 수치: <strong>소스 미다룸</strong> 및 <strong>확인 불가</strong>.</li>
+</ul>
+</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>32개 페이지</summary><ul><li><a href="../../concepts/high-bandwidth-memory/">High Bandwidth Memory</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/amsel/">Amsel</a></li>
+<li><a href="../../entities/people/ao/">Ao</a></li>
+<li><a href="../../entities/people/chen/">Chen</a></li>
+<li><a href="../../entities/people/cheng/">Cheng</a></li>
+<li><a href="../../entities/people/deng/">덩</a></li>
+<li><a href="../../entities/people/huang/">황</a></li>
+<li><a href="../../entities/people/hutter/">Hutter</a></li>
+<li><a href="../../entities/people/jiang/">장</a></li>
+<li><a href="../../entities/people/jordan/">Jordan</a></li>
+<li><a href="../../entities/people/lai/">Lai</a></li>
+<li><a href="../../entities/people/liu/">류</a></li>
+<li><a href="../../entities/people/loshchilov/">Loshchilov</a></li>
+<li><a href="../../entities/people/ma/">마</a></li>
+<li><a href="../../entities/people/qiu/">칠</a></li>
+<li><a href="../../entities/people/shazeer/">Shazeer</a></li>
+<li><a href="../../entities/people/su/">Su</a></li>
+<li><a href="../../entities/people/tao/">Tao</a></li>
+<li><a href="../../entities/people/wang/">왕</a></li>
+<li><a href="../../entities/people/wei/">Wei</a></li>
+<li><a href="../../entities/people/wu/">Wu</a></li>
+<li><a href="../../entities/people/zhao/">Zhao</a></li>
+<li><a href="../../entities/people/zhenjie-hong/">Zhenjie Hong</a></li>
+<li><a href="../../entities/people/zhennan-shen/">Zhennan Shen</a></li>
+<li><a href="../../kinds/pdf/">PDF</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/energy-compute/">에너지·컴퓨팅</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li></ul></details></section>
+</main>
+</body>
+</html>
