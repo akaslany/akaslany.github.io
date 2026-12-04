@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공유 문서 MqY7cU1X4J8n</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>공유 문서 MqY7cU1X4J8n</h1>
+<p class="page-meta">AI 대화 공유 · 2026-12-04</p>
+<h2 id="요약">요약</h2>
+<p>후지쯔 PHOTON의 장문 추론 가속 조건과 정확도 검증 한계, MONAKA 기반 소버린 AI 전략을 분석한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/ai-share/">AI 대화 공유</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://share.gemini.google/MqY7cU1X4J8n">출처</a> · <a href="https://www.youtube.com/watch?v=94UCIThSQpk">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/decode/">Decode</a></li>
+<li><a href="../../concepts/prefill/">Prefill</a></li>
+<li><a href="../../concepts/sovereign-ai/">Sovereign AI</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/akira-sakai/">사카이 아키라</a></li>
+<li><a href="../../entities/people/chitako/">chitako</a></li>
+<li><a href="../../entities/people/naoya-takagi/">타카기 나오야</a></li>
+<li><a href="../../entities/people/takumi-nakagawa/">나카가와 타쿠미</a></li>
+<li><a href="../../entities/people/yuma-ichikawa/">이치카와 유마</a></li>
+<li><a href="../../entities/people/yuzi-kanazawa/">카나자와 유구</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/product-business/">제품·사업</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="후지쯔-kozuchi-photon-및-소버린-ai-수직-통합-전략-분석-보고서">후지쯔 Kozuchi PHOTON 및 소버린 AI 수직 통합 전략 분석 보고서</h3>
+<hr />
+<h5 id="1-개요-overview">1. 개요 (Overview)</h5>
+<p>후지쯔(Fujitsu)가 2026년 12월 4일 발표한 <strong>'Fujitsu Kozuchi PHOTON'</strong>, 독자 LLM <strong>'PHOTON 35B A3B'</strong>, <strong>'Multi LLM Orchestrator'</strong>, 그리고 차세대 Arm CPU <strong>'FUJITSU-MONAKA'</strong> 중심의 AI 인프라 전략은 단순한 모델 파라미터나 단일 벤치마크 점수 경쟁을 넘어선 구조적 기술 전환을 표방한다. 본 아키텍처의 핵심 목적은 100만 토큰급 장문(Long-context) 및 다중 에이전트 추론 환경에서 발생하는 Key-Value Cache(KV 캐시)의 메모리 대역폭 병목을 계층적 잠재 스트림 압축 방식으로 해결하는 데 있다. 후지쯔는 이를 자사 고유의 하드웨어 및 SI 생태계와 결합함으로써 독자적인 소버린 AI 수직 통합 플랫폼 구축을 추진하고 있다.</p>
+<p>제공된 소스 문맥을 바탕으로 검증한 결과, PHOTON이 도입한 계층적 잠재 스트림 메커니즘은 극단적인 장문 및 고동시성 조건에서 디코드 단계의 메모리 트래픽을 유계화(Bounded)하여 물리적·알고리즘적으로 최대 ~10배 수준의 스루풋(Throughput) 가속을 달성하는 이론적·실험적 타당성을 갖춘 것으로 분석된다. 그러나 보도자료가 전면에 내세운 &quot;모델 변환 후 동등 정확도 유지&quot; 및 &quot;Gemma 4 26B A4B 대비 압도적 성능 우위(56.5% vs 37.6%)&quot; 등의 핵심 주장은 개별 벤치마크 점수표 미공개, 퍼플렉시티(Perplexity) 열화 가능성, 테스트타임 스케일링(test-time scaling) 의존성 등으로 인해 현재 시점에서는 미검증(Unverified) 또는 조건부 과장(Contested) 영역으로 판정된다.</p>
+<p>PHOTON 아키텍처의 전략적 핵심 지향점은 글로벌 범용 LLM 표준을 직접 대체하는 것이 아니라, 2027년 출하 예정인 FUJITSU-MONAKA CPU와 결합하여 일본 내 금융·공공·제조 등 규제 산업의 온프레미스(On-premise) 환경에서 GPU 의존도를 낮추고 소버린 AI 추론 TCO(총소유비용) 절감 효과를 실제 입증할 수 있는지 여부에 집중되어 있다.</p>
+<hr />
+<h5 id="2-주요-논점-및-세부-검증-key-arguments-technical-mechanisms">2. 주요 논점 및 세부 검증 (Key Arguments &amp; Technical Mechanisms)</h5>
+<h6 id="2-1-보도자료-핵심-주장-검증-claim-by-claim-verification">2.1 보도자료 핵심 주장 검증 (Claim-by-Claim Verification)</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">주장 (Claim)</th>
+<th style="text-align:left">1차 근거 (Primary Evidence)</th>
+<th style="text-align:left">반증 및 제약 조건 (Counter-Evidence / Constraints)</th>
+<th style="text-align:left">최종 판정 (Verdict)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>1. Transformer 모델 변환 후 ~10배 고속화 (GPU 10대 → 1대)</strong></td>
+<td style="text-align:left">Laguna S 2.1(118B/활성 8B) 11.4배, Inkling 2 Small(594B/활성 17B) 9.3배 가속 실측</td>
+<td style="text-align:left">NVIDIA B300 4기, 100만 토큰, 입출력 15:1, KV 히트율 90% 등 극단적 고동시성 환경으로 제한됨. 단문·저배치·지연시간 민감 워크로드로 일반화 불가.</td>
+<td style="text-align:left"><strong>Contested</strong> (조건부 사실, 범용 10배 일반화 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2. 모델 변환 후 평가 정확도 동등 수준 유지</strong></td>
+<td style="text-align:left">보도자료 본문에서 &quot;동등 수준 유지&quot; 서술</td>
+<td style="text-align:left">개별 벤치마크 미공개. 원논문 단일 패스 PPL 열위 확인 및 기존 품질 확보를 위한 9개 다중 쿼리 병렬 생성(test-time scaling) 의존성 명시.</td>
+<td style="text-align:left"><strong>Unverified / Contested</strong> (단일 패스 무손실 정밀 회수 미입증)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3. PHOTON 35B A3B vs Gemma 4 26B A4B 성능 우위</strong></td>
+<td style="text-align:left">26종 자체 벤치마크 기하평균 56.5% vs 37.6% (21종 우위 주장)</td>
+<td style="text-align:left">Gemma 4 26B A4B의 Google 공식 추론 모드 점수(MMLU-Pro 82.6% 등) 대비 후지쯔 측정치(37.6%) 급락. 비추론 모드 평가 또는 기하평균 통계 왜곡 의심.</td>
+<td style="text-align:left"><strong>Contested</strong> (평가 프로토콜 미공개, 기하평균 왜곡 우려)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>4. Multi LLM Orchestrator 토큰 절감 및 보안</strong></td>
+<td style="text-align:left">외부 AI 위임으로 87% 토큰 절감, 앙상블로 LCB 점수 향상(90.2% → 92.2%)</td>
+<td style="text-align:left">각주(注7)에서 기밀 탐지 누락 및 역추론 위험 인정. 앙상블 베이스라인 모델 미공개 및 내부 추론 비용·지연 증가분 누락.</td>
+<td style="text-align:left"><strong>Partially Verified</strong> (원리는 타당하나 보안 완전성 및 베이스라인 미확정)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>5. FUJITSU-MONAKA CPU 기반 소버린 AI 실현</strong></td>
+<td style="text-align:left">144코어, 1,000 GB/s 대역폭. gpt-oss-20B 307.0 tok/s, Gemma 4 31B 55.2 tok/s 실측</td>
+<td style="text-align:left">디코드 단계 메모리 대역폭에는 적합하나, 피크 연산량(213.8 TOPS INT8) 불충분으로 100만 토큰 프리필(prefill) 연산 병목 심화.</td>
+<td style="text-align:left"><strong>Verified (Direction) / Constrained (Prefill)</strong> (디코드 방향성 타당, 프리필 연산 제약)</td>
+</tr>
+</tbody>
+</table>
+<h6 id="세부-항목별-분석">세부 항목별 분석</h6>
+<ol>
+<li>
+<p><strong>Transformer 모델 변환 후 ~10배 고속화 (Contested)</strong></p>
+<ul>
+<li><strong>[사실 (Fact)]</strong> 후지쯔는 Laguna S 2.1 및 Inkling 2 Small 모델 변환 시 각각 11.4배, 9.3배의 스루풋 향상을 기록했다고 발표했다.</li>
+<li><strong>[소스 측 주장 (Claim)]</strong> 후지쯔는 이를 통해 기존 10대의 GPU 서버가 수행하던 워크로드를 1대의 서버로 처리할 수 있다고 주장한다.</li>
+<li><strong>[작성자의 객관적 분석·해석 (Interpretation)]</strong> 보도자료 각주 2에 명시된 테스트 조건은 NVIDIA B300 GPU 4기(PRIMERGY GX2580 M8s), 약 100만 토큰의 장문 컨텍스트, 15:1의 입력:출력 비율, 90%의 KV 캐시 히트율이 적용된 고동시성 에이전트 환경이다. 가중치 읽기 오버헤드가 지배적인 단문이나 저배치(low-batch) 환경에서는 이러한 가속 배수가 성립하지 않으므로 일반화에 한계가 존재한다.</li>
+</ul>
+</li>
+<li>
+<p><strong>모델 변환 후 평가 정확도 동등 수준 유지 (Unverified / Contested)</strong></p>
+<ul>
+<li><strong>[보도자료 주장 및 반증/제약 조건]</strong> 후지쯔는 변환 후 정확도가 동등하게 유지된다고 서술하나, 변환 전후의 SWE-bench, LiveCodeBench, 장문 RULER 개별 점수표나 증류·지속 사전학습(CPT)에 투입된 토큰량을 공개하지 않았다.</li>
+<li><strong>[작성자의 객관적 분석·해석 (Interpretation)]</strong> 후지쯔 연구진의 원논문(arXiv:2512.20687) 및 독립 재구현자(chitako)의 검증에 따르면, 동일 학습 예산 하에서 PHOTON의 단일 패스(single-pass) 퍼플렉시티는 기존 Transformer보다 열위다. 후지쯔가 2026년 6월 발표한 연구 토픽에서 9개의 쿼리를 병렬 생성·집계하는 테스트타임 스케일링(test-time scaling)을 통해 기존 Transformer 품질에 도달했다고 명시한 점을 감안할 때, pure 단일 패스 무손실 주장은 타당성이 낮다.</li>
+</ul>
+</li>
+<li>
+<p><strong>PHOTON 35B A3B vs Gemma 4 26B A4B 성능 우위 (Contested)</strong></p>
+<ul>
+<li><strong>[보도자료 주장 및 반증/제약 조건]</strong> 26종 벤치마크 기하평균 평가에서 PHOTON 35B A3B가 56.5%를 기록하여 Gemma 4 26B A4B(37.6%) 대비 21종에서 우위를 보였다고 발표했다.</li>
+<li><strong>[작성자의 객관적 분석·해석 (Interpretation)]</strong> Google DeepMind가 공식 발표한 Gemma 4 26B A4B의 추론(thinking) 모드 점수(MMLU-Pro 82.6%, GPQA Diamond 82.3%, LiveCodeBench v6 77.1%)와 비교할 때 후지쯔 측정치(37.6%)는 기형적으로 낮다. 이는 Gemma 4의 비추론(non-thinking) 모드를 평가했거나, 특정 극단적 벤치마크 항목의 0점 근접 수치가 기하평균을 통계적으로 왜곡했을 가능성이 높다.</li>
+</ul>
+</li>
+<li>
+<p><strong>Multi LLM Orchestrator 토큰 절감 및 보안 (Partially Verified)</strong></p>
+<ul>
+<li><strong>[사실 (Fact)]</strong> 프라이빗 LLM이 실데이터를 처리하고 상위 오케스트레이터가 추상화된 계획만 수행함으로써 외부 AI 토큰을 87% 절감하고, 앙상블을 통해 LiveCodeBench 점수를 90.2%에서 92.2%로 2.0%p 향상시켰다.</li>
+<li><strong>[작성자의 객관적 분석·해석 (Interpretation)]</strong> 보도자료 각주 7에서 후지쯔 스스로 &quot;기밀 탐지 누락 및 추상화 정보로부터 원정보 역추론 가능성을 완전 차단할 수 없다&quot;고 인정했다. 또한 앙상블 평가에 사용된 기반 모델이 35B A3B가 아닌 외부 대형 프런티어 모델일 가능성이 높으며, 다중 호출로 인한 내부 추론 지연 및 연산 비용 증가분은 공개되지 않았다.</li>
+</ul>
+</li>
+<li>
+<p><strong>FUJITSU-MONAKA CPU 기반 소버린 AI 실현 (Verified / Constrained)</strong></p>
+<ul>
+<li><strong>[사실 (Fact)]</strong> MONAKA CPU는 소켓당 144코어, 12채널 DDR5-8800을 통해 1,000 GB/s 메모리 대역폭을 제공하며, 백서 상에서 gpt-oss-20B 307.0 tok/s, Gemma 4 31B 55.2 tok/s(배치 2)의 추론 속도를 실측했다.</li>
+<li><strong>[작성자의 객관적 분석·해석 (Interpretation)]</strong> 3B 활성 파라미터 수준의 MoE 디코드 단계는 높은 메모리 대역폭의 이점을 활용하지만, 피크 연산량이 213.8 TOPS(INT8)에 불과해 100만 토큰의 프롬프트를 처리하는 프리필(prefill) 단계에서 심각한 연산 병목(compute-bound)에 직면한다.</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h6 id="2-2-photon의-기술적-구조적-메커니즘-및-인과-사슬">2.2 PHOTON의 기술적·구조적 메커니즘 및 인과 사슬</h6>
+<p>PHOTON(Parallel Hierarchical Operation for Top-down Networks)은 기존 Transformer의 수평적 토큰 단위 스캔을 다해상도 수직 스캔(multi-resolution vertical scanning) 체계로 치환한다.</p>
+<h6 id="계층적-잠재-스트림-구조">계층적 잠재 스트림 구조</h6>
+<pre><code class="language-text">[입력 토큰 시퀀스 길이 T]
+    │
+    ▼ (Bottom-Up 압축: ContextChunker + ContextEncoder)
+[Level 1 잠재 스트림: 길이 T / C₁] ──────▶ 인과적 어텐션 및 압축 KV 캐시 저장
+    │
+    ▼ (Bottom-Up 재압축: 하이퍼 계층 인코딩)
+[Level 2 잠재 스트림: 길이 T / (C₁·C₂)] ──▶ 전역 문맥 상태 (Global State) 유지
+    │
+    ▼ (Top-Down 생성: ContextConverter → Prefix R◂ 생성)
+[Level 0 국소 디코더: 고정 윈도우 R◂ + C◂] ──▶ 청크 내 토큰 C₁개 생성 (전역 길이 T와 독립)
+</code></pre>
+<ul>
+<li><strong>Bottom-Up 압축 과정:</strong> 입력 시퀀스는 <code>ContextChunker</code>를 통해 고정된 $C_l$개 토큰 단위로 결합·투영되며, 상위 계층(<code>ContextEncoder</code>)으로 전달되어 $T/C_1$, $T/(C_1 C_2)$ 형태의 축소된 잠재 시퀀스로 상향 압축된다.</li>
+<li><strong>Top-Down 생성 절차:</strong> 디코딩 단계에서는 상위 잠재 상태를 <code>ContextConverter</code>가 전달받아 $R_l$ 길이의 접두사(Prefix)를 생성한다. 최하위 <code>Local Causal Decoder</code>는 고정 폭 윈도우($R_l + C_l$) 내에서만 인과적 어텐션을 수행하여 실제 토큰을 출력한다.</li>
+</ul>
+<h6 id="장문-고동시성-조건에서의-10배-스루풋-인과-사슬">장문·고동시성 조건에서의 10배 스루풋 인과 사슬</h6>
+<ol>
+<li><strong>기존 Transformer 병목:</strong> 100만 토큰 환경에서 표준 Transformer는 토큰을 1개 생성할 때마다 과거 KV 캐시 전체($O(T \times L)$)를 메모리에서 읽어야 한다. Laguna S 2.1(118B/활성 8B)이나 Inkling 2 Small(594B/활성 17B) 같은 희소 MoE 모델은 가중치 읽기 비용은 적으나, 장문 다중 에이전트 동시 실행 시 KV 캐시가 HBM 용량(B300 4기 기준 약 1.15TB)과 대역폭을 고갈시켜 동시 실행 배치 크기를 크게 제약한다.</li>
+<li><strong>PHOTON의 병목 해제 메커니즘:</strong> 전역 문맥 길이 $T$에 비례하여 증가하는 KV 캐시는 압축된 상위 인코더 계층에만 존재한다. 하위 디코더는 전역 길이 $T$와 무관하게 고정 윈도우($R_l + C_l$)만을 참조하므로 토큰 생성 시 메모리 읽기 트래픽이 유계(Bounded) 상태로 유지된다. (독립 재구현 테스트 결과: 8K 디코드 시 표준 Transformer는 655 tok/s에서 273 tok/s로 하락한 반면 PHOTON은 1,800 tok/s에서 1,733 tok/s 유지).</li>
+<li><strong>고동시성 배수 효과:</strong> 메모리 점유 감소로 동일 GPU 메모리 내 동시 세션 적재량이 대폭 증가하며, 입력:출력 비율 15:1 및 KV 캐시 히트율 90% 조건과 결합하여 단위 시간당 총 처리 토큰 수가 9.3~11.4배로 증폭된다.</li>
+</ol>
+<h6 id="추론-모드-트레이드오프-및-변환-한계">추론 모드 트레이드오프 및 변환 한계</h6>
+<ul>
+<li><strong>HierGen vs RecGen (수식 파라미터 및 오차 누적):</strong> 청크가 생성될 때마다 상향 인코딩을 재수행하는 HierGen은 정확도가 높지만 제어 흐름이 복잡하다. 재인코딩을 생략하는 RecGen은 메모리를 30% 추가 절감하지만, 학습 파이프라인에서 재구성 손실 파라미터 $\alpha &gt; 0$ 학습이 완전하지 않을 경우 생성 과정에서 오차가 누적되는 개루프(open-loop) 드리프트 현상이 발생하여 퍼플렉시티가 HierGen 대비 최대 5배까지 악화된다.</li>
+<li><strong>사후 변환(Post-Hoc Conversion)의 한계와 변환 지연(Conversion Lag):</strong> 기존 평면 Transformer 가중치를 계층적 아키텍처로 변환하는 작업은 단순 가중치 재배치가 아니며, 구조 이식(Surgery) 후 지식 증류 및 지속 사전학습(CPT)을 수반한다. 이 과정에서 막대한 GPU 자원이 소모된다. 프런티어 모델의 교체 주기가 3~6개월 단위로 단축된 생태계에서 변환 공정 기간으로 인해 정작 변환이 완료되었을 때 원본 모델이 구식이 되는 '변환 지연(Conversion Lag)' 위험이 상존한다.</li>
+</ul>
+<hr />
+<h6 id="2-3-시장-경제성-및-소버린-ai-생태계-영향-분석">2.3 시장, 경제성 및 소버린 AI 생태계 영향 분석</h6>
+<h6 id="단위-경제학-unit-economics-및-데이터센터-물리적-제약">단위 경제학 (Unit Economics) 및 데이터센터 물리적 제약</h6>
+<ul>
+<li><strong>전력 밀도 및 실현 임계점(Feasibility Threshold):</strong> 8×NVIDIA B300 기반 PRIMERGY GX2580 M8s 서버는 6×6,600W(3+3 이중화) 전원 사양과 수냉/고성능 공랭 설비를 요구한다. 일본의 전통적인 엔터프라이즈 데이터센터는 랙당 전력 수용량(PUE 및 랙 전력 밀도) 한계로 인해 GPU 노드 확장 시 전력 그리드 포화 문제에 직면한다. 서버 수량을 10대에서 1대로 축소하는 것은 단순한 CAPEX 절감을 넘어, 전력 제약 때문에 장문 에이전트 배치가 불가능했던 온프레미스 환경에서 실운용을 가능하게 만드는 <strong>실현 임계점(Feasibility Threshold)</strong> 역할을 수행한다.</li>
+<li><strong>클라우드 회귀(Repatriation) 인센티브:</strong> Multi LLM Orchestrator를 통한 외부 토큰 87% 절감은 클라우드 API 빅테크로 유출되는 변동비(OPEX)를 후지쯔 프라이빗 인프라 고정 매출 및 SI 유지보수 매출로 내재화하려는 경제적 인센티브 구조다.</li>
+</ul>
+<h6 id="일본-소버린-ai-생태계-지형">일본 소버린 AI 생태계 지형</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">주요 특징 및 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>정책 맥락</strong></td>
+<td style="text-align:left">일본 경제산업성(METI) 및 NEDO의 GENIAC(Cycle 4) 지원 사업 연계</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>기존 약점 극복</strong></td>
+<td style="text-align:left">과거 Cohere 기반 Takane 의존에 따른 &quot;원천 기술 주권 부재&quot; 비판 탈피 추진</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>4층 수직 통합 포트폴리오</strong></td>
+<td style="text-align:left">① 독자 모델(PHOTON 35B A3B) + ② 구조 변환기(PHOTON) + ③ 하이브리드 라우터(Orchestrator) + ④ 2nm CPU(FUJITSU-MONAKA)</td>
+</tr>
+</tbody>
+</table>
+<h6 id="수혜자-대-압박-대상-비교">수혜자 대 압박 대상 비교</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">대상</th>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">주요 원인 및 영향</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>후지쯔 (Uvance SI &amp; 하드웨어)</strong></td>
+<td style="text-align:left">수혜자</td>
+<td style="text-align:left">플랫폼 서비스, PRIMERGY 및 MONAKA 서버 번들 판매를 통한 고마진 매출 확보</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>규제 산업 IT 부서</strong></td>
+<td style="text-align:left">수혜자</td>
+<td style="text-align:left">데이터 외부 유출 없이 온프레미스 전력 한계 내에서 장문 에이전트 배포 가능</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>대용량 DDR5 공급사</strong></td>
+<td style="text-align:left">수혜자</td>
+<td style="text-align:left">MONAKA 2소켓당 최대 3TB DDR5-8800 탑재에 따른 대용량 메모리 수요 증대</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>단순 API 중개 / 클라우드 임대사</strong></td>
+<td style="text-align:left">압박 대상</td>
+<td style="text-align:left">프라이빗 전환 및 인프라 효율화에 따른 중개 마진 축소</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>해외 폐쇄형 API 벤더</strong></td>
+<td style="text-align:left">압박 대상</td>
+<td style="text-align:left">하이브리드 라우팅으로 인해 저마진 컨텍스트 처리 물량이 프라이빗 인프라로 이탈</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h6 id="2-4-주요-대안-기술과의-구조적-비교-comparative-trade-offs">2.4 주요 대안 기술과의 구조적 비교 (Comparative Trade-offs)</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">비교 차원</th>
+<th style="text-align:left">Fujitsu Kozuchi PHOTON</th>
+<th style="text-align:left">표준 Transformer + MLA/GQA</th>
+<th style="text-align:left">하이브리드 SSM-Transformer</th>
+<th style="text-align:left">동적 계층 청킹 (H-Net)</th>
+<th style="text-align:left">시스템 수준 KV 압축 (CachePrune 등)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>핵심 메커니즘</strong></td>
+<td style="text-align:left">고정 청크 상향 압축 + 유계 국소 디코더</td>
+<td style="text-align:left">저랭크 KV 잠재 투영(MLA) 또는 헤드 그룹화</td>
+<td style="text-align:left">선형 상태공간(SSM) 전역 요약 + 어텐션 혼합</td>
+<td style="text-align:left">엔트로피/학습 경계 기반 동적 세그멘테이션</td>
+<td style="text-align:left">기존 가중치 유지, 런타임 KV 가지치기/양자화</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>1M 장문 KV 메모리 및 스루풋</strong></td>
+<td style="text-align:left"><strong>최상</strong> (압축률 비례 KV 축소, 국소 디코드)</td>
+<td style="text-align:left"><strong>중하</strong> (선형 증가 $O(T)$, MLA로 완화)</td>
+<td style="text-align:left"><strong>상</strong> (SSM 계층 $O(1)$ 고정 크기 유지)</td>
+<td style="text-align:left"><strong>상</strong> (내용 적응형 다운샘플링 $O(T/N)$)</td>
+<td style="text-align:left"><strong>중상</strong> (5~10배 압축, 동적 재계산 오버헤드)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>단일 패스 정밀 회수 (Exact Recall)</strong></td>
+<td style="text-align:left"><strong>취약/미검증</strong> (고정 청킹 손실, 원논문 PPL 열위)</td>
+<td style="text-align:left"><strong>최상</strong> (전토큰 무손실 직접 어텐션)</td>
+<td style="text-align:left"><strong>중상</strong> (어텐션 혼합으로 선형 회수 보완)</td>
+<td style="text-align:left"><strong>상</strong> (의미 경계 보존, 고정 풀링 대비 우월)</td>
+<td style="text-align:left"><strong>중상</strong> (중요 토큰 재계산으로 손실 최소화)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>기존 오픈 모델 적용성 (Drop-in)</strong></td>
+<td style="text-align:left"><strong>중하</strong> (구조 변환 + 재학습/증류 필수)</td>
+<td style="text-align:left"><strong>기준선</strong> (네이티브 생태계 표준)</td>
+<td style="text-align:left"><strong>하</strong> (풀스크래치 학습 또는 고비용 증류)</td>
+<td style="text-align:left"><strong>하</strong> (토크나이저리스/풀스크래치 전제)</td>
+<td style="text-align:left"><strong>최상</strong> (가중치 변환 없이 서빙 엔진 적용)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>CPU(MONAKA 등) 추론 친화성</strong></td>
+<td style="text-align:left"><strong>높음</strong> (소형 활성 MoE + KV 읽기 절감)</td>
+<td style="text-align:left"><strong>낮음</strong> (장문 KV 읽기로 메모리 대역폭 포화)</td>
+<td style="text-align:left"><strong>높음</strong> (고정 상태 크기로 대역폭 절약)</td>
+<td style="text-align:left"><strong>중간</strong> (동적 분기 처리로 SIMD 벡터화 난도 상승)</td>
+<td style="text-align:left"><strong>중간</strong> (압축/복원 연산 오버헤드 발생)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>생태계 종속 위험</strong></td>
+<td style="text-align:left"><strong>매우 높음</strong> (가중치·커널 비공개, SI 종속)</td>
+<td style="text-align:left"><strong>매우 낮음</strong> (표준 커널 및 런타임 지원)</td>
+<td style="text-align:left"><strong>중간</strong> (오픈 커널 확산 중이나 어텐션 대비 열위)</td>
+<td style="text-align:left"><strong>높음</strong> (연구 초기 단계, 상용 엔진 미성숙)</td>
+<td style="text-align:left"><strong>낮음</strong> (오픈소스 서빙 엔진 빠르게 흡수)</td>
+</tr>
+</tbody>
+</table>
+<h6 id="구조적-비교-해석">구조적 비교 해석</h6>
+<ul>
+<li><strong>고정 청킹 vs 동적 청킹:</strong> H-Net 연구(arXiv:2507.07955v2)에 따르면 엔트로피 경계를 고려하지 않는 고정 폭 풀링 방식(PHOTON 구조)은 동적 청킹 대비 언어 모델링 정밀도가 열위하다. 코드의 부호 하나나 계약서의 숫자 1개 회수가 중요한 영역에서 PHOTON의 고정 청킹은 정밀 회수 결함 위험을 안고 있다.</li>
+<li><strong>사후 변환 vs 시스템 런타임 압축:</strong> CachePrune 등 시스템 수준 KV 압축은 가중치 수정 없이 vLLM/SGLang 엔진에 플러그인 형태로 적용 가능한 반면, PHOTON은 모델 변환 및 지속 학습 공정이 필요하여 프런티어 모델 출시 주기와의 격차를 뜻하는 변환 지연(Conversion Lag) 리스크가 크다.</li>
+</ul>
+<hr />
+<h5 id="3-등장-인물-화자-및-주요-관계자-key-entities-stakeholders">3. 등장 인물·화자 및 주요 관계자 (Key Entities &amp; Stakeholders)</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">성명 / 기관명</th>
+<th style="text-align:left">역할 및 주요 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>원논문 저자</strong></td>
+<td style="text-align:left">이치카와 유마 (Yuma Ichikawa)</td>
+<td style="text-align:left">후지쯔 연구원, PHOTON 원논문(arXiv:2512.20687) 주저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>원논문 저자</strong></td>
+<td style="text-align:left">타카기 나오야 (Naoya Takagi)</td>
+<td style="text-align:left">후지쯔 연구원, PHOTON 원논문 공저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>원논문 저자</strong></td>
+<td style="text-align:left">나카가와 타쿠미 (Takumi Nakagawa)</td>
+<td style="text-align:left">후지쯔 연구원, PHOTON 원논문 공저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>원논문 저자</strong></td>
+<td style="text-align:left">카나자와 유구 (Yuzi Kanazawa)</td>
+<td style="text-align:left">후지쯔 연구원, PHOTON 원논문 공저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>원논문 저자</strong></td>
+<td style="text-align:left">사카이 아키라 (Akira Sakai)</td>
+<td style="text-align:left">후지쯔 연구원, PHOTON 원논문 공저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>독립 재구현자</strong></td>
+<td style="text-align:left">chitako</td>
+<td style="text-align:left">Zenn 플랫폼에 PHOTON 스크래치 구현 및 DGX Spark(GB10) 검증 분석 공개</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>개발 및 사업 주체</strong></td>
+<td style="text-align:left">후지쯔 (Fujitsu Limited / Fsas Technologies)</td>
+<td style="text-align:left">Kozuchi PHOTON, 35B A3B, Orchestrator 발표 및 MONAKA CPU 개발사</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>해외 모델 개발사</strong></td>
+<td style="text-align:left">Google DeepMind</td>
+<td style="text-align:left">Gemma 4 26B A4B 개발사 (후지쯔 비교 대상 모델)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>선행 연구 기관</strong></td>
+<td style="text-align:left">Cartesia / 카네기 멜론 대학교 (CMU)</td>
+<td style="text-align:left">동적 청킹 아키텍처 H-Net(arXiv:2507.07955v2) 연구 주체</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>일본 정부 기관</strong></td>
+<td style="text-align:left">경제산업성 (METI) / NEDO</td>
+<td style="text-align:left">GENIAC AI 개발 지원 사업 주관 및 싱가포르 사업 보조금 지원 기관</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="4-핵심-수치-및-타임라인-data-points-chronology">4. 핵심 수치 및 타임라인 (Data Points &amp; Chronology)</h5>
+<h6 id="4-1-핵심-정량-데이터-수치">4.1 핵심 정량 데이터 수치</h6>
+<h6 id="성능-및-스루풋-수치">성능 및 스루풋 수치</h6>
+<ul>
+<li><strong>스루풋 가속 비율:</strong> Laguna S 2.1 11.4배, Inkling 2 Small 9.3배 (최대 ~10배 가속 주장)</li>
+<li><strong>하드웨어 절감 주장:</strong> GPU 서버 10대 → 1대 축소 가능 주장</li>
+<li><strong>토큰 절감 및 정확도:</strong> 외부 AI 토큰 87% 절감, Orchestrator 앙상블 적용 시 LiveCodeBench 90.2% → 92.2% 향상 (2.0%p 증가)</li>
+</ul>
+<h6 id="벤치마크-평가-수치">벤치마크 평가 수치</h6>
+<ul>
+<li><strong>자체 평가 점수:</strong> PHOTON 35B A3B 기하평균 56.5% (26종 중 21종 우위 주장) vs Gemma 4 26B A4B 후지쯔 측정 기하평균 37.6%</li>
+<li><strong>Google 공식 Gemma 4 26B A4B 점수 (추론 모드):</strong> MMLU-Pro 82.6%, GPQA Diamond 82.3%, LiveCodeBench v6 77.1%</li>
+</ul>
+<h6 id="하드웨어-및-시스템-사양-fujitsu-monaka-primergy">하드웨어 및 시스템 사양 (FUJITSU-MONAKA &amp; PRIMERGY)</h6>
+<ul>
+<li><strong>FUJITSU-MONAKA:</strong> TSMC 2nm 코어 다이 + 5nm 적층 SRAM 다이, 소켓당 144코어(2소켓 288코어), 2×256-bit SVE2, 12채널 DDR5-8800, 서버 메모리 대역폭 1,000 GB/s, 최대 3TB RAM, 피크 연산 213.8 TOPS(INT8)</li>
+<li><strong>MONAKA CPU 실측 추론 속도:</strong> gpt-oss-20B 307.0 tok/s, Gemma 4 31B 55.2 tok/s (배치 2 조건)</li>
+<li><strong>PRIMERGY GX2580 M8s:</strong> 8×NVIDIA B300 GPU, 6×6,600W 전원 사양 (3+3 이중화)</li>
+</ul>
+<h6 id="테스트-및-운영-환경-조건">테스트 및 운영 환경 조건</h6>
+<ul>
+<li><strong>테스트 컨텍스트 조건:</strong> 100만 토큰, 입력:출력 비율 15:1, KV 캐시 히트율 90%</li>
+<li><strong>Orchestrator 쿼리 조건:</strong> 정확도 보정을 위한 다중 쿼리 병렬 생성 수 9개</li>
+</ul>
+<h6 id="4-2-시점별-타임라인-chronology">4.2 시점별 타임라인 (Chronology)</h6>
+<ul>
+<li><strong>2025년 7월 15일:</strong> H-Net 동적 청킹 논문(arXiv:2507.07955v2) 공개</li>
+<li><strong>2025년 12월 22일:</strong> 후지쯔 연구진, PHOTON 원논문(arXiv:2512.20687 v1) 공개 (2026년 1월 8일 v2 업데이트)</li>
+<li><strong>2026년 4월:</strong> Google DeepMind, Gemma 4 26B A4B 모델 출시</li>
+<li><strong>2026년 5월 22일:</strong> CachePrune 논문(arXiv:2605.23640v1) 공개</li>
+<li><strong>2026년 6월 3일:</strong> 후지쯔, FUJITSU-MONAKA 소버린 AI 인프라 기술 백서 발표</li>
+<li><strong>2026년 6월 4일:</strong> 일본 METI/NEDO, GENIAC Cycle 4 지원 사업 선정 발표</li>
+<li><strong>2026년 6월 24일:</strong> 후지쯔, 연구 토픽(PHOTON 아키텍처 GPU당 최대 475배 출력이득) 발표</li>
+<li><strong>2026년 7월 5일:</strong> 독립 개발자 chitako, Zenn에 PHOTON 스크래치 구현 및 DGX Spark 검증 공개</li>
+<li><strong>2026년 9월 17일:</strong> 후지쯔, MONAKA 144코어 CPU 공식 발표</li>
+<li><strong>2026년 11월 5일:</strong> 후지쯔, 싱가포르 MONAKA 차세대 디지털 인프라 사업 발표 (METI 보조금 사업)</li>
+<li><strong>2026년 12월 2일:</strong> BenchLM, Gemma 4 26B A4B 벤치마크 스냅샷 기록</li>
+<li><strong>2026년 12월 4일:</strong> 후지쯔, Fujitsu Kozuchi PHOTON, PHOTON 35B A3B, Multi LLM Orchestrator 공식 발표</li>
+<li><strong>2027년 (예정):</strong> FUJITSU-MONAKA CPU 공식 출하 및 상용 서비스 전개</li>
+</ul>
+<hr />
+<h5 id="5-미래-확률-시나리오-분석-five-probabilistic-scenarios">5. 미래 확률 시나리오 분석 (Five Probabilistic Scenarios)</h5>
+<p>분석 타임 호라이즌: 36개월 (2026년 12월 ~ 2029년 12월)</p>
+<h6 id="시나리오-1-일본-규제-산업-중심의-폐쇄형-소버린-틈새-정착-확률-38">시나리오 1: 일본 규제 산업 중심의 폐쇄형 소버린 틈새 정착 (확률: 38%)</h6>
+<ul>
+<li><strong>유발 조건:</strong> 2027년 PoC 결과 변환 모델이 정밀 코딩에는 일부 한계를 보이나 사내 문서 요약, 레거시 코드 분석 등 오차 허용 범위 내 엔터프라이즈 업무에서 실용성을 입증함. 후지쯔가 가중치 및 변환 엔진을 Uvance SI 전용으로 폐쇄 유지.</li>
+<li><strong>전개 경로:</strong> 글로벌 오픈 생태계로 확산되지는 않으나, 후지쯔의 일본 내 대형 SI 고객 기반을 바탕으로 금융·공공·제조 분야의 GPU 절감용 인프라로 안착함.</li>
+<li><strong>정량적 트립와이어:</strong> 2027년 말까지 일본 내 상용 프로덕션 전환 15~40건 달성. 단, GitHub/Hugging Face 등 외부 커뮤니티의 PHOTON 포크/변환 사례는 10건 미만으로 정체.</li>
+</ul>
+<h6 id="시나리오-2-주류-네이티브-효율화-아키텍처에-의한-기술적-희석-확률-27">시나리오 2: 주류 네이티브 효율화 아키텍처에 의한 기술적 희석 (확률: 27%)</h6>
+<ul>
+<li><strong>유발 조건:</strong> 제3자 검증에서 PHOTON 변환 모델의 장문 정밀 회수 오류 및 높은 변환 학습 비용이 확인됨. 동시에 2027~2028년 출시된 오픈 프런티어 모델들이 네이티브 희소 어텐션 및 하이브리드 SSM을 탑재하여 사후 변환 없이도 높은 스루풋을 달성함.</li>
+<li><strong>전개 경로:</strong> 변환 리스크를 감수하는 사후 변환의 경제적 유인이 소멸되며, 기업들이 표준 네이티브 모델을 채택함에 따라 PHOTON은 선행 연구 사례로 축소됨.</li>
+<li><strong>정량적 트립와이어:</strong> 네이티브 오픈 모델 + 표준 런타임(vLLM 등) 대비 PHOTON의 스루풋 우위가 2.5배 이하로 축소. 변환 모델의 장문 RULER/SWE-bench 점수가 원본 대비 5%p 이상 하락.</li>
+</ul>
+<h6 id="시나리오-3-monaka-photon-수직-통합을-통한-cpu-중심-소버린-추론-돌파-확률-16">시나리오 3: MONAKA-PHOTON 수직 통합을 통한 CPU 중심 소버린 추론 돌파 (확률: 16%)</h6>
+<ul>
+<li><strong>유발 조건:</strong> 2027년 MONAKA 서버가 상용 출하되고, 35B A3B의 SVE2 최적화 커널이 GPU 없이 기업용 다중 에이전트 디코드 지연시간을 충족함. 전력 제약 및 GPU 공급망 통제 리스크로 Non-GPU 기밀 추론 수요가 급증함.</li>
+<li><strong>전개 경로:</strong> 상시 가동되는 에이전트 추론 영역을 공랭식 MONAKA + PHOTON 클러스터가 대체하며, 후지쯔가 소버린 AI 하드웨어-아키텍처 통합 벤더로 재평가됨.</li>
+<li><strong>정량적 트립와이어:</strong> MONAKA 2소켓 실기에서 PHOTON 35B A3B 동시 16세션 총 600 tok/s 이상 달성 및 3년 TCO 40% 이상 절감 입증. 해외 공공/통신 수주 5건 이상 발표.</li>
+</ul>
+<h6 id="시나리오-4-오픈-생태계-편입을-통한-장문-에이전트-추론-표준-레이어화-확률-11">시나리오 4: 오픈 생태계 편입을 통한 장문 에이전트 추론 표준 레이어화 (확률: 11%)</h6>
+<ul>
+<li><strong>유발 조건:</strong> 후지쯔가 전략을 선회하여 PHOTON 35B A3B 가중치, 변환 파이프라인, vLLM/SGLang용 커널을 오픈소스로 전면 개방함. 독립 검증에서 단일 패스 정확도 손실 1~2%p 이내가 입증됨.</li>
+<li><strong>전개 경로:</strong> 계층적 잠재 스트림 추론이 장문 에이전트 서빙의 표준 레이어로 자리 잡고, 후지쯔는 MLOps 소프트웨어 및 엔터프라이즈 보안 거버넌스에서 고마진 수익을 확보함.</li>
+<li><strong>정량적 트립와이어:</strong> Hugging Face 코드 공개 및 vLLM/SGLang 메인 브랜치에 커널 머지 완료. 독립 평가에서 원본 대비 정확도 98% 이상 유지 및 달러당 처리량 5배 이상 검증.</li>
+</ul>
+<h6 id="시나리오-5-변환-품질-결함-또는-보안-사고로-인한-poc-정체-및-오케스트레이터-회귀-확률-8">시나리오 5: 변환 품질 결함 또는 보안 사고로 인한 PoC 정체 및 오케스트레이터 회귀 (확률: 8%)</h6>
+<ul>
+<li><strong>유발 조건:</strong> 고객 PoC 중 고정 청킹으로 인한 숫자/코드 환각 사고 발생 또는 Orchestrator 프롬프트 추상화 레이어에서 기밀 역추론 보안 취약점이 발견됨. MONAKA 양산 및 소프트웨어 최적화가 지연됨.</li>
+<li><strong>전개 경로:</strong> 독자 아키텍처 도입이 보류되고 표준 오픈웨이트 모델과 폐쇄망 GPU 운영 수요로 회귀함. PHOTON 상용화가 좌초되고 기존 Takane 및 단순 보안 SI 사업으로 후퇴함.</li>
+<li><strong>정량적 트립와이어:</strong> 2027년 12월까지 상용 전환 레퍼런스 5건 미만. 고객 PoC 중단 사유로 품질 편차 또는 보안 감사 미통과 사실이 보도됨.</li>
+</ul>
+<h6 id="5개-미래-시나리오-요약">5개 미래 시나리오 요약</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">시나리오명</th>
+<th style="text-align:center">확률</th>
+<th style="text-align:left">핵심 동인 (Core Driver)</th>
+<th style="text-align:left">주요 영향 (Primary Impact)</th>
+<th style="text-align:left">핵심 트립와이어 (Key Tripwire)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>1. 폐쇄형 소버린 틈새 정착</strong></td>
+<td style="text-align:center">38%</td>
+<td style="text-align:left">규제 산업 SI 번들링 + 허용 오차 업무 적합성</td>
+<td style="text-align:left">일본 내수 B2B 안정 매출, 글로벌 생태계 고립</td>
+<td style="text-align:left">2027년 말 일본 상용 전환 15~40건, 외부 커널 채택 10건 미만</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2. 주류 아키텍처에 의한 희석</strong></td>
+<td style="text-align:center">27%</td>
+<td style="text-align:left">네이티브 희소/하이브리드 모델의 빠른 스루풋 추격</td>
+<td style="text-align:left">사후 변환 수요 소멸, PHOTON 연구 사례화</td>
+<td style="text-align:left">표준 vLLM+네이티브 모델 대비 스루풋 우위 2.5배 이하 축소</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3. MONAKA-PHOTON CPU 돌파</strong></td>
+<td style="text-align:center">16%</td>
+<td style="text-align:left">MONAKA 실기 TCO 입증 + 전력/GPU 공급 제약</td>
+<td style="text-align:left">Non-GPU 기밀 추론 레퍼런스 확립, 아시아/EU 확산</td>
+<td style="text-align:left">MONAKA 실기 35B A3B 동시 600+ tok/s &amp; 3년 TCO 40%+ 절감</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>4. 오픈 생태계 표준 레이어화</strong></td>
+<td style="text-align:center">11%</td>
+<td style="text-align:left">커널·가중치 전면 개방 + 제3자 무손실 검증 통과</td>
+<td style="text-align:left">장문 에이전트 서빙 글로벌 가속 표준 편입</td>
+<td style="text-align:left">vLLM/SGLang 공식 커널 머지 + 독립 검증 정확도 98%+ 유지</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>5. 품질/보안 이슈로 PoC 정체</strong></td>
+<td style="text-align:center">8%</td>
+<td style="text-align:left">정밀 회수 결함, 추상화 기밀 유출, MONAKA 지연</td>
+<td style="text-align:left">PHOTON 상용화 좌초, Takane/단순 SI 회귀</td>
+<td style="text-align:left">2027년 말 상용 레퍼런스 5건 미만 &amp; 보안/품질 이탈 보도</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="6-한계-불확실성-및-핵심-추적-지표-limitations-critical-decision-points">6. 한계, 불확실성 및 핵심 추적 지표 (Limitations &amp; Critical Decision Points)</h5>
+<h6 id="6-1-정보의-한계-및-미확인-변수-information-gaps">6.1 정보의 한계 및 미확인 변수 (Information Gaps)</h6>
+<ol>
+<li><code>⚠️ [Unverified]</code> <strong>변환 전후 정밀 정확도 데이터 부재:</strong> Laguna S 2.1 및 Inkling 2 Small 변환 전후의 SWE-bench, LiveCodeBench, 장문 RULER(128K~1M) 개별 점수표가 공개되지 않아 손실 압축에 따른 정확도 열화 수준을 검증할 수 없다.</li>
+<li><code>⚠️ [Unverified]</code> <strong>변환 공정 비용 및 시간 미발표:</strong> 기존 모델을 PHOTON 구조로 변환하는 데 필요한 학습 토큰 수, B300 GPU 사용 시간(GPU-hours), 가중치 공개 라이선스 형태 및 상용 과금 모델에 대한 정보가 부재하다.</li>
+<li><code>⚠️ [Unverified]</code> <strong>PHOTON 35B A3B 아키텍처 및 평가 프로토콜 상세 부재:</strong> 26종 벤치마크의 개별 점수, 비교 대상인 Gemma 4 26B A4B의 추론(thinking) 모드 활성화 여부, 35B A3B의 MoE 라우팅 구조 및 최대 지원 컨텍스트 길이가 공개되지 않았다.</li>
+<li><code>⚠️ [Unverified]</code> <strong>서빙 생태계 호환성 미확인:</strong> vLLM, SGLang, llama.cpp 등 표준 추론 엔진에서 PHOTON의 계층적 KV 캐시 및 국소 디코더 커널을 공식 지원할지, 후지쯔 전용 런타임 환경에 종속될지 여부가 미확인 상태다.</li>
+</ol>
+<h6 id="6-2-의사결정을-위한-핵심-추적-지표-decision-takeaway">6.2 의사결정을 위한 핵심 추적 지표 (Decision Takeaway)</h6>
+<blockquote>
+<p><strong>핵심 추적 지표 (Watchpoint):</strong><br />
+후지쯔 또는 제3자가 향후 공개할 Laguna S 2.1 / Inkling 2 Small 변환 전후의 장문 정밀 탐색(128K~1M RULER) 및 코딩(LiveCodeBench/SWE-bench) 개별 점수표와, 단일 패스(single-pass) 구동 대비 9개 다중 쿼리 병렬 생성 의존 여부를 추적하는 것이 아키텍처의 실제 효율성과 상용성을 판단하는 유일한 결정적 기준이다.</p>
+</blockquote>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>17개 페이지</summary><ul><li><a href="../../concepts/decode/">Decode</a></li>
+<li><a href="../../concepts/prefill/">Prefill</a></li>
+<li><a href="../../concepts/sovereign-ai/">Sovereign AI</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/akira-sakai/">사카이 아키라</a></li>
+<li><a href="../../entities/people/chitako/">chitako</a></li>
+<li><a href="../../entities/people/naoya-takagi/">타카기 나오야</a></li>
+<li><a href="../../entities/people/takumi-nakagawa/">나카가와 타쿠미</a></li>
+<li><a href="../../entities/people/yuma-ichikawa/">이치카와 유마</a></li>
+<li><a href="../../entities/people/yuzi-kanazawa/">카나자와 유구</a></li>
+<li><a href="../../kinds/ai-share/">AI 대화 공유</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/product-business/">제품·사업</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li></ul></details></section>
+</main>
+</body>
+</html>

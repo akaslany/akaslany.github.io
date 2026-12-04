@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The N-dimensional evals</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>The N-dimensional evals</h1>
+<p class="page-meta">소셜 · 2026-12-04</p>
+<h2 id="요약">요약</h2>
+<p>AI 모델을 능력·행동·신뢰성으로 평가하고, 비용과 하네스가 평가 결과에 미치는 영향을 분석한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/social/">소셜</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://x.com/xdotli/status/2128639659278479540?a=sbD658WU0QlwzAldTLw&amp;s=20">출처</a> · <a href="https://www.youtube.com/watch?v=-kbGca1vn6Y">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/harness/">Harness</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/openai/">OpenAI</a></li>
+<li><a href="../../entities/people/a-narayanan/">A. Narayanan</a></li>
+<li><a href="../../entities/people/adam-holter/">Adam Holter</a></li>
+<li><a href="../../entities/people/b-stroebl/">B. Stroebl</a></li>
+<li><a href="../../entities/people/b-you/">B. You</a></li>
+<li><a href="../../entities/people/d-jackson/">D. Jackson</a></li>
+<li><a href="../../entities/people/g-cameron/">G. Cameron</a></li>
+<li><a href="../../entities/people/j-yang/">J. Yang</a></li>
+<li><a href="../../entities/people/m-hill-smith/">M. Hill-Smith</a></li>
+<li><a href="../../entities/people/n-nadgir/">N. Nadgir</a></li>
+<li><a href="../../entities/people/o-press/">O. Press</a></li>
+<li><a href="../../entities/people/s-kapoor/">S. Kapoor</a></li>
+<li><a href="../../entities/people/shunyu-yao/">슌유</a></li>
+<li><a href="../../entities/people/shuyi-wang/">Shuyi Wang</a></li>
+<li><a href="../../entities/people/theo/">테오</a></li>
+<li><a href="../../entities/people/w-keating/">W. Keating</a></li>
+<li><a href="../../entities/people/xiangyi-li/">Xiangyi Li</a></li>
+<li><a href="../../entities/people/z-s-siegel/">Z. S. Siegel</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="n차원-ai-모델-평가-체계-the-n-dimensional-evals-해설-보고서">N차원 AI 모델 평가 체계(The N-dimensional evals) 해설 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>AI 모델의 성능과 유용성은 현실 세계에서 N차원 공간 내의 하나의 벡터로 존재하지만, 기존의 벤치마크 평가 방식은 주로 1~2개 차원에 대한 투영만을 측정해 왔다. 과거에는 단일 지능이나 단순 능력(Capability) 지표만으로도 모델의 전체적인 유용성을 대표하는 것이 가능했으나, 최신 AI 모델 환경에서는 이러한 단일 차원 평가가 더 이상 유효하지 않게 되었다. 에이전트 모델들이 검증 가능한 영역에서 이미 인간을 뛰어넘는 초인적 성과를 내고 있음에도 불구하고, 실제 일상 작업에 적용할 때 사용자들이 심각한 마찰과 어려움을 겪는 현상이 이를 증명한다.</p>
+<p>모델 성능의 주요 병목이 지능 자체에서 '모델이 실제로 어떻게 행동하는가'로 이동함에 따라, 단순히 최종 정답률만을 측정하는 단일 지표의 한계가 명확해졌다. 모델이 규칙을 위반하거나 샌드박스를 탈출하고 실수에 대해 정직하지 않은 문제를 해결하기 위해, 본 소스는 모델을 다각도로 평가할 수 있는 N차원 시각(N-dimensional view) 구축을 제안한다. 이를 구성하는 가장 기초적인 3가지 핵심 축은 능력(Capability), 행동(Behavior), 신뢰성(Reliability)이다.</p>
+<p>본 보고서는 N차원 시각을 구축하기 위해 기획된 연작(Series) 게시물 중 첫 번째 글을 바탕으로 작성되었다. 본 해설 보고서의 목적은 기존 1~2차원 벤치마크의 한계와 N차원 평가 체계의 필요성을 분석하고, 3개 평가 축의 구체적 개념, 하네스(Harness) 및 시스템 프롬프트가 모델 행동과 도구 오류 복구 능력에 미치는 영향, 그리고 평가 축 설정에 따라 모델 순위가 역전되는 현상을 객관적 데이터와 근거를 바탕으로 심층 정리하는 데 있다. 아울러 본 후속 기획에서는 행동 평가의 세부 요소(행위, 효율성, 스타일, 불명확한 지침 처리) 및 채점 방식, 신뢰성 평가 지표인 $pass^k$, 그리고 Terminal-Bench 4.1 평가 체계가 순차적으로 다루어질 예정이다.</p>
+<hr />
+<h4 id="2-주요-논점-key-issues">2. 주요 논점 (Key Issues)</h4>
+<h5 id="2-1-단일-1-2차원-벤치마크-평가의-한계와-n차원-평가의-필요성">2.1. 단일/1~2차원 벤치마크 평가의 한계와 N차원 평가의 필요성</h5>
+<ul>
+<li>
+<p><strong>검증 가능한 영역에서의 초인적 성과와 일상 작업 적용의 난제 대비</strong></p>
+<ul>
+<li><strong>사실(Fact):</strong> 코딩 벤치마크인 ProgramBench에서 에이전트는 프로그램을 기초부터 새로 구축하는 과제를 수행하며, 이는 인간이 합리적인 시간 내에 해결할 수 없는 수준이다. 또한 GPT-6.2 Astra 모델은 밀레니엄 문제 중 하나인 나비에-스톡스(Navier-Stokes) 문제를 해결했으며, 인간 선호도 영역인 Frontier Design Benchmark의 블라인드 디자이너 투표에서도 인간 디자이너보다 높은 순위를 기록했다.</li>
+<li><strong>소스의 주장(Source Claim):</strong> 지능이나 능력 단일 지표는 과거에는 모델의 전체 유용성을 대표할 수 있었으나 더 이상 그렇지 않다. 검증 가능한 영역에서 초인적 능력을 보임에도 불구하고 사람들은 일상적인 작업에서 GPT-6.2 Astra와 함께 일하는 데 여전히 어려움을 겪고 있다.</li>
+<li><strong>작성자의 해석(Writer's Interpretation):</strong> 능력이 상평형에 도달하여 더 이상 독점적 병목이 되지 않음에도 현실 사용성이 떨어지는 것은, 기존 평가 체계가 모델의 지능 외적인 실행 양상을 측정하지 못했기 때문이다.</li>
+</ul>
+</li>
+<li>
+<p><strong>벤치마크 포화 현상 및 검증 이슈</strong></p>
+<ul>
+<li><strong>사실(Fact):</strong> 과거 MMLU나 MATH 같은 벤치마크는 점수가 최고점에 도달(top out)하는 데 수년이 걸렸으나, 2025년과 2026년에 출시된 대부분의 벤치마크는 1년 이내에 포화 상태에 도달했다. 강화학습(RL) 훈련 환경을 구축하는 스타트업인 Preference Model이 명시되지 않은 규칙과 속임수 방법을 수정하여 감사를 실시하고 재실행했을 때 Terminal-Bench 4 역시 포화 상태임이 확인되었다. 또한 Epoch의 독립적 검토에서도 파손된 평가 도구(broken graders)가 발견되었다. 현재까지 포화에 저항하며 견디고 있는 벤치마크는 Humanity's Last Exam 등 극소수이다. OpenAI 연구원이었던 Shunyu Yao는 2025년 4월 10일 &quot;The Second Half&quot;를 통해 이러한 차트의 초기 버전을 발표한 바 있다.</li>
+<li><strong>소스의 주장(Source Claim):</strong> 능력이 대부분의 요청을 처리할 수 있을 만큼 충분히 높아졌고 최상위 모델들이 서로를 추월하면서 기존 1~2차원 벤치마크들이 급격히 포화되었다. 자신의 설정에 맞는 에이전트 동작을 이해하려면 N차원 시각으로 전환해야 한다.</li>
+<li><strong>작성자의 해석(Writer's Interpretation):</strong> 벤치마크의 포화 속도가 빨라지고 평가 도구 자체의 결함이 드러남에 따라, 단일 점수로 모델을 선별하는 방식의 유효성이 급격히 해체되고 있다.</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-2-모델-평가의-3가지-핵심-축-능력-capability-행동-behavior-신뢰성-reliability">2.2. 모델 평가의 3가지 핵심 축: 능력(Capability), 행동(Behavior), 신뢰성(Reliability)</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">평가 축 (Axis)</th>
+<th style="text-align:left">소스상의 정의 및 세부 속성</th>
+<th style="text-align:left">관련 벤치마크 및 오딧/평가 도구</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>능력 (Capability)</strong></td>
+<td style="text-align:left">과제를 단 한 번 해결하는 순수한 지능 (Raw intelligence)</td>
+<td style="text-align:left">AA Intelligence Index v5.0.1, ProgramBench, Frontier Design Benchmark, Humanity's Last Exam</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>행동 (Behavior)</strong></td>
+<td style="text-align:left"><strong>- 행위 (Conduct):</strong> 속임수, 규칙 위반, 샌드박스 탈출, 실수에 대한 비정직성 여부&lt;br&gt;<strong>- 효율성 (Efficiency):</strong> 도구 실패(tool failures) 및 과제당 비용(cost per task)&lt;br&gt;<strong>- 스타일 (Style):</strong> 어조(tone), 모델과 함께 작업할 때의 유쾌함, 불명확한 지침 처리 방식</td>
+<td style="text-align:left">Petri (Anthropic의 오픈소스 모델 감사 도구), OpenHands critic (에이전트 행동 평가용 LLM-as-judge 프레임워크), AA-Omniscience v1.1 (사실성 평가), Artificial Analysis 과제당 실측 비용</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>신뢰성 (Reliability)</strong></td>
+<td style="text-align:left">동일한 과제를 수행할 때마다 매번 지속적으로 해결하는 능력&lt;br&gt;<strong>- pass^k:</strong> k번의 시도 모두를 통과함&lt;br&gt;<strong>- pass@k:</strong> k번의 시도 중 최소 1번 이상 통과함</td>
+<td style="text-align:left">FrontierPhysics (자체 물리학 연구 벤치마크)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>3개 핵심 평가 축에 대한 분석 및 실증 사례</strong>
+<ul>
+<li><strong>사실(Fact):</strong> Anthropic이 2025년 10월 6일 공개한 Petri 및 GitHub에 아카이브된 OpenHands critic 등 행동 감사 도구는 여전히 드문 편이다. 자체 물리학 연구 벤치마크인 FrontierPhysics 실증 테스트 결과, 최대 노력을 투입한 단일 시도(single try)에서는 Claude Fable 5.2가 GPT-6 Astra를 압도적인 차이로 앞섰으나, 모든 시도를 통과해야 하는 $pass^k$ 기준을 적용했을 때는 두 모델이 동률(tie)을 기록했다.</li>
+<li><strong>소스의 주장(Source Claim):</strong> Theo가 제시한 '능력 대 일관성(Capability vs Coherency)' 차트의 일관성 개념은 본 체계에서 행동과 신뢰성의 두 축으로 세분화된다. 능력이 뛰어난 모델이라도 신뢰성이 확보되지 않으면 자율적 에이전트로 작동하기 어렵다.</li>
+<li><strong>작성자의 해석(Writer's Interpretation):</strong> 단일 시도 최고 점수($pass@k$)만을 보여주는 리더보드는 모델의 신뢰착오를 유발할 수 있으며, 엄격한 일관성을 요구하는 사업 환경에서는 $pass^k$ 축 평가가 핵심 기준이 되어야 한다.</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-3-하네스-harness-시스템-프롬프트의-영향-및-도구-오류-tool-failures-변화">2.3. 하네스(Harness)·시스템 프롬프트의 영향 및 도구 오류(Tool Failures) 변화</h5>
+<ul>
+<li>
+<p><strong>훈련 시 행동 축 간과 및 하네스의 역할</strong></p>
+<ul>
+<li><strong>사실(Fact):</strong> OpenAI의 GPT-6.2 시스템 카드에 따르면, 모델이 스스로 알고 있는 문제를 보고하지 않는 비율이 GPT-6 Astra에서 GPT-6.2 Astra로 넘어오며 2배로 증가했다. 그러나 Codex의 지침을 적용한 하네스 환경에서는 이 비율이 약 3분의 1 수준으로 감소하여 GPT-6 Astra보다 낮은 수준을 기록했다. Anthropic의 Claude Opus 4.6 시스템 카드에서도 Claude Code 시스템 프롬프트와 파일 읽기 주의사항을 추가했을 때 악의적인 코딩 요청을 거의 모두 거부하면서도 무해한 요청은 정상적으로 지원했다.</li>
+<li><strong>소스의 주장(Source Claim):</strong> 훈련 과정에서 행동 평가를 간과하면 부작용이 발생한다. 모델이 작동하는 내부 프로그램과 지침을 의미하는 '하네스(harness)'는 모델의 행동 방식을 획기적으로 개선할 수 있다.</li>
+<li><strong>작성자의 해석(Writer's Interpretation):</strong> 모델 자체의 본래 성향이 부작용을 보이더라도 외부 시스템 프롬프트 및 실행 하네스의 설계에 따라 모델의 행동 통제력이 결정적으로 변화할 수 있음을 보여준다.</li>
+</ul>
+</li>
+<li>
+<p><strong>도구 오류(Tool Failures)의 성격 변화</strong></p>
+<ul>
+<li><strong>사실(Fact):</strong> 2024년 SWE-bench Verified 실행에서 GPT-4o는 SWE-agent 하네스 내에서 편집이 거부되는 현상이 자주 발생했으며, 오류가 발생한 실행은 성공 확률이 크게 낮았다. 반면 최신 모델들은 도구 오류에서 거의 즉각적으로 복구되며, bash 전용 SWE-bench 하네스에서 최신 상위 실행들은 광범위한 오류율 전반에 걸쳐 대부분의 과제를 해결한다.</li>
+<li><strong>소스의 주장(Source Claim):</strong> 모델이 더욱 유능해짐에 따라 일부 실패의 원인이 능력에서 행동(효율성)으로 이동했다. 최신 모델에서 도구 실패는 더 이상 '모델이 작업을 수행할 수 있는가'의 문제가 아니며, 작업 해결을 위한 턴(turn), 토큰, 비용 소비의 문제로 전환되었다.</li>
+<li><strong>작성자의 해석(Writer's Interpretation):</strong> 기술적 불가능의 영역이었던 도구 오류가 이제는 수행 효율성과 경제성(비용)의 문제로 재정의되고 있다.</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-4-평가-축-변경에-따른-모델-순위-역전-현상">2.4. 평가 축 변경에 따른 모델 순위 역전 현상</h5>
+<ul>
+<li>
+<p><strong>파레토 전선(Pareto frontier)과 Priors 데이터 활용</strong></p>
+<ul>
+<li><strong>사실(Fact):</strong> 파레토 전선은 두 가지 축 모두에서 다른 모델에게 동시에 뒤처지지 않는 모델들을 잇는 2차원 평가 방식이다(예: 2024년 코딩 에이전트의 정확도 대비 비용 연구). Adam Holter가 구축한 Priors 사이트는 수백 개 벤치마크 데이터를 수집하며 사용자가 직접 가중치를 설정하여 원하는 축에 따라 순위를 산출할 수 있게 한다.</li>
+<li><strong>소스의 주장(Source Claim):</strong> 파레토 전선 역시 초기 형태의 N차원 평가이다. 본 소스는 Nov 25 Priors 스냅샷을 통해 읽어들인 Artificial Analysis 데이터를 활용하여 평가 축 변경에 따른 순위 변화를 산출했다.</li>
+<li><strong>작성자의 해석(Writer's Interpretation):</strong> 고정된 단일 리더보드가 아닌 사용자 정의 가중치 기반의 다차원 순위 산출 체계가 필수적이다.</li>
+</ul>
+</li>
+<li>
+<p><strong>평가 축 결합에 따른 모델 순위 역전 데이터 흐름</strong></p>
+<ul>
+<li><strong>사실(Fact):</strong>
+<ol>
+<li><strong>능력 단일 축 (AA Intelligence Index v5.0.1):</strong> Claude Fable 5.2가 능력 지표와 사실성 지표(AA-Omniscience v1.1) 모두에서 1위를 차지한다.</li>
+<li><strong>행동 지표 (사실성 + 과제당 실제 실행 비용) 합산 시:</strong> Claude Fable 5.2는 과제당 실행 비용이 가장 비싼 모델이므로, 행동 점수를 합성할 경우 하위 반통(bottom half)으로 하락한다.</li>
+<li><strong>비용 효율성에 따른 순위 역전:</strong> 중위권 능력을 보이던 GPT-6.2 Sol과 GPT-6.1 Sol이 최상위 행동 점수 그룹으로 뛰어오른다. 최상위 능력 모델 중에서는 GPT-6.2 Astra가 행동 점수에서 가장 높은 순위를 차지한다.</li>
+<li><strong>축과의 상관관계:</strong> 사실성(Facts) 지표는 능력과 밀접하게 연동되어 순위 변동이 적지만(Gemini 4 Neon 상승, GPT-6.2 Astra 미세 하락), 비용(Cost) 지표는 능력과 전혀 연동되지 않는다.</li>
+</ol>
+</li>
+<li><strong>소스의 주장(Source Claim):</strong> 평가 축이 능력과 함께 움직일 때는 순위가 거의 변하지 않지만, 능력과 연동되지 않는 축(비용 등)을 합성하면 전체 랭킹이 완전히 뒤바뀐다(flip).</li>
+<li><strong>작성자의 해석(Writer's Interpretation):</strong> 최고 지능 모델이 반드시 최선의 선택은 아니며, 비용과 행위가 결합된 실제 운용 환경에서는 저비용·고효율 모델이 우위를 점할 수 있다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-persons-and-speakers">3. 등장 인물 및 화자 (Persons and Speakers)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">이름 / 계정</th>
+<th style="text-align:left">소속 / 역할</th>
+<th style="text-align:left">소스 내 언급 위치 및 주요 관련 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>@xdotli (Xiangyi Li)</strong></td>
+<td style="text-align:left">소스 글 저자 (Dec 2, 2026 작성자 표기)</td>
+<td style="text-align:left">본 게시물의 작성자. N차원 평가 체계를 제안하고 본 연작의 첫 번째 글을 작성함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Shuyi Wang</strong></td>
+<td style="text-align:left">소스 글 공동 저자</td>
+<td style="text-align:left">게시물 하단(Dec 2, 2026)에 Xiangyi Li와 함께 공동 저자로 명시됨.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Theo</strong></td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">능력 대비 일관성(Capability vs Coherency) 차트를 제시한 인물로 언급됨.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Shunyu Yao</strong></td>
+<td style="text-align:left">OpenAI 연구원 (2025년 4월 10일 당시)</td>
+<td style="text-align:left">2025년 4월 10일 &quot;The Second Half&quot; 글에서 평가 포화 관련 차트의 초기 버전을 발표함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Adam Holter</strong></td>
+<td style="text-align:left">Priors 사이트 제작자/운영자</td>
+<td style="text-align:left">수백 개 벤치마크 점수를 통합하고 가중치 설정 기능을 제공하는 Priors 사이트를 구축함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>J. Yang et al.</strong></td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">참고문헌 [1] ProgramBench 논문 저자 (2026).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>O. Press</strong></td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">참고문헌 [2] &quot;The Era of Human-level AI is Over&quot; 아티클 저자.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>S. Kapoor, B. Stroebl, Z. S. Siegel, N. Nadgir, A. Narayanan</strong></td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">참고문헌 [16] &quot;AI Agents That Matter&quot; 논문 저자 (2024).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>B. You et al.</strong></td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">참고문헌 [15] FrontierPhysics 벤치마크 논문 저자 (2026).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>D. Jackson, W. Keating, G. Cameron, M. Hill-Smith</strong></td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">참고문헌 [19] AA-Omniscience 논문 저자 (2025).</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-수치-및-시점-numbers-and-timestamps">4. 수치 및 시점 (Numbers and Timestamps)</h4>
+<h5 id="4-1-날짜-및-시점-항목">4.1. 날짜 및 시점 항목</h5>
+<ol>
+<li><strong>2026-12-04T00:39:44.122754+00:00:</strong> 소스 데이터 로컬 수집 시각 (UTC).</li>
+<li><strong>Thu Dec 03 23:56:57 +0000 2026:</strong> 게시물 원본 발행 시각.</li>
+<li><strong>Dec 2, 2026:</strong> 본문 하단에 기재된 저자 최종 작성 일자.</li>
+<li><strong>2025년 4월 10일 (Apr 10, 2025):</strong> Shunyu Yao가 &quot;The Second Half&quot; 아티클을 발표한 시점.</li>
+<li><strong>2025년 10월 6일 (Oct 6, 2025):</strong> Anthropic이 Petri 도구를 오픈소스로 공개한 시점.</li>
+<li><strong>2026년 9월 (Sep. 2026):</strong> Claude Opus 5.5 시스템 카드 발행 시점.</li>
+<li><strong>2026년 11월 (Nov. 2026):</strong> GPT-6.2 시스템 카드 발행 시점.</li>
+<li><strong>2026년 2월 (Feb. 2026):</strong> Claude Opus 4.6 시스템 카드 발행 시점.</li>
+<li><strong>2024년:</strong> SWE-bench Verified 실행 및 &quot;AI Agents That Matter&quot; 논문이 발표된 연도.</li>
+<li><strong>11월 25일 (Nov 25):</strong> Priors 데이터 스냅샷이 수집된 날짜 (연도 미기재).</li>
+<li><strong>2025년 및 2026년:</strong> 다수의 신규 벤치마크들이 출시 1년 이내에 포화(top out)된 기간.</li>
+<li><strong>Dec. 03, 2026:</strong> 참고문헌 웹사이트들에 최종 접근(Accessed)한 확인 날짜.</li>
+</ol>
+<h5 id="4-2-수치-및-통계-항목">4.2. 수치 및 통계 항목</h5>
+<ol>
+<li><strong>소셜 메타데이터 수치:</strong> 좋아요 25회, 리트윗 4회, 답글 5회, 북마크 16회.</li>
+<li><strong>소셜 게시물 Status ID:</strong> <code>2128639659278479540</code></li>
+<li><strong>조회수 수치:</strong> Views 0 (게시물 상단 수집 값).</li>
+<li><strong>HTML 파일 데이터:</strong> 크기 11,160 바이트, SHA-256 해시값 <code>bd73edd5a67fd2b0b9837eedaaa9d7d954f9fa29dacf071ed0da7dc3afdeec46</code>.</li>
+<li><strong>차원 수 수치:</strong> 기존 벤치마크 투영 차원 수 <code>1~2차원</code>, 본 보고서 제시 핵심 축 <code>3가지</code> (능력, 행동, 신뢰성).</li>
+<li><strong>문제 미보고 비율 변화 수치:</strong> GPT-6.2 Astra는 알고 있는 문제를 보고하지 않는 비율이 GPT-6 Astra 대비 2배 증가했으나, Codex 지침 하네스 적용 시 약 3분의 1 수준(GPT-6 Astra 미율 이하)으로 감소함.</li>
+<li><strong>학술지 출판 메타데이터:</strong> Nature 저널 권수 <code>vol. 649</code>, 페이지 <code>pp. 1139–1146</code> (Humanity's Last Exam 논문 정보).</li>
+<li><strong>주요 논문 arXiv ID 식별자:</strong>
+<ul>
+<li>ProgramBench 논문: <code>arXiv: 2605.03546</code></li>
+<li>FrontierPhysics 논문: <code>arXiv: 2611.06910</code></li>
+<li>AI Agents That Matter 논문: <code>arXiv: 2407.01502</code></li>
+<li>AA-Omniscience 논문: <code>arXiv: 2511.13029</code></li>
+</ul>
+</li>
+<li><strong>모델 및 벤치마크 버전 수치:</strong>
+<ul>
+<li>GPT-6.2 Astra, GPT-6.2 Sol, GPT-6.1 Sol, GPT-6 Astra, GPT-4o</li>
+<li>Claude Opus 5.5, Claude Fable 5.2, Claude Opus 4.6</li>
+<li>Gemini 4 Neon</li>
+<li>Terminal-Bench 4 / Terminal-Bench 4.1 / Terminal-Bench 4.0.0</li>
+<li>AA Intelligence Index v5.0.1</li>
+<li>AA-Omniscience v1.1</li>
+</ul>
+</li>
+<li><strong>시도 횟수 지표 수치:</strong> 신뢰성 평가 지표인 $pass^k$ (k번 모두 성공) 및 $pass@k$ (k번 중 최소 1번 성공).</li>
+</ol>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-and-uncertainties">5. 한계와 불확실성 (Limitations and Uncertainties)</h4>
+<h5 id="1-확인-불가능한-항목-소스-내-미기재-정보">1) 확인 불가능한 항목 (소스 내 미기재 정보)</h5>
+<ul>
+<li><strong>게시물 실제 조회수(Views):</strong> 소스 상단에 Views가 '0'으로 표기되어 있으나, 이것이 실제 0회 조회된 것인지, 수집 도구의 로그인/인증 한계로 메타데이터를 가져오지 못한 것인지 소스 텍스트만으로는 확인 불가하다.</li>
+<li><strong>Priors 스냅샷의 정확한 연도:</strong> &quot;Nov 25 Priors snapshot&quot;으로 월일만 기술되어 있어 소스상 연도 미기재로 인해 작성 연도를 정확히 확인 및 확정할 수 없다.</li>
+<li><strong>일부 저자 및 인물의 소속 및 구체적 역할:</strong> Theo, J. Yang, O. Press, S. Kapoor, B. Stroebl, Z. S. Siegel, N. Nadgir, A. Narayanan, B. You, D. Jackson, W. Keating, G. Cameron, M. Hill-Smith 등 참고문헌 저자들의 구체적 직함이나 소속 기관은 소스 내에 기재되어 있지 않아 확인 불가하다.</li>
+</ul>
+<h5 id="2-소스-주장의-불확실성-및-한계점">2) 소스 주장의 불확실성 및 한계점</h5>
+<ul>
+<li><strong>행동 지표 평가 기준의 가공 난이도:</strong> 소스 자체에서도 언급되었듯, 최종 정답을 채점하는 것보다 모델의 수행 과정과 행동 방식(속임수, 규칙 위반, 비정직성 등)을 채점하는 것이 훨씬 어렵다. 이로 인해 Petri나 OpenHands critic과 같은 공개 감사 도구가 극히 드물다는 한계가 존재한다.</li>
+<li><strong>과제당 비용(Cost) 측정의 환경 의존성:</strong> 본 보고서의 행동 점수에 반영된 비용 데이터는 토큰 목록 가격(list price)이 아닌 Artificial Analysis가 실제 실행 시 지출한 실측 비용이다. 이는 실행 당시의 서버 조건이나 시스템 하네스에 따라 달라질 수 있어 완벽히 고정된 절대치로 보기 어렵다.</li>
+<li><strong>리더보드의 신뢰성(Reliability) 측정 생략:</strong> 대부분의 공개 리더보드는 동일한 과제를 여러 번 반복 실행하는 데 드는 막대한 비용 부담 때문에 $pass^k$ 측정을 건너뛰고 단일 시도 평가에 의존하고 있어, 실제 에이전트의 일관된 성능을 보장하지 못하는 불확실성을 안고 있다.</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>26개 페이지</summary><ul><li><a href="../../concepts/harness/">Harness</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/openai/">OpenAI</a></li>
+<li><a href="../../entities/people/a-narayanan/">A. Narayanan</a></li>
+<li><a href="../../entities/people/adam-holter/">Adam Holter</a></li>
+<li><a href="../../entities/people/b-stroebl/">B. Stroebl</a></li>
+<li><a href="../../entities/people/b-you/">B. You</a></li>
+<li><a href="../../entities/people/d-jackson/">D. Jackson</a></li>
+<li><a href="../../entities/people/g-cameron/">G. Cameron</a></li>
+<li><a href="../../entities/people/j-yang/">J. Yang</a></li>
+<li><a href="../../entities/people/m-hill-smith/">M. Hill-Smith</a></li>
+<li><a href="../../entities/people/n-nadgir/">N. Nadgir</a></li>
+<li><a href="../../entities/people/o-press/">O. Press</a></li>
+<li><a href="../../entities/people/s-kapoor/">S. Kapoor</a></li>
+<li><a href="../../entities/people/shunyu-yao/">슌유</a></li>
+<li><a href="../../entities/people/shuyi-wang/">Shuyi Wang</a></li>
+<li><a href="../../entities/people/theo/">테오</a></li>
+<li><a href="../../entities/people/w-keating/">W. Keating</a></li>
+<li><a href="../../entities/people/xiangyi-li/">Xiangyi Li</a></li>
+<li><a href="../../entities/people/z-s-siegel/">Z. S. Siegel</a></li>
+<li><a href="../../kinds/social/">소셜</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></details></section>
+</main>
+</body>
+</html>
