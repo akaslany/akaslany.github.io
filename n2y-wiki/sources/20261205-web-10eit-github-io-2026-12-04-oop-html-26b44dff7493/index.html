@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>为什么 Loop 看上去有效 · Yanlin&#x27;s Homepage</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>为什么 Loop 看上去有效 · Yanlin&#x27;s Homepage</h1>
+<p class="page-meta">웹 · 2026-12-05</p>
+<h2 id="요약">요약</h2>
+<p>소형 비전 트랜스포머 실험에서 가중치 공유는 일반화 격차를 줄였고, 훈련 깊이를 넘긴 반복에서는 표상 표류가 관찰됐다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://10eit.github.io/2026/12/04/Loop.html">출처</a> · <a href="https://www.youtube.com/watch?v=j_z7TMnYLu0">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/looped-transformer/">Looped Transformer</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/yanlin-fu/">Yanlin Fu</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="해설-보고서-루프형-트랜스포머-looped-transformer-의-작동-메커니즘-및-매개변수-공유-효과-분석">[해설 보고서] 루프형 트랜스포머(Looped Transformer)의 작동 메커니즘 및 매개변수 공유 효과 분석</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 동일한 가중치를 반복 사용하는 루프형 트랜스포머(Looped Transformer)가 레이어별 독립 매개변수를 갖는 전통적인 트랜스포머(Stacked Transformer) 대비 어떠한 구조적 차이점과 일반화 특성을 갖는지 다룬 연구 분석이다. <strong>[사실]</strong> 표준 Stacked Transformer는 각 레이어마다 서로 다른 매개변수를 적용하여 입력 $x_0$에 대해 $x_K = (f_K \circ \dots \circ f_1)(x_0)$의 방식으로 표상을 변환한다. 반면 매개변수를 공유하는 Looped Transformer는 동일한 업데이트 규칙 $f_\theta$를 반복 적용하여 $x_{k+1} = f_\theta(x_k)$, 즉 $x_K = f_\theta^K(x_0)$의 형태를 취한다.</p>
+<p><strong>[소스의 주장]</strong> 소스 텍스트의 연구진은 매개변수 공유 구조가 데이터 유동체 부근에서 동일 범주 표상을 동일한 정착 구역으로 이끄는 어트랙터 동역학(Attractor Dynamics) 형태의 구조적 인덕티브 바이어스(Inductive Bias)를 형성할 것이라 가설을 세웠다. 이러한 구조는 루프 반복 과정에서 표출되는 반복 매핑을 통해 개별 데이터 표본이 지닌 특이 노이즈를 맞춤 학습(fitting)하는 과적합 기전을 압쇄하고 억제하는 효과를 발휘한다는 설명이다. <strong>[작성자의 해석]</strong> 이는 모델의 파라미터 자유도를 제한함으로써 명시적 정규화 기법 없이도 네트워크 자체의 과적합 억제 능력을 구조적으로 확보하려는 시도로 해석된다.</p>
+<p>본 연구는 이러한 가설을 검증하기 위해 ImageNet-100 데이터셋 환경에서 사전 정규화 비전 트랜스포머(pre-LN ViT) 구조를 바탕으로 소규모 비교 실험을 설계하였다. <strong>[사실]</strong> 실험 네트워크는 입력 $128 \times 128$, 패치 크기 16, 임베딩 너비 192, 3개의 멀티헤드 어텐션, CLS 토큰 분류 구조로 설정되었다. 아키텍처 자체의 정규화 성능을 순수하게 측정하기 위해 믹스업(Mixup), 컷믹스(CutMix), 드롭아웃(dropout) 등 명시적 정규화 기법은 일절 배제하고 무작위 잘라내기(random crop) 및 수평 뒤집기만 적용했다. 실험 모델은 동일 레이어를 4회 반복하는 Tied-4, 4개 독립 레이어를 갖는 Untied-4, 그리고 파라미터 동등 비교를 위한 단일 레이어 Untied-1으로 구성되었으며, 클래스당 50장, 200장, 500장의 데이터 규모에서 에포크 100회 기준으로 검증이 수행되었다.</p>
+<p>본 분석 보고서의 내용은 소스 텍스트인 &quot;왜 루프(Loop)가 효과적으로 보이는가 · Yanlin's Homepage&quot;의 서론 및 실험 설정 단락에 기반을 두고 있다.</p>
+<hr />
+<h4 id="2-주요-논점-및-분석-key-points-deep-dive">2. 주요 논점 및 분석 (Key Points &amp; Deep Dive)</h4>
+<h5 id="2-1-일반화-갭-generalization-gap-과-과적합-억제">2.1. 일반화 갭(Generalization Gap)과 과적합 억제</h5>
+<p>데이터 규모별(클래스당 50장, 200장, 500장)로 수행된 훈련 및 테스트 정확도 측정 결과, Tied-4 모델은 Untied-4 모델에 비해 일반화 갭(Generalization Gap)을 현저히 낮추는 특성을 보였다.</p>
+<h6 id="표-1-데이터-규모-및-모델별-성능-평가-비교">[표 1] 데이터 규모 및 모델별 성능 평가 비교</h6>
+<p><em>(주: 일반화 갭 및 페어링 ΔGap의 단위는 퍼센트 포인트(%p)이며, 페어링 ΔGap = Tied-4 − Untied-4 기준임)</em></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">클래스당 표본 수</th>
+<th style="text-align:left">모델</th>
+<th style="text-align:left">훈련 정확도</th>
+<th style="text-align:left">테스트 정확도</th>
+<th style="text-align:left">일반화 갭(%p)</th>
+<th style="text-align:left">페어링 ΔGap(%p)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>50</strong></td>
+<td style="text-align:left">Untied-4</td>
+<td style="text-align:left">65.3%</td>
+<td style="text-align:left">17.1%</td>
+<td style="text-align:left">48.2%p</td>
+<td style="text-align:left">—</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Tied-4</td>
+<td style="text-align:left">42.8%</td>
+<td style="text-align:left">17.1%</td>
+<td style="text-align:left">25.8%p</td>
+<td style="text-align:left">−22.4 ± 7.2%p</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>200</strong></td>
+<td style="text-align:left">Untied-4</td>
+<td style="text-align:left">73.2%</td>
+<td style="text-align:left">29.1%</td>
+<td style="text-align:left">44.1%p</td>
+<td style="text-align:left">—</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Tied-4</td>
+<td style="text-align:left">51.0%</td>
+<td style="text-align:left">28.9%</td>
+<td style="text-align:left">22.1%p</td>
+<td style="text-align:left">−22.0 ± 6.8%p</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>500</strong></td>
+<td style="text-align:left">Untied-4</td>
+<td style="text-align:left">71.3%</td>
+<td style="text-align:left">39.1%</td>
+<td style="text-align:left">32.2%p</td>
+<td style="text-align:left">—</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Tied-4</td>
+<td style="text-align:left">65.5%</td>
+<td style="text-align:left">39.1%</td>
+<td style="text-align:left">26.4%p</td>
+<td style="text-align:left">−5.9 ± 6.1%p</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>[사실]</strong> Tied-4와 Untied-4 간의 최종 테스트 정확도 차이는 전 구간에서 0.2%p 미만에 불과했다. 그러나 훈련 정확도 및 일반화 갭에서는 큰 격차가 관찰되었다. 클래스당 50장 조건에서 Tied-4의 일반화 갭은 Untied-4보다 22.4%p 작았으며, 200장 조건에서도 22.0%p 작았다. 데이터가 500장으로 증가함에 따라 이 차이는 5.9%p로 축소되었다.</li>
+<li><strong>[사실]</strong> 동일한 매개변수량을 갖는 대조군 실험은 클래스당 200장 데이터 조건에서만 제한적으로 수행되었다. 이 조건에서 단일 레이어를 4회 반복 사용한 Tied-4(28.9%)는 단 1회만 사용한 Untied-1(22.3%) 대비 테스트 정확도가 <strong>6.6%p</strong> 더 높게 나타났다.</li>
+<li><strong>[소스의 주장]</strong> Untied-4는 Tied-4 대비 3배 많은 매개변수를 보유하여 훈련 표본을 개별적으로 기억(암기)할 수 있는 자유도를 가진다. 반면 Tied-4의 훈련 정확도가 상대적으로 낮게 나타나는 현상은 가중치 공유 구조가 불필요한 노이즈 기억 공간을 효과적으로 압축 및 억제하고 있음을 보여준다.</li>
+<li><strong>[작성자의 해석]</strong> 데이터의 양이 적을수록 매개변수 공유로 인한 자유도(DOF) 제한 효과가 극대화되며, 데이터가 500장 이상으로 충분히 많아지면 Untied-4 역시 훈련 표본 전체를 단순 암기하기 어려워지므로 두 구조 간 일반화 갭 격차가 줄어드는 것으로 분석된다.</li>
+</ul>
+<hr />
+<h5 id="2-2-노이즈-내성-및-노이즈-기억-noise-memory-메커니즘">2.2. 노이즈 내성 및 노이즈 기억(Noise Memory) 메커니즘</h5>
+<p>노이즈가 포함된 환경에서의 모델 반응을 측정하기 위해 미확인 입력 노이즈(Clean 훈련 조건)와 고정 가우시안 노이즈(Fixed-noise 훈련 조건) 환경 실험이 진행되었다.</p>
+<ul>
+<li><strong>[사실]</strong> 고정 노이즈 훈련 조건은 각 훈련 이미지에 대해 크기 변경(resize) 후 잘라내기(crop) 전 단계에서 가우시안 노이즈($\sigma=0.10$, 픽셀 공간 $[0, 1]$ 범위)를 부여하는 방식으로 구현되었다. 이 노이즈는 <code>(seed, sample_id)</code> 조합에 의해 엄밀히 결정되며, 에포크가 변경되어도 동일한 이미지에는 항상 완전 동일한 가우시안 노이즈 패턴이 고정 적용된다.</li>
+<li><strong>분포 내(In-Distribution) vs 분포 외(Out-of-Distribution) 내성</strong>
+<ul>
+<li><strong>[사실]</strong> 노이즈가 없는 무난한 상태(Clean 훈련)에서 시작할 때, 테스트 노이즈 강도가 높아질수록 Tied-4의 정확도 하락 폭이 Untied-4보다 완만하게 진행된다.</li>
+<li><strong>[사실]</strong> 단일 레이어 대조군인 Untied-1은 노이즈 증가에 따른 성능 감쇠의 상대적 폭이 Tied-4와 매우 유사하게 나타났으며, 4개 독립 레이어를 갖는 Untied-4보다 우수한 내성을 보였다. <strong>[작성자의 해석]</strong> 이는 Tied-4가 보여준 항노이즈 능력의 일정 부분이 루프 구조뿐만 아니라 모델의 매개변수 용량 자체가 작다는 본질적 특성에도 일부 기인함을 뜻한다.</li>
+<li><strong>[소스의 주장]</strong> 고정 노이즈로 훈련된 모델의 경우, 훈련 과정에서 경험한 노이즈 강도 범위 내(분포 내, 灰区)에서는 모델 용량이 더 큰 Untied-4가 우세한 성능을 보인다. 그러나 테스트 노이즈가 훈련 강도를 초과하는 분포 외(OOD) 영역으로 진입하면 Tied-4가 다시 Untied-4를 역전한다. 즉, 분포 내 외란 대응 능력은 모델의 암기/접착 용량에 의존하지만, 분포 외 외삽 내성은 아키텍처의 구조적 인덕티브 바이어스에 의존한다.</li>
+</ul>
+</li>
+<li><strong>노이즈 기억(Noise Memory) 여부 검증</strong>
+<ul>
+<li><strong>[사실]</strong> 훈련 이미지에 적용된 고정 가우시안 노이즈를 동일한 강도의 새로운 무작위 노이즈로 교체하였을 때, Tied-4와 Untied-4 두 모델 모두 정확도 변화가 거의 관찰되지 않았다.</li>
+<li><strong>[사실]</strong> 훈련 이미지에서 노이즈를 완전히 제거하고 훈련 집합 성능을 재측정했을 때, Untied-4는 여전히 Tied-4보다 훈련-테스트 갭(Gap)이 크게 유지되었다.</li>
+<li><strong>[소스의 주장]</strong> Untied-4가 보여준 높은 훈련 정확도와 큰 일반화 갭은 특정 노이즈의 수치적 배열을 직접 암기했기 때문이 아니다. 이는 노이즈가 교체되어도 유지되는 이미지 내부의 세부 특성과 한정된 훈련 표본 내 라벨 사이의 우연한 상관관계를 모델이 과도하게 학습했기 때문이다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-3-내부-동역학-메커니즘-글로벌-어트랙터-대-선택적-수축">2.3. 내부 동역학 메커니즘: 글로벌 어트랙터 대 선택적 수축</h5>
+<p>연구진은 루프 구조의 내부 표상 변환 과정이 실제 수학적 어트랙터(Attractor)로 수렴하는지 검증하기 위해 단계별 동역학 수치를 분석하였다.</p>
+<ul>
+<li><strong>상대적 획득 단계별 변화 (Relative Step Size)</strong>
+<ul>
+<li><strong>[사실]</strong> 상태 변환의 상대적 변화량 $|x_k - x_{k-1}| / |x_{k-1}|$을 측정한 결과, Tied-4는 학습된 깊이($K=4$)를 넘어 외삽(Extrapolation)을 진행하더라도 상대적 스텝 크기가 단조 감소(단조 감속)하는 패턴을 보였다. 반면 Untied-4는 마지막 레이어에서 상대적 스텝 크기가 다시 상승하는 경향을 나타냈다.</li>
+<li><strong>[작성자의 해석]</strong> 잔여 네트워크(Residual Network) 구조 특성상 깊이가 깊어질수록 표상 자체의 놈(Norm) 분모가 지속적으로 누적 및 증가한다. 따라서 단순히 상대적 스텝 크기가 감속한다는 사실만으로 전체 시스템이 불동점(Fixed Point)에 완전히 수렴했다고 단정하기는 어렵다.</li>
+</ul>
+</li>
+<li><strong>전체 토큰 노이즈 증폭률 $G(k)$ 검증</strong>
+<ul>
+<li><strong>[사실]</strong> 입력층 노이즈 변위 대비 $k$번째 단계의 전체 토큰 표상 변위 비율인 토큰 노이즈 증폭률 $G(k)$를 관찰한 결과, Tied-4의 전체 공간 노이즈 증폭 배수는 수축하지 않았으며 오히려 Untied-4보다 항상 높았고 깊이가 깊어질수록 지속적으로 증가했다.</li>
+<li><strong>[소스의 주장]</strong> 이 결과는 Tied-4가 표상 공간 전체를 특정 불동점으로 강력하게 끌어당기는 '엄격한 의미의 글로벌 어트랙터(Global Attractor)'로 작동한다는 전통적 가설을 반증한다.</li>
+</ul>
+</li>
+<li><strong>선택적 수축(Selective Contraction) 기전</strong>
+<ul>
+<li><strong>[사실]</strong> 정보가 연산 흐름을 따라 CLS 토큰, Post-LN, Output Logit 층으로 전달됨에 따라, Tied-4 내의 노이즈 놈(Norm)은 급격히 억제되며 노이즈의 변이 방향이 분류 결정 경계의 법선(Normal) 방향에서 편향되어 벗어나는 현상이 확인되었다. 이로 인해 최종 예측의 덧붙임 억제 및 낮은 예측 뒤집힘 비율(Flip Rate)이 달성되었다.</li>
+<li><strong>[소스의 주장]</strong> Tied-4가 학습한 내부 동역학은 전체 표상 공간을 무차별적으로 수축시키는 글로벌 어트랙터가 아니며, <strong>태스크와 직접적으로 연관된 하위 결정 자원(Subspace) 내에서만 노이즈를 선택적으로 억제</strong>하는 특수한 동역학적 기전이다.</li>
+</ul>
+</li>
+</ul>
+<h6 id="선택적-수축-흐름-분석">선택적 수축 흐름 분석</h6>
+<ol>
+<li><strong>입력 노이즈 및 전체 토큰 공간</strong>: 노이즈 증폭률 $G(k)$가 지속 상승하며 전체 공간 표상은 팽창함.</li>
+<li><strong>CLS 토큰 및 Post-LN 집약</strong>: 관여 정보가 CLS 토큰으로 집약되면서 노이즈 놈이 선택적으로 급격히 수축 및 억제됨.</li>
+<li><strong>Output Logit 층 및 결정 경계</strong>: 노이즈 변위 벡터의 방향이 오분류를 유발하는 분류 결정 경계의 법선 방향에서 벡터 공간상 이탈함으로써 예측 뒤집힘 비율이 현저히 감소함.</li>
+</ol>
+<hr />
+<h5 id="2-4-과도한-루프-반복-시-표상-표류-drift-현상-및-산업계-적용-사례">2.4. 과도한 루프 반복 시 표상 '표류(Drift)' 현상 및 산업계 적용 사례</h5>
+<p>훈련된 루프 횟수($K=4$)를 초과하여 외삽(Extrapolation) 반복을 수행할 때 발생하는 성능 저하 메커니즘과 그 해법에 대한 분석이다.</p>
+<ul>
+<li><strong>표상 붕괴 대 표상 표류(Slow Manifold Drift)</strong>
+<ul>
+<li><strong>[사실]</strong> 고정된 분류 헤드(Classifier Head)를 유지한 채 루프 횟수를 $K=4$ 이상으로 늘리면 테스트 정확도가 즉각적으로 단애식 하락을 보이며 무작위 수준으로 추락한다.</li>
+<li><strong>[사실]</strong> 추가 학습 없이 깊은 레이어의 Post-LN CLS 특징을 $K=4$ 시점의 표상 공간으로 재정렬하기 위해 정교한 앙상블 진단을 적용했다. 정오류 라벨 없이 훈련 특징의 '정교한 직교 반영(Orthogonal Mapping)'만 적용해도 분류 성능이 대폭 복원되었으며, '아핀 반영(Affine Mapping)'을 적용했을 때의 복원율은 완전히 독립 학습된 선형 프로브(Linear Probe) 성능 수치에 거의 완벽히 근접했다.</li>
+<li><strong>[소스의 주장]</strong> 과도한 루프 반복 시 범주 구조(Class Structure) 자체가 파괴되거나 붕괴되는 것은 아니다. 문제의 본질은 특징 공간 전체가 완만하게 회전하고 선형 이동하는 <strong>'완만한 완류 표류(Slow Manifold Drift)'</strong> 현상이 발생하여, $K=4$ 위치에 고정되어 있던 분류 헤드와의 정렬이 탈락하는 데 있다.</li>
+</ul>
+</li>
+<li><strong>산업 실무 연결: 지푸(Zhipu) GLM-5.4 게이트 전진 업데이트</strong>
+<ul>
+<li><strong>[사실]</strong> 지푸(Zhipu)의 GLM-5.4 기술 문서에 따르면, 750B 규모의 GLM-5 대형 모델에서 중간 28개 레이어를 2회 루프 연산으로 개조할 때 유사한 문제점이 관찰되었다. 루프 실행 시 매 회차의 출력을 덮어쓰게 되면 활성화 놈(Activation Norm)이 과도하게 팽창하고 표상이 원본 모델의 척도 범위를 벗어나는 현상이 발생했다.</li>
+<li><strong>[소스의 주장]</strong> GLM-5.4 연구진은 이 표류 및 팽창 문제를 해결하기 위해 <strong>'토큰별 게이팅 전진 업데이트(Gated Progressive Update)'</strong> 방식을 도입했다. 1회차 루프에서는 작은 게이트 값을 적용하여 잔여 스트림에 온건하게 반응을 전달하여 척도를 안정화하고, 2회차 루프에서 게이트를 열어 정교한 구성을 완성함으로써 표류 문제를 통제했다.</li>
+<li><strong>[작성자의 해석]</strong> 소규모 비전 실험에서 관찰된 표상 표류 제어 문제는 대규모 언어 모델(LLM)의 루프형 아키텍처 실무화 단계에서도 동일하게 나타나는 핵심 과제임을 알 수 있다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-figures-speakers">3. 등장 인물 및 화자 (Figures &amp; Speakers)</h4>
+<ul>
+<li><strong>Yanlin Fu (10eit)</strong>
+<ul>
+<li><strong>역할</strong>: 본 블로그 보고서의 작성자이자 연구 실험의 전체 설계 및 수행자 (깃허브 아이디: 10eit).</li>
+</ul>
+</li>
+<li><strong>홍색저두(Red Pig Head) + Gemini</strong>
+<ul>
+<li><strong>역할</strong>: 블로그 게시글 머리말에 공동 표기된 요소. 'Gemini 4 Neon' 모델이 게시글 텍스트의 정제 및 윤색 용도로 사용됨.</li>
+</ul>
+</li>
+<li><strong>Codex GPT Astra 6</strong>
+<ul>
+<li><strong>역할</strong>: 본 연구 실험에 사용된 초기 코드 작성 및 프레임워크 구현을 지원한 AI 도구.</li>
+</ul>
+</li>
+<li><strong>기타 소속 연구소/기관명</strong>
+<ul>
+<li><strong>역할</strong>: <strong>확인 불가</strong> (소스 텍스트 내 저자의 구체적 학술 기관이나 회사 소속 정보가 기재되어 있지 않음).</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="4-수치-및-시점-metrics-timestamps">4. 수치 및 시점 (Metrics &amp; Timestamps)</h4>
+<p>본 보고서 분석의 기초가 되는 주요 수치 및 타임스탬프는 다음과 같다.</p>
+<ul>
+<li><strong>시점 데이터</strong>
+<ul>
+<li><strong>게시 일자</strong>: 2026년 12월 4일</li>
+<li><strong>이전 참조 글 일자</strong>: 2026년 10월 17일 (데이터 파이프라인 및 스케일링 법칙 관련 글)</li>
+</ul>
+</li>
+<li><strong>하이퍼파라미터 및 모델 설정 수치</strong>
+<ul>
+<li><strong>입력 이미지 크기</strong>: $128 \times 128$ 픽셀</li>
+<li><strong>패치 크기(Patch Size)</strong>: 16</li>
+<li><strong>임베딩 너비(Embedding Width)</strong>: 192</li>
+<li><strong>어텐션 헤드 수</strong>: 3 heads</li>
+<li><strong>가우시안 노이즈 강도</strong>: $\sigma = 0.10$ (픽셀 공간 $[0, 1]$ 범위 기준)</li>
+</ul>
+</li>
+<li><strong>데이터셋 수치</strong>
+<ul>
+<li><strong>데이터셋 종류</strong>: ImageNet-100</li>
+<li><strong>훈련 데이터 분할 범위</strong>: 클래스당 50장 / 200장 / 500장</li>
+<li><strong>검증 집합(Dev set)</strong>: 5,000장 (체크포인트 선택용)</li>
+<li><strong>테스트 집합(Test set)</strong>: 5,000장 (최종 평가용)</li>
+<li><strong>훈련 에포크</strong>: 100 에포크</li>
+</ul>
+</li>
+<li><strong>실험 결과 성능 수치</strong>
+<ul>
+<li><strong>클래스당 50장</strong>: Untied-4 훈련 65.3% / 테스트 17.1% (Gap 48.2%p), Tied-4 훈련 42.8% / 테스트 17.1% (Gap 25.8%p), 페어링 $\Delta\text{Gap} = -22.4 \pm 7.2%p$</li>
+<li><strong>클래스당 200장</strong>: Untied-4 훈련 73.2% / 테스트 29.1% (Gap 44.1%p), Tied-4 훈련 51.0% / 테스트 28.9% (Gap 22.1%p), 페어링 $\Delta\text{Gap} = -22.0 \pm 6.8%p$</li>
+<li><strong>클래스당 500장</strong>: Untied-4 훈련 71.3% / 테스트 39.1% (Gap 32.2%p), Tied-4 훈련 65.5% / 테스트 39.1% (Gap 26.4%p), 페어링 $\Delta\text{Gap} = -5.9 \pm 6.1%p$</li>
+<li><strong>등가 매개변수 비교 (200장 데이터)</strong>: Tied-4 (28.9%) vs Untied-1 (22.3%) $\rightarrow$ <strong>+6.6%p</strong> Tied-4 우세</li>
+</ul>
+</li>
+<li><strong>산업계 인용 수치 (GLM-5.4)</strong>
+<ul>
+<li><strong>모델 규모</strong>: 750B (7,500억 매개변수)</li>
+<li><strong>루프 적용 대상</strong>: 중간 28개 레이어, 2회 루프 반복 적용</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<ul>
+<li><strong>실험 규모의 한계</strong>
+<ul>
+<li>본 연구에서 검증된 결과는 ImageNet-100 및 패치 기반 소형 ViT(입력 $128 \times 128$) 모델 환경에 국한된다. 대규모 멀티모달 아키텍처나 일반적인 초대형 언어 모델(LLM) 환경 전체로 본 동역학 메커니즘을 확장 적용할 수 있는지에 대한 실증적 전면 검증은 소스 내에서 단편적 인용(GLM-5.4) 외에 직접 제시되지 않는다.</li>
+</ul>
+</li>
+<li><strong>대조군 실험 범위의 한계</strong>
+<ul>
+<li>매개변수량이 동일한 단일 레이어 대조군(Untied-1)과의 직접적인 비교 평가는 클래스당 200장 데이터 설정 한 곳에서만 제한적으로 수행되었다.</li>
+</ul>
+</li>
+<li><strong>정보 미기재로 인한 확인 불가 사항</strong>
+<ul>
+<li>저자의 구체적인 연구실 또는 연구 기관 소속 정보는 소스에 명시되어 있지 않아 &quot;확인 불가&quot;이다.</li>
+<li>실험을 진행하는 데 사용된 컴퓨팅 장비(GPU/TPU 사양 및 수량)와 구체적인 학습 소요 시간에 관한 실측 정보는 소스에 기재되어 있지 않아 &quot;확인 불가&quot;이다.</li>
+</ul>
+</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/looped-transformer/">Looped Transformer</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/yanlin-fu/">Yanlin Fu</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></section>
+</main>
+</body>
+</html>

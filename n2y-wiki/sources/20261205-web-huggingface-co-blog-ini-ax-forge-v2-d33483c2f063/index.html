@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge V2.0: Cluster-Scale Agentic RL Systems and Algorithms Behind MiniMax M4</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Forge V2.0: Cluster-Scale Agentic RL Systems and Algorithms Behind MiniMax M4</h1>
+<p class="page-meta">웹 · 2026-12-05</p>
+<h2 id="요약">요약</h2>
+<p>MiniMax M4의 대규모 강화학습을 지원한 Forge V2.0의 시스템 설계와 학습 알고리즘을 해설한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://huggingface.co/blog/MiniMaxAI/forge-v2">출처</a> · <a href="https://www.youtube.com/watch?v=ohs8P41ljZs">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/harness/">Harness</a></li>
+<li><a href="../../concepts/reinforcement-learning/">Reinforcement Learning</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/energy-compute/">에너지·컴퓨팅</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="forge-v2-0-기반-minimax-m4-agentic-rl-시스템-및-알고리즘-기술-해설-보고서">Forge V2.0 기반 MiniMax M4 Agentic RL 시스템 및 알고리즘 기술 해설 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 MiniMax M4 모델의 후속 학습(Post-training)을 견인한 대규모 강화학습(RL) 프레임워크인 Forge V2.0의 시스템 아키텍처 및 알고리즘 설계를 기술적으로 해설한다. 프런티어 에이전트 모델 개발 과정에서 대규모 강화학습은 사후 학습 컴퓨팅 자원을 최고 수준의 모델 역량으로 전환하는 핵심 엔진 역할을 수행한다.</p>
+<p>MiniMax가 M2.5 출시 당시 공개했던 1세대 네이티브 에이전트 RL 프레임워크 Forge V1.0은 임의의 블랙박스 및 화이트박스 에이전트 전반에 걸친 엔드투엔드(End-to-End) RL 동작 가능 여부를 검증하고 초기 단계의 성능 최적화를 달성하는 데 초점을 맞추었다.</p>
+<p>반면 Forge V2.0은 3조(3T) 파라미터, 100만(1M) 토큰 컨텍스트 윈도우, 10,000개 가속기 클러스터 규모라는 가혹한 환경에서 RL을 확장(Scaling)하는 과제를 해결하기 위해 개발되었다. V2.0은 대규모 RL 인프라, 학습 및 추론 시스템, RL 학습 레시피 전반을 재설계하여 전체 시스템의 안정성, 처리량, 유연성을 새로운 차원으로 끌어올렸다.</p>
+<hr />
+<h4 id="2-주요-논점-및-세부-기술-분석-key-issues-technical-analysis">2. 주요 논점 및 세부 기술 분석 (Key Issues &amp; Technical Analysis)</h4>
+<h5 id="2-1-시스템-해결-과제-및-3대-핵심-기둥-what-problems-are-we-solving">2.1. 시스템 해결 과제 및 3대 핵심 기둥 (What Problems Are We Solving?)</h5>
+<ul>
+<li>
+<p><strong>소스 위치:</strong> <code>Overview &gt; What Problems Are We Solving?</code> &amp; <code>Overview &gt; Overall Architecture</code></p>
+</li>
+<li>
+<p><strong>[사실]</strong> MiniMax M4 개발 과정에서는 10,000개 가속기 클러스터 상에서 수십 개의 도메인 전문 RL(Domain-Expert RL) 및 다중 교사 온폴리시 증류(MOPD) 작업이 매일 병렬로 실행되었다.</p>
+</li>
+<li>
+<p><strong>[사실]</strong> Forge V2.0은 부분 롤아웃(Partial Rollout)을 동반한 동종 배치(Colocated) 롤아웃-학습 패러다임을 유지한다. 롤아웃 스케줄링은 예측 스케줄러(Predictive Scheduler)와 인코드-프리필-디코드(EPD) 분리 구조를 중심으로 작동하며, 롱테일 궤적은 실시간으로 Fast MegaEngine에 라우팅된다. 비전 인코더는 추론과 학습이 공유하는 전용 노드 풀로 분리되었으며, 에이전트 하네스 연동은 AFlow 프레임워크로 독립화되어 게이트웨이를 통해 비침습적으로 연동된다. 아울러 통합 Checkpoint Service 및 전역 대기 노드 풀(Standby Node Pool)이 구축되었다.</p>
+</li>
+<li>
+<p><strong>[소스의 주장]</strong> 이러한 극단적인 규모에서 운영을 유지하기 위해 Forge V2.0은 다음 3가지 핵심 과제를 해결하도록 설계되었다:</p>
+<ol>
+<li><strong>학습 안정성 (Training stability)</strong></li>
+<li><strong>RL 정확성 (RL correctness):</strong> 학습 레시피와 하부 시스템 전반의 수치적 정확성 확보</li>
+<li><strong>클러스터 효율성 (Cluster efficiency):</strong> 랭크(Rank)당 롤아웃 및 학습 처리량 극대화</li>
+</ol>
+</li>
+<li>
+<p><strong>[작성자의 해석]</strong> 동종 배치 패러다임 위에 EPD 분리, 독립형 AFlow, 전용 비전 인코더 풀 및 체크포인트 서비스가 유기적으로 결합된 시스템 아키텍처는 10,000개 가속기 규모에서 발생하는 거대한 병목을 구조적으로 분쇄한다. 이 3대 기둥은 완수 가능한 RL 실행 횟수, 처리 가능한 데이터의 양, 결과물의 통계적 신뢰성, 연구 아이디어의 검증 속도를 결정짓는 필수 인프라 요건이다.</p>
+</li>
+</ul>
+<hr />
+<h5 id="2-2-예측-중심-롤아웃-스케줄링-및-롱테일-제거-prediction-centric-rollout-scheduling-fast-megaengine">2.2. 예측 중심 롤아웃 스케줄링 및 롱테일 제거 (Prediction-Centric Rollout Scheduling &amp; Fast MegaEngine)</h5>
+<ul>
+<li>
+<p><strong>소스 위치:</strong> <code>Prediction-Centric Rollout Scheduling</code></p>
+</li>
+<li>
+<p><strong>[사실]</strong> Agent RL 학습 이터레이션 시작 시 정책 가중치가 업데이트되면 이전 라운드의 KV 캐시가 무효화되어 전면적인 컨텍스트 재프리필(Reprefill)이 발생하며, 이터레이션 중반에는 프리필/디코드(P/D) 비율이 지속적으로 변화한다.</p>
+</li>
+<li>
+<p><strong>[사실]</strong> AFlow의 전역 세션 테이블(Global Session Table)과 모델 기반 예측기는 5초 주기로 남은 도구 호출 시간 및 출력 토큰 길이를 예측하여 Forge RL 스케줄러에 전달한다. Forge RL 스케줄러는 프로파일 테이블 기반 비용 모델을 계산하여 5~10초 이내에 제자리(In-place) P/D 핫스위칭을 수행한다. 물리 메모리는 가상 주소 공간을 미리 확보한 상태에서 활성화된 역할에만 동적으로 매핑된다.</p>
+</li>
+<li>
+<p><strong>[사실]</strong> Semi-Async 모드에서는 대다수 노드가 Colocated 상태를 유지하면서 학습 윈도우 동안 소수의 컴퓨트를 할당받아 Fast MegaEngine을 실행함으로써 미완료 롱테일 궤적을 계속 처리한다. OPD 시 교사 노드는 남는 슬롯을 Fast MegaEngine으로 즉시 전환하고, 순수 RL 시에는 소수 노드가 Fast MegaEngine 역할을 수행한다.</p>
+</li>
+<li>
+<p><strong>[사실]</strong> Fast MegaEngine은 M4에 최적화된 영구 메가커널(Persistent Megakernel)과 정적 실행 그래프를 적용하였으며, DSpark 채택 길이 5 기준 단일 요청 <strong>835 tok/s</strong>, 32 동시 요청 시 <strong>4,550 tok/s</strong>의 합산 처리량을 기록한다.</p>
+</li>
+<li>
+<p><strong>[소스의 주장]</strong> 예측 중심 스케줄링은 고정 P/D 분할 대비 51%, 수동적 반응형 스위칭 대비 13%의 유효 롤아웃 처리량 향상을 달성한다. Fast MegaEngine과 Semi-Async의 결합은 롱테일 궤적 추론 시간을 약 60% 단축하고, 엔드투엔드 롤아웃 속도를 <strong>1.2×~1.3×</strong> 향상시킨다.</p>
+</li>
+<li>
+<p><strong>[작성자의 해석]</strong> 기존 서빙 메가커널 연구들이 단일 요청 벤치마크에 국한되었던 한계를 넘어, Fast MegaEngine은 Sparse attention, MoE, DSpark 거부 샘플링을 결합한 메가모듈 융합 커널을 구현하고 소형 배치에서의 프로세스 간 동기화 오버헤드를 완벽히 제거했다. 수동적인 반응형 스위칭에서 벗어나 롤아웃의 폐쇄적 예측 가능성을 활용한 선제적 P/D 전환과 서빙 엔지니어링의 융합이 클러스터 유휴 시간을 결정적으로 줄였다.</p>
+</li>
+</ul>
+<hr />
+<h5 id="2-3-checkpoint-service-및-mopd-전문가-핫스위칭-checkpoint-service-mopd-expert-hot-switching">2.3. Checkpoint Service 및 MOPD 전문가 핫스위칭 (Checkpoint Service &amp; MOPD Expert Hot-Switching)</h5>
+<ul>
+<li>
+<p><strong>소스 위치:</strong> <code>Checkpoint Service and MOPD Expert Hot-Switching</code></p>
+</li>
+<li>
+<p><strong>[사실]</strong> 단일 MOPD 실행 시 40개 이상의 도메인 전문 교사 모델이 학생 궤적을 동시 채점한다. Checkpoint Service는 디스크, 호스트 DRAM, 가속기 HBM을 아우르는 다중 계층 고속 저장소와 가중치 변환을 단일 평면으로 통합하고 RDMA 기반으로 가중치를 전송한다.</p>
+</li>
+<li>
+<p><strong>[사실]</strong> 동질적인 베이스 체크포인트에서 파생된 도메인 전문가 간 가중치 차이(Delta)는 희소하다. 델타 기반 전문가 핫스위칭(Delta-Based Expert Hot-Switching)은 압축된 델타(전체 체크포인트 용량의 <strong>1%~10%</strong>)만 RDMA로 전송하여 3T 모델의 전문가 전환 시차를 <strong>10초 미만</strong>으로 단축한다.</p>
+</li>
+<li>
+<p><strong>[사실]</strong> 스케줄러는 일반 모드에서 큐 깊이를 고려해 전환 비용을 분할 상쇄하지만, 차단(Preemptive Blocking) 모드에서는 다음 학습 바이트가 특정 궤적 채점 지연으로 막힐 경우 즉시 인스턴스를 선점형으로 전환하여 FIFO 윈도우 두부의 전문가 병목을 즉시 해소한다.</p>
+</li>
+<li>
+<p><strong>[소스의 주장]</strong> 이 메커니즘은 40개 이상의 대규모 도메인 전문가 모델이 소수의 가속기 인스턴스를 공유할 때 발생하는 심각한 병목을 해소하고 인스턴스 컴퓨트 가동률을 극대화한다.</p>
+</li>
+<li>
+<p><strong>[작성자의 해석]</strong> 하드웨어 추가 확증 없이 델타 압축과 하이브리드 메모리 아키텍처를 결합해 대역폭 한계를 극복한 사례로, 40개 이상의 전문가 모델을 시분할(Time-multiplexing) 방식으로 운용하면서도 실시간 학습 루프가 지연되지 않도록 보장하는 고도의 저장소-인프라 공조 최적화이다.</p>
+</li>
+</ul>
+<hr />
+<h5 id="2-4-롤아웃-학습-공동-최적화-rollout-training-co-optimization">2.4. 롤아웃-학습 공동 최적화 (Rollout–Training Co-Optimization)</h5>
+<ul>
+<li><strong>소스 위치:</strong> <code>Rollout–Training Co-Optimization</code></li>
+</ul>
+<h6 id="2-4-1-비트-단위-롤아웃-학습-정렬-bitwise-rollout-training-alignment">2.4.1. 비트 단위 롤아웃-학습 정렬 (Bitwise Rollout–Training Alignment)</h6>
+<ul>
+<li><strong>[사실]</strong> 학습과 추론 간 수치적 편차를 제거하기 위해 Split-k=1 GEMM 및 고정 리덕션 트리를 적용하여 배치 불변성을 확보했다. MoE 모듈은 학습기가 추론용 MegaMoE를 호출하도록 하고, RMSNorm 등 경량 연산은 추론이 학습 구현을 따르도록 설계했다.</li>
+<li><strong>[사실]</strong> 비트 단위 정렬 적용 후 성능 효율성 비율(Aligned / Unaligned)은 다음과 같다:
+<ul>
+<li><strong>학습(Training):</strong> 87.50%</li>
+<li><strong>추론/롤아웃(Inference):</strong> 97.25%</li>
+<li><strong>엔드투엔드(End-to-End):</strong> 95.64%</li>
+</ul>
+</li>
+<li><strong>[소스의 주장]</strong> 롤아웃 성능을 최우선으로 보호하면서 연산 모듈별 특성에 맞게 하이브리드 정렬 전략을 취함으로써 오버헤드를 최소화하고 수치적 정합성을 달성했다.</li>
+<li><strong>[작성자의 해석]</strong> 학습과 추론 간의 비트 정밀도 불일치로 인한 오차 표류(Drift) 및 환각 원인을 시스템 수준에서 완벽히 제거함으로써, 강화학습 디버깅 시 발생하는 유령 수치 버그(Phantom numerical bugs) 추적 비용을 절감했다.</li>
+</ul>
+<h6 id="2-4-2-tree-msa">2.4.2. Tree-MSA</h6>
+<ul>
+<li><strong>[사실]</strong> 프레픽스 트리를 Heavy-path-first 순서로 1차원 시퀀스로 평탄화(Flattening)하여 트리가 분할될 때 프레픽스 중복을 최소화했다.</li>
+<li><strong>[사실]</strong> 컨텍스트 병렬성(Context Parallelism)을 재설계하여 실제 가시적 아텐션 영역 기준으로 랭크 간 작업량을 재배치하고 통합 전송(Coalesced transfers) 및 연산 겹침(Compute overlap)으로 통신 오버헤드를 은폐했다. 스파스 아텐션 커널은 트라이 마스크(Tree mask)를 레이어 간 재사용 가능한 실행 계획으로 사전 컴파일했다.</li>
+<li><strong>[소스의 주장]</strong> AutomationBench 기준 후반부 스텝 당 학습 속도가 <strong>1.77×</strong> 향상되었으며, 보상 곡선은 기존 프레픽스 병합 병렬과 동일하게 유지된다.</li>
+<li><strong>[작성자의 해석]</strong> 다중 턴 에이전트 상호작용의 분기 구조에서 발생하는 중복 연산을 커널 사전 컴파일과 컨텍스트 병렬성 작업량 재배치를 통해 아텐션 연산 효율을 극대화한 구조적 결합 사례이다.</li>
+</ul>
+<h6 id="2-4-3-롤아웃-드라이브-eplb-rollout-driven-eplb">2.4.3. 롤아웃 드라이브 EPLB (Rollout-Driven EPLB)</h6>
+<ul>
+<li><strong>[사실]</strong> 롤아웃 시 기록된 토큰별 라우팅 트레이스를 직접 사용하여 학습 전 크로스 노드 <strong>Expert Shuffle</strong>을 실행하고, 학습 레이어 내부에서 노드 내 Peer 가속기의 임시 버퍼에 가중치를 스트리밍하는 <strong>Expert Replication</strong>을 수행한다. 노드 내 영구 메모리 추가 소모는 0이다(Zero permanent memory per replica).</li>
+<li><strong>[사실]</strong> 추론 측면에서는 이전 라운드의 라우팅 통계를 바탕으로 노드 간 전문가 배치 및 중복 리플리카 슬롯을 재조정하는 피드백 루프를 운용한다.</li>
+<li><strong>[소스의 주장]</strong> 이를 통해 학습 스텝 시간을 단축하여 ~15%의 학습 효율성 향상을 달성하고, Decode 처리량 <strong>18%</strong>, Prefill 처리량 <strong>6%</strong> 향상을 이끌어냈다.</li>
+<li><strong>[작성자의 해석]</strong> 추론 시 생성된 라우팅 정보를 단방향으로 소비하는 데 그치지 않고 학습 및 다음 라운드 추론 전문가 배치에 즉각 피드백하는 양방향 순환 아키텍처를 통해 MoE 불균형 문제를 추가 메모리 할당 없이 해결했다.</li>
+</ul>
+<h6 id="2-4-4-dspark-co-training-및-rar-rollout-anchor-replay">2.4.4. DSpark Co-Training 및 RAR (Rollout Anchor Replay)</h6>
+<ul>
+<li><strong>[사실]</strong> RL 진행에 따른 정책 드리프트로 드래프트 모델(DSpark)의 기대 수용 길이(EAL)가 저하되는 문제를 해결하기 위해, 롤아웃 중 실제로 거부/앵커(Anchor)가 발생한 고엔트로피 위치만을 샘플링하여 학습시키는 Rollout Anchor Replay (RAR)를 도입했다.</li>
+<li><strong>[소스의 주장]</strong> 단순 동기화 방식의 Naive Co-Training은 EAL 저하를 막지 못했으나, RAR 적용 시 Coding RL 전체 학습 과정에서 EAL이 <strong>4.4~4.6</strong> 범위를 안정적으로 유지한다 (고정 baseline: 4.42 $\rightarrow$ 4.23 하락).</li>
+<li><strong>[작성자의 해석]</strong> 투과적 추측 디코딩 성능 유지를 위해 불필요한 저엔트로피 구간 학습을 배제하고 실전 거부 지점(Anchor)에 학습 자원을 집중함으로써 컴퓨팅 효율성을 극대화한 알고리즘-인프라 공조 사례이다.</li>
+</ul>
+<h6 id="2-4-5-공유-비전-인코더-shared-vision-encoder">2.4.5. 공유 비전 인코더 (Shared Vision Encoder)</h6>
+<ul>
+<li><strong>[사실]</strong> 롤아웃 시 계산된 ViT 임베딩을 글로벌 저장소에 1회 기록하고 학습기와 프리필 요청 시 재사용하여 중복 연산을 제거한다.</li>
+<li><strong>[소스의 주장]</strong> 시각 강화학습의 엔드투엔드 처리량이 시각 작업 비중에 따라 <strong>5%~10%</strong> 향상되며, 학습기 HBM에서 ViT 활성화 메모리를 제거한다.</li>
+<li><strong>[작성자의 해석]</strong> 고정된 비전 인코더의 재연산을 철저히 차단하여 이종 컴퓨팅 구조 간 파이프라인 병렬 불균형을 해소하고 메모리 마진을 확보했다.</li>
+</ul>
+<hr />
+<h5 id="2-5-고장-허용성-및-안정성-구조-fault-tolerance-and-stability">2.5. 고장 허용성 및 안정성 구조 (Fault Tolerance and Stability)</h5>
+<ul>
+<li>
+<p><strong>소스 위치:</strong> <code>Fault Tolerance and Stability</code></p>
+</li>
+<li>
+<p><strong>[사실]</strong> Forge V2.0은 고장 대응을 위해 4가지 내결함성 메커니즘을 구사한다:</p>
+<ol>
+<li><strong>비동기 이터레이션 스냅샷:</strong> 이터레이션 종료 시 모델/옵티마이저 상태를 비동기로 저장하여 복구 시 최대 1 이터레이션 손실로 제한한다. 해제된 호스트 DRAM은 롤아웃의 L3 KV 캐시 풀로 동적 재할당된다.</li>
+<li><strong>HBM 상주 핸들 기반 복구:</strong> 물리적 HBM 가중치 핸들을 경량 프로세스(Holder daemon)에 유지하여 인스턴스 이탈 시 <strong>~7초</strong> 만에 제자리 복구(In-place recovery)를 완료하며, 엔드투엔드 복구는 1분 미만이 소요된다.</li>
+<li><strong>계층형 오류 디스패치:</strong> 텔레메트리를 분석하여 소프트웨어 단순 크래시는 제자리 재시작을 수행하고, ECC 오류/NIC 고장 등 하드웨어 결함은 해당 노드를 격리하고 대기 노드(Standby node)를 즉시 투입한다.</li>
+<li><strong>선점형 대기 노드 풀 (Preemptible Standby Pool):</strong> 대기 노드는 평시 저순위 롤아웃 워커 및 저장소 풀로 작동하다가 장애 발생 시 수초 내에 최신 가중치/상태를 끌어와 영(0) 유휴 컴퓨트 상태를 유지한다.</li>
+</ol>
+</li>
+<li>
+<p><strong>[소스의 주장]</strong> 내결함성 구조를 통해 10,000개 가속기 클러스터 상에서 발생할 수 있는 복잡한 하드웨어 및 소프트웨어 장애 시 데이터 및 시간 손실을 최소화한다.</p>
+</li>
+<li>
+<p><strong>[작성자의 해석]</strong> 예비 노드를 유휴 상태로 방치하지 않고 평시 롤아웃 워커로 활용하다 선점하는 방식과, 프로세스 재시작 시 HBM 핸들을 유지해 가중치 재로딩 시간을 7초로 줄인 설계는 유휴 자원 0%를 달성하기 위한 인프라 분석적 혜안을 보여준다.</p>
+</li>
+</ul>
+<hr />
+<h5 id="2-6-독립형-에이전트-프레임워크-aflow-aflow">2.6. 독립형 에이전트 프레임워크 AFlow (AFlow)</h5>
+<ul>
+<li>
+<p><strong>소스 위치:</strong> <code>AFlow</code></p>
+</li>
+<li>
+<p><strong>[사실]</strong> 에이전트 실행 및 환경 관리를 Forge 내부에서 완벽히 분리하여 <strong>AFlow</strong>라는 독립 프레임워크로 구축했다.</p>
+</li>
+<li>
+<p><strong>[사실]</strong> <strong>Inference Gateway</strong>를 통해 표준 OpenAI/Anthropic API 호환성을 제공하며, 샘플링 예산 및 트레이스 ID를 주입함과 동시에 블랙박스 에이전트의 보조 호출(Context compaction 등)과 정책 학습 대상 턴을 자동 분리한다.</p>
+</li>
+<li>
+<p><strong>[사실]</strong> AFlow는 3계층 구조로 설계되었다:</p>
+<ul>
+<li><strong>Task Representation 계층:</strong> 선언적 설정(Queries, Harness recipes, Sandboxes, Grading logic 등)으로 태스크를 정의 (Harbor, Uni-Agent, AFlow 스키마 지원).</li>
+<li><strong>Abstraction 계층:</strong> Agent(에이전트 패키징) 및 Service(샌드박스, 가상 데스크톱, DB, 채점기) 원형 분리.</li>
+<li><strong>Runtime 계층:</strong> 클러스터 전반의 대규모 상태 유지 세션 스케줄링 및 격리 관리.</li>
+</ul>
+</li>
+<li>
+<p><strong>[사실]</strong> M4 개발 중 AFlow는 매일 40개 이상의 하네스-태스크 조합과 수백만 개의 샌드박스 실행 실적을 기록했다.</p>
+</li>
+<li>
+<p><strong>[소스의 주장]</strong> 에이전트 하네스 단의 복잡성과 프레임워크 내부 커플링을 제거하여 타사 및 규격 하네스를 코드 수정 없이 수용할 수 있다.</p>
+</li>
+<li>
+<p><strong>[작성자의 해석]</strong> 에이전트 런타임을 RL 엔진에서 계층적으로 완전 분리함으로써 하네스 다양화에 따른 프레임워크 기술 부채를 차단하고 일일 수백만 개 샌드박스의 안정적 오케스트레이션을 가능하게 했다.</p>
+</li>
+</ul>
+<hr />
+<h5 id="2-7-rl-및-mopd-알고리즘-앙상블-rl-and-mopd">2.7. RL 및 MOPD 알고리즘 앙상블 (RL and MOPD)</h5>
+<ul>
+<li><strong>소스 위치:</strong> <code>RL and MOPD</code></li>
+</ul>
+<h6 id="2-7-1-expert-rl-및-cispo-알고리즘">2.7.1. Expert RL 및 CISPO 알고리즘</h6>
+<ul>
+<li><strong>[사실]</strong> 자체 개발한 <strong>CISPO</strong> 알고리즘 목적 함수를 적용한다:
+$$\mathcal{J}<em>{\mathrm{CISPO}}(\theta) = \mathbb{E}</em>{x,{y_i}<em>{i=1}^{G}\sim\pi</em>{\mathrm{roll}}}\left[\frac{1}{\sum_{i=1}^{G}|y_i|}\sum_{i=1}^{G}\sum_{t=1}^{|y_i|}\operatorname{sg}\left[\min\big(r_{i,t}(\theta), c\big)\right] A_{i,t}\log\pi_\theta(y_{i,t}\mid x,y_{i,&lt;t})\right]$$
+<ul>
+<li>$r_{i,t}(\theta) = \frac{\pi_\theta(y_{i,t}\mid x,y_{i,&lt;t})}{\pi_{\mathrm{roll}}(y_{i,t}\mid x,y_{i,&lt;t})}$는 중요한 중요도 샘플링(Importance Sampling) 비율을 의미한다.</li>
+<li>$\operatorname{sg}\left[\min\big(r_{i,t}(\theta), c\big)\right]$는 상한 임계값 $c$로 단방향 클리핑된 중요도 가중에 스톱 그라디언트($\operatorname{sg}[\cdot]$)를 적용한 것으로, 복잡한 그래디언트 역전파 없이 정책 기울기의 스케일을 안전하게 정규화한다.</li>
+<li>$\frac{1}{\sum_{i=1}^{G}|y_i|}$는 프롬프트 그룹 내 전체 생성 토큰 수 합산에 대한 정규화 분모 역할을 한다.</li>
+</ul>
+</li>
+<li><strong>[사실]</strong> <strong>Reasoning Effort</strong> 제어를 위해 사고 길이(Thinking length) 및 인터랙션 턴 수에 대해 그룹 내 하위 분위수 기준의 공동 페널티를 부과하여 턴 파편화를 방지했다.</li>
+<li><strong>[소스의 주장]</strong> 공동 페널티 부과를 통해 턴 수 파편화를 막고, DeepSWE v1.1 성능을 유지하면서 출력 토큰 사용량을 약 80% 수준으로 절감했다.</li>
+<li><strong>[작성자의 해석]</strong> 사고 길이 단독 페널티 시 모델이 편법으로 턴을 쪼개는 보상 해킹(Reward hacking) 현상을 공동 페널티 구조로 방지하여, 토큰 효율성과 에이전트 행동의 완결성을 동시에 확보했다.</li>
+</ul>
+<h6 id="2-7-2-mopd-통합-및-단계적-호라이즌-확장-staged-horizon-expansion">2.7.2. MOPD 통합 및 단계적 호라이즌 확장 (Staged Horizon Expansion)</h6>
+<ul>
+<li><strong>[사실]</strong> MOPD는 클리핑된 전문가-학생 로그 확률 차이를 이득(Advantage)으로 사용한다:
+$$A_{i,t}^{(d)} = \operatorname{clip}\left(\log\pi_{E_d}(y_{i,t}\mid x,y_{i,&lt;t}) - \log\pi_{\mathrm{roll}}(y_{i,t}\mid x,y_{i,&lt;t}), -c_A^-, c_A^+\right)$$
+여기서 $-c_A^-$와 $c_A^+$는 전문가-학생 이득 오차의 상하한 클리핑 임계값이다. 오차 없는 궤적의 97% 이상 토큰이 유효 그래디언트로 활용된다.</li>
+<li><strong>[사실]</strong> 프레픽스 길이를 32K에서 64K, 128K로 단계적 확장하는 단계적 호라이즌 확장(Staged Horizon Expansion)을 적용한다.</li>
+<li><strong>[소스의 주장]</strong> 초기에 32K 프레픽스 학습만으로 전문가 성능 갭의 <strong>80% 이상</strong>을 메우며, 전체 호라이즌 확장은 <strong>40% 미만</strong>의 컴퓨트로 전문가 수준에 도달한다. 처음부터 풀 컨텍스트로 학습 시 <strong>2.5× 이상</strong>의 컴퓨트를 소모해도 목표에 미달한다.</li>
+<li><strong>[작성자의 해석]</strong> 다중 턴 에이전트 궤적 초기 스텝의 미세한 행동 차이가 누적되어 이후 턴의 궤적이 전문가가 경험하지 못한 상태 분포로 벗어나는 맥락 표류(Context Drift) 현상을 정밀하게 차단했다. 짧은 호라이즌에서 전문가 고유의 조건부 확률 분포를 먼저 흡수시킴으로써 불필요한 롱테일 롤아웃 병목과 2.5배 이상의 컴퓨트 소모를 방지한 뛰어난 알고리즘적 통찰이다.</li>
+</ul>
+<h6 id="2-7-3-fp4-레시피-및-옵티마이저-설정">2.7.3. FP4 레시피 및 옵티마이저 설정</h6>
+<ul>
+<li><strong>[사실]</strong> Routed MoE 전문가 및 MSA2 인덱서 Q/K에는 Block-scaled FP4 QAT를 적용하고, Attention projection, Shared expert, MSA2 메인 브랜치에는 FP8을 적용하며, 역전파 시 그래디언트 정밀도 보존을 위해 BF16 Dequantization GEMM을 구사한다.</li>
+<li><strong>[사실]</strong> 소형 RL 학습률 하에서 FP32 마스터 가중치의 1스텝 업데이트량이 NVFP4 양자화 핀(bin) 절반 미만이어서 384개 전문가 코드워드가 변경되지 않던 초기화 문제를 해결하기 위해, 고정밀 SFT 마스터 가중치 초기화 및 <strong>Stochastic Rounding</strong>을 도입했다.</li>
+<li><strong>[사실]</strong> 옵티마이저는 2D 트렁크 행렬에 <strong>Muon</strong>, 기타 파라미터에 <strong>AdamW</strong>를 조합한다.
+<ul>
+<li><strong>AdamW $\varepsilon = 1\times 10^{-7}$ 상향:</strong> 온폴리시 RL 특성상 샘플링되지 않은 약 200,000개 어휘의 미세한 Softmax 잔여 노이즈가 작은 기존 $\varepsilon(10^{-15})$에 의해 분모 정규화되면서 전역 노름을 교란하고 어휘 표류 및 반복 루프를 유발하던 현상을 차단.</li>
+<li><strong>Muon 모멘텀 $\beta = 0.80$ 하향:</strong> 모멘텀을 기존 $0.95$에서 하향하여 Semi-Async MOPD 분포 변동에 따른 오버슈팅을 방지. Nesterov lookahead가 분산 에너지의 74%를 현재 스텝 그래디언트에 집중시키는 구조와 연동하여 전문가-학생 로그확률 갭을 $-0.060$에서 $-0.048$로 밀착.</li>
+</ul>
+</li>
+<li><strong>[소스의 주장]</strong> 정밀도 믹스 레시피와 안정화된 옵티마이저 파라미터 설정을 통해 저정밀도 FP4 환경에서도 하모니를 이루며 수치적 붕괴 없이 학습이 안정적으로 진행된다.</li>
+<li><strong>[작성자의 해석]</strong> FP4 양자화 하드웨어 임계 한계와 온폴리시 RL의 잔여 소프트맥스 노이즈 특성을 수학적으로 분석하여 AdamW $\varepsilon$ 및 Muon $\beta$를 정밀하게 튜닝함으로써 고성능/저정밀도 학습의 수치적 안정성을 완전하게 구현했다.</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-figures-speakers">3. 등장 인물 및 화자 (Figures &amp; Speakers)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">성명 / 명칭</th>
+<th style="text-align:left">역할 및 소속</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>발행 주체 / 작성 기관</strong></td>
+<td style="text-align:left">MiniMax / MiniMaxAI</td>
+<td style="text-align:left">Forge V2.0 프레임워크 개발 및 M4 모델 강화학습 연구 아티클 발행 주체</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>개별 인명</strong></td>
+<td style="text-align:left"><strong>확인 불가</strong></td>
+<td style="text-align:left">소스 텍스트 내 연구진 및 개별 저자 성명 미기재</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-수치-및-시점-numbers-timelines">4. 수치 및 시점 (Numbers &amp; Timelines)</h4>
+<h5 id="4-1-시스템-스케일-및-규모-지표">4.1. 시스템 스케일 및 규모 지표</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">항목</th>
+<th style="text-align:left">정량 수치 및 시점</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>발행 시점</strong></td>
+<td style="text-align:left">기술 아티클 출판일</td>
+<td style="text-align:left">2026년 12월 4일</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>클러스터 규모</strong></td>
+<td style="text-align:left">가속기 수</td>
+<td style="text-align:left">10,000개</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>모델 규모</strong></td>
+<td style="text-align:left">파라미터 / 컨텍스트 윈도우</td>
+<td style="text-align:left">3조(3T) / 100만(1M) 토큰</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>운용 규모</strong></td>
+<td style="text-align:left">동시 운용 도메인 전문가 / 일일 실행</td>
+<td style="text-align:left">40개 이상 전문가 / 수백만 개 샌드박스</td>
+</tr>
+</tbody>
+</table>
+<h5 id="4-2-스케줄링-및-롤아웃-성능">4.2. 스케줄링 및 롤아웃 성능</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">항목</th>
+<th style="text-align:left">정량 수치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>스케줄링</strong></td>
+<td style="text-align:left">P/D 핫스위칭 소요 시간</td>
+<td style="text-align:left">5 ~ 10 초</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">예측기 보고 주기</td>
+<td style="text-align:left">5 초 주기</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">P/D 전환 처리량 향상 효과</td>
+<td style="text-align:left">고정 대비 +51%, 수동 반응형 대비 +13%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Fast MegaEngine</strong></td>
+<td style="text-align:left">단일 요청 처리량 (DSpark length 5)</td>
+<td style="text-align:left">835 tok/s</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">32 동시 요청 합산 처리량</td>
+<td style="text-align:left">4,550 tok/s</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">롱테일 추론 시간 단축 / 롤아웃 속도 향상</td>
+<td style="text-align:left">롱테일 추론 시간 ~60% 단축 / 롤아웃 1.2× ~ 1.3× 향상</td>
+</tr>
+</tbody>
+</table>
+<h5 id="4-3-학습-롤아웃-정렬-및-효율성-지표">4.3. 학습-롤아웃 정렬 및 효율성 지표</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">항목</th>
+<th style="text-align:left">정량 수치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Bitwise Alignment</strong></td>
+<td style="text-align:left">학습(Training) 정렬 효율성 비율</td>
+<td style="text-align:left">87.50%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">추론(Inference) 정렬 효율성 비율</td>
+<td style="text-align:left">97.25%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">엔드투엔드 정렬 효율성 비율</td>
+<td style="text-align:left">95.64%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>복구 &amp; 핫스위칭</strong></td>
+<td style="text-align:left">Delta Hot-Switching 압축률 / 전환 시간</td>
+<td style="text-align:left">풀 체크포인트 대비 1% ~ 10% / 10초 미만</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">HBM 기반 복구 시간</td>
+<td style="text-align:left">~7 초 (엔드투엔드 복구 1분 미만)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>알고리즘 최적화</strong></td>
+<td style="text-align:left">Tree-MSA 후반부 학습 속도 향상</td>
+<td style="text-align:left">Late-stage 스텝 당 1.77× 속도 향상</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">EPLB 성능 향상 지표</td>
+<td style="text-align:left">학습 효율 ~15%, Decode +18%, Prefill +6%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">RAR 적용 시 EAL 유지 범위</td>
+<td style="text-align:left">4.4 ~ 4.6 범위 상시 유지</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Vision Encoder 공유 향상 효과</td>
+<td style="text-align:left">시각 RL 엔드투엔드 처리량 5% ~ 10% 향상</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">MOPD 유효 토큰 활용 비율</td>
+<td style="text-align:left">생성 토큰의 97% 이상 유효 그래디언트 전환</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Staged Horizon Expansion 효율</td>
+<td style="text-align:left">컴퓨트 10%~15%로 80% 갭 메움, 40% 미만으로 목표 달성</td>
+</tr>
+</tbody>
+</table>
+<h5 id="4-4-알고리즘-및-옵티마이저-하이퍼파라미터">4.4. 알고리즘 및 옵티마이저 하이퍼파라미터</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">항목</th>
+<th style="text-align:left">설정값 / 수치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>양자화 정밀도</strong></td>
+<td style="text-align:left">MoE 전문가 및 MSA2 인덱서 Q/K</td>
+<td style="text-align:left">Block-scaled FP4</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Attention projection 및 Shared expert</td>
+<td style="text-align:left">FP8</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">역전파 GEMM 정밀도</td>
+<td style="text-align:left">Dequantized BF16</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>옵티마이저</strong></td>
+<td style="text-align:left">AdamW 분모 노이즈 억제 상수 ($\varepsilon$)</td>
+<td style="text-align:left">$1 \times 10^{-7}$</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Muon 모멘텀 ($\beta$)</td>
+<td style="text-align:left">$0.80$ (Nesterov 74% 분산 에너지 배치)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<ol>
+<li><strong>가속기 하드웨어 세부 제원 미공개:</strong> 소스 텍스트에는 '10,000-accelerator cluster'로만 명시되어 있으며, 사용된 가속기의 정확한 제조사, 제품명(예: 특정 GPU/NPU 아키텍처 모델명), HBM 대역폭 및 용량 등 상세 물리 제원은 공개되어 있지 않다.</li>
+<li><strong>연구 및 개발진 개별 인명 확인 불가:</strong> 기술 보고서가 MiniMaxAI 기관 명의로 작성되어 개별 연구원, 엔지니어, 저자진의 성명 및 구체적인 기여 내역을 파악할 수 없다.</li>
+<li><strong>M4 모델 레이어 세부 아키텍처 미명시:</strong> 3T 파라미터, MoE 구조, 1M 컨텍스트, FP4/FP8/BF16 정밀도 믹스 적용 사실 외에 전체 레이어 수, hidden dimension 차원 수, attention head 개수 등 세부 파라미터 배분 아키텍처 명세는 명시되지 않았다.</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/harness/">Harness</a></li>
+<li><a href="../../concepts/reinforcement-learning/">Reinforcement Learning</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/energy-compute/">에너지·컴퓨팅</a></li></ul></section>
+</main>
+</body>
+</html>

@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PQC 전환 전략 분석</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>PQC 전환 전략 분석</h1>
+<p class="page-meta">AI 대화 공유 · 2026-12-05</p>
+<h2 id="요약">요약</h2>
+<p>양자내성암호 전환의 서명·인증 병목, 국가별 규제 일정, 암호 민첩성의 필요성을 분석한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/ai-share/">AI 대화 공유</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://share.gemini.google/k0N5qTkGcTHc">출처</a> · <a href="https://www.youtube.com/watch?v=8XhevQkq_4k">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/bitcoin/">Bitcoin</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/anthropic/">Anthropic</a></li>
+<li><a href="../../entities/orgs/cloudflare/">Cloudflare</a></li>
+<li><a href="../../entities/orgs/google/">Google</a></li>
+<li><a href="../../entities/people/c-gidney/">크레이그 기드니</a></li>
+<li><a href="../../entities/people/deepak-gupta/">디팩 구프타</a></li>
+<li><a href="../../entities/people/satoshi/">사토시</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/policy-regulation/">정책·규제</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="보고서-양자내성암호-pqc-전환-전략-및-인프라-영향-종합-해설-보고서">[보고서] 양자내성암호(PQC) 전환 전략 및 인프라 영향 종합 해설 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>양자내성암호(Post-Quantum Cryptography, PQC)로의 전환은 단순히 암호 알고리즘 규격을 바꾸는 단순 소프트웨어 교체 작업이 아니다. 본 전환은 전통적인 정보기술(IT) 및 웹 보안 인프라(WebPKI, TLS, HSM, 임베디드 장비)와 퍼블릭 블록체인(비트코인, 이더리움)이라는 이질적인 두 신뢰 모델(Trust Model) 계층의 신뢰 근원(Root of Trust)을 동시에 재설계하는 구조적 인프라 교체 작업에 해당한다.</p>
+<p>기존 암호 생태계에 광범위하게 존재하던 &quot;양자컴퓨터 상용화 전에 미국 국립표준기술연구소(NIST) 표준만 순차적으로 적용하면 안전하다&quot;는 통념은 전제 감사(Premise Audit) 결과 두 가지 핵심 기술적 현실을 누락하고 있음이 확인되었다.</p>
+<p>첫째, 키 교환(기밀성) 영역은 2026년 12월 기준 클라우드플레어(Cloudflare) 인간 트래픽의 73%가 PQC 하이브리드로 전환되는 등 괄목할 성과를 보이고 있으나, 인증 및 전자서명(WebPKI 인증서, 블록체인 지갑) 영역은 거대한 키 및 서명 오버헤드(Overhead)의 비대화와 거버넌스 교착으로 인해 구조적 병목에 갇혀 있다.</p>
+<p>둘째, 위협 변수가 단순한 양자 하드웨어의 물리적 발전 속도에 국한되지 않고 인공지능(AI) 가속 암호해독(AI-accelerated cryptanalysis)으로 전격 확장되었다. 2026년 11월 말 앤트로픽(Anthropic)의 AI 기반 격자 암호 이론 공격 논문 공개와 12월 2일 주요 빅테크 8개사, 미국 국가안보국(NSA), 사이버안보·인프라보안국(CISA)의 긴급 전환 촉구 성명은 이러한 위협 역학의 급변을 명확히 보여준다. 따라서 최종적인 보안성 확보는 단일 알고리즘의 보급이 아닌 암호 민첩성(Crypto-Agility)과 다중 수학 기반 알고리즘 다변화 체계 구축에 달려 있다.</p>
+<hr />
+<h4 id="2-주요-논점-main-key-points-analysis">2. 주요 논점 (Main Key Points &amp; Analysis)</h4>
+<h5 id="2-1-위협-역학의-재정의-shor-알고리즘-물리-큐비트-감소-hndl-tnfl-및-ai-암호해독">2.1. 위협 역학의 재정의: Shor 알고리즘, 물리 큐비트 감소, HNDL/TNFL 및 AI 암호해독</h5>
+<ul>
+<li>
+<p><strong>고전 암호 붕괴 및 물리 큐비트 요구량 축소:</strong>
+RSA, ECDH, ECDSA, EdDSA 등 기존 공개키 암호 체계는 소인수분해 및 이산대수 문제의 수학적 난이도에 의존하며, 쇼어(Shor) 알고리즘에 의해 다항 시간(Polynomial Time) 내에 완전히 붕괴한다 🏛️ [1]. 반면 대칭키 암호(AES-128 이상)와 암호학적 해시 함수(SHA-2/SHA-3)는 그로버(Grover) 알고리즘에 의한 비트 보안 강도 감소가 절반 수준에 머물러 NIST IR 8547 최종본(2026년 10월 확정)에서도 퇴출 대상에서 제외되었다 🏛️ [1]. [사실]
+RSA-2048 해독에 필요한 물리 큐비트 추정치는 2012년 약 10억 개에서 2019년 2,000만 개, 그리고 2025년 5월 Google Quantum AI의 크레이그 기드니(Craig Gidney) 논문 기준 100만 개 미만(약 897,864 물리 큐비트, 피크 1,409 논리 큐비트, 5일 미만 소요)으로 13년 만에 1,000배(3자릿수 차수, 3 orders of magnitude) 규모로 축소되었다 🏛️ [12]. 이는 양자 하드웨어가 완비되기 전이라도 알고리즘 및 오류 정정 최적화만으로 공격 문턱이 급격히 낮아질 수 있음을 입증한다. [소스의 주장]</p>
+</li>
+<li>
+<p><strong>HNDL 대 TNFL 위협 구조 대조:</strong>
+기밀 통신은 현재 암호문을 미리 수집한 뒤 향후 양자컴퓨터로 해독하는 '선수집 후해독(Harvest Now, Decrypt Later; HNDL)' 위협에 노출되어 있다 🏛️ [1]. 이와 대조적으로 퍼블릭 블록체인은 온체인에 공개키가 영구히 기록되는 '선신뢰 후위조(Trust Now, Forge Later; TNFL)' 구조를 가진다. 공격자가 공개키로부터 개인키를 역산하는 순간 별도의 감청 절차 없이 즉각적인 자산 탈취 권한을 획득하게 되는 파급 효과를 가진다 🛡️ [18]. [작성자의 해석]</p>
+</li>
+<li>
+<p><strong>AI 암호해독의 파급력 및 형식 검증기 결합:</strong>
+2026년 11월 30일 앤트로픽(Anthropic)은 미공개 Claude 모델을 활용해 NIST 주류 표준(ML-KEM, ML-DSA)의 수학적 기반인 구조화 격자(Structured Lattice) 대상 양자 공격 이론 논문 4편을 공개했다 🛡️ [6]. 비록 실제 운용 파라미터에서는 기존 공격 방식보다 느린 '은하적(galactic)' 복잡도에 머물러 당장 실전 위협을 구성하지는 않으나, 프론티어 AI와 Lean 4 등 형식 검증기(Formal Verifier)의 결합이 대수적 약점 탐색 주기를 수개월 단위로 압축할 수 있음을 실증했다 🛡️ [6][7]. [소스의 주장]</p>
+</li>
+</ul>
+<h5 id="2-2-pqc-전환의-기술적-구조적-병목-및-요구사항">2.2. PQC 전환의 기술적·구조적 병목 및 요구사항</h5>
+<ul>
+<li>
+<p><strong>PQC 전환 5단계 인과 체인:</strong>
+PQC 전환은 다음 5단계의 순차적 인과 체인으로 전개된다 🏛️ [3] 🛡️ [20].</p>
+<ol>
+<li><strong>암호 자산 식별(CBOM):</strong> 레거시 애플리케이션 및 외부 서드파티 라이브러리 내 하드코딩된 암호 자산 파악 (미국 OMB M-26-15 최우선 의무 지정)</li>
+<li><strong>하이브리드 키 교환 적용:</strong> 기존 고전 암호와 PQC를 혼용한 하이브리드 키 교환 우선 도입</li>
+<li><strong>서명·PKI 프로토콜 재설계:</strong> 키 및 서명 오버헤드가 비대해진 PQC 서명 체계에 맞춘 인증 프로토콜 개편</li>
+<li><strong>하드웨어·인증(HSM/CMVP) 교체:</strong> 소프트웨어 패치가 불가능한 신뢰근간 장비 물리 교체</li>
+<li><strong>암호 민첩성(Crypto-Agility) 내재화:</strong> 알고리즘 유연 교체 아키텍처 완성</li>
+</ol>
+</li>
+<li>
+<p><strong>성능 통념과 실제 기술적 병목:</strong>
+ARM Cortex-M0+(133MHz) 실측 벤치마크에 따르면 ML-KEM-512 전체 키 교환(35.7ms, 2.83mJ)은 ECDH P-256(617.0ms, 48.9mJ)보다 17배 빠르고 에너지 소모도 94% 적다 🏛️ [14]. 따라서 PQC의 연산 속도가 느리다는 것은 시중의 통념에 불과하며, 진정한 아키텍처적 병목은 키 및 서명 오버헤드의 비대화다.
+ECDSA P-256 서명은 64바이트에 불과하지만 ML-DSA-65 서명은 3,309바이트(51.7배), SLH-DSA는 최대 49,856바이트에 달한다 🛡️ [16]. 표준 TLS 핸드셰이크 서명을 ML-DSA-44로 교체할 경우 인증서 체인만 약 14.7KB 증가하며, 이는 패킷 손실이나 높은 지연·낮은 MTU 환경에서 TCP 초기 혼잡 윈도우(initcwnd) 초과 및 패킷 분할을 일으켜 mTLS 핸드셰이크 지연을 급격히 악화시킨다 🏛️ [13] 🛡️ [16].</p>
+</li>
+<li>
+<p><strong>WebPKI 및 임베디드 환경의 제약:</strong>
+Google Chrome은 X.509 인증서 체인의 비대화로 인한 네트워크 성능 저하를 이유로 2026년 2월 전통적 방식의 PQC X.509 인증서 채택을 배제했다. 그 대안으로 인증기관(CA)이 다수의 인증서를 머클 트리에 묶어 단일 서명하고, 클라이언트에게 800바이트 미만의 증명 구조만 전달하는 머클 트리 인증서(Merkle Tree Certificates, MTC) 체계로 선회했다 🛡️ [11][16]. MTC는 800바이트 미만의 짧은 증명 크기를 유지함으로써 TLS 핸드셰이크 시 TCP 초기 혼잡 윈도우(initcwnd) 초과로 인한 패킷 분할 및 지연을 물리적으로 회피하는 아키텍처 우회 메커니즘을 제공한다.
+저전력 MCU 환경에서 ML-KEM-1024 복호화 시 RAM 스택 점유가 약 20.5KB에 달하며 🏛️ [14], 불변 펌웨어(Immutable Firmware) 특성을 지닌 TPM, HSM, 스마트카드, 위성 및 산업제어(OT) 장비는 소프트웨어 패치가 불가능하여 하드웨어의 물리적 교체가 강제된다 🏛️ [3][14] 🛡️ [20].</p>
+</li>
+<li>
+<p><strong>부채널 공격 표면 및 퍼블릭 블록체인 고유 제약:</strong></p>
+<ul>
+<li><strong>격자 기반 PQC의 부채널(Side-Channel) 및 DFA 취약점:</strong> Module-LWE 기반 격자 암호는 정수론적 변환(NTT) 다항식 환 연산 및 다수의 비밀 계수 행렬을 처리하는 과정에서 물리적 누설 지점이 광범위하게 발생한다 🏛️ [15]. ARM Cortex-M4 환경에서 5차 마스킹(5th-order masking)이 적용된 Kyber 구현체조차 딥러닝 기반 부채널 분석에 의해 99% 이상의 메시지 비트가 복구되었으며, 결정론적(Deterministic) 격자 서명 방식은 차분 오류 주입(DFA) 공격에 극도로 취약함이 입증되었다 🏛️ [15].</li>
+<li><strong>비트코인(Bitcoin):</strong> 전체 발행량의 35.4%(712만 BTC, 초기 P2PK 약 170만 BTC 포함)가 온체인에 공개키를 직접 노출한 상태다 🛡️ [18]. Taproot(BIP-341) 출력 역시 공개키가 직접 포함된다 🛡️ [18]. draft BIP-360(2026년 7월 개정) 및 BIP-361(2026년 3월 초안)이 논의 중이나, 메인넷에 승인·활성화(Activated)되거나 정식 채택된 PQC 서명 BIP 표준은 전무하다 🏛️ [17] 🛡️ [18]. ML-DSA 도입 시 트랜잭션당 바이트 폭증에 따른 블록 공간 부족 문제, 그리고 사토시 코인 등 분실된 키 소유자를 구별할 수 없어 강제 동결·소각 합의를 끌어낼 수 없는 소유권 판별 불가 딜레마가 존재한다 🛡️ [18].</li>
+<li><strong>이더리움(Ethereum):</strong> 2027~2029년 전환을 목표로 코어 개발진 간 격론이 진행 중이며, EOA 계정, 스마트 컨트랙트, 검증인 BLS 서명 전체의 교체가 필요하다 🛡️ [18]. 서명 비대화 제약을 극복하기 위해 계정 추상화(Account Abstraction), 해시 기반 서명, ZK-STARK 기반 서명 집계 아키텍처의 결합을 추진하고 있다 🛡️ [18].</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-3-시장-경제적-파급-및-규제-강제화-현황">2.3. 시장, 경제적 파급 및 규제 강제화 현황</h5>
+<ul>
+<li>
+<p><strong>규제 강제 요건 (Mandates):</strong></p>
+<ul>
+<li><strong>미국:</strong> 행정명령 EO 14412 및 OMB M-26-15(2026년 6월)에 따라 연방 민간 기관에 2030년 12월 31일까지 우선순위 기반 전환 완료를 명령했다 🏛️ [2][3]. NIST IR 8547(2026년 10월)은 128비트급(RSA-3072, P-256) 암호에 대해 2030년 이후 사용 자제(Deprecated), 2035년 이후 전면 금지(Disallowed)를 확정했다 🏛️ [1]. NSA CNSA 2.0은 2027년 1월 1일부터 신규 도입 국가안보시스템 제품에 PQC 준수를 의무화한다 🛡️ [6][7].</li>
+<li><strong>한국 및 주요국:</strong> 한국 국정원은 2026년 11월 16일 국가 중요 시스템 PQC 전환 완료 목표를 2031년으로 4년 단축하였으며, 한국형 KpqC 4종(KEM: SMAUG-T, NTRU+ / 서명: HAETAE, AIMer) 규격을 확정해 KCMVP 검증 기준을 정비 중이다 🛡️ [8][20][21]. 영국 NCSC(전면 2035년), EU(고위험 2030년), 호주(2030년) 등도 전환 일정을 압축했다 🛡️ [12].</li>
+</ul>
+</li>
+<li>
+<p><strong>비용 구조 및 엣지-오리진 불균형:</strong>
+미국 연방 민간 기관의 PQC 전환 예산만 10년간 71억 달러로 추정된다 🛡️ [19]. 그러나 직접적 매출을 창출하지 않는 방어적 컴플라이언스 비용이라는 점이 기업의 예산 집행을 지연시킨다 🛡️ [20].
+브라우저-엣지(Cloudflare 엣지 인간 트래픽) 구간의 하이브리드 PQC 암호화 비중은 2026년 12월 73%까지 급등했으나 🛡️ [9], 실제 백엔드 오리진(Origin) 서버 지원율은 2026년 9월 기준 약 15%에 불과하여 엣지-오리진 간 보안 공백이 고착화되어 있다 🛡️ [10][11].</p>
+</li>
+<li>
+<p><strong>생태계 이해관계자 구조 대조:</strong></p>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">핵심 수혜 주체 (Beneficiaries)</th>
+<th style="text-align:left">구조적 피해주체 (Displaced Incumbents)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>하이퍼스케일러 · CDN 및 차세대 CA:</strong> 2027년 1분기 무료 MTC 발급을 추진하며 시장 규칙을 재편하는 Cloudflare 등 🛡️ [9][11]</td>
+<td style="text-align:left"><strong>전통 X.509 상용 인증기관(Legacy CAs):</strong> Chrome의 PQC X.509 배제 및 무료 MTC 보급으로 발급 마진이 잠식되는 벤더 🛡️ [11]</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>CBOM · 암호 민첩성 및 차세대 HSM 벤더:</strong> 암호 자산 탐지 플랫폼 및 PQC 가속 내장 RoT 보안칩/HSM 제조사 🛡️ [20]</td>
+<td style="text-align:left"><strong>업그레이드 불가 장수명 장비 제조·운영사:</strong> 10~20년 수명의 의료기기, 자동차 전장, OT 설비, 구형 ATM/POS 제조사 🏛️ [3] 🛡️ [20]</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>계정 추상화 · ZK 집계 기반 블록체인:</strong> 스마트 컨트랙트 계층에서 서명 검증 로직을 유연하게 교체 가능한 생태계 🛡️ [18]</td>
+<td style="text-align:left"><strong>이중 인증 파편화에 갇힌 중소 보안 벤더:</strong> NIST 및 국내 KpqC 이중 대응과 KCMVP 재검증 비용 부담을 안은 기업 🛡️ [20]</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="2-4-비판적-반론-및-시스템적-리스크-vector">2.4. 비판적 반론 및 시스템적 리스크 Vector</h5>
+<ul>
+<li>
+<p><strong>조기 과잉 전환의 역설 (Steel-Man Counter-Thesis):</strong></p>
+<ol>
+<li><strong>CRQC 상용화 불확실성:</strong> IBM Starling의 200 논리 큐비트 목표 시점이 2029년인 점을 감안할 때 RSA-2048 해독에 필요한 피크 1,409 논리 큐비트 달성 시기는 여전히 불확실하다 🏛️ [12] 🛡️ [12]. 앤트로픽의 이론적 논문에 반응한 빅테크의 긴급 성명은 실질적 위협이라기보다 AI 기업의 규제 주도권 확보 및 클라우드 보안 매출 유인이라는 비판이 존재한다 ⚠️ [22]. CISA와 ONCD 역시 해당 위협이 즉각적이고 광범위한 것은 아니라고 명시했다 🛡️ [5].</li>
+<li><strong>현재 실전 취약점 증가:</strong> 검증된 RSA/ECC를 신규 PQC 코드나 하이브리드 로직으로 성급히 교체하는 과정에서 부채널 누설, 메모리 오버플로, 난수 생성 결함 등 당장 악용 가능한 고전 취약점이 증가한다 🏛️ [15] 🛡️ [20].</li>
+<li><strong>재전환(Double Migration) 리스크:</strong> 격자 기반(ML-KEM, ML-DSA) 단일문화 편중 상태에서 향후 격자 자체의 대수적 약점이 발견될 경우, 암호 민첩성 없이 하드코딩된 시스템은 막대한 이중 교체 비용을 발생시킨다 🛡️ [7].</li>
+</ol>
+</li>
+<li>
+<p><strong>시스템 리스크 Vector:</strong></p>
+<ul>
+<li><strong>하이브리드 미들박스 다운그레이드 공격:</strong> 커진 ClientHello 패킷을 미들박스(방화벽, DPI)가 차단하여 구형 TLS로 연결이 강제 다운그레이드되거나 네트워크 장애가 발생한다 🏛️ [13] 🛡️ [20].</li>
+<li><strong>비트코인 사토시 코인 거버넌스 마비:</strong> 온체인 노출 712만 BTC(초기 P2PK 170만 BTC 포함)를 강제 동결(BIP-361)할 경우 검열 저항성 명제가 훼손되고, 방치할 경우 양자 공격에 의한 투매로 시장이 붕괴하는 거버넌스 진퇴양난에 빠진다 🏛️ [17] 🛡️ [18].</li>
+<li><strong>정적 인증 제도와의 충돌:</strong> 암호 민첩성의 동적 알고리즘 교체 특성은 엄격한 정적 검증을 요구하는 FIPS 140-3 및 KCMVP 인증 절차와 정면 충돌한다 🛡️ [20].</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-5-고전-암호-및-pqc-대안-기술-간-정량적-구조적-비교">2.5. 고전 암호 및 PQC 대안 기술 간 정량적·구조적 비교</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">비교 항목</th>
+<th style="text-align:left">고전 암호 (RSA-2048 / ECDSA P-256 / X25519)</th>
+<th style="text-align:left">격자 기반 PQC 주류 (ML-KEM-768 / ML-DSA-65)</th>
+<th style="text-align:left">해시 기반 PQC (SLH-DSA / FIPS 205)</th>
+<th style="text-align:left">경량 격자 서명 (Falcon-512 / FN-DSA 예정)</th>
+<th style="text-align:left">아키텍처 우회 (하이브리드 + MTC / ZK 집계)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>수학적 기반</strong></td>
+<td style="text-align:left">소인수분해 / 타원곡선 이산대수</td>
+<td style="text-align:left">구조화 격자 (Module-LWE)</td>
+<td style="text-align:left">암호학적 해시 함수 (보수적 안전성)</td>
+<td style="text-align:left">NTRU 격자 (부동소수점 가우시안 샘플링)</td>
+<td style="text-align:left">다중 기반 결합 / 머클트리·STARK 압축</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>공개키 크기</strong></td>
+<td style="text-align:left">32B (X25519) / 65B (P-256)</td>
+<td style="text-align:left">1,184B (ML-KEM-768) / 1,952B (ML-DSA-65)</td>
+<td style="text-align:left">32B (128s, 극소형)</td>
+<td style="text-align:left">897B</td>
+<td style="text-align:left">1,216B (X25519MLKEM768)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>암호문 / 서명 크기</strong></td>
+<td style="text-align:left">64B (P-256 서명)</td>
+<td style="text-align:left">1,088B (KEM) / 3,309B (DSA 서명)</td>
+<td style="text-align:left">7,856B ~ 49,856B (치명적 비대화)</td>
+<td style="text-align:left">666B (PQC 중 최소 수준)</td>
+<td style="text-align:left">800바이트 미만 (MTC 증명 기준)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>연산 속도·전력</strong></td>
+<td style="text-align:left">키 교환 느림 (Cortex-M0+ ECDH 617ms)</td>
+<td style="text-align:left">매우 빠름 (ML-KEM-512 35.7ms, 17배 고속)</td>
+<td style="text-align:left">서명 생성 매우 느림 (검증은 양호)</td>
+<td style="text-align:left">검증 빠름, 서명 구현 극도로 까다로움</td>
+<td style="text-align:left">트리 관리·증명 생성 오프체인/CA 부담</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>양자·AI 내성</strong></td>
+<td style="text-align:left">취약 (쇼어 알고리즘, 2035년 금지)</td>
+<td style="text-align:left">높음 (단, 구조화 격자 단일문화 리스크 존재)</td>
+<td style="text-align:left">최고 수준 (격자 붕괴 시 최후 보루)</td>
+<td style="text-align:left">높음 (격자 기반 공유)</td>
+<td style="text-align:left">방어 심층화 (단일 붕괴 방어)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>주요 구현 리스크</strong></td>
+<td style="text-align:left">수십 년간 검증, 부채널 방어 성숙</td>
+<td style="text-align:left">스택 RAM 부담(10~20KB), 부채널·DFA 취약</td>
+<td style="text-align:left">대역폭·블록 공간 과점유</td>
+<td style="text-align:left">정밀 부동소수점 연산으로 부채널 취약</td>
+<td style="text-align:left">미들박스 드롭, 프로토콜·CA 합의 지연</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>최적 적용 영역</strong></td>
+<td style="text-align:left">2030년 전 단계적 퇴출 대상</td>
+<td style="text-align:left">범용 TLS 키 교환(KEM), 일반 전자서명</td>
+<td style="text-align:left">루트 CA, 펌웨어 서명, 보수적 블록체인</td>
+<td style="text-align:left">대역폭 극한 제약(Passkey, DNSSEC, IoT)</td>
+<td style="text-align:left">WebPKI(MTC), 과도기 TLS, 이더리움 L2</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="2-6-향후-5년-확률적-미래-시나리오-분석-2027-2031">2.6. 향후 5년 확률적 미래 시나리오 분석 (2027~2031)</h5>
+<ul>
+<li><strong>예측 시계:</strong> 2027년 1월 ~ 2031년 12월 (NSA CNSA 2.0 의무화, OMB M-26-15 및 NIST IR 8547 사용 자제, 한국 국정원 2031년 목표가 집중된 1차 구조적 분수령)</li>
+<li><strong>핵심 불확실성 축:</strong>
+<ul>
+<li><strong>축 A (위협 임계치 도달 속도):</strong> CRQC 하드웨어 또는 AI 가속 해독이 2031년 이전에 고전 암호 실전 해독을 입증하는가?</li>
+<li><strong>축 B (격자 표준 안전성):</strong> ML-KEM/ML-DSA의 구조화 격자가 AI 암호해독 및 부채널 공격 속에서 안전성을 유지하는가?</li>
+<li><strong>축 C (인프라·거버넌스 실행력):</strong> WebPKI(MTC), CBOM, KCMVP 인증, 블록체인 거버넌스가 법정 기한 내 병목을 해소하는가?</li>
+</ul>
+</li>
+</ul>
+<h6 id="시나리오-1-규제-주도-이원화-정착-regulated-bifurcated-migration-확률-35">시나리오 1: 규제 주도 이원화 정착 (Regulated Bifurcated Migration) [확률: 35%]</h6>
+<ul>
+<li><strong>발생 조건:</strong> 2031년까지 고전 암호 실전 해독 공격은 미발생하고 격자 PQC 안전성은 유지된다. 미국, 한국, EU 규제가 집행되며 Cloudflare/Chrome의 MTC가 WebPKI 표준으로 안착한다.</li>
+<li><strong>전개 양상:</strong> 빅테크, 정부, 1금융권, 이더리움은 PQC로 안착하나, 중소 OT 설비, 구형 IoT, 비트코인 장기 휴면 물량은 미전환 상태로 남는다. 시장에서 '비-PQC 리스크 프리미엄'이 가격화된다.</li>
+<li><strong>정량적 트립와이어:</strong>
+<ol>
+<li>2028년 말 글로벌 오리진 서버 PQC 지원율 40~65% 도달</li>
+<li>2029년 웹 트래픽 내 MTC 점유율 30% 이상 돌파</li>
+<li>2030년 말 미 연방 HVA 시스템 전환율 70% 이상, 일반 민간 기업 30% 미만 유효</li>
+</ol>
+</li>
+</ul>
+<h6 id="시나리오-2-서명-레거시-병목-전면-지연-systemic-migration-drag-확률-25">시나리오 2: 서명·레거시 병목 전면 지연 (Systemic Migration Drag) [확률: 25%]</h6>
+<ul>
+<li><strong>발생 조건:</strong> 양자 하드웨어 스케일업 순연(IBM Starling 2년 이상 지연) 및 AI 위협론 급랭으로 경영진 투자가 정체된다. MTC 표준 갈등, CMVP/KCMVP 검증 적체(18개월 이상)가 중복 발생한다.</li>
+<li><strong>전개 양상:</strong> 인증서, 서명, HSM, 임베디드 교체가 표류한다. 미국, 한국, EU 당국은 2029~2030년 사이 법정 기한 유예(Waiver)를 발령한다. HNDL 데이터 유출 위험이 장기 누적된다.</li>
+<li><strong>정량적 트립와이어:</strong>
+<ol>
+<li>2028년 말 오리진 서버 PQC 지원율 25% 미만 정체</li>
+<li>2029년 이내 미 OMB 또는 한국 국정원의 전환 기한 공식 유예 지침 발표</li>
+<li>2028년 말까지 비트코인 정식 PQC BIP 미부여 및 이더리움 PQC 활성화 2030년 이후 연기</li>
+</ol>
+</li>
+</ul>
+<h6 id="시나리오-3-ai-양자-비선형-가속에-따른-비상-강제-전환-accelerated-threat-emergency-cutover-확률-18">시나리오 3: AI·양자 비선형 가속에 따른 비상 강제 전환 (Accelerated Threat &amp; Emergency Cutover) [확률: 18%]</h6>
+<ul>
+<li><strong>발생 조건:</strong> AI 기반 수학적 해독이 RSA-2048/ECC-256 공격 복잡도를 실질 위협 구간까지 단축하거나 소규모 양자 키 해독 시연이 2030년 이전 공개된다.</li>
+<li><strong>전개 양상:</strong> 'Y2K급 비상 동원 체제'가 발령된다. 브라우저와 클라우드가 구형 암호 연결을 강제 차단해 인프라 장애가 발생한다. 비트코인 노출 물량(35.4%) 탈취 공포로 하드포크 분열 및 HSM 공급망 품귀가 일어난다.</li>
+<li><strong>정량적 트립와이어:</strong>
+<ol>
+<li>2029년 이전 NIST/NSA의 RSA-2048/ECC-256 즉시 사용 중단 긴급 권고 발령</li>
+<li>비트코인 2010년대 휴면 P2PK 주소(170만 BTC) 비정상 연쇄 이동 또는 BTC 30% 이상이 6개월 내 PQC 주소로 이동</li>
+<li>글로벌 HSM 납기 리드타임 12개월 이상 폭증</li>
+</ol>
+</li>
+</ul>
+<h6 id="시나리오-4-구조화-격자-균열과-다변화-재전환-쇼크-lattice-monoculture-fracture-확률-12">시나리오 4: 구조화 격자 균열과 다변화 재전환 쇼크 (Lattice Monoculture Fracture) [확률: 12%]</h6>
+<ul>
+<li><strong>발생 조건:</strong> AI 기반 격자 해독 연구로 Module-LWE 유효 보안 강도가 128비트 아래로 하향되거나 상용 칩셋 대상 범용 AI 부채널 공격이 입증된다.</li>
+<li><strong>전개 양상:</strong> 격자 단일문화 패닉이 발생한다. 암호 민첩성 없이 하드코딩한 기관들이 이중 교체 매몰비용을 부임한다. 표준 중심이 부호 기반(HQC), 해시 기반(SLH-DSA)으로 이동해 전환 완료가 3~5년 후퇴한다.</li>
+<li><strong>정량적 트립와이어:</strong>
+<ol>
+<li>NIST 또는 BSI/ANSSI의 ML-KEM 보안 등급 하향 조정 또는 HQC 우선 전환 정책 발표</li>
+<li>주요 브라우저의 ML-KEM 비중 축소 또는 다중 PQC 하이브리드 실험 개시</li>
+<li>기업 조달 RFP에서 다중 수학 기반(Multi-Family) 암호 민첩성 인증 필수화</li>
+</ol>
+</li>
+</ul>
+<h6 id="시나리오-5-ai-자동화-mtc-주도-초고속-수렴-automated-zero-friction-convergence-확률-10">시나리오 5: AI 자동화·MTC 주도 초고속 수렴 (Automated Zero-Friction Convergence) [확률: 10%]</h6>
+<ul>
+<li><strong>발생 조건:</strong> AI 보안 에이전트가 CBOM 탐지 및 리팩토링을 자동화하여 전환 비용을 60% 이상 절감한다. 무료 MTC 보급 및 FN-DSA 표준 확정이 빠르게 이뤄진다.</li>
+<li><strong>전개 양상:</strong> 10~20년의 역사적 암호 전환 주기가 깨진다. 기본값 강제 전환(Secure-by-Default)과 AI 코딩에 의해 2030년 전후로 마찰 없이 전환이 완료된다.</li>
+<li><strong>정량적 트립와이어:</strong>
+<ol>
+<li>2028년 말 오리진 서버 PQC 지원율 65% 이상 조기 돌파</li>
+<li>2027년 말 이전 NIST FN-DSA(FIPS 206) 및 HQC 최종 표준 확정, CPU 내 PQC 전용 ISA 탑재</li>
+<li>기업 CBOM 구축 및 전환 평균 리드타임 12개월 미만 단축 확인</li>
+</ol>
+</li>
+</ul>
+<h6 id="5-scenario-summary-table">5-Scenario Summary Table</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Scenario</th>
+<th style="text-align:center">Probability</th>
+<th style="text-align:left">Core Driver</th>
+<th style="text-align:left">Primary Impact</th>
+<th style="text-align:left">Key Tripwire</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>1. 규제 주도 이원화 정착</strong></td>
+<td style="text-align:center">35%</td>
+<td style="text-align:left">점진적 위협 + 강제 규제 + MTC 안착</td>
+<td style="text-align:left">코어(빅테크·정부·이더리움) 완료, 롱테일(OT·구형 BTC) 방치</td>
+<td style="text-align:left">2028년 오리진 PQC 40~65% / 2029년 MTC 30%+</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2. 서명·레거시 병목 전면 지연</strong></td>
+<td style="text-align:center">25%</td>
+<td style="text-align:left">위협 둔화 + 인증 적체·비용 마찰</td>
+<td style="text-align:left">2030~2031년 규제 기한 유예, HNDL 리스크 장기 누적</td>
+<td style="text-align:left">2028년 오리진 PQC 25% 미만 / 2029년 규제 유예 발표</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3. AI·양자 가속 비상 강제 전환</strong></td>
+<td style="text-align:center">18%</td>
+<td style="text-align:left">AI 대수 해독 또는 논리 큐비트 조기 돌파</td>
+<td style="text-align:left">레거시 강제 차단·장애, 비트코인 노출 물량 하드포크 위기</td>
+<td style="text-align:left">2029년 전 NIST·NSA 긴급 퇴출 권고 / P2PK 이동</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>4. 격자 단일문화 균열 재전환</strong></td>
+<td style="text-align:center">12%</td>
+<td style="text-align:left">AI 기반 구조화 격자(Module-LWE) 약화</td>
+<td style="text-align:left">하드코딩 조직 매몰비용 폭증, HQC·해시 기반 재전환</td>
+<td style="text-align:left">NIST/BSI의 ML-KEM 등급 하향 또는 HQC 우선 전환</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>5. AI 자동화·MTC 초고속 수렴</strong></td>
+<td style="text-align:center">10%</td>
+<td style="text-align:left">AI 리팩토링 + 무료 MTC + FN-DSA 확정</td>
+<td style="text-align:left">10~20년 역사적 전환 주기 파괴, 2030년 전후 마찰 최소화</td>
+<td style="text-align:left">2028년 오리진 PQC 65%+ / 전환 리드타임 12개월 미만</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="3-등장-인물-및-화자-key-persons-speakers">3. 등장 인물 및 화자 (Key Persons &amp; Speakers)</h4>
+<ul>
+<li><strong>크레이그 기드니 (Craig Gidney):</strong> 구글 퀀텀 AI(Google Quantum AI) 소속 연구원. 2025년 5월 RSA-2048 해독에 필요한 물리 큐비트 수를 100만 개 미만(897,864개)으로 축소한 논문의 저자 🏛️ [12].</li>
+<li><strong>디팩 구프타 (Deepak Gupta):</strong> PQC 알고리즘별 키 및 서명 크기를 정량 비교 분석한 연구 출처 저자 🛡️ [16].</li>
+<li><strong>앤트로픽 (Anthropic):</strong> AI 연구 기관. 2026년 11월 30일 미공개 Claude 모델을 활용하여 NIST 주류 격자 표준(ML-KEM, ML-DSA)의 구조화 격자에 대한 양자 공격 이론 논문 4편을 공개함 🛡️ [6].</li>
+<li><strong>미국 국립표준기술연구소 (NIST):</strong> PQC 표준화(FIPS 203/204/205) 및 사용 자제/금지 지침(NIST IR 8547)을 주도하는 미국 기관 🏛️ [1].</li>
+<li><strong>미국 국가안보국 (NSA):</strong> 국가안보시스템(NSS)의 PQC 도입 의무화 지침(CNSA 2.0)을 수립한 기관 🛡️ [6].</li>
+<li><strong>미국 사이버안보·인프라보안국 (CISA):</strong> 2026년 12월 2일 빅테크 8개사와 함께 긴급 PQC 전환 촉구 성명을 발표한 미국 안보 기관 🛡️ [4][5].</li>
+<li><strong>미국 백악관 예산관리국 (OMB):</strong> 연방 민간 기관 PQC 이행 지침(M-26-15) 및 행정명령(EO 14412) 이행을 관장하는 기관 🏛️ [2][3].</li>
+<li><strong>대한민국 국가정보원 (국정원):</strong> 대한민국 국가 중요 시스템의 PQC 전환 완료 목표를 2031년으로 4년 앞당긴 주무 기관 🛡️ [8].</li>
+<li><strong>클라우드플레어 (Cloudflare):</strong> 웹 트래픽 PQC 하이브리드 적용을 주도하며 2026년 9월 퍼블릭 CA 진출 및 MTC 발급을 선언한 CDN/보안 기업 🛡️ [9][11].</li>
+<li><strong>기타 참여 기업 (OpenAI, Amazon, Apple, Google, Microsoft, Oracle):</strong> 2026년 12월 2일 NSA, CISA와 공동으로 PQC 긴급 전환 성명에 참여한 빅테크 기관들 🛡️ [4].</li>
+<li><strong>IIT 뭄바이 / 노키아 (IIT Bombay / Nokia) 연구진:</strong> mTLS 환경에서 PQC 서명 크기가 네트워크 패킷 분할 및 지연에 미치는 영향을 연구한 기관 🏛️ [13].</li>
+<li><strong>기타 소스 미명시 세부 역할:</strong> 확인 불가.</li>
+</ul>
+<hr />
+<h4 id="4-주요-수치-및-시점-key-metrics-timelines">4. 주요 수치 및 시점 (Key Metrics &amp; Timelines)</h4>
+<h5 id="주요-시간적-시점-및-기한">주요 시간적 시점 및 기한</h5>
+<ul>
+<li><strong>2025년 5월:</strong> Google Quantum AI(Craig Gidney)의 RSA-2048 물리 큐비트 축소 논문 발표 🏛️ [12].</li>
+<li><strong>2025년 10월:</strong> Cloudflare 엣지 인간 트래픽의 PQC 하이브리드 적용 비율 50% 돌파 🛡️ [10].</li>
+<li><strong>2026년 2월:</strong> Google Chrome, 전통적 PQC X.509 채택 배제 및 MTC 선회 발표 🛡️ [11].</li>
+<li><strong>2026년 3월:</strong> 비트코인 레거시 서명 일몰 초안 BIP-361 제안 🏛️ [17].</li>
+<li><strong>2026년 6월 22일 / 24일:</strong> 미국 행정명령 EO 14412 및 OMB 지침 M-26-15 발표 🏛️ [2][3].</li>
+<li><strong>2026년 7월:</strong> 비트코인 PQC 마이그레이션 초안 BIP-360 개정 🛡️ [18].</li>
+<li><strong>2026년 9월 29일:</strong> Cloudflare, 퍼블릭 CA 진출 선언 🛡️ [11].</li>
+<li><strong>2026년 10월 27일:</strong> 미국 NIST IR 8547 최종본 확정 🏛️ [1].</li>
+<li><strong>2026년 11월 16일:</strong> 한국 국정원, 전환 완료 목표 2031년 단축 발표 🛡️ [8].</li>
+<li><strong>2026년 11월 30일:</strong> Anthropic, 구조화 격자 양자 공격 논문 4편 공개 🛡️ [6].</li>
+<li><strong>2026년 12월 2일 / 3일:</strong> 8개 빅테크 및 NSA·CISA PQC 긴급 전환 공동성명 발표 🛡️ [4][5].</li>
+<li><strong>2026년 12월:</strong> Cloudflare 엣지 인간 트래픽 PQC 비율 73% 달성 🛡️ [9].</li>
+<li><strong>2027년 1월 1일:</strong> 미국 NSA CNSA 2.0 신규 제품 PQC 준수 의무화 개시 🛡️ [6].</li>
+<li><strong>2027년 1분기:</strong> Cloudflare, 무료 PQC MTC 발급 개시 예정 🛡️ [11].</li>
+<li><strong>2027~2029년:</strong> 이더리움 코인 개발진의 PQC 전환 목표 논의 구간 🛡️ [18].</li>
+<li><strong>2029년:</strong> IBM Starling 200 논리 큐비트 달성 목표 시점 🏛️ [12].</li>
+<li><strong>2030년 1월 2일 / 12월 31일:</strong> 미 연방 민간 기관 TLS 1.3 및 우선순위 PQC 전환 기한 🏛️ [2][3].</li>
+<li><strong>2030년 이후:</strong> NIST IR 8547 기준 128비트 고전 암호 사용 자제(Deprecated) 🏛️ [1].</li>
+<li><strong>2031년:</strong> 한국 국정원 PQC 전환 완료 목표 시점 🛡️ [8].</li>
+<li><strong>2035년 이후:</strong> NIST IR 8547 기준 128비트 고전 암호 전면 금지(Disallowed) 🏛️ [1].</li>
+</ul>
+<h5 id="검증-가능한-정량-수치-데이터">검증 가능한 정량 수치 데이터</h5>
+<ul>
+<li><strong>물리 큐비트 요구량 축소:</strong> RSA-2048 해독 필요 물리 큐비트 2012년 10억 개 → 2019년 2,000만 개 → 2025년 897,864개 (피크 1,409 논리 큐비트, 5일 미만 소요) 🏛️ [12].</li>
+<li><strong>백엔드 오리진 지원율:</strong> PQC 키 교환 지원율 2025년 말 3.7% → 2026년 9월 약 15% 🛡️ [10][11].</li>
+<li><strong>비트코인 온체인 노출 자산:</strong> 전체 발행량의 35.4%(712만 BTC), 주소 재사용 25.8%, 거래소 11.6%, 초기 P2PK 약 170만 BTC 포함 🛡️ [18].</li>
+<li><strong>미 연방 예산 추정치:</strong> 국방 제외 민간 기관 10년간 PQC 전환 예산 71억 달러 🛡️ [19].</li>
+<li><strong>연산 및 에너지 벤치마크 성능 (ARM Cortex-M0+):</strong> ML-KEM-512 키 교환(35.7ms, 2.83mJ) 대 ECDH P-256(617.0ms, 48.9mJ) — 17배 고속, 에너지 94% 절감 🏛️ [14].</li>
+<li><strong>키 및 서명 크기 비교:</strong>
+<ul>
+<li>공개키: X25519 32B, P-256 65B 대 ML-KEM-768 1,184B, ML-DSA-65 1,952B, SLH-DSA 32B, Falcon-512 897B, X25519MLKEM768 1,216B 🛡️ [16].</li>
+<li>서명/암호문: P-256 서명 64B 대 ML-KEM 암호문 1,088B, ML-DSA-65 서명 3,309B, SLH-DSA 서명 7,856~49,856B, Falcon-512 서명 666B, MTC 증명 800B 미만 🛡️ [11][16].</li>
+<li>TLS 체인 비대화: ML-DSA-44 적용 시 인증서 체인 약 14.7KB 증가 🛡️ [16].</li>
+</ul>
+</li>
+<li><strong>임베디드 RAM 점유량:</strong> 저전력 MCU ML-KEM-512 복호화 스택 피크 9.6KB, ML-KEM-1024 약 20.5KB 🏛️ [14].</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-information-gaps">5. 한계와 불확실성 (Limitations &amp; Information Gaps)</h4>
+<p>본 보고서에 활용된 소스 문맥상 기술적·체계적으로 확정할 수 없는 4가지 정보 공백 요소는 다음과 같다.</p>
+<ol>
+<li>
+<p><strong>비공개 AI 암호해독 브리핑의 실체:</strong>
+2026년 12월 2일 NSA, CISA 및 빅테크 8개사가 참여한 비공개 브리핑에서 다루어진 AI 기반 고전 암호 해독 성과의 구체적 알고리즘 복잡도 및 실제 공격 가능 시점은 기밀(Classified)로 분류되어 있어 외부에서 검증이 불가능하다 ([Unverified]) 🛡️ [5].</p>
+</li>
+<li>
+<p><strong>구조화 격자 이론 공격의 향후 최적화 한계:</strong>
+2026년 11월 30일 Anthropic 논문에서 다루어진 '은하적' 양자 공격 이론이 향후 인간 및 AI의 후속 협업 연구를 통해 실제 ML-KEM 및 ML-DSA 파라미터의 실질적 안전성 마진을 직접적으로 깎아먹는 수준까지 최적화될 수 있는지 여부는 수학적으로 미해결 상태다 ([Unverified]) 🛡️ [6] ⚠️ [22].</p>
+</li>
+<li>
+<p><strong>민간·OT 부문의 실제 글로벌 전환 총비용 및 완료율:</strong>
+미국 연방 민간 기관에 할당된 71억 달러 예산 추정치 외에, 글로벌 민간 기업, 의료·전력·자동차 등 OT/임베디드 부문, 금융권의 실제 누적 집행 비용 및 정확한 전환 완료율에 관한 공신력 있는 통합 통계는 부재하다 ([Unverified]) 🛡️ [19].</p>
+</li>
+<li>
+<p><strong>국내 KCMVP-PQC 검증 세부 기준 및 글로벌 상호운용성:</strong>
+한국형 KpqC 4종과 글로벌 NIST 표준 간 이중 적용 시 국내 기업이 부담해야 할 KCMVP 암호모듈 재검증 소요 기간, 구체적 검증 세부 가이드라인, 해외 수출 제품 간의 상호운용성 확정안은 아직 공식 발표되지 않은 상태다 ([Unverified]) 🛡️ [20].</p>
+</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/bitcoin/">Bitcoin</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/anthropic/">Anthropic</a></li>
+<li><a href="../../entities/orgs/cloudflare/">Cloudflare</a></li>
+<li><a href="../../entities/orgs/google/">Google</a></li>
+<li><a href="../../entities/people/c-gidney/">크레이그 기드니</a></li>
+<li><a href="../../entities/people/deepak-gupta/">디팩 구프타</a></li>
+<li><a href="../../entities/people/satoshi/">사토시</a></li>
+<li><a href="../../kinds/ai-share/">AI 대화 공유</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/policy-regulation/">정책·규제</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></section>
+</main>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qwen 4 Is Looped! +18.3 pts on LiveCodeBench, +6.7 pts on AIME, and Zero Regressions (With Zero LoRA Weights) | Jason Titus</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Qwen 4 Is Looped! +18.3 pts on LiveCodeBench, +6.7 pts on AIME, and Zero Regressions (With Zero LoRA Weights) | Jason Titus</h1>
+<p class="page-meta">웹 · 2026-12-05</p>
+<h2 id="요약">요약</h2>
+<p>Qwen4는 베이스 가중치를 동결한 채 중간 레이어를 반복 통과해 8개 벤치마크 평균을 5.71%p 높였다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://blog.tiltastech.com/projects/looped-qwen4-35b-recurrent-depth">출처</a> · <a href="https://www.youtube.com/watch?v=v9KPvVsFUnI">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/lora/">LoRA</a></li>
+<li><a href="../../concepts/mixture-of-experts/">Mixture-of-Experts</a></li>
+<li><a href="../../concepts/supervised-fine-tuning/">Supervised Fine-Tuning</a></li>
+<li><a href="../../concepts/thinking-tokens/">thinking tokens</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/beamivalice/">beamivalice</a></li>
+<li><a href="../../entities/people/jason-titus/">제이슨 타이터스</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="qwen4-35b-a3b-순환-깊이-recurrent-depth-루핑-기술-분석-보고서">Qwen4-35B-A3B 순환 깊이(Recurrent-Depth) 루핑 기술 분석 보고서</h3>
+<hr />
+<h5 id="1-개요-overview">1. 개요 (Overview)</h5>
+<p>본 보고서는 Qwen4-35B-A3B 모델에 오픈채널(Open-Channel) 순환 깊이(Recurrent-Depth) 루핑 기술을 적용한 연구 성과와 구조적 특성을 체계적으로 분석한 인공지능 테크니컬 리포트이다. 대상 베이스 모델인 Qwen4-35B-A3B는 전체 35B 파라미터 중 3B 파라미터가 활성화되는 구조로, 4-스트림 하이퍼커넥션 잔차 하이웨이(4-stream HyperConnection residual highway)와 L2 레이어에 위치한 10.2B 규모의 3-그램 예측 언어 엔진(3-gram Predictive Language Engine, PLE)을 갖춘 대규모 하이브리드 혼합 전문가(MoE) 모델이다. 본 연구에서는 이처럼 복잡하고 방대한 베이스 모델의 전체 40개 레이어 중 중간 16개 레이어(L12..27)를 순환 재통과하도록 설계하되, 베이스 가중치는 100% 동결하고 단 22.8MB 용량의 제로 LoRA 순수 순환 어댑터만을 추가하는 방식으로 극단적인 경량화를 달성했다.</p>
+<p>성능 평가 결과, 순환 깊이 기술이 적용된 모델은 총 681개 문제로 구성된 8개 벤치마크 평가 스위트 전체에서 성능 저하(Regression)가 단 한 건도 발생하지 않는(7승 1무 0패) 성과를 기록했다. 주요 성과로는 라이브코드벤치 v6(LiveCodeBench v6)에서 기존 48.33%에서 66.67%로 +18.33%p 대폭 상승했으며, LCB Hard 슬라이스에서 +12.12%p 상승, AIME 2024에서 86.67%에서 93.33%로 +6.67%p 상승, AIME 2025에서 86.67%에서 90.00%로 +3.33%p 상승함과 동시에 추론 토큰 소비량을 13.9% 절감하는 효과를 확인했다. 8개 평가 스위트의 매크로 평균 점수는 기존 75.37%에서 81.08%로 +5.71%p 향상되었다.</p>
+<p>이러한 연구 결과는 잠재 공간 테스트 시간 연산(Latent-space test-time compute)을 매우 효율적으로 구현할 수 있음을 증명한다. 모델의 고정된 베이스 파라미터를 유지하면서 중간 레이어의 잠재 상태(Latent state)를 재귀적으로 반복 처리함으로써, 추가적인 가중치 메모리 확장이나 외부 거대 모델의 개입 없이도 복잡한 코딩 및 수학적 추론 정확도를 현저히 높일 수 있음을 객관적인 데이터로 실증했다.</p>
+<hr />
+<h5 id="2-주요-논점-key-arguments-evidence">2. 주요 논점 (Key Arguments &amp; Evidence)</h5>
+<h6 id="2-1-논점-1-8개-평가-스위트에서의-성과-및-성능-저하-부재-zero-regressions">2.1. 논점 1: 8개 평가 스위트에서의 성과 및 성능 저하 부재 (Zero Regressions)</h6>
+<p><em>소스 위치: 1장 &quot;1. Complete 8-Suite (681-Problem) Scorecard vs. Stock Qwen4-35B-A3B&quot;</em></p>
+<ul>
+<li><strong>사실 (Fact):</strong>
+vLLM 0.19.1rc1 환경, FP8 정밀도 조건 하에서 코딩 및 수학 추론 스위트에 최대 28,672 토큰 생성 제한을 적용하여 총 681개 문제를 대상으로 8개 평가 스위트 성능을 측정했다. 기존 순정 모델(Stock T=1)과 제어군(d=1 Control), 순환 모델(T=2, T=3) 및 LoopCD 적용 모델의 종합 비교 데이터는 아래 마크다운 표와 같다.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">벤치마크 (문제 수)</th>
+<th style="text-align:center">Stock T=1</th>
+<th style="text-align:center">d=1 Control</th>
+<th style="text-align:center">Looped T=2</th>
+<th style="text-align:center">T=2 + LoopCD</th>
+<th style="text-align:center">Looped T=3</th>
+<th style="text-align:center">T=3 + LoopCD</th>
+<th style="text-align:center">변화량 (T=3 - T=1)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>LiveCodeBench v6</strong> (60)</td>
+<td style="text-align:center">48.33% (29/60)</td>
+<td style="text-align:center">40.00% (24/60)</td>
+<td style="text-align:center">48.33% (29/60)</td>
+<td style="text-align:center">55.00% (33/60)</td>
+<td style="text-align:center"><strong>66.67% (40/60)</strong></td>
+<td style="text-align:center">65.00% (39/60, -14.5% 토큰)</td>
+<td style="text-align:center"><strong>+18.33 pp</strong> (+14/-3)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>LCB Hard (DSV4.1-33)</strong> (33)</td>
+<td style="text-align:center">18.18% (6/33)</td>
+<td style="text-align:center">30.30% (10/33)</td>
+<td style="text-align:center">24.24% (8/33)</td>
+<td style="text-align:center">30.30% (10/33)</td>
+<td style="text-align:center">30.30% (10/33)</td>
+<td style="text-align:center"><strong>33.33% (11/33)</strong></td>
+<td style="text-align:center"><strong>+12.12 pp</strong> (+15.15 w/ CD)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>AIME 2024</strong> (30)</td>
+<td style="text-align:center">86.67% (26/30)</td>
+<td style="text-align:center">86.67% (26/30)</td>
+<td style="text-align:center">90.00% (27/30)</td>
+<td style="text-align:center">86.67% (26/30)</td>
+<td style="text-align:center"><strong>93.33% (28/30)</strong></td>
+<td style="text-align:center">90.00% (27/30)</td>
+<td style="text-align:center"><strong>+6.67 pp</strong> (+2/-0)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>AIME 2025</strong> (30)</td>
+<td style="text-align:center">86.67% (26/30)</td>
+<td style="text-align:center">93.33% (28/30)</td>
+<td style="text-align:center">86.67% (26/30)</td>
+<td style="text-align:center">90.00% (27/30)</td>
+<td style="text-align:center"><strong>90.00% (27/30, -13.9% 토큰)</strong></td>
+<td style="text-align:center">90.00% (27/30)</td>
+<td style="text-align:center"><strong>+3.33 pp</strong> (+1/-0)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>BFCL Tool Calling</strong> (120)</td>
+<td style="text-align:center">90.00% (108/120)</td>
+<td style="text-align:center">90.00% (108/120)</td>
+<td style="text-align:center">90.83% (109/120)</td>
+<td style="text-align:center">90.83% (109/120)</td>
+<td style="text-align:center"><strong>93.33% (112/120)</strong></td>
+<td style="text-align:center">92.50% (111/120)</td>
+<td style="text-align:center"><strong>+3.33 pp</strong> (+4/-0)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Agentic State Planner</strong> (80)</td>
+<td style="text-align:center">97.50% (78/80)</td>
+<td style="text-align:center">100.00% (80/80)</td>
+<td style="text-align:center">95.00% (76/80)</td>
+<td style="text-align:center"><strong>100.00% (80/80)</strong></td>
+<td style="text-align:center">98.75% (79/80)</td>
+<td style="text-align:center"><strong>100.00% (80/80)</strong></td>
+<td style="text-align:center"><strong>+1.25 pp</strong> (+2.50 w/ CD)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>HumanEval+ Direct</strong> (164)</td>
+<td style="text-align:center">77.44% (127/164)</td>
+<td style="text-align:center">78.05% (128/164)</td>
+<td style="text-align:center">78.05% (128/164)</td>
+<td style="text-align:center">77.44% (127/164)</td>
+<td style="text-align:center"><strong>78.05% (128/164)</strong></td>
+<td style="text-align:center"><strong>78.05% (128/164)</strong></td>
+<td style="text-align:center"><strong>+0.61 pp</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>HumanEvalFix Think</strong> (164)</td>
+<td style="text-align:center">98.17% (161/164)</td>
+<td style="text-align:center">95.73% (157/164)</td>
+<td style="text-align:center"><strong>98.78% (162/164)</strong></td>
+<td style="text-align:center">97.56% (160/164)</td>
+<td style="text-align:center">98.17% (161/164)</td>
+<td style="text-align:center">98.17% (161/164)</td>
+<td style="text-align:center">0.00 pp</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>8-Suite Macro Average</strong></td>
+<td style="text-align:center"><strong>75.37%</strong></td>
+<td style="text-align:center">76.76%</td>
+<td style="text-align:center">76.49%</td>
+<td style="text-align:center">78.48% (+3.11 pp)</td>
+<td style="text-align:center"><strong>81.08%</strong></td>
+<td style="text-align:center"><strong>80.88%</strong></td>
+<td style="text-align:center"><strong>+5.71 pp</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Micro Total (681개 문제)</strong></td>
+<td style="text-align:center">561 / 681</td>
+<td style="text-align:center">561 / 681</td>
+<td style="text-align:center">565 / 681</td>
+<td style="text-align:center">572 / 681</td>
+<td style="text-align:center"><strong>585 / 681 (+24)</strong></td>
+<td style="text-align:center"><strong>584 / 681 (+23)</strong></td>
+<td style="text-align:center"><strong>7승 1무 0패</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>
+<p><strong>주장 (Claim):</strong>
+저자는 Looped T=3 및 LoopCD 연산 적용 모델이 8개 평가 스위트 전체에서 7승 1무 0패를 기록하며 단 한 문제의 성능 저하도 허용하지 않고 순정 모델 대비 24개 많은 총 585개 문제를 정확히 해결했다고 강조한다. 더불어 AIME 2025(13.9% 절감) 및 LiveCodeBench v6(14.5% 절감) 등의 벤치마크에서는 출력 토큰 사용량을 유의미하게 절감하면서도 정밀도를 한층 향상시켰음을 주장한다.</p>
+</li>
+<li>
+<p><strong>해석 (Interpretation):</strong>
+LoopCD(Loop Context Decoding, <code>loop_cd_ref = &quot;first&quot;</code>, 스트림별 RMS) 기술은 T=2 설정에서 매크로 평균을 +1.99%p(76.49% → 78.48%) 향상시키고 LiveCodeBench v6에서 +6.7%p 상승을 이끌어내는 등 2회 통과(T=2) 구조의 연산 효율과 정확도를 크게 향상시킨다. T=3 설정과 LoopCD를 병행할 경우 LCB Hard 33에서 최대 33.33%(+15.2%p)의 정밀도를 기록하고 Agentic State Planner에서 100% 도달(80/80)을 달성하여, 추론 자원 절감과 고난도 과제 해결 능력을 동시에 극대화하는 성과를 보여준다.</p>
+</li>
+</ul>
+<hr />
+<h6 id="2-2-논점-2-zero-lora-가중치-기반-순수한-4-스트림-순환-메커니즘">2.2. 논점 2: Zero LoRA 가중치 기반 순수한 4-스트림 순환 메커니즘</h6>
+<p><em>소스 위치: 2장 &quot;2. The Surprise Result: Zero LoRA Weights — 100% Pure 4-Stream Recurrence&quot;</em></p>
+<ul>
+<li>
+<p><strong>사실 (Fact):</strong>
+오픈채널 v4 SFT 학습의 페이즈 A(Phase A: LoRA 가중치 동결 상태, <code>lora_frozen = True</code>, <code>lora_b == 0.0</code>) 환경에서 홀드아웃 검증 NLL 손실(Validation NLL)을 측정한 결과, 순정 T=1의 0.16205에서 T=2 시 0.15474, T=3 시 0.15450으로 최저점(Step 40 시점)을 기록했다. 이어진 페이즈 B(Phase B: Steps 70–240, LoRA 동결 해제) 진행 과정에서는 검증 NLL이 0.15714로 오히려 상승하는 과적합 양상이 확인되어, 검증 성능이 가장 우수한 Step 40(<code>ckpt_best</code>)이 최종 체크포인트로 채택되었다.</p>
+<p>또한, 온도(temp) 0 설정의 BFCL Tool Calling 평가에서 루핑을 비활성화한 <code>d=1 Control</code> 모델은 순정 베이스 모델과 108/120 문제에서 비트 단위로 완전 일치(+0/-0 bitwise)하는 결과를 보였으며, 8개 평가 스위트 전체 문제 해결 수 역시 561/681로 순정 모델과 완전히 동일했다.</p>
+<p>배포 단계에서는 <code>--strip-zero-loras</code> 옵션을 적용하여 값이 정확히 0.0인 342개의 코다 LoRA 레이어 쌍(<code>coda_lora_layers = 0</code>)을 완벽히 제거(strip)함으로써, 사전 폴딩된 사이드카 파일 크기를 구형 69.3MB에서 22.8MB로 대폭 압축하고 런타임 LoRA 행렬곱(matmul) 연산을 전면 제거했다.</p>
+</li>
+<li>
+<p><strong>주장 (Claim):</strong>
+Step 40 체크포인트는 LoRA 가중치가 활성화되지 않은(0.0) 순수한 4-스트림 순환 메커니즘을 구현한다. 베이스 모델 Qwen4-35B-A3B의 40개 레이어 가중치는 100% 미수정(Untouched) 상태를 유지한다.</p>
+</li>
+<li>
+<p><strong>해석 (Interpretation):</strong>
+최종 적용된 22.8MB 어댑터(전체 35B 파라미터의 0.03%에 불과한 약 1,140만 개 BF16 파라미터)는 레이어 외부에 독립적으로 위치하는 5개의 미세 패스 간 브리지—1개의 HCWorkspaceEntry 블렌더(L27 → L12)와 4개의 HCCrossPassMixers(L15, L19, L23, L27)—로만 구성된다. <code>d=1 Control</code> 실험에서 나타난 비트 단위의 완전 일치는 성능 향상의 원인이 가중치 변경에 있는 것이 아니라, 레이어 간 재귀적 순환 루프(T=3) 그 자체에서 발생함을 수학적으로 명백히 증명한다.</p>
+</li>
+</ul>
+<hr />
+<h6 id="2-3-논점-3-범용적-확장성-27b-밀집-모델부터-552b-moe-모델까지">2.3. 논점 3: 범용적 확장성 (27B 밀집 모델부터 552B MoE 모델까지)</h6>
+<p><em>소스 위치: 3장 &quot;3. Four Model Families Looped: From 27B Dense to 552B Frontier MoE&quot;</em></p>
+<ul>
+<li><strong>사실 (Fact):</strong>
+순환 깊이 루핑 기술은 밀집(Dense) 아키텍처부터 소형, 중형, 대형 혼합 전문가(MoE) 구조에 이르기까지 total 파라미터 기준 20배 규모 차이가 나는 4가지 대표 모델 패밀리에 적용되어 성능 향상이 검증되었다. 베이스 모델 가중치의 증가 없이(0 GB 추가) 측정한 각 모델별 성능 변화 수치는 다음과 같다.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">모델 패밀리 (Model Family)</th>
+<th style="text-align:left">아키텍처 및 순환 코어 (Architecture &amp; Looped Core)</th>
+<th style="text-align:left">LiveCodeBench v6 (Stock → Looped)</th>
+<th style="text-align:left">올림피아드 수학 / 하드 슬라이스 (Stock → Looped)</th>
+<th style="text-align:left">런타임 지원 (Runtime Support)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Qwen3.8-27B</strong></td>
+<td style="text-align:left">Dense 27B (64L, Core L24..39)</td>
+<td style="text-align:left">60.0% → 80.0% (<strong>+20.0 pp</strong>)</td>
+<td style="text-align:left">AIME 2025: 70.0% → 90.0% (<strong>+20.0 pp</strong>)</td>
+<td style="text-align:left">vLLM, mlx-serve</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Qwen4-35B-A3B</strong> <em>(본 연구)</em></td>
+<td style="text-align:left">Hybrid MoE 35B-A3B (40L, Core L12..27, <strong>0 LoRAs</strong>)</td>
+<td style="text-align:left">48.3% → 66.7% (<strong>+18.3 pp</strong>)</td>
+<td style="text-align:left">AIME 2024: 86.7% → 93.3% (<strong>+6.7 pp</strong>)</td>
+<td style="text-align:left">vLLM, sushi, Hibana</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Qwen3.8-Flash-Next</strong></td>
+<td style="text-align:left">Hybrid MoE 180B-A6B (48L, Core L16..31)</td>
+<td style="text-align:left">57.5% → 80.0% (<strong>+22.5 pp</strong>)</td>
+<td style="text-align:left">AIME 2025: 63.3% → 86.7% (<strong>+23.3 pp</strong>)</td>
+<td style="text-align:left">vLLM, sushi, MLX, Strata</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>DeepSeek-V4.1-Flash</strong></td>
+<td style="text-align:left">Frontier MoE 552B (40L, Core L24..35)</td>
+<td style="text-align:left">75.8% → 84.8% (<strong>+9.1 pp</strong>)</td>
+<td style="text-align:left">13 Hardest LCB: 61.5% → 84.6% (<strong>+23.1 pp</strong>)</td>
+<td style="text-align:left">vLLM, sushi (1.75-bit Mac 구조 지원)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>
+<p><strong>방법론 명기 (Methodology Note):</strong> 각 모델 패밀리의 측정치는 엄격히 독립적으로 통제된 토큰 생성 제한 캡(Qwen3.8-27B 및 Qwen4-35B-A3B는 n=60에 28k, Qwen3.8-Flash-Next는 n=40에 24k, DeepSeek-V4.1-Flash는 Medium+Hard n=33에 32k) 하에서 각자의 순정 베이스 모델(Stock T=1)과 1:1로 직접 비교 평가되었다.</p>
+</li>
+<li>
+<p><strong>주장 및 해석 (Claim &amp; Interpretation):</strong>
+아키텍처의 유형(밀집형 또는 희소형)이나 파라미터 용량의 크기(27B~552B)에 상관없이, 모델의 중간 레이어를 2~3회 반복 통과시키는 잠재 공간 루핑 구조를 도입하는 것만으로 고난도 경쟁적 프로그래밍 및 심화 수학 벤치마크에서 공통적으로 +9%p에서 +23%p에 이르는 비약적인 성능 향상을 달성할 수 있음이 입증되었다.</p>
+</li>
+</ul>
+<hr />
+<h6 id="2-4-논점-4-실전-배포-및-추론-최적화-apple-silicon-및-nvidia-hopper">2.4. 논점 4: 실전 배포 및 추론 최적화 (Apple Silicon 및 NVIDIA Hopper)</h6>
+<p><em>소스 위치: 4장 &quot;4. Try It Out (sushi on Apple Silicon or vLLM on 1× H100)&quot;</em></p>
+<ul>
+<li>
+<p><strong>사실 (Fact):</strong>
+본 기술은 애플 실리콘(Apple Silicon)과 엔비디아 호퍼(NVIDIA Hopper) 컴퓨팅 환경에 맞춰 각각 구체적인 추론 최적화 파이프라인으로 구현되었다.</p>
+<ol>
+<li><strong>애플 실리콘 환경:</strong> <code>beamivalice/sushi</code> 엔진(HEAD @ 35dc854 기준) 및 22.8MB 사이드카 형태로 배포된다. 해당 런타임은 스몰 토큰 쿨러(STQ) 및 BF16 팩만을 전용 지원하며 구형 아핀 EXL3 및 MXFP4 팩은 거부한다. <code>sushi v1.9.1</code>은 주 순환 연산으로 <code>gs_tanh * (s_hat - af)</code>(<code>s_hat_mode: &quot;rms_match&quot;</code>) 및 LoopCD-Hidden 비트 정합 연산을 즉시 실행하며, 소형 저차원 <code>gm</code>/<code>gamma</code> 델타 용어의 <code>v4 delta_rms_match</code> 전체 정합성은 <code>mlx/default_t3</code> 및 <code>loop_ops.zig</code> 명세를 통해 보장된다.</li>
+<li><strong>엔비디아 호퍼 환경:</strong> 단일 80GB H100 GPU 조건에서 제로 포크 vLLM 플러그인을 결합하여 <code>LoopedQwen4MoeForCausalLM</code> 클래스를 등록해 연산한다. 호스트 시스템 RAM에서 L2 PLE 테이블을 스트리밍하는 엥그램 UVA CPU 오프로드(Engram UVA CPU offload)를 적용해 20.5GB의 GPU VRAM을 추가 확보하고, FP8 QSA 인덱서 캐시 및 <code>FULL_DECODE_ONLY</code> CUDAGraphs 기법을 결합하여 가속 엔진을 구성한다.</li>
+</ol>
+</li>
+<li>
+<p><strong>주장 (Claim):</strong>
+최적화 파이프라인이 탑재된 단일 80GB H100 환경에서 Looped Qwen4-35B-A3B 모델은 T=3 설정에서 <strong>1,121 tok/s</strong>, T=2 설정에서 <strong>1,676 tok/s</strong>의 높은 처리 속도를 달성한다.</p>
+</li>
+</ul>
+<hr />
+<h5 id="3-등장-인물-및-화자-people-speakers">3. 등장 인물 및 화자 (People &amp; Speakers)</h5>
+<ul>
+<li><strong>제이슨 타이터스 (Jason Titus):</strong> 연구 진행자 및 프로젝트 리드. 틸타스 테크(Tiltas Tech, blog.tiltastech.com) 블로그 포스트의 저자이며 해당 연구의 프레임워크 설계 및 실험을 주도함 (Hugging Face 계정: <code>sliderforthewin</code>, GitHub: <code>jasontitus</code>).</li>
+<li><strong>beamivalice:</strong> 애플 실리콘 전용 고성능 추론 엔진 <code>sushi</code> 오픈소스 저장소(<code>beamivalice/sushi</code>) 개발자 및 관리자.</li>
+<li><strong>기타 인물:</strong> 소스 文脈 상 추가 연구진 개인 이름은 언급되지 않음 (확인 불가).</li>
+</ul>
+<hr />
+<h5 id="4-수치-및-시점-metrics-timeline">4. 수치 및 시점 (Metrics &amp; Timeline)</h5>
+<h6 id="주요-시점-timeline">주요 시점 (Timeline)</h6>
+<ul>
+<li><strong>2026년 12월 4일:</strong> 기술 분석 리포트 및 블로그 포스트 최종 게시일.</li>
+<li><strong>Step 40 (페이즈 A 구간):</strong> 검증 NLL 손실 최저치(0.15450)를 달성하여 최적 체크포인트(<code>ckpt_best</code>)로 자동 선정된 시점.</li>
+<li><strong>Steps 70–240 (페이즈 B 구간):</strong> LoRA 동결을 해제하여 튜닝을 시도했으나 과적합(NLL 0.15714로 상승)이 관측되어 최종 채택에서 제외된 구간.</li>
+</ul>
+<h6 id="주요-수치-metrics">주요 수치 (Metrics)</h6>
+<ul>
+<li><strong>모델 아키텍처 수치:</strong> 전체 35B / 활성 3B MoE 구조 (4-스트림 하이퍼커넥션 잔차 하이웨이 및 L2 레이어 10.2B 3-그램 PLE 포함), 전체 40개 레이어 중 중간 16개 레이어(L12..27) 루핑.</li>
+<li><strong>어댑터 용량 및 파라미터 수:</strong> <code>--strip-zero-loras</code> 공정을 통해 342개 제로 LoRA 쌍 제거 후 22.8MB (약 1,140만 개 BF16 파라미터, 모델 전체 크기의 0.03%). 압축 전 pre-folded 애플 실리콘 용량은 69.3MB.</li>
+<li><strong>벤치마크 평가 수치:</strong>
+<ul>
+<li>8개 평가 스위트 문제 총 681개 중 해결 문제 수: 561개 → 585개 (+24개).</li>
+<li>8개 스위트 매크로 평균 점수: 75.37% → 81.08% (+5.71%p).</li>
+<li>LiveCodeBench v6: 48.33% → 66.67% (+18.33%p, +14/-3 paired wins/losses).</li>
+<li>LCB Hard (33개 문제): 18.18% → 30.30% (+12.12%p, LoopCD 적용 시 33.33% / +15.15%p).</li>
+<li>AIME 2024: 86.67% → 93.33% (+6.67%p, +2/-0).</li>
+<li>AIME 2025: 86.67% → 90.00% (+3.33%p, +1/-0), 추론 소비 토큰 수: 9,672개 → 8,326개 (-1,346개, -13.9% 절감).</li>
+<li>LiveCodeBench v6 소비 토큰 수: LoopCD 적용 시 Stock T=1 대비 -14.5% 절감.</li>
+</ul>
+</li>
+<li><strong>추론 속도 및 VRAM 절감 수치 (단일 H100 80GB 기준):</strong>
+<ul>
+<li>T=3 루프 작동 시 처리 속도: 1,121 tok/s.</li>
+<li>T=2 루프 작동 시 처리 속도: 1,676 tok/s.</li>
+<li>Engram UVA CPU 오프로드를 통한 GPU VRAM 확보량: +20.5 GB.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h5>
+<ul>
+<li><strong>학습 데이터셋 정보의 미비:</strong> 오픈채널 v4 SFT 학습에 사용된 파인튜닝 데이터셋의 구체적 출처, 코퍼스 구성 비율 및 토큰 규모 등 세부 내역은 소스 텍스트에 표기되어 있지 않다 (확인 불가).</li>
+<li><strong>페이즈 B 과적합 발생 원인 분석 미비:</strong> Phase B(Steps 70–240)에서 LoRA 가중치 동결을 해제했을 때 검증 손실(NLL)이 오히려 악화(0.15450 → 0.15714)된 사실은 명확하나, 해당 과적합 유발 메커니즘에 대한 이론적 원인은 원문에서 구체적으로 논의되지 않았다.</li>
+<li><strong>런타임 엔진 간 미세 연산 구현 차이:</strong> 애플 실리콘용 <code>sushi v1.9.1</code> 엔진의 경우 주요 주 순환 연산으로 <code>gs_tanh * (s_hat - af)</code> (<code>s_hat_mode: &quot;rms_match&quot;</code>) 및 LoopCD-Hidden 연산을 정확히 실행하지만, 저차원 <code>gm</code>/<code>gamma</code> 델타 항의 <code>v4 delta_rms_match</code> 전체 정합성은 <code>mlx/default_t3</code> 연동 및 <code>loop_ops.zig</code> 명세를 통해 제공되므로 vLLM 플러그인 구현체 간에 미세한 불일치가 발생할 가능성이 수반된다.</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/lora/">LoRA</a></li>
+<li><a href="../../concepts/mixture-of-experts/">Mixture-of-Experts</a></li>
+<li><a href="../../concepts/supervised-fine-tuning/">Supervised Fine-Tuning</a></li>
+<li><a href="../../concepts/thinking-tokens/">thinking tokens</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/beamivalice/">beamivalice</a></li>
+<li><a href="../../entities/people/jason-titus/">제이슨 타이터스</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></section>
+</main>
+</body>
+</html>
