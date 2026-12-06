@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep learning for kidney cancer screening using non-contrast computed tomography</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Deep learning for kidney cancer screening using non-contrast computed tomography</h1>
+<p class="page-meta">PDF · 2026-12-06</p>
+<h2 id="요약">요약</h2>
+<p>RADAR는 외부 검증에서 신장암 13건을 모두 검출했고, AI 트라이아지는 비용과 피폭량을 줄일 것으로 추정됐다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/pdf/">PDF</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.nature.com/articles/s44360-026-00223-w.pdf">출처</a> · <a href="https://www.youtube.com/watch?v=ScDcQdLYzaM">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/pretraining/">Pretraining</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/ander-biguri/">Ander Biguri</a></li>
+<li><a href="../../entities/people/bethany-shinkins/">Bethany Shinkins</a></li>
+<li><a href="../../entities/people/cathal-mccague/">Cathal McCague</a></li>
+<li><a href="../../entities/people/evis-sala/">Evis Sala</a></li>
+<li><a href="../../entities/people/gareth-r-iball/">Gareth R. Iball</a></li>
+<li><a href="../../entities/people/grant-d-stewart/">Grant D. Stewart</a></li>
+<li><a href="../../entities/people/hania-paverd/">Hania Paverd</a></li>
+<li><a href="../../entities/people/iztok-caglic/">Iztok Caglic</a></li>
+<li><a href="../../entities/people/jack-dixon/">Jack Dixon</a></li>
+<li><a href="../../entities/people/james-o-jones/">James O. Jones</a></li>
+<li><a href="../../entities/people/jessica-kitt/">Jessica Kitt</a></li>
+<li><a href="../../entities/people/juliet-a-usher-smith/">Juliet A. Usher-Smith</a></li>
+<li><a href="../../entities/people/lorena-escudero-sanchez/">Lorena Escudero Sanchez</a></li>
+<li><a href="../../entities/people/matthew-e-j-callister/">Matthew E. J. Callister</a></li>
+<li><a href="../../entities/people/mireia-crispin-ortuzar/">Mireia Crispin-Ortuzar</a></li>
+<li><a href="../../entities/people/sabrina-h-rossi/">Sabrina H. Rossi</a></li>
+<li><a href="../../entities/people/stephan-ursprung/">Stephan Ursprung</a></li>
+<li><a href="../../entities/people/tristan-barrett/">Tristan Barrett</a></li>
+<li><a href="../../entities/people/william-c-mcgough/">William C. McGough</a></li>
+<li><a href="../../entities/people/zeyu-gao/">Zeyu Gao</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="비대조-computated-tomography-ncct-기반-신장암-선별검사-딥러닝-프레임워크-radar-및-경제성-평가-해설-보고서">비대조 Computated Tomography(NCCT) 기반 신장암 선별검사 딥러닝 프레임워크(RADAR) 및 경제성 평가 해설 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p><strong>[사실]</strong> 신장암은 2020년 기준 전 세계적으로 431,300건이 새롭게 진단되고 179,400명이 사망하여 7번째로 높은 암 사망 원인을 기록한 질환으로, 2035년까지 발병률이 지속적으로 증가할 것으로 예측된다. 수술적 완치 가능성이 높은 조기 단계(T1a, 종양 크기 $\le 4\text{ cm}$) 신장암 환자의 87%는 무증상 상태로 발견되며, 현재 임상 현장에는 조기 선별검사에 즉각 활용할 수 있는 혈액 또는 소변 기반의 비침습적 바이오마커가 부재한 실정이다. <strong>[소스 주장]</strong> 신장암의 예후는 진단 시 병변의 크기와 직결되므로, 이미 과거 흡연자를 대상으로 표준 시행 중인 저선량 비대조 컴퓨터단층촬영(NCCT) 기반 폐암 선별검사의 촬영 범위를 복부까지 확장하여 신장암을 조기에 발견하는 접근법이 신장암 연구 및 임상 분야에서 최우선 과제로 제시된다. <strong>[작성자 해석]</strong> 이러한 역학적 특성과 임상적 요구는 영상 판독 전문의의 판독 업무 부담을 획기적으로 경감하면서도 무증상 조기 병변을 높은 정확도로 감지할 수 있는 딥러닝 기반 복부 NCCT 자동 분석 시스템 개발의 필요성을 입증한다.</p>
+<p><strong>[사실]</strong> 연구진은 다기관 및 다양한 기종에서 수집된 1,300건 이상의 CT 스캔 데이터를 활용하여 복부 NCCT 기반 2단계(Two-stage) 딥러닝 프레임워크와 새로운 사전학습 메커니즘인 RADAR(Radiological Domain-Adaptive Recognition) 기법을 최초로 구축하였다. RADAR 사전학습 기법은 별도의 명시적 방사선학적 라벨링 없이도 조영증강 CT(CECT)와 비대조 CT(NCCT) 간의 공간적 해부학적 대응 관계(Spatial correspondences)를 직접 활용하여 NCCT 영상 상의 미세한 병변 감지 능력을 강화하도록 설계되었다. <strong>[소스 주장]</strong> 본 프레임워크의 2단계 구조는 1단계에서 신장 관련 전체 조직을 국소화하여 대용량 복부 영상 내 무관한 배경 영역을 효과적으로 제거한 후, 2단계에서 신장 내 500 $\text{mm}^3$를 초과하는 병변을 독립적으로 감지함으로써 위양성(False Positive) 발생을 엄격히 억제한다. <strong>[작성자 해석]</strong> 이는 비대조 CT 환경의 미세한 음영 차이 한계를 극복하기 위해 조영증강 CT의 풍부한 진단용 특징 표현을 딥러닝 모델로 효율적으로 전이(Transfer)시킨 학술적·기술적 성과로 해석된다.</p>
+<p><strong>[사실]</strong> 개발된 프레임워크는 미공개 내부 검증 데이터셋(n=94)의 저선량 NCCT 평가에서 수직록곡선 아래 면적(AUC) 0.939를 달성하였으며, 3,999명의 무증상 참여자를 대상으로 수행된 요크셔 신장암 선별검사 임상시험(YKST, ISRCTN18055040) 외부 검증에서 확진된 신장암 13건 전체(민감도 100%)를 감지하고 93.4%의 특이도(AUC 0.983)를 기록하였다. 또한 보건경제성 마르코프 마이크로시뮬레이션(Markov microsimulation) 분석 결과, AI 기반 트라이아지(Triaging) 파이프라인 도입 시 방사선 전문의 단독 검진 대비 검진 비용을 44% 절감하고 수검자당 평균 방사선 폭로량을 29% 감소시키는 것으로 측정되었다. <strong>[소스 주장]</strong> 이 연구 성과는 AI 보조 비대조 CT 신장암 선별검사가 대규모 실제 임상 환경에서 실현 가능할 뿐만 아니라 국가 보건 재정 측면에서 경제적 효율성을 극대화할 수 있음을 증명한다. <strong>[작성자 해석]</strong> 고도의 내부 및 대규모 외부 임상 검증 결과를 종합할 때, RADAR 프레임워크는 폐암 검진 체계와 연계된 복부 신장암 조기 선별 인프라 구축의 핵심 기술적 근거를 제공한다.</p>
+<hr />
+<h4 id="2-주요-논점-key-points">2. 주요 논점 (Key Points)</h4>
+<h5 id="2-1-radar-프레임워크-아키텍처-및-사전학습-메커니즘">2.1. RADAR 프레임워크 아키텍처 및 사전학습 메커니즘</h5>
+<p><strong>[사실]</strong> RADAR 프레임워크는 대용량 복부 3차원 CT 부피 내에서 국소적 신장 병변을 정확히 국소화하기 위해 3D U-Net 기반의 2단계 분할 감지 파이프라인으로 구성된다.</p>
+<ul>
+<li><strong>1단계 (Stage 1: 신장 조직 식별 및 국소화)</strong>: 신장실질, 종양, 낭종을 포함한 신장 연관 조직 전체를 하나의 전경(Foreground) 클래스로 세그멘테이션한다. 입력을 4mm 등방성 보셀(Isotropic voxel)로 재샘플링하고 신호 감쇄값을 $-200$ ~ $300\text{ HU}$(CECT) 및 $-200$ ~ $200\text{ HU}$(NCCT)로 정규화한 후, 패치 크기 $64^3$ 조건에서 학습을 진행한다. 추론 시 생성된 마스크를 20mm 확장(Dilation)하여 배경 voxels를 $-500\text{ HU}$로 마스킹 처리함으로써 2단계 검출 영역을 신장 주변으로 제한한다.</li>
+<li><strong>2단계 (Stage 2: 신장 내 병변 감지)</strong>: 1단계 마스킹 영역 내에서 2mm 등방성 보셀 레벨로 신장 병변의 보셀별 신뢰도 확률 지도를 예측한다. 예측된 신뢰도 임계값 적용 후 500 $\text{mm}^3$를 초과하는 연속적 3차원 공간 부피를 최종 양성 병변으로 판정한다.</li>
+<li><strong>아키텍처 분리 사유</strong>: 복부 CT 스캔 데이터 내 광범위한 비신장 장기 및 연부조직 배경을 사전에 차단함으로써 딥러닝 모델의 위양성 오작동을 엄격히 제어하기 위함이다.</li>
+<li><strong>동적 변형 레지스트레이션(Deformable Coregistration)</strong>: CECT(Fixed)와 NCCT(Moving) 스캔 쌍 간의 공간 정렬을 위해 SimpleITK 기반 3차원 강체(Rigid Euler) 정렬 후 20mm 조절점 간격의 Deformable B-spline 정밀 정정을 적용하였다. 정렬 최적화 시 연부조직 마스크($-50\text{ HU}$ 이상) 영역 내 평균제곱오차(Mean-squares metric)를 평가 지표로 활용하였다.</li>
+<li><strong>저선량 시뮬레이션 데이터 증강</strong>: 모델 훈련 시 저선량 CT 노이즈에 대한 강건성(Robustness) 확보를 위해 광선 추적 포워드 프로젝션 및 포아송 노이즈가 반영된 저선량 시뮬레이션 기법을 적용하였으며, 데이터 증강 시 선량 감소 비율 $\alpha = 0.7$을 사용하였다.</li>
+</ul>
+<p><strong>[소스 주장]</strong> RADAR 사전학습은 조영증강 CT 교사(Teacher) 모델이 확보한 풍부한 병변 특징 및 조영차 표현 능력을 비대조 CT 학생(Student) 모델로 전이시키는 유사 감독(Pseudo-supervision) 다중작업 학습(Multitask Learning) 기법이다. CECT 교사 모델의 분류 헤드에는 Power-pooling($L_2$ norm) 기법이 적용되어 국소 노이즈 보셀 감도를 낮추는 동시에 강력히 활성화된 대역적 병변 특징을 정밀하게 추출한다.</p>
+<p><strong>[작성자 해석]</strong> 아래 표는 RADAR 사전학습을 구성하는 3가지 손실 함수의 수학적 표기, 동작 메커니즘 및 기술적 기여를 종합 정돈한 결과이다.</p>
+<table>
+<thead>
+<tr>
+<th>손실 함수 (Loss Function)</th>
+<th>메커니즘 정의 및 정밀 수식 표기</th>
+<th>주요 역할 및 기술적 기능</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>교차 엔트로피 세그멘테이션 손실</strong> ($\mathcal{L}_{\text{CCE}}$)</td>
+<td>$\mathcal{L}<em>{\text{CCE}} = -\sum</em>{c=1}^2 y_{\text{CE,Seg}, c}(x) \log(\hat{y}_{\text{NC,Seg}, c}(x'))$ &lt;br&gt; (클래스 인덱스 $c=1, 2$)</td>
+<td>CECT 교사 모델이 예측한 이진 세그멘테이션 결과를 라벨로 삼아 NCCT 학생 모델의 공간적 영역 세그멘테이션 정밀도를 지도 학습</td>
+</tr>
+<tr>
+<td><strong>조영 예측 손실</strong> ($\mathcal{L}_{\text{MSE}}$)</td>
+<td>$\mathcal{L}<em>{\text{MSE}} = \frac{1}{N}\sum</em>{i=1}^N ((x_i - x'<em>i) - \hat{y}</em>{\text{NC,CP}}(x'_i))^2$ &lt;br&gt; ($N$: 패치 내 전체 보셀 수, $i$: 보셀 인덱스)</td>
+<td>세그멘테이션 디코더 특징을 샘플링하는 조영 예측(CP) 헤드를 훈련시켜, 비대조 NCCT 영상($x'$)으로부터 조영 증강에 따른 화소 감쇄 차이($x - x'$)를 보셀 단위로 직접 예측</td>
+</tr>
+<tr>
+<td><strong>패치 기반 특징 손실</strong> ($\mathcal{L}_{\text{CLS}}$)</td>
+<td>$\mathcal{L}<em>{\text{CLS}} = 1 - \text{NDP}(x, x')$ &lt;br&gt; $\text{NDP}(x, x') = \frac{f</em>{\text{CE}}(x) \cdot f_{\text{NC}}(x')}{|f_{\text{CE}}(x)| |f_{\text{NC}}(x')|}$</td>
+<td>CECT 교사($f_{\text{CE}}$) 및 NCCT 학생($f_{\text{NC}}$) 간 $L_2$ 정규화된 내적(NDP)을 극대화하여 국소 패치 레벨의 대역적 병변 존재 특징 표현을 상호 정렬</td>
+</tr>
+</tbody>
+</table>
+<p><strong>[사실]</strong> 전체 손실 함수는 $\mathcal{L}<em>{\text{total}} = \lambda</em>{\text{CCE}}\mathcal{L}<em>{\text{CCE}} + \lambda</em>{\text{MSE}}\mathcal{L}<em>{\text{MSE}} + \lambda</em>{\text{CLS}}\mathcal{L}<em>{\text{CLS}}$로 정의되며, 가중치는 $\lambda</em>{\text{CCE}}=1, \lambda_{\text{MSE}}=10^{-5}, \lambda_{\text{CLS}}=1$로 설정되었다. 최적화 수렴 안정성을 위해 $\mathcal{L}<em>{\text{MSE}}$와 $\mathcal{L}</em>{\text{CLS}}$는 사전학습 500 에포크(Epoch) 이후부터 동적으로 활성화되었다.</p>
+<p><strong>[사실]</strong> 본 프레임워크 구축에 사용된 데이터셋(총 1,329개 CT 스캔)의 상세 코호트 분할 구성은 다음과 같다.</p>
+<ul>
+<li><strong>CECT Pretrain (610개 스캔)</strong>: CECT 1/2단계 교사 모델 훈련용 (KiTS23 381개, CUH 229개).</li>
+<li><strong>RADAR Pretrain (581개 커플링 쌍)</strong>: 공간 정렬된 CECT-NCCT 쌍을 활용한 학생 모델 사전학습용 (ARTIST 418쌍, TCIA 163쌍 / 합성 저선량 $\alpha=0.7$ 데이터 증강 포함 시 총 1,162쌍).</li>
+<li><strong>NCCT Finetune (138개 스캔)</strong>: 세그멘테이션 라벨이 확보된 NCCT 데이터를 통한 최종 파인튜닝용 (KiTS23 98개, CUH 40개).</li>
+</ul>
+<hr />
+<h5 id="2-2-내부-검증-ai-vs-방사선-전문의-성능-비교">2.2. 내부 검증: AI vs. 방사선 전문의 성능 비교</h5>
+<p><strong>[사실]</strong> 미공개 내부 검증 코호트(n=94명: 신장 종양 환자 59명, 정상 대조군 35명)를 대상으로 원본 전선량(Full-dose) NCCT 및 합성 저선량(Low-dose, 선량 비율 $\alpha=0.8$) NCCT 조건에서 독립적인 신장 단위(Kidney-wise, 종양 신장 59개, 정상 신장 129개) 독자 판독 연구가 집행되었다. 임상 독자 그룹으로는 케임브리지 대학교 병원(CUH) 소속 방사선 전문의 2명(Consultant 1: 비뇨기 전문 경력 7년, 저/전선량 판독; Consultant 2: 부인과 영상 전문 경력 20년, 저선량 판독) 및 전공의 3명(Trainees 1~3: 3년차, 2년차, 5년차)이 참여하였다. 독자들의 기억 편향(Recall bias)을 차단하기 위해 저선량 판독과 전선량 판독 사이에 2주의 휴지기(Washout period)가 적용되었다.</p>
+<p><strong>[사실]</strong> <strong>저선량 NCCT (Low-dose NCCT) 검증 결과</strong>:</p>
+<ul>
+<li>RADAR AI 프레임워크는 신장 단위 AUC 0.939(95% CI 0.892~0.976)를 달성하였다.</li>
+<li>임상 독자 5명의 평균 특이도(96.3%) 고정 조건에서 AI의 민감도는 84.7%로, 독자 평균 민감도 대비 +13.9%의 통계적으로 유의미한 성능 향상을 기록하였다 ($P=0.008$, 95% CI 3.6%~24.2%).</li>
+<li>Obuchowski–Rockette–Hillis(ORH) 다변향 분산분석 결과, AI는 저선량 환경에서 판독의 전체 그룹 대비 통계적으로 유의미한 우월성을 입증하였다 (전체 효과 크기 0.139, $P=0.008$).</li>
+<li>하위 그룹 분석에 따르면, AI는 전공의 그룹(Trainees) 대비 민감도가 통계적으로 유의하게 우수하였다 (효과 크기 0.136, 95% CI 0.037~0.234, 조정된 $P=0.015$). 반면 전문의 그룹(Consultants)과의 민감도 비교에서는 AI가 높은 수치를 보였으나 통계적 유의차에는 도달하지 않았다 (효과 크기 0.144, 95% CI -0.111~0.399, 조정된 $P=0.164$).</li>
+<li>고정확도 운용점 기준 AI는 전문의 합의 판독이 감지한 종양 42개 중 40개(95.2%)를 정확히 판별함과 동시에, 전문의 합의 판독이 진단하지 못하고 놓친 종양 13개를 추가 감지하였다.</li>
+</ul>
+<p><strong>[사실]</strong> <strong>전선량 NCCT (Full-dose NCCT) 검증 결과</strong>:</p>
+<ul>
+<li>RADAR AI 프레임워크는 AUC 0.951(95% CI 0.912~0.982)을 기록하였으며, 전공의 전원보다 우수하고 수석 비뇨기 전문의(AUC 0.951) 수준과 대등한 성능을 보였다.</li>
+<li>독자 평균 특이도(96.7%) 고정 조건에서 AI 민감도는 84.7%로 독자 평균 대비 +3.8% 향상되었으나 통계적으로 유의하지 않았다 (ORH 효과 크기 0.038, $P=0.42$, 95% CI -5.7%~13.3%).</li>
+<li>선별검사 주요 대상인 $\le 4\text{ cm}$ 소형 신장암에 대한 감지 AUC는 0.915를 기록하여 선행 연구(AUC 0.80)를 대폭 상회하였다.</li>
+</ul>
+<p><strong>[작성자 해석]</strong> 내부 검증 데이터셋에서 평가된 RADAR AI 프레임워크 및 각 방사선 전문의 독자별 성능 지표는 아래 마크다운 표와 같다.</p>
+<table>
+<thead>
+<tr>
+<th>검진 조건</th>
+<th>판독 주체 및 평가 운용점</th>
+<th>AUC (95% CI)</th>
+<th>민감도 (Sensitivity, 95% CI)</th>
+<th>특이도 (Specificity, 95% CI)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>저선량 NCCT</strong></td>
+<td><strong>RADAR AI (전체 곡선)</strong></td>
+<td><strong>0.939 (0.892 - 0.976)</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td></td>
+<td>RADAR AI (독자 평균 특이도 96.3% 고정)</td>
+<td>-</td>
+<td>84.7% (+13.9% 향상, P=0.008)</td>
+<td>96.3%</td>
+</tr>
+<tr>
+<td></td>
+<td>RADAR AI (고정확도 운용점)</td>
+<td>-</td>
+<td>89.8% (81.4% - 96.6%)</td>
+<td>83.7% (77.5% - 89.9%)</td>
+</tr>
+<tr>
+<td></td>
+<td>RADAR AI (고민감도 운용점)</td>
+<td>-</td>
+<td>94.9% (88.1% - 100%)</td>
+<td>56.6% (48.1% - 65.1%)</td>
+</tr>
+<tr>
+<td></td>
+<td>RADAR AI (고특이도 운용점)</td>
+<td>-</td>
+<td>71.2% (59.3% - 83.1%)</td>
+<td>98.4% (96.1% - 100%)</td>
+</tr>
+<tr>
+<td></td>
+<td>전문의 1 (Consultant 1, 비뇨기 7년)</td>
+<td>-</td>
+<td>76.3%</td>
+<td>95.3%</td>
+</tr>
+<tr>
+<td></td>
+<td>전문의 2 (Consultant 2, 부인과 20년)</td>
+<td>-</td>
+<td>64.4%</td>
+<td>99.2%</td>
+</tr>
+<tr>
+<td></td>
+<td>전공의 1 (Trainee 1, 3년차)</td>
+<td>-</td>
+<td>71.2%</td>
+<td>95.3%</td>
+</tr>
+<tr>
+<td></td>
+<td>전공의 2 (Trainee 2, 2년차)</td>
+<td>-</td>
+<td>67.8%</td>
+<td>93.0%</td>
+</tr>
+<tr>
+<td></td>
+<td>전공의 3 (Trainee 3, 5년차)</td>
+<td>-</td>
+<td>74.6%</td>
+<td>98.4%</td>
+</tr>
+<tr>
+<td></td>
+<td>전문의 합의 판독 (C1 또는 C2)</td>
+<td>-</td>
+<td>79.7%</td>
+<td>95.3%</td>
+</tr>
+<tr>
+<td><strong>전선량 NCCT</strong></td>
+<td><strong>RADAR AI (전체 곡선)</strong></td>
+<td><strong>0.951 (0.912 - 0.982)</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td></td>
+<td>RADAR AI (독자 평균 특이도 96.7% 고정)</td>
+<td>-</td>
+<td>84.7% (+3.8% 향상, P=0.42)</td>
+<td>96.7%</td>
+</tr>
+<tr>
+<td></td>
+<td>RADAR AI (고정확도 운용점)</td>
+<td>-</td>
+<td>91.5% (83.1% - 98.3%)</td>
+<td>85.3% (79.1% - 91.5%)</td>
+</tr>
+<tr>
+<td></td>
+<td>RADAR AI (고민감도 운용점)</td>
+<td>-</td>
+<td>94.9% (88.1% - 100%)</td>
+<td>58.9% (49.6% - 67.4%)</td>
+</tr>
+<tr>
+<td></td>
+<td>RADAR AI (고특이도 운용점)</td>
+<td>-</td>
+<td>76.3% (66.1% - 86.4%)</td>
+<td>97.7% (94.6% - 100%)</td>
+</tr>
+<tr>
+<td></td>
+<td>전문의 1 (Consultant 1)</td>
+<td>-</td>
+<td>86.4%</td>
+<td>96.9%</td>
+</tr>
+<tr>
+<td></td>
+<td>전공의 1 (Trainee 1)</td>
+<td>-</td>
+<td>81.4%</td>
+<td>96.9%</td>
+</tr>
+<tr>
+<td></td>
+<td>전공의 2 (Trainee 2)</td>
+<td>-</td>
+<td>74.6%</td>
+<td>96.1%</td>
+</tr>
+<tr>
+<td></td>
+<td>전공의 3 (Trainee 3)</td>
+<td>-</td>
+<td>81.4%</td>
+<td>96.9%</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="2-3-외부-임상시험-검증-ykst-코호트-성능-평가">2.3. 외부 임상시험 검증: YKST 코호트 성능 평가</h5>
+<p><strong>[사실]</strong> 독립적 외부 검증은 요크셔 신장암 선별검사 임상시험(YKST)에 참여한 무증상 성인 3,999명(총 4,001개 저선량 NCCT 스캔)의 코호트를 통해 수동 개입 없는 End-to-End 파이프라인으로 집행되었다. 해당 데이터셋에는 총 26개의 대상 신장 병변이 존재한다.</p>
+<ul>
+<li><strong>병변 구성 상세</strong>: 병리학적으로 확진된 신장암 13개(신세포암 12개, 신우 침범 상부요로상피암 1개), 확진된 양성 호성세포종(Oncocytoma) 5개, 조직학적 미확진 신장 질량(Renal Mass) 8개.</li>
+</ul>
+<p><strong>[사실]</strong> 외부 임상 검증의 정량적 평가 결과는 다음과 같다.</p>
+<ul>
+<li><strong>암 특이적 평가 지표 (Cancer-specific Endpoint)</strong>: 확진 신장암 13건 기준 환자 단위 AUC 0.983(95% CI 0.972~0.992)을 달성하였다. 고민감도 및 고정확도 운용점에서 13건의 확진 신장암 전체(민감도 100.0%, 95% CI 100%~100%)를 감지하였으며, 고특이도 운용점에서는 98.1% 특이도를 기록하였다.</li>
+<li><strong>병변 크기별 감지 능력</strong>: 고정확도 운용점 기준 직경 18mm를 초과하는 고형 병변(확진 신장암 13건 포함)을 100% 감지하였다. 반면 18mm 이하의 미확진 신장 질량 4건은 고정확도 운용점에서 감지되지 않았다.</li>
+<li><strong>전체 종양 평가 지표 (All-tumours Endpoint)</strong>: 호성세포종 및 미확진 질량을 포함한 26개 병변 전체 대상 AUC 0.908(95% CI 0.837~0.966)을 기록하였다.</li>
+<li><strong>표준 판독 누락 병변 감지</strong>: 표준 YKST 임상 보고 당시 미식별되었으나 RADAR 프레임워크가 신규 감지한 2.3cm 크기의 내발성(Endophytic) 신장 질량 1건을 발견하여 수검자를 추적 관찰 치료 연계로 유도하였다.</li>
+</ul>
+<p><strong>[작성자 해석]</strong> YKST 외부 검증 코호트에서 RADAR 프레임워크가 3가지 사전 정의 운용점별로 플래그(Flag)를 지정한 참가자 수 및 병변 감지 수량은 다음과 같이 분류된다.</p>
+<ul>
+<li><strong>고민감도 운용점 (High-sensitivity point)</strong>: 특이도 44.7% (95% CI 43.1% - 46.2%)
+<ul>
+<li><strong>확진 신장암 (Kidney Cancer)</strong>: 13건 중 <strong>13건 감지 (100.0%)</strong></li>
+<li><strong>호성세포종 (Oncocytoma)</strong>: 5건 중 <strong>5건 감지 (100.0%)</strong></li>
+<li><strong>미확진 신장 질량 (Unconfirmed Renal Mass)</strong>: 8건 중 <strong>7건 감지 (87.5%)</strong></li>
+<li><strong>총 양성 플래그 지정 참가자</strong>: 2,219명 (신장 낭종 697명, 기타 양성 병변 342명 등 포함)</li>
+</ul>
+</li>
+<li><strong>고정확도 운용점 (High-accuracy point)</strong>: 특이도 80.8% (95% CI 79.6% - 82.0%)
+<ul>
+<li><strong>확진 신장암 (Kidney Cancer)</strong>: 13건 중 <strong>13건 감지 (100.0%)</strong></li>
+<li><strong>호성세포종 (Oncocytoma)</strong>: 5건 중 <strong>5건 감지 (100.0%)</strong></li>
+<li><strong>미확진 신장 질량 (Unconfirmed Renal Mass)</strong>: 8건 중 <strong>4건 감지 (50.0%)</strong> (18mm 이하 미확진 질량 4건 미감지)</li>
+<li><strong>총 양성 플래그 지정 참가자</strong>: 778명 (신장 낭종 399명, 기타 양성 병변 72명 등 포함)</li>
+</ul>
+</li>
+<li><strong>고특이도 운용점 (High-specificity point)</strong>: 특이도 98.1% (95% CI 97.7% - 98.5%)
+<ul>
+<li><strong>확진 신장암 (Kidney Cancer)</strong>: 13건 중 <strong>10건 감지 (76.9%)</strong></li>
+<li><strong>호성세포종 (Oncocytoma)</strong>: 5건 중 <strong>4건 감지 (80.0%)</strong></li>
+<li><strong>미확진 신장 질량 (Unconfirmed Renal Mass)</strong>: 8건 중 <strong>2건 감지 (25.0%)</strong></li>
+<li><strong>총 양성 플래그 지정 참가자</strong>: 84명 (신장 낭종 11명, 기타 양성 병변 10명 등 포함)</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-4-2단계-ai-선별검사-트라이아지-triaging-파이프라인-및-보건경제성">2.4. 2단계 AI 선별검사 트라이아지(Triaging) 파이프라인 및 보건경제성</h5>
+<p><strong>[사실]</strong> 본 연구는 검진 민감도 및 특이도를 극대화하고 의뢰 비용을 최소화하기 위한 2단계 현장 AI 검진 전략(In situ Two-scan AI Strategy)을 제안하였다.</p>
+<ol>
+<li><strong>1차 저선량 NCCT 선별</strong>: 전체 검진 수검자가 저선량 NCCT를 촬영하고 RADAR AI 모델이 1차 트라이아지를 수행한다.</li>
+<li><strong>2차 현장 CECT (In situ CECT) 정밀 검사</strong>: RADAR 모델이 고정확도 운용점에서 양성으로 플래그를 지정한 경우, 수검자는 클리닉을 떠나지 않고 즉시 진단 표준인 조영증강 CT(CECT)를 현장에서 추가 촬영하며, 전용 CECT AI 모델(내부 검증 AUC 0.975, $\le 4\text{ cm}$ 암 AUC 0.956)이 병변 판정을 확정한다.</li>
+</ol>
+<ul>
+<li>내부 검증 시 2단계 현장 AI 검진 전략은 단일 스캔 방식을 뛰어넘는 민감도 89.8% 및 특이도 98.4%를 달성하였다.</li>
+</ul>
+<p><strong>[사실]</strong> 55~75세 무증상 성인 100,000명의 가상 코호트를 대상으로 20년간 추적 관찰 및 4년 주기(Quadrennial) 검진을 가정한 마르코프 마이크로시뮬레이션(Markov Microsimulation, 1,000회 무작위 반복) 경제성 평가 결과는 다음과 같다. 종양 부피 두 배 증가 시간(Doubling time)은 평균 1.58년(표준편차 0.5년)으로 설정되었으며, 초기 암 유병률은 0.5%로 설정되었다. AI 스캔당 인퍼런스 비용은 £5로 산정되었다.</p>
+<table>
+<thead>
+<tr>
+<th>검진 전략 (4년 주기, 10만 명 코호트 기준)</th>
+<th>조기 암 감지 수 (&lt;4 cm)</th>
+<th>중간 암 감지 수 (4-7 cm)</th>
+<th>진행 암 감지 수 (&gt;7 cm)</th>
+<th>평균 방사선량 (mGy)</th>
+<th>검진 비용 (백만 파운드)</th>
+<th>추적 비용 (백만 파운드)</th>
+<th>총 검진·추적 비용 (백만 파운드)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>비검진 (No Screening)</strong></td>
+<td>110</td>
+<td>147</td>
+<td>401</td>
+<td>0.1</td>
+<td>£0.0</td>
+<td>£0.2</td>
+<td>£0.2</td>
+</tr>
+<tr>
+<td><strong>방사선 전문의 단독 검진 (Radiologist)</strong></td>
+<td>496</td>
+<td>251</td>
+<td>65</td>
+<td>13.3</td>
+<td>£6.2</td>
+<td>£3.0</td>
+<td>£9.2 (소수점 £9.1M~9.2M)</td>
+</tr>
+<tr>
+<td><strong>1차 단일 AI 검진 (One-scan AI)</strong></td>
+<td>514</td>
+<td>246</td>
+<td>49</td>
+<td>17.5</td>
+<td>£4.1</td>
+<td>£9.9</td>
+<td>£13.9 (표 포함 £14.0M)</td>
+</tr>
+<tr>
+<td><strong>1차 AI 트라이아지 (One-scan AI Triage)</strong></td>
+<td><strong>501 (+1.0%)</strong></td>
+<td><strong>250</strong></td>
+<td><strong>54</strong></td>
+<td><strong>9.4 (-29%)</strong></td>
+<td><strong>£3.6</strong></td>
+<td><strong>£1.6</strong></td>
+<td><strong>£5.1 (-44%)</strong></td>
+</tr>
+<tr>
+<td><strong>2차 현장 AI 검진 (Two-scan AI)</strong></td>
+<td>499</td>
+<td>250</td>
+<td>55</td>
+<td>12.6</td>
+<td>£7.2</td>
+<td>£0.7</td>
+<td>£7.9</td>
+</tr>
+<tr>
+<td><strong>가상 향상된 1차 AI 트라이아지 (Improved AI)</strong></td>
+<td>512</td>
+<td>248</td>
+<td>54</td>
+<td>9.2</td>
+<td>£2.9</td>
+<td>£1.0</td>
+<td>£3.9</td>
+</tr>
+</tbody>
+</table>
+<p><strong>[소스 주장]</strong> 1차 AI 트라이아지 전략(고정확도 양성 건만 전문의가 판독하고 고민감도 음성 건은 다음 검진 회차를 건너뛰는 스킵 구조) 도입 시, 방사선 전문의 단독 검진(총 비용 £9.2M) 대비 총 비용을 £5.1M으로 44% 절감할 수 있다. (참고: £3.6M 검진 비용 + £1.6M 추적 비용 집계 시 백만 파운드 단위 반올림 전 세부 정밀 수식에 의해 총 비용은 £5.1M으로 합산됨). 아울러 방사선 폭로량을 29% 감소(13.3 mGy $\rightarrow$ 9.4 mGy)시키면서 조기 암(&lt;4 cm) 감지 수량을 1.0% 증가(496건 $\rightarrow$ 501건)시킬 수 있다.</p>
+<p><strong>[작성자 해석]</strong> 파라미터 민감도 분석(Partial Rank Correlation Coefficient) 결과, RADAR 모델의 고정확도 특이도가 선별검사 경제성에 가장 결정적인 영향(전체 변동의 68.7% 설명)을 미치는 것으로 도출되었으며, 이는 AI의 특이도 향상이 불필요한 CECT 추적검사를 억제함으로써 보건 재정 절감의 핵심 동인으로 작용함을 보여준다.</p>
+<hr />
+<h4 id="3-등장-인물-및-화자-figures-speakers">3. 등장 인물 및 화자 (Figures &amp; Speakers)</h4>
+<p><strong>[사실]</strong> 본 연구 논문 및 임상시험 데이터에 명시된 주요 저자진, 판독 전문의 그룹, 연구 기구의 세부 구성 및 역동적 역할은 다음과 같다.</p>
+<ul>
+<li>
+<p><strong>주요 저자 및 연구 주도진</strong>:</p>
+<ul>
+<li><strong>William C. McGough</strong> (제1저자, 케임브리지 대학교 온콜로지학과/응용수학및이론물리학과): 딥러닝 프레임워크 기획, 파이프라인 알고리즘 개발, 보건경제성 마이크로시뮬레이션 구현 및 논문 집필 총괄.</li>
+<li><strong>Zeyu Gao</strong> (교신저자, 케임브리지 대학교 온콜로지학과): 딥러닝 방법론 구축, RADAR 사전학습 아키텍처 설계, 연구 총괄 및 교신 담당.</li>
+<li><strong>Grant D. Stewart</strong> (공동 선임저자, 케임브리지 대학교 외과학과): YKST 선별검사 임상시험 책임연구자(CI), 비뇨기암 수술 임상 자문 및 임상 검증 총괄.</li>
+<li><strong>Mireia Crispin-Ortuzar</strong> (공동 선임저자, 케임브리지 대학교 온콜로지학과): 데이터 분석 방법론 지도, 보건경제학 모형 검증 및 총괄 지도.</li>
+<li><strong>Stephan Ursprung, Hania Paverd, Cathal McCague, Iztok Caglic, Jack Dixon, Ander Biguri, Sabrina H. Rossi, Tristan Barrett, James O. Jones, Lorena Escudero Sanchez, Evis Sala</strong>: 다기관 CT 데이터 큐레이션, 방사선학적 라벨링 검증, 코호트 정렬 및 원고 검토 참여.</li>
+</ul>
+</li>
+<li>
+<p><strong>내부 검증 판독 연구 참여 방사선 전문의 (케임브리지 대학교 병원 CUH 소속)</strong>:</p>
+<ul>
+<li><strong>Consultant 1 (전문의 1)</strong>: 비뇨기 방사선 전문의 (Uroradiologist, 임상 경력 7년), 저선량 및 전선량 NCCT 독립 판독 수행.</li>
+<li><strong>Consultant 2 (전문의 2)</strong>: 부인과 영상 전문의 (Gynaecological Imaging Specialist, 임상 경력 20년), 저선량 NCCT 독립 판독 수행.</li>
+<li><strong>Trainees 1~3 (전공의 1~3)</strong>: 방사선과 전공의 (각각 3년차, 2년차, 5년차), 저선량 및 전선량 NCCT 독립 판독 수행.</li>
+</ul>
+</li>
+<li>
+<p><strong>임상 연구 그룹 및 기관 윤리 위원회</strong>:</p>
+<ul>
+<li><strong>YKST Study Group</strong>: 요크셔 신장암 선별검사 임상시험 연구 그룹 (Jessica Kitt, Bethany Shinkins, Matthew E. J. Callister, Juliet A. Usher-Smith, Gareth R. Iball 등 연구진 포함).</li>
+<li><strong>윤리 승인 기구</strong>: 케임브리지 대학교 인간생물학 연구윤리위원회(HBREC.2022.19), 북서-프레스턴 연구윤리위원회(21/NW/0021), 동영국-케임브리지 사우스 연구윤리위원회(20/EE/0200).</li>
+</ul>
+</li>
+<li>
+<p><strong>특정 직접 화자/발언자</strong>:</p>
+<ul>
+<li><strong>확인 불가 (논문 서술 형태)</strong>: 본 소스 콘텍스트는 학술 저널(Nature Health) 논문 형식으로 구성되어 있으므로, 인용구 형태의 개별 구어체 발언 화자는 존재하지 않음.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="4-주요-수치-및-시점-figures-timepoints">4. 주요 수치 및 시점 (Figures &amp; Timepoints)</h4>
+<h5 id="4-1-주요-정량적-수치-데이터">4.1. 주요 정량적 수치 데이터</h5>
+<ul>
+<li><strong>[사실]</strong> <strong>개발 훈련 데이터 수량</strong>: 총 1,329개 CT 스캔 (CECT Pretrain 610개, RADAR Pretrain 581개 커플링 쌍, NCCT Finetune 138개).</li>
+<li><strong>[사실]</strong> <strong>내부 검증 코호트 수량</strong>: 총 94명 환자 (신장 종양 환자 59명, 정상 신장 35명; 신장 단위 종양 59개, 정상 129개).</li>
+<li><strong>[사실]</strong> <strong>외부 검증 코호트 수량</strong>: YKST 임상시험 무증상 참여자 3,999명 (총 4,001개 저선량 NCCT 스캔).</li>
+<li><strong>[사실]</strong> <strong>외부 검증 대상 병변 수량</strong>: 총 26개 (확진 신장암 13개, 확진 양성 호성세포종 5개, 미확진 신장 질량 8개).</li>
+<li><strong>[사실]</strong> <strong>진단 성능 평가지표</strong>:
+<ul>
+<li>저선량 NCCT 내부 검증 AI AUC: 0.939 (전문의 평균 특이도 96.3% 고정 시 민감도 84.7%, 독자 대비 +13.9% 향상, $P=0.008$).</li>
+<li>전선량 NCCT 내부 검증 AI AUC: 0.951 ($\le 4\text{ cm}$ 소형 신장암 AUC 0.915).</li>
+<li>YKST 외부 검증 암 특이적 AUC: 0.983 (확진 신장암 13건 100% 감지, 특이도 93.4%).</li>
+<li>YKST 외부 검증 전체 종양 AUC: 0.908.</li>
+</ul>
+</li>
+<li><strong>[사실]</strong> <strong>보건경제학 및 선별 지표</strong>:
+<ul>
+<li>AI 스캔당 인퍼런스 비용: 5파운드 (£5).</li>
+<li>1차 AI 트라이아지 검진 비용 절감율: 44% (£9.2M $\rightarrow$ £5.1M).</li>
+<li>수검자당 평균 방사선 폭로량 절감율: 29% (13.3 mGy $\rightarrow$ 9.4 mGy).</li>
+<li>조기 암(&lt;4cm) 발견 수량 증가율: 1.0% (496건 $\rightarrow$ 501건).</li>
+<li>시뮬레이션 가상 코호트 규모: 100,000명.</li>
+</ul>
+</li>
+</ul>
+<h5 id="4-2-주요-시점-데이터">4.2. 주요 시점 데이터</h5>
+<ul>
+<li><strong>[사실]</strong> <strong>논문 투고 및 승인 시점</strong>:
+<ul>
+<li>Received (투고일): 2025년 4월 8일.</li>
+<li>Accepted (승인일): 2026년 10월 19일.</li>
+</ul>
+</li>
+<li><strong>[사실]</strong> <strong>독자 연구 휴지기 (Washout Period)</strong>: 방사선 전문의 독자의 저선량 NCCT 판독과 전선량 NCCT 판독 사이 2주(2-week) 간격 부여.</li>
+<li><strong>[사실]</strong> <strong>경제성 시뮬레이션 설정 시점</strong>:
+<ul>
+<li>가상 코호트 진입 연령: 55~75세 (20년간 추적 관찰).</li>
+<li>검진 주기 설정: 4년 주기 (Quadrennial, 주 분석), 2년 주기 (Biennial), 1회성 검진 (One-off).</li>
+<li>종양 부피 두 배 증가 시간 (Doubling Time): 평균 1.58년 (표준편차 0.5년).</li>
+<li>YKST 외부 임상 코호트 환자 추적 관찰 기간: 1년.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<p><strong>[사실]</strong> 논문 저자들이 명시적으로 밝힌 연구의 학술적·기술적 한계점 및 불확실성은 다음과 같다.</p>
+<ul>
+<li>
+<p><strong>학습 데이터의 표현형 편향 (Phenotypic Bias)</strong>:
+<strong>[사실]</strong> 훈련 데이터셋이 수술 전 병리 확진된 신장암 환자의 복상 CT 스캔으로만 구성되어 있어, 실제 무증상 선별검사 인구에서 관찰되는 미세하거나 경계선상에 있는 불확정 질량(Indeterminate mass)에 대해 모델의 민감도가 저하될 수 있는 표현형 편향이 존재한다. <strong>[작성자 해석]</strong> 다만 YKST 외부 검증에서 미확진 질량 8건 중 7건을 감지한 성과는 모델이 훈련 범주를 넘어선 질환 스펙트럼에도 일정 수준 일반화됨을 보여준다.</p>
+</li>
+<li>
+<p><strong>단일 NCCT 기반 양성/악성 고형 종양 구분 한계</strong>:
+<strong>[사실]</strong> 단일 비대조 NCCT 영상 분석의 물리적 한계로 인해, AI 모델은 악성 신세포암(RCC)과 양성 고형 종양인 호성세포종(Oncocytoma) 또는 지방 결핍성 혈관근지방종을 조직학적으로 구분하지 못한다. 고특이도 운용점에서도 호성세포종을 양성 병변으로 인식하여 위양성(False Positive)을 발생시키는 체계적 한계가 존재한다.</p>
+</li>
+<li>
+<p><strong>추적 관찰 기간 제한 및 조직학적 미확정 문제</strong>:
+<strong>[사실]</strong> YKST 외부 임상 검증 코호트의 추적 관찰 기간이 1년에 불과하여 장기적 질환 진행 및 최종 임상 예후(생존율 향상 등)를 완벽히 평가하기 어렵다. 또한 RADAR가 플래그를 지정한 8개의 미확진 신장 질량은 생검이나 수술이 시행되지 않아 최종 악성 여부가 확정되지 않은 불확실성을 가진다.</p>
+</li>
+<li>
+<p><strong>독자 연구 디자인과 실제 임상 워크플로우 간의 격리</strong>:
+<strong>[사실]</strong> 방사선 전문의 성능 비교 연구가 전조 영상 참조, 이전 임상 기록 조회, 전문의 상급 보고 및 다학제 진료(MDT)가 통제된 연구용 독자 조건에서 수행되어 실제 표준 임상 워크플로우 현장을 완전히 반영하지는 못한다.</p>
+</li>
+<li>
+<p><strong>시뮬레이션 범위 한계 및 기타 주요 복부 소견 미반영</strong>:
+<strong>[사실]</strong> 마르코프 마이크로시뮬레이션 모형에 암의 전이 진행, 삶의 질 조정 가능성(QALY), 치료 비용이 포함되지 않았다. 또한 YKST 검진 현장에서 발견된 복부 아오르타 동맥류(n=60) 및 보스니악(Bosniak) 2F/3/4 낭종(n=15) 등 신장 질량 외 주요 복부 이상 소견 감지는 딥러닝 모델의 평가 범위에서 제외되었다.</p>
+</li>
+<li>
+<p><strong>대체 모델 및 비전-언어 모델(VLM)과의 비교 한계</strong>:
+<strong>[사실]</strong> 최신 방사선학 비전-언어 모델(Merlin, BiomedParse) 및 트랜스포머 아키텍처(3D TransUNet)와 성능을 비교한 결과, BiomedParse와 Merlin은 검진 목적 성능에 미달하였으며, 3D TransUNet 역시 외부 검증 데이터셋에서 RADAR 3D U-Net 대비 더 큰 폭의 성능 저하를 나타냈다. <strong>[소스 주장]</strong> 이는 현재 기술 수준에서 3D U-Net 기반 파이프라인이 NCCT 신장암 감지 시 가장 뛰어난 일반화 성능을 제공함을 증명하나, 임상 기록과 이전 영상을 통합하는 최신 비전-언어 모델(VLM) 기술은 아직 초기 단계여서 향후 지속적인 연구가 필요하다.</p>
+</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>28개 페이지</summary><ul><li><a href="../../concepts/pretraining/">Pretraining</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/ander-biguri/">Ander Biguri</a></li>
+<li><a href="../../entities/people/bethany-shinkins/">Bethany Shinkins</a></li>
+<li><a href="../../entities/people/cathal-mccague/">Cathal McCague</a></li>
+<li><a href="../../entities/people/evis-sala/">Evis Sala</a></li>
+<li><a href="../../entities/people/gareth-r-iball/">Gareth R. Iball</a></li>
+<li><a href="../../entities/people/grant-d-stewart/">Grant D. Stewart</a></li>
+<li><a href="../../entities/people/hania-paverd/">Hania Paverd</a></li>
+<li><a href="../../entities/people/iztok-caglic/">Iztok Caglic</a></li>
+<li><a href="../../entities/people/jack-dixon/">Jack Dixon</a></li>
+<li><a href="../../entities/people/james-o-jones/">James O. Jones</a></li>
+<li><a href="../../entities/people/jessica-kitt/">Jessica Kitt</a></li>
+<li><a href="../../entities/people/juliet-a-usher-smith/">Juliet A. Usher-Smith</a></li>
+<li><a href="../../entities/people/lorena-escudero-sanchez/">Lorena Escudero Sanchez</a></li>
+<li><a href="../../entities/people/matthew-e-j-callister/">Matthew E. J. Callister</a></li>
+<li><a href="../../entities/people/mireia-crispin-ortuzar/">Mireia Crispin-Ortuzar</a></li>
+<li><a href="../../entities/people/sabrina-h-rossi/">Sabrina H. Rossi</a></li>
+<li><a href="../../entities/people/stephan-ursprung/">Stephan Ursprung</a></li>
+<li><a href="../../entities/people/tristan-barrett/">Tristan Barrett</a></li>
+<li><a href="../../entities/people/william-c-mcgough/">William C. McGough</a></li>
+<li><a href="../../entities/people/zeyu-gao/">Zeyu Gao</a></li>
+<li><a href="../../kinds/pdf/">PDF</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li></ul></details></section>
+</main>
+</body>
+</html>

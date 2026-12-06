@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google DeepMind는 왜 Formal Papers와 PaperLib를 공개했나</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Google DeepMind는 왜 Formal Papers와 PaperLib를 공개했나</h1>
+<p class="page-meta">문서 · 2026-12-06</p>
+<h2 id="요약">요약</h2>
+<p>구글 딥마인드의 수학 논문 형식화 인프라와 공리 의존성, 반례, 집계 기준을 분석한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/document/">문서</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.youtube.com/watch?v=UQAlclKKCBw">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/lean/">Lean</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/bhaskar-krishnamachari/">Bhaskar Krishnamachari</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="google-deepmind-formal-papers-및-paperlib-연구-해설-보고서">Google DeepMind Formal Papers 및 PaperLib 연구 해설 보고서</h3>
+<h4 id="1-프로젝트의-공식-공개-목적-및-배경-official-stated-purpose-background">1. 프로젝트의 공식 공개 목적 및 배경 (Official Stated Purpose &amp; Background)</h4>
+<p>Google DeepMind가 <code>Formal Papers</code> 프로젝트와 <code>PaperLib</code> 저장소를 공식 공개한 핵심 목적은 언론 일각의 추측과 달리 &quot;과거 수학 논문의 오류를 전수 조사하여 감사하거나 수정하는 것&quot;이 아니다. 공개 문서와 코드베이스 인프라가 입증하는 일차적 목표는 <strong>선행 연구의 수학적 개념과 정리를 <code>Lean 4</code>로 이관하여 후속 논문의 형식화에 소요되는 인프라 구축 비용 및 부담을 절감하는 것</strong>(&quot;reduce that burden&quot;)이다.</p>
+<p>수학 논문을 대화형 정리 증명기(Interactive Theorem Prover)인 <code>Lean 4</code> 환경으로 옮길 때 발생하는 가장 심각한 병목은, 당해 논문이 새로 도출한 명제 그 자체가 아니라 해당 영역에서 관례적으로 생략된 정의, 인용된 선행 정리, 보조 구조 등 표준 라이브러리에 부재한 정형 이론을 구축하는 과정에 존재한다. 공식 README에서는 이를 &quot;background theory not yet available in Mathlib or other shared libraries&quot;(Mathlib이나 타 공유 라이브러리에 아직 존재하지 않는 배경 이론)로 기술하고 있다. <code>PaperLib</code> 및 형식화 자원을 모듈화하여 공유함으로써 후속 연구자는 공통 정의와 보조정리를 즉시 재사용할 수 있게 되며, 배경 이론 구축에 드는 재귀적 오버헤드가 획기적으로 줄어든다.</p>
+<p>프로젝트가 명시적 규약과 README를 통해 대외적으로 표명한 공식 목적과, 저장소 공개 결정을 주도한 내부 관계자들의 사적 동기나 전략적 우선순위는 엄격히 분리하여 다루어져야 한다. 공개된 공식 문서는 프로젝트의 기술적·구조적 목적만을 서술할 뿐, 조직 내부의 의사결정 비하인드나 개인적 동기를 직접적으로 명시하지 않는다.</p>
+<p>본 해설 보고서의 분석 기준일시는 2026년 12월 6일 한국시간이며, 허브 저장소의 <a href="https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/README.md">공식 README 고정본</a> (커밋 SHA: <code>91adefe6461210c45db016e24d90cbff62062886</code>, 커밋 기록 시각: 2026-12-05T22:52:02Z)을 절차적 기준점으로 삼는다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">내용 상세</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>프로젝트 공식 표명 목적</strong></td>
+<td style="text-align:left">선행 연구의 정의·보조정리를 <code>Lean 4</code>로 이관하고 <code>PaperLib</code>로 모듈화함으로써, 후속 연구 및 논문 형식화 작업 시 발생하는 배경 이론 구축 비용과 기술적 부담 절감</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>추론적·사적 동기 및 내부 우선순위</strong></td>
+<td style="text-align:left">저장소 공개 의사결정권자 개인의 사적 동기나 조직 내부의 사적 우선순위는 공개 문서상 직접 확인 불가능하며, 프로젝트의 대외 공식 목적과 구분하여 분석해야 함</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="2-재사용-인프라-구조-및-기술적-한계-reuse-architecture-technical-rules">2. 재사용 인프라 구조 및 기술적 한계 (Reuse Architecture &amp; Technical Rules)</h4>
+<p><code>Formal Papers</code> 저장소 집합과 <code>PaperLib</code> 라이브러리는 엄격한 역할 분담 및 상류 라이브러리 의존성 관리 규칙을 기반으로 설계되었다.</p>
+<ol>
+<li>
+<p><strong>저장소 역할 분담 및 라이브러리 의존성 체계</strong></p>
+<ul>
+<li><code>Formal Papers</code>: 연도별·카테고리별 개별 논문의 독립된 <code>Lean 4</code> 형식화 프로젝트 디렉터리를 집적하는 대형 코드 허브다.</li>
+<li><code>PaperLib</code>: 다수의 논문 형식화 프로젝트에서 공통으로 참조되는 기초 정의, 수학적 구조, 핵심 보조정리를 수록하는 재사용 전용 공유 라이브러리다.</li>
+<li>상류(Upstream) 의존성: <code>PaperLib</code>는 <code>Mathlib</code>, <code>TauCeti</code>, <code>cslib</code>, <code>cslib-frontier</code> 등 외부 수학 및 컴퓨터 과학 형식화 라이브러리의 표준 기반 위에서 필요한 수학적 개념을 상위 확장한다.</li>
+</ul>
+</li>
+<li>
+<p><strong>상류 라이브러리 편입 및 중복 제거(Deprecation) 방침</strong></p>
+<ul>
+<li>커뮤니티 수학 라이브러리인 <code>Mathlib</code> 등 상류 라이브러리가 동일한 정형 이론을 수용 및 편입할 경우, <code>PaperLib</code> 내의 중복 정리를 덜어내는(deprecate/remove) 정책을 운용한다.</li>
+<li>이에 따라 연구자가 특정 논문의 코드만 독립적으로 내려받는 경로(<code>sparse-checkout</code>)와 공용 보조정리를 상류 프로젝트에 기여하는 개발 트랙이 분리되어 제공된다.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>Lean 4</code> 커널의 검증 메커니즘과 공리(Axiom) 처리 방식</strong></p>
+<ul>
+<li><code>Lean 4</code> 커널은 타입 이론에 기반하여 명시적으로 인용된 공리 체계 내에서 명제와 증명 코드의 구문적·논리적 타당성을 엄격히 검증한다.</li>
+<li>아직 <code>Lean 4</code>로 정형화 증명되지 않은 배경 이론이나 외부 인용 정리를 명제 내에서 사용할 때, 해당 요소를 사용자 정의 공리로 선언하고 명시적 태그인 <code>@[megatheorem]</code>을 부착한다. 커널은 이 배경 공리가 참이라는 전제하에 후속 증명 체인을 독립 검증한다.</li>
+<li>Standard Lean 공리(<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>)와 사용자가 추론 편의를 위해 도입한 배경 공리(<code>@[megatheorem]</code>)는 기술적으로 명확히 구별된다. 프로젝트의 완전한 공리 의존성은 Lean 내장 명령어 <code>#print axioms</code>나 빌드 도구를 통한 <code>lake exe axioms</code> 실행을 통해 추적·확인할 수 있다.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>sorry</code> 매크로와 미증명 배경 공리의 본질적 차이</strong></p>
+<ul>
+<li><code>sorry</code> 매크로: 현재 개발 과정에서 미완성된 증명 단계를 임시로 우회(placeholder)하는 장치다.</li>
+<li>미증명 배경 공리(<code>@[megatheorem]</code>): 코드 내에 <code>sorry</code> 매크로가 단 하나도 없이 커널 검증을 통과(0 sorry)하더라도, 선언된 배경 공리에 대한 논리적 의존성은 증명 사슬 내에 영구히 잔존한다.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>AGENTS.md</code> 규약 및 <code>formalization.yaml</code> 메타데이터 스키마의 아키텍처적 역할</strong></p>
+<ul>
+<li><code>AGENTS.md</code> 규약에 따라 형식화 대상 논문 자체가 새로 도출한 핵심 주정리, 검증되지 않은 미심사 프리프린트(Unreviewed preprint)의 결과, 그리고 미해결 수학 추칙(Unresolved conjectures)에는 <code>@[megatheorem]</code> 공리 선언이 엄격히 금지된다. 또한 전제 가정이 무의미하게 비어버려 정리가 공허(Vacuous)해지는 현상과 원문 대조 정합성을 점검하도록 강제한다.</li>
+<li>각 디렉터리에 포함된 <code>formalization.yaml</code> 스키마는 원문 서지 정보, 원문 판본, 자동화 생성 도구 정보, 적용된 공리 목록, 원문 대비 변경 사항을 구조화하여 기록한다.</li>
+<li><strong>정보 아키텍처적 승화</strong>: <code>PaperLib</code>의 모듈화된 재사용 구조와 <code>formalization.yaml</code>의 기계 읽기 가능(Machine-readable) 메타데이터는 단순한 코드 관리를 넘어, AlphaProof와 같은 자동 증명 AI 에이전트가 과제 생성, 의존성 그래프 탐색, 자동 벤치마크 평가 파이프라인 구축을 자동 수행할 수 있도록 설계된 차세대 형식 추론 인프라의 핵심 기반을 이룬다.</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h4 id="3-원문-검증-반례-확인-및-외부-평가-source-verification-counterexample-external-audit">3. 원문 검증, 반례 확인 및 외부 평가 (Source Verification, Counterexample &amp; External Audit)</h4>
+<p><code>Lean 4</code> 커널이 보증하는 형식적 검증 범위와 원 논문 저자가 자연어로 서술한 본래의 주장 사이에는 번역상의 차이나 해석상 간극이 존재할 수 있다. <code>arXiv:2608.06810</code> 프로젝트 사례에서 입증되듯, 동일 프로젝트 내에서도 세부 결과에 따라 공리 의존성 체계가 선명하게 대립한다. 유한한 $n$에 대한 핵심 주정리는 표준 <code>Lean 4</code> 공리만을 사용하여 완전한 형식 증명을 달성한 반면, 부록에 수록된 전이점 비정수성 결과 및 일부 따름정리는 <code>Mihăilescu의 Catalan 정리</code>를 배경 공리(<code>@[megatheorem]</code>)로 선언하여 증명을 우회한다. Lean 커널은 작성된 코드와 명제의 합목적성만을 검증하므로, 자연어 원문을 형식 명제로 다듬는 과정에서 적용 범위가 축소되었는지 여부는 인간 연구자의 원문 대조 조사가 필수적이다.</p>
+<p>한편, 원문의 전제 조건을 완벽히 충족함에도 불과하고 저자의 수학적 주장이 파탄 나는 실제 오류 사례가 형식화 과정을 통해 포착되었다. <code>arXiv:2601.18450v1 §6</code> 정리 2에 대해 DeepMind 형식화 팀은 심각한 수학적 반례를 발견하였으며, 별도의 독립 실행 스크립트로 이를 재현·확인하였다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">상세 분석 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>반례 대상 정리</strong></td>
+<td style="text-align:left"><code>arXiv:2601.18450v1 §6</code> 정리 2 (이진 행렬 기반 알고리즘 $A_2$ 정합성 정리)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>정리 요구 조건</strong></td>
+<td style="text-align:left">행끼리·열끼리 서로 중복되지 않고 0으로만 구성된 열이 없는 이진 행렬에 대해, 알고리즘 $A_2$가 <code>True</code>를 반환하면 원소의 절반 이상이 1인 열(heavy column)이 적어도 하나 존재해야 함</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>제시된 $5 \times 4$ 행렬</strong></td>
+<td style="text-align:left">$\begin{pmatrix} 1 &amp; 1 &amp; 0 &amp; 0 \ 0 &amp; 1 &amp; 1 &amp; 0 \ 0 &amp; 0 &amp; 1 &amp; 1 \ 1 &amp; 0 &amp; 0 &amp; 1 \ 0 &amp; 0 &amp; 0 &amp; 0 \end{pmatrix}$ (행 데이터: <code>1100</code>, <code>0110</code>, <code>0011</code>, <code>1001</code>, <code>0000</code>)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>수학적 불성립 원인</strong></td>
+<td style="text-align:left"><strong>행 수가 $m=5$이므로 heavy column 조건(절반 이상 1)을 충족하려면 열당 1의 개수가 최소 $\lceil 5/2 \rceil = 3$개 이상이어야함.</strong> 그러나 해당 행렬의 모든 열은 1의 개수가 정확히 2개(<code>column_ones=[2, 2, 2, 2]</code>)에 불과하여 heavy column이 존재하지 않음(<code>heavy_column=False</code>). 그럼에도 알고리즘 $A_2$는 <code>True</code>를 반환함</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Python 검증 실행 결과</strong></td>
+<td style="text-align:left"><code>A2=True</code>, <code>heavy_column=False</code>, <code>column_ones=[2, 2, 2, 2]</code> 확인 (수학적 반증 완료)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>반례의 해석 범위</strong></td>
+<td style="text-align:left">본 반례는 해당 프리프린트 판본의 <strong>정리 2에 한정</strong>되어 적용되는 결함이며, 정리 1이나 논문 전체에 대한 일괄 부인으로 확장될 수 없음</td>
+</tr>
+</tbody>
+</table>
+<p>형식화 작성 규약은 번역상의 차이 및 주석성 메모인 <code>Expect Mistakes</code> 규정(&quot;should not be read as claims of errors in the source papers&quot;)과 원 논문 자체 주장에 대한 수학적 반증(Refutation)을 엄격히 구분한다. IT 언론 매체 <code>i10X</code>가 보도한 1,109건의 수치(원문 작성자의 주장)는 기사 내 &quot;Refuted Key Results&quot; 범주와 관련하여 언급된 수치일 뿐, 각 형식화 프로젝트를 실제 원문과 1:1 대조·심증 검증하여 산출한 '원 수학 논문의 오류율'로 환산될 수 없다. 번역 과정의 형식화 차이 기록과 원 논문의 반증 기록은 완전히 별개의 증거 수준을 요구하기 때문이다.</p>
+<p>외부 연구기관에 의한 객관적 평가 기준도 제시되었다. USC의 Bhaskar Krishnamachari 교수 연구팀이 수행한 <code>cLEANsheet</code> 정적 분석 프로젝트는 2026년 12월 5일 릴리스 데이터셋에서 층화 추출한 2,648개 디렉터리 표본(원문 작성자의 주장)을 자체 분류 기준에 따라 검사하였다. 그 결과 <strong>Gold 2,645개</strong> 및 <strong>Silver 3개</strong>의 분류 수치가 도출되었다(원문 작성자의 주장). 다만 이는 정적 구문 분석 기준에 따른 통계일 뿐, 코퍼스 전체의 원문 대비 의미적 동치성이나 독립 환경에서의 완결적 재빌드 성공률을 입증하는 것은 아니다. 아울러 macOS 운영체제 환경에서 대소문자 구분이 없는 파일 시스템 경로 충돌 이슈(Issue #1)와 같은 운영상의 기술적 결함도 독립적으로 보고되어 있다.</p>
+<hr />
+<h4 id="4-alphaproof-벤치마크-비교-및-전략적-가설-검증-alphaproof-benchmarks-strategic-hypotheses">4. AlphaProof, 벤치마크 비교 및 전략적 가설 검증 (AlphaProof, Benchmarks &amp; Strategic Hypotheses)</h4>
+<p>Google DeepMind가 2024년 7월 공개하고 2025년 <em>Nature</em> 저널에 게재한 <code>AlphaProof</code> 시스템은 자연어 수학 문제를 형식 명제로 변환한 후 <code>Lean</code> 검증기를 강화학습(RL)의 보상 신호 체계로 활용하는 아키텍처를 취한다. <code>Formal Papers</code> 및 <code>PaperLib</code>에 누적된 대규모 수학 정의와 정리는 자동 증명 검색, 학습용 데이터셋 확장, 과제 생성 파이프라인의 보조 자원으로 활용될 기술적 접점을 가진다. 그러나 2026년 12월 공개된 패키지 데이터셋이 실제 <code>AlphaProof</code> 모델의 사전 학습, 미세조정(Fine-tuning), 혹은 실시간 평가에 직접 투입되었는지 여부는 <strong>공식 출처상 확인되지 않은 미확인 사항</strong>이다.</p>
+<p>수학 추론 평가 인프라 측면에서 <code>ProofNet</code>과 <code>Formal Conjectures</code> 벤치마크는 설계 목적 및 구조에서 명확한 차이를 보인다.</p>
+<ul>
+<li><code>ProofNet</code>: 대학 학부 수준의 수학 문제 및 형식 명제 쌍으로 구성되어, 자연어-형식 언어 간의 번역 정확도 및 기본 증명 생성 능력을 측정한다.</li>
+<li><code>Formal Conjectures</code>: Google DeepMind가 별도 공개한 연구 수준의 미해결 추측 벤치마크로, 형식 명제 중심의 풀이 유무를 구분하고 버전이 고정된 스냅샷 형태의 평가 환경을 제공한다.</li>
+</ul>
+<p><code>Formal Papers</code>는 허용적 오픈소스 라이선스인 <code>Apache 2.0</code>을 채택하고 원문 논문 PDF 자체는 재배포하지 않는다. 외부 연구 커뮤니티가 번역 오류를 수정하거나 미증명 배경 공리를 완성하여 PR(Pull Request)을 제출하면, 동일 모듈을 참조하는 후속 연구자와 자동 증명 에이전트 시스템 전체가 그 혜택을 공유하는 선순환 생태계 구조가 형성된다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">가설</th>
+<th style="text-align:left">현재 근거 및 가설 검증/반증에 필요한 필요 자료</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>가설 1: 선행 연구 확장을 위한 재사용 인프라</strong></td>
+<td style="text-align:left">• <strong>현재 근거</strong>: 공식 README 표명 목적 및 <code>PaperLib</code> 분리 설계 구조.&lt;br&gt;• <strong>필요 자료</strong>: 외부 서드파티 프로젝트의 실제 <code>lakefile</code> 의존성 참조율, <code>Mathlib</code> 상류 편입 정리 건수, 버전 업데이트 후 지속적인 빌드 성공 기록.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>가설 2: 과거 논문의 오류를 찾기 위한 감사 사업</strong></td>
+<td style="text-align:left">• <strong>현재 근거</strong>: 정리 2 반례 포착 사례 및 <code>AGENTS.md</code> 내 반례 기록 규약 존재.&lt;br&gt;• <strong>필요 자료</strong>: 원저자 정오표(Errata) 추적 데이터베이스 및 공개 결정을 감사 목적과 직접 연결하는 당시 내부 기안 문서.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>가설 3: 형식 추론 AI의 기반을 넓히려는 전략</strong></td>
+<td style="text-align:left">• <strong>현재 근거</strong>: Lean 기반 강화학습(AlphaProof) 알고리즘과의 기술적 접점.&lt;br&gt;• <strong>필요 자료</strong>: 모델 학습/평가 논문 문서에 명시된 데이터셋 스냅샷 명세 및 공개 시점 이전의 사전 로드맵 문서.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>가설 4: 재사용 및 생태계 기여의 병행 추진</strong></td>
+<td style="text-align:left">• <strong>현재 근거</strong>: Apache 2.0 라이선스 동시 적용, 외부 기여 수용 트랙 및 <code>PaperLib</code> 구조.&lt;br&gt;• <strong>필요 자료</strong>: 외부 재사용 수치 및 AI 연구 채택 실적과 함께, 내부 의사결정 시 두 목표가 동등한 비중으로 추진되었음을 입증하는 내부 자원 배분 문서.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="5-집계-기준-시점별-데이터-변화-및-미확인-사항-aggregation-baselines-historical-changes-unconfirmed-items">5. 집계 기준, 시점별 데이터 변화 및 미확인 사항 (Aggregation Baselines, Historical Changes &amp; Unconfirmed Items)</h4>
+<p>2026년 12월 6일 <strong>14:46 KST</strong> 기준, 공개 저장소 패키지를 집계한 최신 스냅샷 데이터는 총 <strong>24,643개 작업 디렉터리</strong>(원문 작성자의 주장)가 42개 저장소에 분산되어 있음을 보여준다. 카테고리별 분배는 <code>arxiv</code> 24,513개, <code>journals</code> 18개, <code>other</code> 112개다 (이 중 2021–2026년 기간별 저장소에 22,306개 수록).</p>
+<p>언론 매체 <code>i10X</code>가 인용한 27,939건의 수치(원문 작성자의 주장)는 고정된 스냅샷 커밋 SHA의 부재로 인해 동일 트리를 재현할 수 없다. 19:56 UTC 재집계 수치(21,401개)와 20:30 UTC 재집계 수치(27,324개) 사이에서 5,923개의 급격한 수치 변동이 발생한 구체적 원인은 <strong>2021년 및 2022년 연도별 저장소의 초기 커밋 시각(각각 20:02:43Z 및 20:17:59Z)이 19:56 UTC 이후 main 브랜치에 반영되면서 각각 2,756개와 3,167개의 작업 디렉터리가 새롭게 추가되었기 때문</strong>이다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">역사적 기준점</th>
+<th style="text-align:left">당시 작업 경로 수</th>
+<th style="text-align:left">최신 24,643개 기준 경로 변화 및 시점별 특이사항</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>i10X 보도 표기 (2026-12-05 20:56 CET)</strong></td>
+<td style="text-align:left"><strong>27,939건</strong> 보도 (원문 작성자의 주장)</td>
+<td style="text-align:left">저장소별 지정 SHA 미제공으로 동일 트리 재현 불가</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2026-12-05T19:56:00Z (보도 시점 재집계)</strong></td>
+<td style="text-align:left"><strong>21,401개</strong> 재집계</td>
+<td style="text-align:left">2021/2022 저장소 반영 전. 2,477개 삭제, 5,719개 추가 관측</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2026-12-05T20:30:00Z (초기 커밋 반영 후)</strong></td>
+<td style="text-align:left"><strong>27,324개</strong> 재집계</td>
+<td style="text-align:left">2021 저장소(+2,756) 및 2022 저장소(+3,167) 반영 완료. 2,699개 삭제, 18개 추가</td>
+</tr>
+</tbody>
+</table>
+<p>연도별 주요 저장소의 커밋 SHA 변경에 따른 작업 디렉터리 경로 수의 구체적 변화 양상은 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">기간 저장소 명칭</th>
+<th style="text-align:left">이전 커밋 SHA $\rightarrow$ 최신 커밋 SHA</th>
+<th style="text-align:left">작업 경로 수 변화</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>formal-papers-2024</strong></td>
+<td style="text-align:left"><code>6af5c481513fba8bee15b96472b1d1a729a26fbb</code> $\rightarrow$ <code>7ac9384a9a56002eb1a53b3216141703622ce0bc</code></td>
+<td style="text-align:left">4,617개 $\rightarrow$ 4,145개</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>formal-papers-2025</strong></td>
+<td style="text-align:left"><code>dbf4993261a477ad5c76c1189d1617b5ef27e5e4</code> $\rightarrow$ <code>42eb52249f09f175a1196620959fd1758a29a486</code></td>
+<td style="text-align:left">4,837개 $\rightarrow$ 4,150개</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>formal-papers-2026</strong></td>
+<td style="text-align:left"><code>18792c65c1a00793f457747d168fb4eef3dd5513</code> $\rightarrow$ <code>1f8a86efbaa1a3f5b917a323a7593cb36ad7f6b1</code></td>
+<td style="text-align:left">5,483개 $\rightarrow$ 4,753개</td>
+</tr>
+</tbody>
+</table>
+<p>집계 스크립트는 GitHub Git Trees API를 통해 트리를 단순 비교하므로, 카테고리 재분류나 폴더명 변경(예: <code>arxiv/2601.00094</code> 삭제 후 <code>arxiv/2601.00621</code> 추가 등)도 '삭제된 경로'와 '추가된 경로'로 일괄 계산한다. 따라서 특정 저장소의 경로 수 감소나 디렉터리 이동이 원작 논문의 고유 저작물 삭제나 실제 저작물 총량의 순감소를 의미하지 않는다.</p>
+<hr />
+<h4 id="6-결론-및-최종-고지-conclusion-final-limitation-notice">6. 결론 및 최종 고지 (Conclusion &amp; Final Limitation Notice)</h4>
+<p>Google DeepMind의 <code>Formal Papers</code> 및 <code>PaperLib</code> 프로젝트 공개는 과거 수학 논문의 오류를 전수 조사하려는 감사 목적이 아니라, 선행 연구를 <code>Lean 4</code> 형식 라이브러리로 이관하여 미래 논문 형식화 시 발생하는 기초 이론 구축 오버헤드를 줄이기 위한 재사용 인프라 확충에 본질적 목적이 있다. <code>@[megatheorem]</code> 공리 규약 및 <code>formalization.yaml</code> 메타데이터 관리 체계를 통해 번역의 정합성을 체계적으로 추적하며, 엄격한 대조를 통해 <code>arXiv:2601.18450v1 §6</code> 정리 2의 수학적 반례를 명확히 정립하는 실증적 역할도 수행한다. 시점별 집계 수치 변동과 외부 정적 분석 수치는 커밋 SHA 반영 시점 및 정적 분류 기준 차이에 기인하므로 해석에 정밀한 기술적 주의가 요구된다.</p>
+<p>이 해설은 원문 하나만을 근거로 했고 외부 검증을 거치지 않았다</p>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/lean/">Lean</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/bhaskar-krishnamachari/">Bhaskar Krishnamachari</a></li>
+<li><a href="../../kinds/document/">문서</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></section>
+</main>
+</body>
+</html>

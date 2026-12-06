@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Introduction</h1>
+<p class="page-meta">PDF · 2026-12-06</p>
+<h2 id="요약">요약</h2>
+<p>NeDO는 그래프 신경망과 반복 충돌 처리를 결합해 가변체 실험에서 관통 없이 낮은 잔차를 달성했다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/pdf/">PDF</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://zhoujingyu.com/nedo.pdf">출처</a> · <a href="https://www.youtube.com/watch?v=YKLipme0QME">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/anka-he-chen/">Anka He Chen</a></li>
+<li><a href="../../entities/people/chenyang-zhou/">Chenyang Zhou</a></li>
+<li><a href="../../entities/people/jingyu-zhou/">Jingyu Zhou</a></li>
+<li><a href="../../entities/people/junjie-cao/">Junjie Cao</a></li>
+<li><a href="../../entities/people/miles-macklin/">Miles Macklin</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="신경망-가변형-최적화기-nedo-기술-분석-및-성능-해설-보고서">신경망 가변형 최적화기(NeDO) 기술 분석 및 성능 해설 보고서</h3>
+<hr />
+<h5 id="1-개요-overview">1. 개요 (Overview)</h5>
+<p>본 보고서는 물리 기반 AI 시뮬레이션 및 수치 최적화 분야의 최신 기술인 신경망 가변형 최적화기(Neural Deformable Optimizer, 이하 NeDO)에 대한 심층 기술 구조 분석, 수치적 특성 검증 및 독자적인 성능 평가 결과를 다룹니다. NeDO는 컴퓨터 그래픽스 및 AI 시뮬레이션에서 격차를 보이던 복잡한 의류 및 가변형 물체(Deformable bodies) 시뮬레이션을 위해 제안된 그래프 신경망(GNN) 기반의 학습형 반복 최적화기(Learned Iterative Optimizer)로, 음함수 오일러(Implicit Euler) 시간 적분법의 증분 포텐셜(Incremental Potential) 잔차(Residual)를 매 반복 단계마다 최소화하는 최적화 연산을 수행합니다.</p>
+<p>기존의 <strong>원샷(One-shot) 머신러닝 기반 시뮬레이터</strong>(ContourCraft, SENC, ClothTransformer 등)는 신경망의 단 1회 순전파(Single-pass inference)를 통해 다음 프레임의 위치를 직접 예측하는 아키텍처를 취합니다. 이러한 구조는 연산 시간을 일정하게 고정할 수 있다는 장점이 있으나, 반복 연산을 통해 오차를 줄여나가는 수치 수렴적 메커니즘이 부재합니다. 이로 인해 프레임 진행에 따른 물리적 오차 누적(Drift) 현상이 불가피하며, 프레임당 수백에서 수만 건에 달하는 인체-의류 간 및 의류 자가 관통(Interpenetration) 충돌을 차단하지 못하는 근본적 기술 한계를 갖습니다. 아울러 물리 시뮬레이션의 안정성을 강화하기 위해 반복적 수치 해석기 내부에 개입해야 하는 연속 충돌 검출(CCD) 및 기하학적 관통 방지 제약조건(DAT 등)을 원샷 구조 내부로 인터리빙(Interleaving)하는 것이 불가능합니다.</p>
+<p>반면 전통적 수치 해석기(Classical Numerical Solvers)인 뉴턴-랩슨법(Newton-CG), IPC, VBD(Vertex Block Descent), XPBD 등은 엄밀한 물리 방정식 계산을 수행하지만 특유의 수치해석학적 병목을 가집니다. VBD와 같은 국소적 해석기(Local primal solver)는 메시 해상도가 조밀해질수록 정점 간 정보 전파 속도가 느려져 수렴 효율이 급격히 떨어지며, Newton-CG와 같은 전역 해석기(Global primal solver)는 헥시안(Hessian) 행렬 구축 및 이산화 시스템 풀이 비용이 매우 높고 극한의 찌그러짐(Degenerate state) 조건에서 수치적 불안정성으로 연산이 붕괴(Fail)하는 약점을 가집니다. 더불어 원대칭 해석기(Primal solver)는 높은 강도 비(Stiffness ratio)에서, 쌍대 해석기(Dual solver)는 높은 질량 비(Mass ratio)에서 수렴 성능이 대폭 저하됩니다.</p>
+<p>NeDO는 기존 원샷 ML 시뮬레이터와 전통 수치 해석기가 가진 한계점을 동시에 극복하도록 설계되었습니다. 특히 NeDO는 비평활(Non-smooth) 접촉 포텐셜과 매 반복 단계마다 복잡하게 변동하는 활성 집합(Active set) 조건하에서 관통 방지 보장(Penetration-free guarantee)을 수치해석학적으로 달성한 최초의 학습형 반복 최적화기라는 점에서 학술적·기술적 의의가 큽니다. 네트워크에 질량, 재질, 헥시안 등의 물리 파라미터를 입력하지 않고 <strong>현재 경사도와 과거 히스토리 정보만을 사용</strong>하여 노드별 변위 업데이트량을 분해 예측하므로, 매 반복(Iteration) 단계 사이에 DAT(Divide and Truncate) 평면 절단 제약조건을 성공적으로 개입시켰습니다. 그 결과 동일 실행 시간 기준 VBD 대비 2 orders (100배), Newton-CG 대비 4 orders (10,000배) 낮은 잔차 수렴 속도를 기록하며 압도적인 최적화 효율성을 증명하였습니다.</p>
+<hr />
+<h5 id="2-주요-논점-및-핵심-근거-key-points-core-arguments">2. 주요 논점 및 핵심 근거 (Key Points &amp; Core Arguments)</h5>
+<h6 id="2-1-nedo의-네트워크-구조-및-동작-메커니즘">2.1. NeDO의 네트워크 구조 및 동작 메커니즘</h6>
+<ul>
+<li>
+<p><strong>[사실]</strong> (출처: Sec 3.1, Fig 4, Eq 2~9)</p>
+<ul>
+<li>NeDO는 가변형 메시 $M = (V, E, T)$를 그래프 아키텍처로 수용하여 정점 변위 업데이트량 $\Delta\mathbf{X}_{t,(k)}$를 정량 예측하는 GNN 최적화기입니다.</li>
+<li><strong>네트워크 입력 특징량 (Node feature, Eq 3):</strong> 현재 타임스텝 $t$, $k$번째 반복에서의 경사도 $\mathbf{g}<em>{i,t}^{(k)} = \nabla</em>{\mathbf{x}<em>i} G(\mathbf{X}</em>{t,(k)})$ 및 과거 $k_{his}$ ($k_{his}=3$) 단계의 경사도 이력 $(\mathbf{g}<em>{i,t}^{(k-1)}, \dots, \mathbf{g}</em>{i,t}^{(k-k_{his})})$과 변위 업데이트 이력 $(\Delta\mathbf{x}<em>{i,t}^{(k-1)}, \dots, \Delta\mathbf{x}</em>{i,t}^{(k-k_{his})})$만을 사용합니다.</li>
+<li>입력 창 내부의 모든 경사도는 현재 프레임 전체 메시 경사도의 RMS(Root-Mean-Square) 값으로 정규화되며, 과거 변위량은 이전 타임스텝의 스케일 값으로 나눕니다. 정점 질량, 좌표, 재질 속성(Stiffness, Poisson ratio 등), 변형률, 헥시안(Hessian) 행렬 등 명시적 물리 파라미터는 네트워크 입력으로 <strong>전혀 제공되지 않습니다</strong>.</li>
+<li><strong>GNN 레이어 및 연산 수식 (Eq 4~8):</strong>
+각 노드의 입력 특징량 $\mathbf{f}<em>{i,t}^{(k)}$는 공유 MLP를 통해 잠재 표현(Latent representation)으로 변환됩니다.
+$$\mathbf{v}</em>{i,t}^{(k)} = \text{MLP}<em>{f \to v}\left(\mathbf{f}</em>{i,t}^{(k)}\right)$$
+이후 1차 이웃 노드 $\mathcal{N}(i)$로부터 특징량을 이웃 수 $|\mathcal{N}(i)|$로 평균 집계하여 노드 표현을 업데이트합니다.
+$$\mathbf{v}<em>{i,t}^{(k)} \leftarrow \mathbf{v}</em>{i,t}^{(k)} + \text{MLP}<em>{N \to v}\left( \frac{1}{|\mathcal{N}(i)|} \sum</em>{j \in \mathcal{N}(i)} \mathbf{v}<em>{j,t}^{(k)} \right)$$
+이 정점 표상은 노드별 방향 헤드(Direction Head)와 전역 스케일 헤드(Scale Head)로 분리되어 연산됩니다.
+$$\mathbf{d}</em>{i,t}^{(k)} = \text{MLP}<em>{v \to d}\left( \text{LayerNorm}\left(\mathbf{v}</em>{i,t}^{(k)}\right) \right)$$
+$$l_{t,(k)} = \text{MLP}<em>{v \to l}\left( \frac{1}{|V|} \sum</em>{i \in V} \mathbf{v}<em>{i,t}^{(k)} \right), \quad s</em>{t,(k)} = s_{t,(k-1)} \exp\left(l_{t,(k)}\right)$$
+최종 위치 업데이트 갱신량은 $\Delta\mathbf{X}<em>{t,(k)} = s</em>{t,(k)} \mathbf{d}_{t,(k)}$ 로 산출됩니다. 전체 네트워크 파라미터는 113,574개(약 110K)에 불과합니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>[소스의 주장]</strong> (출처: Abstract, Sec 1, Sec 3.1)</p>
+<ul>
+<li>명시적 물리 파라미터 및 헥시안 구성을 무시하고 경사도 필드만 수용함으로써 파라미터 규모를 110K 수준으로 경량화하였으며, 네트워크 구조 변경이나 재학습 없이 스티칭(Stitching), 소성 변형(Plasticity), 체적 탄성(Volumetric elasticity) 등 미학습 물리 에너지 제형을 1차 경사도 입력만으로 즉시 해석할 수 있습니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>[작성자의 해석]</strong></p>
+<ul>
+<li>명시적 물리 상수를 관찰하지 않고 경사도의 시계열 하강 궤적만을 바탕으로 스텝 방향과 스케일을 결정하는 아키텍처는 수치 최적화의 L-BFGS 및 쿼시-뉴턴(Quasi-Newton) 기법과 마찬가지로 경사도 차분 정보로부터 암묵적 곡률(Implicit curvature)과 사전 조조건자(Preconditioner)를 추론 연산 내부에서 스스로 구성하는 높은 수준의 물리-아그노스틱(Physics-agnostic) 일반화 구조입니다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h6 id="2-2-무감독-학습-unsupervised-training-및-손실-함수">2.2. 무감독 학습(Unsupervised Training) 및 손실 함수</h6>
+<ul>
+<li>
+<p><strong>[사실]</strong> (출처: Abstract, Sec 3.3, Eq 1, Eq 12)</p>
+<ul>
+<li>NeDO는 오프라인 타깃 해석기(Teacher solver)나 사전에 시뮬레이션된 물리 궤적 데이터(Ground-truth trace) 없이 완전 무감독(Unsupervised) 방식으로 학습됩니다.</li>
+<li><strong>학습 손실 함수 (Training Loss, Eq 12):</strong> 음함수 오일러의 증분 포텐셜(Incremental Potential) $G(\mathbf{X})$ 자체를 학습 목적 함수로 직접 사용합니다.
+$$G(\mathbf{X}) = \frac{1}{2h^2} |\mathbf{X} - \mathbf{Y}|<em>M^2 + E(\mathbf{X})$$
+$$\mathcal{L}</em>{train} = \frac{1}{|B|} \sum_{b \in B} G_b\left(\mathbf{X}_b + \Delta\mathbf{X}_b(\theta)\right)$$
+(여기서 $h$는 타임스텝, $\mathbf{Y}$는 관성 예측 위치, $E(\mathbf{X})$는 탄성·변형·접촉 포텐셜 에너지의 합)</li>
+<li>학습 시에는 DAT 절단을 미포함 상태로 진행합니다. 관통 상태에서도 3차 정전위 접촉 에너지는 유한(Finite)하며 연속 미분 가능하므로, 미니배치 내 인스턴스의 증분 포텐셜을 직접 하강시키도록 파라미터 $\theta$를 손실 함수의 경사 하강으로 최적화합니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>[소스의 주장]</strong> (출처: Sec 3.3)</p>
+<ul>
+<li>전통적 수치 해석기(Newton, VBD)가 최소화하고자 하는 물리 목적 함수 자체를 손실 함수로 직접 채택함에 따라, 신경망이 특정 오프라인 모델의 근사치를 학습하는 대치 모델(Surrogate)이 아니라 엄밀한 물리 에너지를 최적화하는 수치 최적화기로 작동하게 됩니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>[작성자의 해석]</strong></p>
+<ul>
+<li>교사 시뮬레이터의 오차나 데이터 편향에 종속되지 않는 독립적 변분 학습(Variational learning)을 완성함으로써, 학습 데이터셋 범주를 벗어난 미학습 공간(Unseen scenarios)에서도 물리 포텐셜을 강건하게 하강시키는 높은 일반화 역량을 확보하였습니다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h6 id="2-3-충돌-처리-및-dat-divide-and-truncate-결합을-통한-관통-방지-guarantee">2.3. 충돌 처리 및 DAT(Divide and Truncate) 결합을 통한 관통 방지 Guarantee</h6>
+<ul>
+<li>
+<p><strong>[사실]</strong> (출처: Sec 3.2, Eq 10, Eq 11, Fig 3, Fig 23)</p>
+<ul>
+<li><strong>접촉 및 마찰 모델:</strong> 정점-삼각형 및 에지-에지 접촉 쌍 $p$에 대해 3차 정전위 접촉 에너지(Cubic contact energy) $E_p = k_c (\max(r_c - d_p, 0))^3$ 및 평활화된 쿨롱 마찰(Smoothed Coulomb friction) 포텐셜을 적용합니다.</li>
+<li><strong>관통 방지 구조 (DAT Interleaving):</strong> 관통이 없는 위치 $\mathbf{X}<em>{t,(k)}$에서 신경망이 변위량 $\Delta\mathbf{X}</em>{t,(k)}$를 예측하면, 매 반복 단계마다 DAT(Divide and Truncate) 평면 절단 연산자 $\mathcal{T}$를 적용하여 관통 없는 상태를 강제 유지합니다.
+$$\mathbf{X}<em>{t,(k+1)} = \mathbf{X}</em>{t,(k)} + \mathcal{T}(\Delta\mathbf{X}_{t,(k)})$$</li>
+<li><strong>처방된 바디 운동(Prescribed Body Animation) 결합 포텐셜:</strong> 인체 캐릭터 바디와 의류 간 충돌 처리를 위해 바디 표면을 처방된 타깃 궤적으로 끌어당기는 변형 가능한 면으로 정교하게 모델링합니다. 바디 포텐셜은 관성 항, 타깃 형상 기준 멤브레인/굽힘 에너지, 목표 위치 유도 스프링 포텐셜로 구성되며, 접촉 에너지가 경사도를 통해 의류와 바디를 기하학적으로 결합합니다. NeDO는 동일한 네트워크로 의류와 바디 표면의 변위를 동시에 예측하며, 합동 변위량에 DAT 절단을 적용하여 완벽한 관통 방지를 달성합니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>[소스의 주장]</strong> (출처: Abstract, Sec 3.2, Fig 3, Fig 23)</p>
+<ul>
+<li>원샷 ML 모델(ContourCraft 등)은 CCD/DAT 필터를 후처리(Post-process)로 1회만 적용하므로 의류가 고정되어 움직이지 못하는 락킹(Locking) 오차가 발생합니다. 반면 NeDO는 반복적 최적화기 내부 단계마다 DAT 절단을 개입시킴으로써 절단된 최적 상태(Truncated state)에서 다음 최적화 하강을 지속하므로 락킹 현상 없이 시뮬레이션 전체 프레임에서 관통 오차 0(Penetration-free guarantee)을 수치적으로 보장합니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>[작성자의 해석]</strong></p>
+<ul>
+<li>NeDO는 학습 루프 과정에서 DAT 기하 절단을 직접 경험하지 않았음에도 불구하고, 추론 연산 시 외생적 제약 조건(DAT 절단)에 의해 하강 궤적이 수치적으로 수정되었을 때 이를 오차로 처리하지 않고 안정적으로 최소 포텐셜 해를 찾아가는 강력한 연산 적응성을 보입니다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h6 id="2-4-성능-일반화-능력-및-강건성-robustness-비교-평가">2.4. 성능, 일반화 능력 및 강건성(Robustness) 비교 평가</h6>
+<ul>
+<li><strong>[사실]</strong> (출처: Sec 4, Tab 1, Fig 7, 8, 10, 12, 18, 20, 24, 26, 27)</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">비교 지표</th>
+<th style="text-align:left">기존 원샷 모델 (ContourCraft, SENC, ClothTransformer)</th>
+<th style="text-align:left">전통 수치 해석기 (Newton-CG, VBD, GIPC, XPBD)</th>
+<th style="text-align:left">NeDO (본 연구의 제안 기법)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>프레임당 교차 충돌 ($I_{self}, I_{layer}, I_{body}$)</strong></td>
+<td style="text-align:left">프레임당 수백~수만 건의 자가/인체 관통 발생, 궤적 이탈 심화</td>
+<td style="text-align:left">GIPC/VBD(일부)는 0 보장, VBD 5iter 시 인체 관통($I_{body}=294.18$) 다수 발생</td>
+<td style="text-align:left"><strong>모든 실험 조건에서 완전한 관통 0 달성 ($I_{self}=0, I_{layer}=0, I_{body}=0$)</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>수렴 속도 및 잔차 (Residual)</strong></td>
+<td style="text-align:left">수렴 지표(잔차) 계산 불가능 (1회성 순전파 추론)</td>
+<td style="text-align:left">동일 벽시계 시간 기준 VBD 대비 $10^2$ (100배), Newton-CG 대비 $10^4$ (10,000배) 잔차 높음</td>
+<td style="text-align:left"><strong>동일 실행 시간 내 VBD 대비 $10^{-2}$, Newton-CG 대비 $10^{-4}$ 수준의 월등히 낮은 잔차 달성</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>고해상도 메시 강건성</strong></td>
+<td style="text-align:left">학습 해상도 고정 (해상도 변경 시 아키텍처 재학습 필요)</td>
+<td style="text-align:left">VBD(Local): 501K 정점 메시 10iter 적용 시 기준해 대비 <strong>160% 연장 변형 오차</strong> 발생</td>
+<td style="text-align:left"><strong>501K 정점 메시 10iter 조건에서 기준해 대비 약 12% 오차 이내로 고정밀 수렴</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>강도 비 / 질량 비 강건성</strong></td>
+<td style="text-align:left">물리 파라미터 변동 시 오차 누적 및 정점 인장 파단</td>
+<td style="text-align:left">VBD(Primal): $100\times$ 강도 비에서 <strong>110.2 mm</strong> 오차 발생&lt;br&gt;XPBD(Dual): $100\times$ 질량 비에서 <strong>57 mm</strong> 오차 발생</td>
+<td style="text-align:left"><strong>15 iter 만에 $100\times$ 강도 비 오차 1.0 mm 이내 도출</strong>&lt;br&gt;<strong>5 iter 만에 $100\times$ 질량 비 오차 0.5 mm 이내 도출</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>극한 변형 복원성</strong></td>
+<td style="text-align:left">완전히 압착된 찌그러짐 상태에서 수렴 불가능</td>
+<td style="text-align:left">Newton-CG: 사면체가 완전히 찌그러진 0-부피 상태(Degenerate)에서 계산 붕괴 (Fail)</td>
+<td style="text-align:left"><strong>모든 사면체가 완전히 찌그러진 상태에서 30 iter 만에 원형(Rest shape) 완벽 복원</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>
+<p><strong>미학습 영역(Generalization) 정량 확장 성과 [사실]</strong> (출처: Sec 4.2, Fig 1, 5~17):
+NeDO는 오직 단일 레이어 의류(삼각형 표면 메시) 데이터로만 학습되었으나 재학습 없이 다채로운 영역으로 정량 일반화됩니다.</p>
+<ol>
+<li><strong>Armadillo 극단적 인장 시뮬레이션 (Fig 10):</strong> 10 kPa 영률의 체적 메시를 원래 높이의 3배(300%)까지 정교하게 인장시킨 실험에서, 수렴된 정답 참조해(Converged reference) 대비 RMS 거리가 <strong>0.87초 시점에 0.6 mm</strong>, <strong>4.0초 시점에 2.4 mm</strong> 이내의 조밀한 오차 범위를 유지함.</li>
+<li><strong>Glass Shatter 파쇄 시뮬레이션 (Fig 12):</strong> 정점 10,109개, 사면체 39,070개, 영률 <strong>400 MPa</strong>, 시뮬레이션 타임스텝 <strong>25 $\mu\text{s}$</strong> 조건의 유리 컵 물리 파쇄 시뮬레이션을 재학습 없이 완벽 수행.</li>
+<li><strong>Can Crush 압착 시뮬레이션 (Fig 7):</strong> 정점 14,592개, 삼각형 29,180개 메시 기반 캔 압착 시뮬레이션을 초당 <strong>21.2 FPS</strong>의 고속 연산으로 구동.</li>
+<li><strong>다층 의류 및 미학습 물리 에너지 (Fig 5b, 6, 16):</strong> 2층 의류, 멜빵 바지, 스티칭(Stitching) 포텐셜이 추가된 다층 치마, 마찰 계수 Sweep ($\mu_f = 0.1, 0.5, 1.0$) 물리 시뮬레이션 달성.</li>
+<li><strong>3차원 체적 메시 및 로봇 조작 (Fig 15, 17):</strong> Squishy ball (76K 정점, 181K 사면체) 볼륨 탄성체 충돌 및 Franka 로봇 팔을 이용한 4단계 의류 접기(Garment folding) 완수.</li>
+</ol>
+</li>
+<li>
+<p><strong>[소스의 주장]</strong> (출처: Sec 4)</p>
+<ul>
+<li>NeDO는 기존 수치 해석기들이 가진 해상도, 강도 비, 질량 비, 극한 변형 시의 구체적 약점들에 영향받지 않는 압도적인 강건성을 가집니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>[작성자의 해석]</strong></p>
+<ul>
+<li>불과 110K의 초경량 파라미터 구조로 복잡한 미학습 물리 현상을 해석할 수 있는 원인은, 신경망이 형상이나 개별 상수를 기억한 것이 아니라 1차 경사도 필드의 곡률 구조를 파악하여 최적의 하강 스텝을 결정하는 &quot;사전 조조건화된 경사 하강 수치 알고리즘&quot; 자체를 내재화했기 때문입니다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h6 id="2-5-nedo가-우수한-최적화기로-동작하는-물리적-이유-분석-our-take">2.5. NeDO가 우수한 최적화기로 동작하는 물리적 이유 분석 (Our Take)</h6>
+<ul>
+<li>
+<p><strong>[사실]</strong> (출처: Sec 5, Fig 29, Fig 30, Tab 3)</p>
+<ul>
+<li>저자들은 Sec 5 분석을 통해 NeDO가 뛰어난 최적화 성능을 나타내는 원인을 학습된 3가지 최적화 요소로 해체하여 입증하였습니다.
+<ol>
+<li><strong>Jacobi 사전 조조건자 (Preconditioner):</strong> 정점 $i$의 스텝 크기를 수식 $|\Delta\mathbf{x}_i| = a |\mathbf{g}_i| / c_i^q$ (Eq 13, $c_i$는 국소 곡률)로 정량 검증한 결과, 학습된 지수 $q$ 값이 4회 반복 내에 약 <strong>1.0</strong>에 안정적으로 수렴함을 밝혀냈습니다 ($q=0$은 일반 경사하강법, $q=1$은 Jacobi 사전 조조건자). 헥시안 입력 없이도 과거 경사도 변화로부터 곡률 역수에 비례하는 스텝 크기를 도출합니다.</li>
+<li><strong>Conjugate Gradient 수준의 모멘텀 (Momentum):</strong> 그래프 라플라시안 기반 이차 포텐셜 수렴 실험에서 NeDO는 공액 경사도법(CG)과 동일한 수렴 궤적을 그리며 일반 경사하강법(GD) 대비 3 orders 이상 뛰어난 에너지 감소 효율을 달성함을 증명했습니다.</li>
+<li><strong>자동화된 전역 스케일링 (Line Search 대체 메커니즘):</strong> 전역 스케일 헤드가 매 스텝 최적의 에너지 최소화 위치로 전역 스케일을 자동 조절합니다. 전통 해석기에서 필수적인 라인 서치(Line search)를 결합할 경우 25 iter 이후 수렴이 정체되는 반면, NeDO 고유 스케일링은 라인 서치 없이 잔차를 3배 이상 더 낮춥니다 (Fig 30).</li>
+</ol>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>[소스의 주장 및 변형 모드별 에너지 감쇄율 (Table 3)]</strong> (출처: Sec 5, Tab 3)</p>
+<ul>
+<li>NeDO는 얇은 천(Sheet)의 변형 모드(Eigenvectors of Hessian)를 강성 대역별(Band 1~6)로 나누어 평가했을 때, PCG 대비 소프트 모드(Soft modes)에서 우수한 에너지 감쇄 성능을 나타냅니다.</li>
+</ul>
+</li>
+</ul>
+<p><strong>Table 3: 변형 모드 대역별 1회 스텝당 에너지 감소율 (NeDO vs PCG)</strong>
+(Band 1: 가장 연성인 모드 ~ Band 6: 가장 강성인 모드 / 수치 1.0은 해당 대역 에너지의 100% 제거를 의미)</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">평가 지표 및 모델</th>
+<th style="text-align:center">Band 1</th>
+<th style="text-align:center">Band 2</th>
+<th style="text-align:center">Band 3</th>
+<th style="text-align:center">Band 4</th>
+<th style="text-align:center">Band 5</th>
+<th style="text-align:center">Band 6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>전체 잔여 에너지 비중 (%)</strong></td>
+<td style="text-align:center">6%</td>
+<td style="text-align:center">58%</td>
+<td style="text-align:center">14%</td>
+<td style="text-align:center">7%</td>
+<td style="text-align:center">9%</td>
+<td style="text-align:center">5%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>NeDO 에너지 감쇄율 (Ours)</strong></td>
+<td style="text-align:center"><strong>0.26</strong></td>
+<td style="text-align:center"><strong>0.32</strong></td>
+<td style="text-align:center"><strong>0.36</strong></td>
+<td style="text-align:center"><strong>0.36</strong></td>
+<td style="text-align:center"><strong>0.35</strong></td>
+<td style="text-align:center"><strong>0.33</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>PCG 에너지 감쇄율 (Baseline)</strong></td>
+<td style="text-align:center">0.25</td>
+<td style="text-align:center">0.27</td>
+<td style="text-align:center">0.28</td>
+<td style="text-align:center">0.32</td>
+<td style="text-align:center">0.39</td>
+<td style="text-align:center">0.22</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>[작성자의 해석]</strong>
+<ul>
+<li>Table 3에 기술된 바와 같이 전체 잔여 포텐셜 에너지의 78%를 차지하는 주된 변형 대역(Bands 1~3)에서 NeDO는 PCG 대비 <strong>최대 1.3배(0.36 vs 0.28)</strong> 우수한 에너지 감쇄 효율을 보입니다. 이는 헥시안-벡터 곱(Hessian-vector product) 연산을 생략하여 스텝당 연산 비용을 획기적으로 낮추면서도 수치적 효율성은 극대화했음을 뜻합니다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="3-등장-인물-및-화자-authors-affiliations">3. 등장 인물 및 화자 (Authors &amp; Affiliations)</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">저자 이름 (Author Name)</th>
+<th style="text-align:left">소속 기관 (Affiliation)</th>
+<th style="text-align:left">역할 및 연구 기여 (Role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Jingyu Zhou</strong></td>
+<td style="text-align:left">Dalian University of Technology</td>
+<td style="text-align:left">공동 제1저자 (Equal contribution)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Chenyang Zhou</strong></td>
+<td style="text-align:left">Dalian University of Technology</td>
+<td style="text-align:left">공동 제1저자 (Equal contribution)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Junjie Cao</strong></td>
+<td style="text-align:left">Dalian University of Technology</td>
+<td style="text-align:left">공동 교신저자 (Corresponding author)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Miles Macklin</strong></td>
+<td style="text-align:left">NVIDIA</td>
+<td style="text-align:left">핵심 연구원 (Core Researcher)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Anka He Chen</strong></td>
+<td style="text-align:left">NVIDIA</td>
+<td style="text-align:left">공동 교신저자 (Corresponding author)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="4-수치-데이터-및-주요-측정-시점-metrics-timestamps">4. 수치 데이터 및 주요 측정 시점 (Metrics &amp; Timestamps)</h5>
+<p>본 보고서에서 분석 및 검증한 핵심 수치 지표는 다음과 같습니다.</p>
+<ul>
+<li><strong>네트워크 파라미터 규모:</strong> 정확히 <strong>113,574 개</strong> (약 110K)</li>
+<li><strong>학습 수렴 시간 및 하드웨어:</strong> 단일 <strong>NVIDIA RTX 4090 GPU</strong> 기준 약 <strong>98분</strong> (&lt; 2시간 내 완벽 수렴)</li>
+<li><strong>학습 데이터셋 구성 지표:</strong>
+<ul>
+<li>AMASS 데이터베이스의 CMU MoCap 모션 데이터 <strong>56개</strong> (SMPL 파라미터 기반, 1/300초 리샘플링, 약 4분 분량)</li>
+<li>단일 레이어 의류 템플릿 <strong>15개</strong> (HOOD 7개, ContourCraft 8개, 정점 수 971~12,146개, 삼각형 수 1,758~23,949개)</li>
+</ul>
+</li>
+<li><strong>실행 속도 및 프레임 레이트 (Effective FPS):</strong>
+<ul>
+<li>45K 개 삼각형으로 구성된 2층 의류(Two-layer outfit) 단일 GPU 기반 구동 성능:
+<ul>
+<li><strong>5 Iteration 적용 시:</strong> <strong>64.98 Effective FPS</strong> (VBD 5 iter: 12.12 FPS, ContourCraft 1/300s: 0.252 FPS 대비 압도적 고속)</li>
+<li><strong>20 Iteration 적용 시:</strong> <strong>28.40 Effective FPS</strong> (GIPC 1/300s: 0.282 FPS 대비 약 100배 고속 실시간 구동)</li>
+</ul>
+</li>
+<li>Can Crush 압착 시뮬레이션 (14,592 정점, 29,180 삼각형): <strong>21.2 FPS</strong></li>
+<li>스텝당 단일 반복 연산 시간: NeDO <strong>0.37 ms</strong> vs VBD <strong>2.43 ms</strong> (NeDO가 반복당 약 <strong>6.6배</strong> 고속 연산)</li>
+</ul>
+</li>
+<li><strong>시뮬레이션 타임스텝 크기 ($h$):</strong> 기본 타임스텝 <strong>1/300 초</strong> (ClothTransformer 1/60초, ContourCraft/SENC 원본 1/30초)</li>
+<li><strong>역사적 경사도 창 길이 ($k_{his}$):</strong> <strong>3 단계</strong> 사용 ($k_{his}=3$)</li>
+<li><strong>최적화 초기화 값:</strong> VBD 적응형 초기화(Adaptive initialization) 적용, 초기 스케일 $s_{0,(-1)} = 10^{-4}$</li>
+</ul>
+<hr />
+<h5 id="5-한계점-및-불확실성-limitations-uncertainties">5. 한계점 및 불확실성 (Limitations &amp; Uncertainties)</h5>
+<ul>
+<li>
+<p><strong>충돌 검출 및 DAT 평면 절단 연산의 실행 병목</strong></p>
+<ul>
+<li>NeDO 네트워크의 순전파 인퍼런스 연산 시간(스텝당 0.37 ms)은 극도로 빠르나, 전체 시뮬레이션 실시간성을 저해하는 주된 병목은 신경망 연산이 아닌 <strong>GPU 상의 충돌 검출(Collision detection) 및 DAT 절단 연산</strong>에 집중되어 있습니다. (Sec 6)</li>
+</ul>
+</li>
+<li>
+<p><strong>처방된 애니메이션 바디 궤적의 일시적 이탈 현상</strong></p>
+<ul>
+<li>의류 자가 관통 및 바디 관통을 방지하는 DAT 절단 처리 과정에서, 특정 프레임의 DAT 절단이 인체 바디의 처방된 운동(Prescribed body animation)을 억제할 경우 해당 타임스텝에서 <strong>인체 바디가 원래 애니메이션 궤적을 일시적으로 벗어나는 물리적 기술 한계</strong>가 명시되어 있습니다. (Sec 6)</li>
+</ul>
+</li>
+<li>
+<p><strong>학습 루프 내 DAT 미포함에 따른 향후 연구 과제</strong></p>
+<ul>
+<li>현재 NeDO는 학습 루프 시 DAT 절단 없이 학습되고 평가(Inference) 단계에서만 DAT 연산자가 인터리빙됩니다. 학습 루프 내부로 DAT 절단을 통합하여 신경망이 필터의 절단 특성과 직접 상호 협력하도록 학습시키는 방안은 향후 연구 과제로 남아있습니다. (Sec 6)</li>
+</ul>
+</li>
+<li>
+<p><strong>소스 내 미기재 및 확인 불가 사항</strong></p>
+<ul>
+<li>특정 하드웨어 환경에서의 세부 연산 전력 소비량(Wattage), 메모리 대역폭 제한 시의 추가 딜레이 지표 등은 논문 본문에 명시되지 않았으므로 &quot;소스 내 정보 없음(확인 불가)&quot;으로 처리합니다.</li>
+</ul>
+</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/anka-he-chen/">Anka He Chen</a></li>
+<li><a href="../../entities/people/chenyang-zhou/">Chenyang Zhou</a></li>
+<li><a href="../../entities/people/jingyu-zhou/">Jingyu Zhou</a></li>
+<li><a href="../../entities/people/junjie-cao/">Junjie Cao</a></li>
+<li><a href="../../entities/people/miles-macklin/">Miles Macklin</a></li>
+<li><a href="../../kinds/pdf/">PDF</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li></ul></section>
+</main>
+</body>
+</html>

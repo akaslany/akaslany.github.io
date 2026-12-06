@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An OS with no threads - The Actor Model // TimDbg</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>An OS with no threads - The Actor Model // TimDbg</h1>
+<p class="page-meta">웹 · 2026-12-05</p>
+<h2 id="요약">요약</h2>
+<p>실험 운영체제 DbgOS의 스레드리스 액터 설계와 실행 상태를 보존하는 모듈 핫 스와핑을 분석한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.timdbg.com/posts/dbgos-actor-model">출처</a> · <a href="https://www.youtube.com/watch?v=TCgEQLjZgrQ">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/carl-hewitt/">칼 휴잇</a></li>
+<li><a href="../../entities/people/dan-kegel/">단 케겔</a></li>
+<li><a href="../../entities/people/peter-bishop/">피터 비숍</a></li>
+<li><a href="../../entities/people/richard-steiger/">리차드 스타이거</a></li>
+<li><a href="../../entities/people/tim-misiak/">팀 미시아크</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="dbgos의-액터-모델-기반-스레드리스-threadless-동시성-아키텍처-및-핫-스와핑-기술-분석-보고서">DbgOS의 액터 모델 기반 스레드리스(Threadless) 동시성 아키텍처 및 핫 스와핑 기술 분석 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 러스트(Rust) 프로그래밍 언어를 바탕으로 바닥부터(from scratch) 개발 중인 실험적 운영체제 'DbgOS'의 동시성 아키텍처와 핵심 제어 기술을 시스템 아키텍처 관점에서 정밀 분석한 문서이다. 작성자이자 독자적 운영체제 엔지니어인 팀 미시아크(Tim Misiak, 이하 TimDbg)는 기존 상용 운영체제(OS) 설계가 지닌 관행적 스레드 구조에서 벗어나, 동시성 메커니즘의 근본적인 대안을 탐구하고 검증하기 위한 목적으로 DbgOS 프로젝트를 착수하였다.</p>
+<p>소프트웨어 공학에서 동시성 오류(Concurrency bugs)는 재현과 분석이 매우 까다롭고 쉽게 발생하는 고질적인 문제다. DbgOS는 이러한 동시성 버그를 근본적으로 차단하기 위해 메모리의 공유 상태(Shared State)와 전통적인 OS 스레드(Thread) 개념을 시스템 전체에서 완전 배제하는 파격적인 아키텍처를 선택하였다. 이를 구현하는 핵심 기틀로서 1973년 칼 휴잇(Carl Hewitt), 피터 비숍(Peter Bishop), 리차드 스타이거(Richard Steiger)가 제안한 액터 모델(Actor Model)을 운영체제의 최우선 동시성 단위로 채택하였다.</p>
+<p>역사적으로 얼랭(Erlang) 언어가 대규모 분산 액터 시스템과 모듈 핫 스와핑의 유용성을 대중화하였으나, 얼랭 설계자들이 칼 휴잇의 1973년 논문을 직접적인 설계 청사진으로 참조했던 것은 아니었다. 반면 DbgOS는 칼 휴잇의 &quot;모든 것은 액터이다(Everything is an actor)&quot;라는 원칙을 운영체제 커널 및 유저 공간 전반에 엄격한 '스레드리스(Threadless)' 제약 조건으로 직조해 넣었다.</p>
+<p>이러한 설계의 결합을 통해 DbgOS는 락(Lock) 프리미티브가 완전 배제된 비동기 동시성, 데이터의 엄격한 격리 분할, 휴지 상태 액터의 메모리 오버헤드 최소화, 그리고 실행 중인 애플리케이션 상태(State)를 보존하는 모듈 단위의 실시간 코드 <strong>핫 스와핑(Hot-swapping)</strong> 기술이라는 독보적인 아키텍처적 성과를 달성하였다.</p>
+<hr />
+<h4 id="2-주요-논점-main-points-arguments">2. 주요 논점 (Main Points &amp; Arguments)</h4>
+<h5 id="2-1-액터-모델-기반-dbgos-아키텍처와-4가지-운영체제-제약-규칙">2.1. 액터 모델 기반 DbgOS 아키텍처와 4가지 운영체제 제약 규칙</h5>
+<h6 id="모듈-및-타입-구조">모듈 및 타입 구조</h6>
+<p>DbgOS에서 프로그램 및 드라이버의 배포 단위인 모듈(Module)은 실행 코드와 함께 데이터 타입 및 액터에 대한 풍부한 메타데이터를 내장한 ELF 바이너리 형태로 구성된다. 메타데이터는 객체의 직렬화(Serialization) 및 역직렬화(Deserialization) 스키마를 정의하며, 시스템 작동 중 구조적 변경이 발생했을 때 신규 버전의 타입으로 상태 데이터를 안전하게 전개하는 마이그레이션 메커니즘의 기반이 된다.</p>
+<p>개발 편의성을 위해 러스트의 매크로 시스템을 활용하여 메타데이터 작성을 자동화하였다. 코드 수준에서는 모듈 명세인 <code>module!</code> 매크로(예: <code>module!(name: &quot;counter&quot;, version: 1, actors: [Counter]);</code>)와 데이터 구조체에 적용되는 <code>#[derive(Schema)]</code> 속성을 통해 타입 스키마 메타데이터가 컴파일 시점에 자동으로 생성된다.</p>
+<h6 id="액터-구성-요소">액터 구성 요소</h6>
+<p>DbgOS 내 모든 액터 인스턴스는 다음 4가지 핵심 요소로 정밀하게 정의된다.</p>
+<ul>
+<li><strong>액터 이름 (Name):</strong> 모듈 및 커널 내에서 액터 유형을 식별하기 위한 고유한 정적 문자열 식별자.</li>
+<li><strong>생성용 <code>Args</code> 타입:</strong> 액터 인스턴스 초기화(<code>init</code>) 시 외부로부터 전달받는 인자 데이터 타입.</li>
+<li><strong>메시지용 <code>Msg</code> 타입:</strong> 액터의 메시지 큐(Mailbox)를 통해 수신 및 처리되는 메시지 규격. 러스트의 합타입(Sum Type, <code>enum</code>)을 활용하여 다기능 메시지 분기를 안전하게 구성한다.</li>
+<li><strong>상태(State) 타입:</strong> 핸들러 실행 간에 액터 내부에서 영속적으로 유지되는 구조화된 상태 데이터 타입.</li>
+</ul>
+<h6 id="요청-응답-및-작업-실행-메커니즘-cx-self-와-task-구조">요청/응답 및 작업 실행 메커니즘 (<code>Cx&lt;Self&gt;</code>와 Task 구조)</h6>
+<p>액터 간 비동기 요청/응답을 결합하기 위해 DbgOS는 응답 슬롯을 의미하는 <code>ReplyTo&lt;R&gt;</code> 타입을 활용한다. 액터는 작업 실행 컨텍스트인 <code>Cx&lt;Self&gt;</code> 객체를 통해 커널 및 타 액터와 상호작용하며, 특히 장시간 소요되거나 비동기로 처리되어야 하는 외부 연산은 <code>cx.task(...)</code> 메커니즘을 통해 실행된다.</p>
+<pre><code class="language-rust">// Task 실행 및 비동기 메시지 수신 예시 구조
+#[derive(Schema)]
+enum Msg {
+    Counted(Result&lt;u64, String&gt;),
+}
+
+impl Actor for Fetcher {
+    type Args = ();
+    type Msg = Msg;
+
+    fn init((): (), cx: &amp;mut Cx&lt;Self&gt;) -&gt; Self {
+        // 비동기 퓨처(count_lines)를 Task로 커널에 등록
+        cx.task(count_lines(URL.to_string()), Msg::Counted);
+        Fetcher {}
+    }
+
+    fn handle(&amp;mut self, msg: Msg, cx: &amp;mut Cx&lt;Self&gt;) {
+        match msg {
+            Msg::Counted(Ok(lines)) =&gt; log!(&quot;Lines count: {}&quot;, lines),
+            Msg::Counted(Err(err)) =&gt; log!(&quot;Error: {}&quot;, err),
+        }
+    }
+}
+</code></pre>
+<p><code>cx.task(...)</code>는 비동기 함수(예: <code>count_lines</code>)가 비동기 퓨처(Futures)로 실행되도록 스케줄링한다. 해당 작업이 완료되면 그 결과값은 지정된 메시지 형태(예: <code>Msg::Counted</code>)로 래핑(Wrapping)되어 부모 액터의 메일박스로 전달되며, 이후 액터의 <code>handle</code> 함수가 호출되어 결과 데이터를 영속 상태에 반영한다. 이를 통해 액터는 실행 컨텍스트를 차단(Blocking)하지 않고 비동기 비즈니스 로직을 명확한 상태 머신(State Machine) 형태로 처리하게 된다.</p>
+<h6 id="os-강제-4대-규칙">OS 강제 4대 규칙</h6>
+<p>DbgOS 커널 및 로더(Loader)는 시스템 수준에서 동시성 안전성을 보장하기 위해 다음 4가지 규칙을 엄격히 강제한다.</p>
+<ol>
+<li><strong>쓰기 가능 세그먼트 금지:</strong> 로더 수준에서 쓰기 가능한 실행 메모리 세그먼트(Writable Segments)의 생성을 완전히 차단한다.</li>
+<li><strong>블로킹(Blocking) 금지:</strong> 커널 API 및 SDK 함수는 절대로 블로킹되지 않는다. 모든 메시지 발신 및 작업 요청은 즉시 반환되며, 응답을 동기적으로 직접 대기하는 호출 방식은 존재하지 않는다.</li>
+<li><strong>단일 액터 인스턴스의 동시 메시지 처리 금지:</strong> 동일한 액터 인스턴스가 동시에 둘 이상의 메시지를 처리하는 것을 차단한다. 이를 통해 동일 메모리에 대한 동시 실행이 구조적으로 금지된다.</li>
+<li><strong>핸들러 실행 시간 제한:</strong> 메시지 핸들러는 반드시 정해진 짧은 시간 내에 완료(Run-to-completion)되어야 한다. 커널은 시간 제한을 초과하여 CPU를 점유하는 인스턴스를 즉시 강제 종료(Kill)한다.</li>
+</ol>
+<h6 id="아키텍처-결과-및-인과적-핵심-체인-causal-core-chain">아키텍처 결과 및 인과적 핵심 체인 (Causal Core Chain)</h6>
+<p>OS 제약 규칙 2(블로킹 금지)와 규칙 4(핸들러 실행 시간 제한)는 DbgOS 전체 아키텍처의 강력한 인과적 엔진으로 작동한다.</p>
+<ul>
+<li><strong>선점 없음 (No preemption):</strong> 핸들러가 항상 바운디드(Bounded) 시간 내에 완결되므로 커널은 실행 컨텍스트를 강제 저장/복원하는 선점 스케줄링을 수행할 필요가 없다. (단, 하드웨어 인터럽트 처리를 위한 예외적 선점이 존재하나, 커널 내부의 극소형 핸들러가 중단된 코드로 직접 복귀하므로 다른 인스턴스의 코드로 스위칭되지 않는다.)</li>
+<li><strong>재진입 없음 (No re-entrancy):</strong> 메시지 핸들러가 일시 중단 없이 완결적으로 실행되며, <code>cx.task</code>로 실행되는 작업은 액터 상태에 직접 접근할 수 없는 격리 컨텍스트에서 수행되므로 재진입 가능성이 완벽히 배제된다.</li>
+<li><strong>쓰기 가능 메모리 공유 없음 및 락 프리미티브 부재 (No locking primitives):</strong> 세그먼트 수준의 메모리 격리와 단일 처리 제약으로 쓰기 가능한 공유 메모리가 존재하지 않는다. 따라서 뮤텍스(Mutex), 세마포어 등 락 메커니즘 자체가 필요 없으며 모듈 SDK에서도 완전히 제거되었다.</li>
+</ul>
+<hr />
+<h5 id="2-2-전통적-스레드-모델과-dbgos-스레드리스-모델의-비교-분석">2.2. 전통적 스레드 모델과 DbgOS 스레드리스 모델의 비교 분석</h5>
+<p>전통적인 운영체제에서 스레드는 CPU 리소스를 시분할 공유하면서 코드를 순차적으로 일시 중단(Suspend) 및 재개(Resume)하는 메커니즘으로 사용된다. 이 구조는 네트워크 I/O, 디스크 접근, GUI 이벤트 등 무언가를 대기할 때마다 스레드를 일시 중단시키는 패턴을 정착시켰다.</p>
+<p>그러나 스레드를 일시 중단하려면 레지스터 컨텍스트, 스택 페이지(Stack Pages), 커널 추적 구조체 등 상당한 오버헤드가 수반된다. 휴지(Idle) 상태의 OS 스레드라도 1개당 약 30~70KB의 메모리를 지속 점유한다. 1999년 단 케겔(Dan Kegel)이 10,000개의 동시 접속 처리 문제를 다루기 위해 명명한 <strong>C10K 문제</strong> 이후, modern 시스템은 <code>epoll</code>과 같은 I/O 멀티플렉싱, 언어 수준의 그린 스레드(Green Threads, Go 언어 기준 스레드당 약 2KB), 러스트의 비동기 코루틴(<strong>스택리스 코루틴(Stackless Coroutine)</strong>) 등을 대안으로 활용해 왔다.</p>
+<p>DbgOS는 스레드 자체를 배제함으로써 휴지 상태 메모리 점유율을 극단적으로 낮추는 대형 아키텍처 전환을 이뤄냈다.</p>
+<h6 id="동시성-모델-상세-비교-분석표">동시성 모델 상세 비교 분석표</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">비교 항목</th>
+<th style="text-align:left">전통적 OS 스레드 모델</th>
+<th style="text-align:left">그린 스레드 기반 모델 (Go 등)</th>
+<th style="text-align:left">DbgOS 액터 모델</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>휴지 상태 메모리 오버헤드</strong></td>
+<td style="text-align:left"><strong>~30–70KB / 스레드</strong>&lt;br&gt;(50KB 기준 10,000 스레드 시 약 500MB 소요)</td>
+<td style="text-align:left"><strong>~2KB / 스레드</strong>&lt;br&gt;(경량화된 경량 스택 및 추적 구조체)</td>
+<td style="text-align:left"><strong>0 Bytes (스택/레지스터 오버헤드 없음)</strong>&lt;br&gt;(최소한의 커널 인스턴스 인덱싱 정보만 유지)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>실행 중단/재개 메커니즘</strong></td>
+<td style="text-align:left">OS 선점형 스케줄링&lt;br&gt;(임의 시점 레지스터/스택 저장)</td>
+<td style="text-align:left">협력적/선점형 사용자 공간 스위칭&lt;br&gt;(경량 런타임 스케줄러)</td>
+<td style="text-align:left"><strong>협력적 멀티태스킹 (Cooperative Multitasking)</strong>&lt;br&gt;(핸들러 종료 후 정지, 상태는 퓨처로 관리)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>주요 한계점 및 해결책</strong></td>
+<td style="text-align:left">데드락, 경쟁 상태 위험 높음,&lt;br&gt;대규모 스레드 운용 시 리소스 급증</td>
+<td style="text-align:left">언어 런타임 오버헤드 존재,&lt;br&gt;전통적 락 동시성 버그 잔재</td>
+<td style="text-align:left">CPU 집약 작업 시 수동 스택 관리(<strong>스택 리핑(Stack Ripping)</strong>) 필요&lt;br&gt;$\rightarrow$ <strong>해결책:</strong> Rust 퓨처 및 LLM 자동화로 극복</td>
+</tr>
+</tbody>
+</table>
+<p>DbgOS 모델의 메모리 이점은 명확하다. 액터가 메시지를 처리하지 않고 휴지 상태일 때 저장을 위한 스택 메모리나 레지스터 컨텍스트가 전혀 필요 없다.</p>
+<p>반면 단점도 존재한다. 대용량 파일 압축 해제, 이미지 로딩, 체크섬 계산 등 긴 계산 시간이 요구되는 CPU 집약적(CPU-bound) 작업은 단일 핸들러의 실행 시간 제한 규칙을 위반하게 된다. 따라서 개발자는 해당 연산을 잘게 분할하여 일시 정지 및 상태 저장을 처리하는 <strong>협력적 멀티태스킹(Cooperative Multitasking)</strong> 구조, 즉 스택 리핑(Stack Ripping)을 명시적으로 적용해야 한다. DbgOS에서는 러스트의 비동기 퓨처 구조와 LLM 기반 자동 코드 생성을 결합함으로써 스택 리핑에 따른 개발 생산성 저하를 크게 경감시킨다.</p>
+<hr />
+<h5 id="2-3-모듈-단위-코드-핫-스와핑-hot-swapping-및-데이터-마이그레이션">2.3. 모듈 단위 코드 핫 스와핑(Hot-swapping) 및 데이터 마이그레이션</h5>
+<p>DbgOS는 시스템 재부팅이나 실행 중인 데이터 손실 없이 작동 중인 코드를 교체하는 모듈 핫 스와핑 기술을 구현하였다.</p>
+<h6 id="핫-스와핑-3대-설계-요소-비교-및-dbgos-메커니즘">핫 스와핑 3대 설계 요소 비교 및 DbgOS 메커니즘</h6>
+<ol>
+<li>
+<p><strong>교체 단위 (Granularity):</strong></p>
+<ul>
+<li><em>Visual Studio (Edit &amp; Continue):</em> 단일 함수 또는 코드 블록 단위.</li>
+<li><em>Linux / Windows 커널 핫패칭:</em> 단일 함수 단위 (원자적 점프 명령어로 리다이렉션).</li>
+<li><em>Erlang:</em> 모듈 단위.</li>
+<li><em>DbgOS:</em> <strong>모듈 단위 (관련 액터들의 집합체).</strong></li>
+</ul>
+</li>
+<li>
+<p><strong>안전한 교체 시점 (Safe Time):</strong></p>
+<ul>
+<li><em>일반 운영체제:</em> 실행 중인 코드가 스택에 쌓여있어 안전한 시점을 잡기 어렵고 교체 시 레이스 조건이 발생함.</li>
+<li><em>DbgOS:</em> OS 강제 규칙(비블로킹 및 핸들러 시간 제한) 덕분에, 교체 대상 모듈의 액터 인스턴스로 향하는 신규 메시지 수신을 차단하면 현재 실행 중인 핸들러들이 모두 완결(Run to completion)되는 시점에 <strong>정해진 시간 내에 안전한 정적 상태/휴지 상태(Quiescent State)에 확정적으로 도달</strong>한다. 시스템 전반에 락(Lock) 프리미티브가 존재하지 않으므로 교체 과정 중 데드락(Deadlock)이 발생하는 것이 원천적으로 불가능하다.</li>
+</ul>
+</li>
+<li>
+<p><strong>데이터 구조 마이그레이션 (Data Migration):</strong></p>
+<ul>
+<li><em>Visual Studio:</em> 데이터 구조체 레이아웃이 변경될 경우 핫패칭 불가능.</li>
+<li><em>DbgOS:</em> <strong><code>#[derive(Schema)]</code> 메타데이터 기반 계층적 마이그레이션.</strong> 액터의 영속 상태 데이터는 스키마 메타데이터를 내장하고 있으므로, 코드가 모듈 단위로 스와핑될 때 커널은 기존 상태의 메모리 트리를 포인터 추적 방식으로 명확히 순회(Traverse)한다. 스키마에 기술된 타입 ID와 필드 구조 차이를 비교하여 런타임에 상태 데이터를 신규 데이터 레이아웃으로 계층적(Hierarchically)으로 안전하게 변환 및 이주시킨다.</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h5 id="2-4-실증적-적용-결과-및-활용-가능성">2.4. 실증적 적용 결과 및 활용 가능성</h5>
+<h6 id="실증-성공-사례">실증 성공 사례</h6>
+<p>DbgOS 물리 머신에서 실행 중인 동적 모듈을 대상으로 핫 스와핑을 실증 테스트한 결과, 다음 시스템 핵심 부품 및 애플리케이션 모듈들이 재부팅이나 데이터 손실 없이 즉시 업데이트되었다.</p>
+<ul>
+<li><strong>UI 액터 (UI Actor):</strong> 화면 위젯 렌더링을 전담하는 액터 모듈을 교체하여, 실행 중인 앱의 화면 상태를 유지한 채 인터페이스 렌더링 로직 즉시 변경.</li>
+<li><strong>디바이스 드라이버:</strong> 그래픽 드라이버(Graphics Driver) 및 스토리지 드라이버(Storage Driver)를 운영 중 핫 스와핑 처리 성공.</li>
+<li><strong>노트 앱 (Notes App):</strong> 사용자가 메모를 작성 중인 런타임 상태 데이터를 완벽하게 영속 유지하면서 노트 애플리케이션 바이너리 로직 교체 완수.</li>
+</ul>
+<h6 id="llm-코딩-에이전트와의-결합">LLM 코딩 에이전트와의 결합</h6>
+<p>핫 스와핑 메커니즘은 거대언어모델(LLM) 코딩 에이전트와의 연동에서 강력한 효과를 발휘한다. LLM 에이전트에 DbgOS 물리 장치로 빌드된 모듈을 직접 전송할 수 있는 권한을 부여하면, 에이전트는 애플리케이션의 특정 버그 상태나 런타임 컨텍스트를 파괴하지 않고 실행 중인 시스템 상에서 코드 수정 패치를 즉시 적용하며 극도로 빠른 이터레이션(Fast Iteration) 개발을 수행할 수 있다.</p>
+<h6 id="향후-확장-구상-future-roadmap">향후 확장 구상 (Future Roadmap)</h6>
+<ul>
+<li><strong>상태 일시중단 및 복원 (Suspend &amp; Restore):</strong> 액터 스키마 상태를 디스크에 직렬화하여 앱 상태 전체를 완전 보존한 채 일시중단/복원.</li>
+<li><strong>애플리케이션 머신 간 이주 (App Migration):</strong> 실행 중인 액터 인스턴스 데이터 트리를 다른 물리적 머신으로 네트워크를 통해 전송하여 실시간 앱 이동 구현.</li>
+<li><strong>분산 애플리케이션 (Distributed Applications):</strong> 머신 간 액터 메일박스 메시지 패싱 투명성을 확장하여 머신 경계를 넘나드는 완전한 분산 액터 시스템 구축.</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-persons-speakers">3. 등장 인물 및 화자 (Persons &amp; Speakers)</h4>
+<ul>
+<li><strong>TimDbg (Tim Misiak):</strong> 본보고서 대상 아티클의 작성자이자 DbgOS의 독자 개발자. 디버거, 하이퍼바이저, 에뮬레이터 엔지니어 출신이며 Augmend의 공동 창업자. (Bluesky 및 LinkedIn 프로필 존재)</li>
+<li><strong>Carl Hewitt:</strong> 1973년 논문에서 액터 모델(Actor Model) 아키텍처를 창시 및 공동 제안한 컴퓨터 과학자.</li>
+<li><strong>Peter Bishop:</strong> 1973년 액터 모델 논문을 Carl Hewitt 등과 공동 작성한 연구자.</li>
+<li><strong>Richard Steiger:</strong> 1973년 액터 모델 논문을 Carl Hewitt 등과 공동 작성한 연구자.</li>
+<li><strong>Dan Kegel:</strong> 1999년 네트워크 동시 접속 한계 문제인 C10K 용어를 최초로 정의하고 보고한 인물.</li>
+</ul>
+<hr />
+<h4 id="4-수치-및-시점-figures-timestamps">4. 수치 및 시점 (Figures &amp; Timestamps)</h4>
+<h5 id="시점-및-날짜-timestamps">시점 및 날짜 (Timestamps)</h5>
+<ul>
+<li><strong>1973년:</strong> Carl Hewitt, Peter Bishop, Richard Steiger가 액터 모델 연구 논문을 발표한 연도.</li>
+<li><strong>1999년:</strong> Dan Kegel이 C10K 문제를 정의한 연도.</li>
+<li><strong>2026년 12월 3일:</strong> Tim Misiak이 원문 기술 아티클을 게시한 날짜.</li>
+<li><strong>15 min read:</strong> 원문 문서의 공식 읽기 소요 시간.</li>
+</ul>
+<h5 id="정량적-수치-데이터-quantitative-data">정량적 수치 데이터 (Quantitative Data)</h5>
+<ul>
+<li><strong>Windows 데스크톱 실행 스레드 수:</strong> 작성자(Tim Misiak)가 본문 작성 중 본인 데스크톱 환경에서 직접 실측한 수치로 10,000개 이상 (<code>&gt; 10,000</code>).</li>
+<li><strong>Linux 서버 실행 스레드 수:</strong> 작성자의 개발 서버 환경에서 직접 스냅샷 측정한 수치로 8,500개.</li>
+<li><strong>휴지 상태 OS 스레드 메모리 오버헤드:</strong> 스레드당 약 30~70KB (스레드당 50KB 기준 10,000개 스레드 운용 시 스레드 관리 비용만 약 500MB 메모리 소모).</li>
+<li><strong>휴지 상태 그린 스레드 메모리 오버헤드:</strong> 스레드당 약 2KB 수준.</li>
+<li><strong>C10K 문제:</strong> 10,000개(<code>10,000</code>)의 동시 수용 연결(Simultaneous Connections)을 최적화하는 스케일링 문제.</li>
+<li><strong>DbgOS 코드 예시 모듈 버전:</strong> <code>version: 1</code> (<code>module_sdk::module!(name: &quot;counter&quot;, version: 1, actors: [Counter]);</code> 소스 매크로 추출 수치).</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<h5 id="소스-미다룸-및-확인-불가-사항">소스 미다룸 및 확인 불가 사항</h5>
+<ul>
+<li><strong>DbgOS 커널 세부 코드:</strong> SDK 매크로 및 액터 인터페이스 코드 예시 외에, 커널 내부의 스케줄러 메일박스 큐 구현이나 샌드박싱 세부 C/Assembly 레벨 코드 등 전체 구현체는 소스에 기술되어 있지 않음.</li>
+<li><strong>물리 테스트 장비 명세:</strong> 핫 스와핑 및 드라이버 교체가 실증된 물리 기기(Physical machine)의 상세 하드웨어 스펙(CPU 아키텍처, 메모리 용량 등) 미기재.</li>
+<li><strong>분산 시스템 구현 여부:</strong> 머신 간 액터 이주 및 분산 애플리케이션용 메시지 패싱 확장은 향후 구상 아이디어 단계로 기술되었으며 실제 코드로 구현 완료되었는지는 확인 불가.</li>
+</ul>
+<h5 id="사실-판단의-구체적-구분-표기">사실 판단의 구체적 구분 표기</h5>
+<ul>
+<li>
+<p><strong>팩트 (Fact):</strong></p>
+<ul>
+<li>소스 코드에 제시된 <code>module!</code>, <code>#[derive(Schema)]</code>, <code>cx.task</code> 등의 구현 방식 및 DbgOS 커널이 강제하는 4가지 규칙.</li>
+<li>작성자가 개인 개발용 Windows 데스크톱(&gt;10,000개) 및 Linux 서버(8,500개)에서 실측한 스냅샷 스레드 개수 데이터.</li>
+</ul>
+</li>
+<li>
+<p><strong>소스 작성자 주장 (Claim):</strong></p>
+<ul>
+<li>스레드리스 액터 아키텍처가 락 프리미티브를 완전히 없애 동시성 버그를 차단하고 확정적인 핫 스와핑 및 메모리 효율성을 달성하는 데 최고의 구조적 대안이라는 판단.</li>
+<li>모든 일반 목적 OS가 스레드를 버릴 필요는 없으나, 고유한 설계 실험을 통해 얻은 교훈이 특정 시스템 영역에 유용한 통찰을 제공한다는 주장.</li>
+</ul>
+</li>
+<li>
+<p><strong>분석적 소견 (Interpretation):</strong></p>
+<ul>
+<li>수동 스택 관리(<code>스택 리핑</code>)로 인한 프로그래밍 복잡성 증대가 러스트의 퓨처 구조 및 LLM 자동 코드 생성 에이전트의 결합을 통해 상쇄될 것이라는 작성자의 분석적 시각 및 평가.</li>
+</ul>
+</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/carl-hewitt/">칼 휴잇</a></li>
+<li><a href="../../entities/people/dan-kegel/">단 케겔</a></li>
+<li><a href="../../entities/people/peter-bishop/">피터 비숍</a></li>
+<li><a href="../../entities/people/richard-steiger/">리차드 스타이거</a></li>
+<li><a href="../../entities/people/tim-misiak/">팀 미시아크</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></section>
+</main>
+</body>
+</html>

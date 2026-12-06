@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MFlashKV: LLM Model and Storage Infrastructure Co-Design for High-Performance Sparse Attention Serving</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>MFlashKV: LLM Model and Storage Infrastructure Co-Design for High-Performance Sparse Attention Serving</h1>
+<p class="page-meta">PDF · 2026-12-06</p>
+<h2 id="요약">요약</h2>
+<p>MFlashKV는 모델과 스토리지를 공동 설계해 초장문 추론의 KV 캐시를 SSD로 옮기고 서빙 성능을 높였다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/pdf/">PDF</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://raw.githubusercontent.com/MiniMax-AI/MFlashKV/main/docs/MFlashKV-MiniMax.pdf">출처</a> · <a href="https://www.youtube.com/watch?v=_0-C3Rusqac">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/minimax/">MiniMax</a></li>
+<li><a href="../../entities/people/haichao-zhu/">하이차오 주</a></li>
+<li><a href="../../entities/people/jiaqi-zhuang/">자치 좡</a></li>
+<li><a href="../../entities/people/jie-zhang/">제 장</a></li>
+<li><a href="../../entities/people/jize-guo/">지쩌 궈</a></li>
+<li><a href="../../entities/people/junbin-ruan/">쥔빈 롼</a></li>
+<li><a href="../../entities/people/junjie-yan/">쥔지에 옌</a></li>
+<li><a href="../../entities/people/linxuan-li/">린쉬안 리</a></li>
+<li><a href="../../entities/people/mengge-liu/">멍거 리우</a></li>
+<li><a href="../../entities/people/shengwen-liang/">성원 리앙</a></li>
+<li><a href="../../entities/people/simin-xiong/">스민 시웅</a></li>
+<li><a href="../../entities/people/vito-zhang/">비토 장</a></li>
+<li><a href="../../entities/people/weiqi-xu/">위치 쉬</a></li>
+<li><a href="../../entities/people/weiwei-chen/">웨이웨이 천</a></li>
+<li><a href="../../entities/people/xiaolong-li/">샤오룽 리</a></li>
+<li><a href="../../entities/people/xingyu-huang/">싱위 황</a></li>
+<li><a href="../../entities/people/xinjie-zhang/">신제 장</a></li>
+<li><a href="../../entities/people/xunhao-lai/">쉰하오 라이</a></li>
+<li><a href="../../entities/people/yanxi-wu/">옌시 우</a></li>
+<li><a href="../../entities/people/yusen-zhang/">위센 장</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="mflashkv-논문-기반-한국어-해설-보고서">MFlashKV 논문 기반 한국어 해설 보고서</h3>
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 초장문 맥락(Long-context) 거대 언어 모델(LLM) 추론 시 발생하는 키-값(KV) 캐시 메모리 병목을 극복하기 위해 제안된 &quot;MFlashKV: LLM Model and Storage Infrastructure Co-Design for High-Performance Sparse Attention Serving&quot; 논문의 기술적 메커니즘과 핵심 성과를 시스템 분석가 관점에서 다룹니다. 최근 도구 호출(Tool calls)과 복잡한 추론 단계를 반복하는 에이전트 워크플로우(Agentic Workflows)가 보편화됨에 따라, 단일 세션 내에 수십만 토큰에 달하는 KV 캐시가 지속적으로 누적되고 있습니다. 이에 따라 연산량을 줄이기 위한 스파스 어텐션(Sparse Attention) 기법이 활용되고 있으나, 에이전트 전동 과정에서 동적으로 변하는 어텐션 대상을 감당하기 위해서는 전역 KV 히스토리를 온전히 보존해야만 하므로 스토리지 용량 장벽은 여전히 해결해야 할 핵심 과제로 남습니다.</p>
+<p>기존의 호스트 DRAM 오프로딩 방식(예: HiSparse, ECHO)은 DRAM의 비싼 단가(SSD 대비 약 22배, GB당 $220 대 $1.25)와 단일 노드 내 제한된 물리 메모리 용량(서버 노드당 최대 4 TB 수준)으로 인해, 수십 테라바이트에 달하는 다중 에이전트 세션의 KV 히스토리를 감당하기 어렵습니다. 한편, NVMe SSD 풀 기반 오프로딩을 도입한 시스템(예: Janus, SolidAttention)은 스파스 어텐션의 최종 읽기 대상(Read set)이 어텐션 연산 직전에야 결정되는 구조적 한계로 인해 계산-I/O 은닉 윈도우(Computation-I/O Overlap Window)를 확보하지 못했습니다. 특히 분리형 NVMe SSD 풀(Disaggregated SSD Pool) 환경에서는 원격 읽기로 인한 추가 네트워크 RTT 및 소프트웨어 프록시 개입으로 P50 지연 시간이 로컬 SSD 대비 2배 이상(32.3 $\mu$s $\rightarrow$ 65.6 $\mu$s) 증가하며, 토큰당 256 B 수준의 스파스 KV 항목이 SSD의 최소 읽기 단위인 4 KiB 페이지보다 작아 93.8%에 달하는 심각한 I/O 대역폭 낭비가 발생합니다. 아울러 전체 맥락을 스캔해야 하는 인덱서(Indexer)의 연산 및 HBM 점유율 상승도 심각한 성능 저하 요소로 작용합니다.</p>
+<p>MFlashKV는 이러한 한계를 근본적으로 해결하기 위해 모델 아키텍처와 스토리지 인프라를 일체형으로 설계하는 <strong>모델-스토리지 공동 설계(Model-Storage Co-design)</strong> 패러다임을 제안합니다. MFlashKV는 학습된 2레이어 룩어헤드(2-Layer Lookahead) 메커니즘을 적용하여 1.5레이어 분량의 수행 시간 윈도우를 확보하고 예측 보정 읽기를 철저히 배제합니다. 또한 학습 기반 소프트맥스 풀링(Softmax Pool) 및 FP4 양자화를 통해 인덱스를 14.2배 압축하여 HBM 상주를 가능하게 하고, 16토큰-4 KiB 일대일 매핑 구조의 shared-KV 레이아웃, GPU당 단일 exact-LRU 글로벌 HBM 캐시 플래너, 그리고 CPU 개입을 완벽히 배제한 GPU 주도 비동기 크로스노드 transport 기술을 다층적으로 결합하였습니다.</p>
+<p>3조 파라미터 규모의 프로덕션 모델인 미니맥스-M4(MiniMax-M4, 68 레이어)에 MFlashKV를 적용하여 실증 평가한 결과, 모델 정확도 손실을 전혀 발생시키지 않으면서 전역 KV 캐시를 SSD 풀로 오프로딩함 동시에 HBM 레벨의 서빙 성능을 달성하였습니다. 최신 예측 프레치 시스템인 Janus 대비 <strong>1.5~1.8배의 출력 처리량(Output throughput) 향상</strong> 및 <strong>48~52%의 토큰당 지연 시간(TPOT) 감소</strong>를 달성하였습니다.</p>
+<hr />
+<h4 id="2-주요-논점-key-discussion-points">2. 주요 논점 (Key Discussion Points)</h4>
+<h5 id="2-1-동기-및-기존-접근-방식의-한계-motivation-hardware-bottlenecks">2.1. 동기 및 기존 접근 방식의 한계 (Motivation &amp; Hardware Bottlenecks)</h5>
+<ul>
+<li><strong>[논점/주장]</strong>: 기존 DRAM 오프로딩 방식은 비현실적인 용량 단가 장벽에 부딪히며, 기존 SSD 오프로딩 방식은 분리형 스토리지 환경에서의 네트워크/CPU 프록시 지연 시간, 소형 무작위 읽기에 의한 대역폭 낭비, 인덱서 병목 및 예측 보정 읽기 오버헤드로 인해 추론 성능이 극도로 저하됩니다.</li>
+<li><strong>[근거]</strong>:
+<ul>
+<li><strong>관찰 1 (분리형 SSD 지연 시간 및 소형 무작위 읽기)</strong>: 분리형 SSD 풀 환경에서 4 KiB 읽기의 P50 지연 시간은 로컬 SSD(32.3 $\mu$s) 대비 원격 RoCEv2 네트워크 및 CPU 프록시 개입을 거치며 65.6 $\mu$s로 2배 이상 늘어납니다. 또한 스파스 어텐션의 개별 KV 항목(토큰당 256 B)이 SSD 최소 전송 단위인 4 KiB 페이지보다 훨씬 작기 때문에, 단 1개의 토큰 항목을 읽기 위해 4 KiB 전체를 전송해야 하므로 93.8%의 I/O 대역폭이 허비됩니다.</li>
+<li><strong>관찰 2 (인덱서의 계산 및 HBM 메모리 병목)</strong>: 인덱서는 전체 맥락 히스토리를 스캔해야 하므로 $O(L^2)$ 계산 복잡도를 가집니다. 1M 토큰 맥락 디코딩 시, 레이어당 인덱스 스캔 시간 점유율은 배치 크기 2일 때 16%에서 배치 크기 64일 때 56%, 배치 크기 128일 때 63%까지 급격히 상승합니다(64K 맥락 14% $\rightarrow$ 1M 맥락 56%). 16K 토큰 Append Prefill 시에도 64K(17%)에서 1M(66%)으로 급상승합니다. 메모리 측면에서도 압축되지 않은 FP4 인덱스 키(토큰당 72 B) 적용 시 16K HBM KV 캐시(0.27 GiB)를 유지하더라도 맥락 길이가 64K(0.30 GiB, 53%)에서 1M(4.78 GiB, 95%)로 늘어남에 따라 HBM KV 점유율이 선형 증가하여 GPU 당 동시 실행 세션 수를 엄격히 제한합니다.</li>
+<li><strong>관찰 3 (학습 없는 룩어헤드의 예측 오류 및 재시도 읽기)</strong>: 학습을 거치지 않고 이전 레이어의 은닉 상태(Hidden state)를 인덱서에 직접 입력할 경우(Janus 방식), 미니맥스-M4 모델에서는 12.4%~18.0%(최악 레이어 47%~54%)의 블록 선택 미스가 발생합니다. 보정 읽기(Corrective reads) 없이 예측 블록을 그대로 사용할 경우 RULER-32K 멀티키 검색 정확도가 81.8%에서 70.0%~74.8%(1-A: 74.8%, 2-M: 70.2%, 2-A: 70.0%)로 하락하며, 보정 읽기를 수행하면 어텐션 연산이 정체(Stall)되어 프레치 이점이 상쇄됩니다.</li>
+</ul>
+</li>
+<li><strong>[실제 사례 및 실험 데이터]</strong>: 8개 로컬 SSD 환경에서 호스트 CPU 기반 읽기 작업은 interrupt coalescing을 적용하더라도 42.4개 코어를 점유하며 20.6 MIOPS에서 향상이 정체되는 반면, GPU 직접 제출 읽기는 단일 작업만으로 28.2 MIOPS에 도달합니다. 또한 16개 블록을 직렬로 원격 읽기 시 P50 지연 시간은 802.1 $\mu$s가 소요되어 디코딩 레이어 전체 연산 시간(812 $\mu$s)에 육박하게 됩니다.</li>
+<li><strong>[태그 분류]</strong>: <strong>[사실(Fact)]</strong> (수치 데이터 및 측정 지연 시간) / <strong>[소스의 주장(Claim)]</strong> (블랙박스 오프로딩 아키텍처의 한계) / <strong>[작성자 해석(Interpretation)]</strong> (분리형 스토리지 환경에서의 병목 메커니즘 분석)</li>
+</ul>
+<h5 id="2-2-2레이어-룩어헤드-선택-메커니즘-2-layer-lookahead-selection">2.2. 2레이어 룩어헤드 선택 메커니즘 (2-Layer Lookahead Selection)</h5>
+<ul>
+<li><strong>[논점/주장]</strong>: 레이어 $\ell-2$의 pre-MoE 상태(Residual)를 입력으로 활용하여 레이어 $\ell$의 Top-$k$ 블록을 사전에 정밀 예측/선택함으로써, 2단계 예측 보정 및 재인덱싱 절차를 전면 제거하고 1.5레이어 분량의 computation-I/O overlap window를 확보합니다.</li>
+<li><strong>[근거]</strong>:
+<ul>
+<li>레이어 $\ell$의 인덱서는 레이어 $\ell-2$의 잔차 상태 $x_{\ell-2}^{\text{pre}}$를 오프라인으로 가져와 stop-gradient($sg$)를 적용한 후, 레이어 $\ell$의 어텐션 RMSNorm 파라미터 및 인덱스 프로젝션 $f_Q, f_K$를 통해 쿼리 $q_\ell^{\text{idx}}$ 및 키 $k_\ell^{\text{idx}}$를 직접 생성합니다.
+$$\left( q_\ell^{\text{idx}}, k_\ell^{\text{idx}} \right) = \left( f_Q^\ell(sg(x_{\ell-2}^{\text{pre}})), f_K^\ell(sg(x_{\ell-2}^{\text{pre}})) \right)$$
+$$I_\ell = \text{TopKBlocks}(q_\ell^{\text{idx}}, \bar{K}_\ell^{\text{idx}})$$</li>
+<li>인덱서는 $H_I = 16$개의 쿼리 헤드와 $d_{\text{idx}} = 128$ 차원의 단일 공유 키 헤드를 사용하여 16토큰 블록 단위로 exp-free 최대 내적 유사도를 계산해 Top-$k$ ($k=128$) 블록 ID 집합($I_\ell$)을 최종 결정합니다.</li>
+<li>이 메커니즘을 통해 인덱스 선택 및 데이터를 가져오는(Fetching) 시간 예산 $A_\ell$이 다음과 같이 정밀하게 확보됩니다.
+$$A_\ell = T_{\ell-2}^{\text{MoE}} + T_{\ell-1}^{\text{layer}}$$
+여기서 인덱스 선택 및 캐시 플래닝 시간($T_\ell^{\text{sel}}$)은 레이어 $\ell-2$의 MoE 연산 시간($T_{\ell-2}^{\text{MoE}}$) 내에 완료되며, SSD 읽기 시간($T_\ell^{\text{fetch}}$)은 레이어 $\ell-1$ 전체 연산 시간($T_{\ell-1}^{\text{layer}}$) 내에 은닉됩니다. 즉, $T_\ell^{\text{sel}} \le T_{\ell-2}^{\text{MoE}}$ 및 $T_\ell^{\text{fetch}} \le T_{\ell-1}^{\text{layer}}$ 조건이 만족됩니다.</li>
+</ul>
+</li>
+<li><strong>[실제 사례 및 실험 데이터]</strong>: 레이어 $\ell-2$의 pre-MoE 상태는 정규화 적용 시 레이어 $\ell$의 입력 상태와 코사인 유사도 0.85~0.90 이상을 유지합니다. 이에 따라 파인튜닝 적응 학습(Continued training)을 거친 후 모델 고유의 어텐션 정확도를 원형 그대로 유지할 수 있습니다.</li>
+<li><strong>[태그 분류]</strong>: <strong>[사실(Fact)]</strong> (수식, 인덱서 스펙 $H_I=16, d_{\text{idx}}=128, k=128$ 및 2레이어 룩어헤드 구조 정의) / <strong>[소스의 주장(Claim)]</strong> (보정 절차 제거 및 1.5레이어 시간 윈도우 확보) / <strong>[작성자 해석(Interpretation)]</strong> (잔차 상태 코사인 유사도 기반 스케줄링 타당성 해석)</li>
+</ul>
+<h5 id="2-3-학습-기반-인덱스-압축-및-소프트맥스-풀링-learned-index-compression-softmax-pool">2.3. 학습 기반 인덱스 압축 및 소프트맥스 풀링 (Learned Index Compression &amp; Softmax Pool)</h5>
+<ul>
+<li><strong>[논점/주장]</strong>: 학습 가능한 프로브 기반 소프트맥스 풀링(Softmax Pool)과 FP4 양자화를 결합하여 인덱스 키 메모리 용량을 14.2배 단축함으로써, 인덱스 스캔 연산을 MoE 연산 시간 내에 완수하고 HBM 상주를 달성합니다.</li>
+<li><strong>[근거]</strong>:
+<ul>
+<li>단순 4x 평균 풀링(AvgPool)은 고득점 키를 희석시켜 RULER-32K 멀티키 검색 정확도를 81.8%에서 28.2%로 붕괴시킵니다. MFlashKV는 레이어별 학습 가능한 프로브 $\hat{q}<em>\ell \in \mathbb{R}^{d</em>{\text{idx}}}$를 도입하여 4개의 연속된 인덱스 키 중 주요 키의 비중을 높이는 Softmax Pool을 적용합니다.
+$$\bar{k}<em>i = \sum</em>{j=0}^3 w_{ij} k_{4i+j}, \quad w_{ij} = \text{softmax}<em>j \left( \frac{\hat{q}</em>\ell^\top k_{4i+j}}{\sqrt{d_{\text{idx}}}} \right)$$</li>
+<li>학습 과정에서는 오프라인 교정 평균으로 초기화된 프로브 $\hat{q}_\ell$를 메인 브랜치(Main Branch)의 4토큰 창 어텐션 확률 합을 타깃으로 하는 윈도우 레벨 KL 증류 손실(KL divergence loss)을 통해 2단계 오프라인/동시 증류 방식으로 학습시킵니다. 이때 로컬 블록 인과성을 유지하기 위해 현재 쿼리를 포함하는 로컬 블록은 KL 타깃에서 제외됩니다.</li>
+</ul>
+</li>
+<li><strong>[실제 사례 및 실험 데이터]</strong>: 16토큰 블록당 인덱스 키 저장 용량이 기존 FP16 기준 4,096 B에서 FP4 Softmax Pool 적용 시 288 B(토큰당 18 B)로 14.2배 단축됩니다. 이를 통해 전역 압축 인덱스를 HBM 내에 100% 상주시시킬 수 있으며, 디코딩 시 인덱스 스캔을 소스 MoE 블록의 실행 시간($T_{\ell-2}^{\text{MoE}}$) 내에 완벽히 수행할 수 있습니다.</li>
+<li><strong>[태그 분류]</strong>: <strong>[사실(Fact)]</strong> (소프트맥스 풀링 수식, AvgPool 28.2% 붕괴 수치 및 FP4 압축률 4,096 B $\rightarrow$ 288 B) / <strong>[소스의 주장(Claim)]</strong> (MoE 시간 내 인덱스 스캔 완료 및 HBM 상주) / <strong>[작성자 해석(Interpretation)]</strong> (증류 학습을 통한 정보 보존 메커니즘 평가)</li>
+</ul>
+<h5 id="2-4-페이지-정렬-스파스-kv-레이아웃-및-글로벌-캐시-플래너-page-aligned-kv-layout-cache-planner">2.4. 페이지 정렬 스파스 KV 레이아웃 및 글로벌 캐시 플래너 (Page-Aligned KV Layout &amp; Cache Planner)</h5>
+<ul>
+<li><strong>[논점/주장]</strong>: 16토큰 블록을 4 KiB SSD 페이지 1개에 일대일 매핑하는 shared-KV (FP8) 정렬 구조와 GPU당 단일 exact-LRU 글로벌 HBM 캐시 풀을 운용하여 I/O 대역폭 낭비를 없애고 최악 레이어의 히트율을 극대화합니다.</li>
+<li><strong>[근거]</strong>:
+<ul>
+<li><strong>Shared FP8 KV 정렬</strong>: 메인 브랜치는 토큰당 256 B(64 차원 RoPE 키 + 192 차원 rotation-free 밸류)를 사용하는 FP8 레이아웃을 채택합니다. 16토큰 1개 블록이 정확히 $16 \times 256\text{ B} = 4,096\text{ B} = 4\text{ KiB}$ SSD 페이지 1개와 매핑되어, 단일 블록 요청 시 1회의 4 KiB SSD 읽기가 수행되므로 불필요한 서브페이지 전송 대역폭 낭비가 발생하지 않습니다.</li>
+<li><strong>글로벌 캐시 플래너</strong>: 요청별/레이어별로 캐시를 격리 분할하지 않고 GPU 당 1개의 통합 exact-LRU HBM 캐시 풀을 공유하여 요청 간/레이어 간 편중(Skew) 문제를 통합 해소합니다.</li>
+<li><strong>프리필 웜업(Prefill Warm-up)</strong>: 프리필 단계의 마지막 $\min(L_{\text{ext}}, 512)$ 프롬프트 토큰이 선택한 Top-$k$ 블록 유니온(Union)을 RDMA를 통해 디코드 캐시 초기 핫 엔드(Hot end)에 사전 전송(Preload)하여 cold start 미스를 방지합니다.</li>
+</ul>
+</li>
+<li><strong>[실제 사례 및 실험 데이터]</strong>: $Q = 32\text{K}$ 토큰 캐시 할당 환경에서 캐시 스코프별 평균 및 최악 레이어 히트율 비교 데이터는 다음과 같습니다.
+<ul>
+<li>요청당/레이어당 분할(Per-req Per-layer): 평균 91.9% (L5~L8 최저 85.5%, L64 최저 85.2%)</li>
+<li>요청 간 공유/레이어당 분할(Cross-req Per-layer): 평균 93.1%</li>
+<li>요청당 분할/레이어 간 공유(Per-req Cross-layer): 평균 92.5%</li>
+<li>통합 글로벌 풀(Global Pool): <strong>평균 93.8%</strong> (L5~L8 최저 89.3%, L64 최저 92.9%로 극적 상승, 무한 캐시 상한 95.2%에 육박)</li>
+<li>512-토큰 꼬리 웜업 시 step-1 히트율이 84%, step-2 히트율이 90%에 달하여(전체 세션 히트율 81.6% $\rightarrow$ 90.5%), 디코드 단계의 SSD 읽기량이 25% 감축됩니다.</li>
+</ul>
+</li>
+<li><strong>[태그 분류]</strong>: <strong>[사실(Fact)]</strong> (FP8 KV 4 KiB 정렬 수식, 4가지 캐시 스코프 히트율 수치 및 웜업 개선 데이터) / <strong>[소스의 주장(Claim)]</strong> (통합 글로벌 풀 및 웜업을 통한 I/O 미스 최소화) / <strong>[작성자 해석(Interpretation)]</strong> (파티션 파편화 해소 및 실질 I/O 절감 효과 분석)</li>
+</ul>
+<h5 id="2-5-gpu-주도-비동기-크로스노드-transport-gpu-driven-cross-node-transport">2.5. GPU 주도 비동기 크로스노드 transport (GPU-Driven Cross-Node Transport)</h5>
+<ul>
+<li><strong>[논점/주장]</strong>: 호스트 CPU 및 원격 CPU의 개입을 완전히 배제하고, 서비스 GPU가 원격 NVMe 큐(SQ/CQ) 및 도어벨에 직접 일대일 RDMA 요청을 제출하는 바이패스 구조(issue/finish 커널 분리)를 통해 지연 시간을 완벽히 은닉합니다.</li>
+<li><strong>[근거]</strong>:
+<ul>
+<li>원격 노드 CPU 타깃의 개입 없이 GPU 커널이 원사이드(One-sided) RDMA 쓰기로 원격 NVMe 제출 큐(SQ)에 64바이트 명령을 작성하고, SQ-tail 도어벨을 직접 울립니다.</li>
+<li>I/O 제어를 <strong>발급(issue)</strong> 커널과 <strong>완료(finish)</strong> 커널로 분리합니다. issue 커널은 NVMe 읽기 명령을 게시한 직후 즉시 반환되므로, SSD가 독립적으로 읽기를 수행하는 동안 GPU 연산 자원이 유휴 폴링(Polling) 대기 없이 레이어 $\ell-1$ 연산을 수행합니다.</li>
+<li>finish 커널은 완료 큐 항목(CQE) 확인과 KV 데이터 페이지 전송을 단일 RDMA 워크 요청 체인(Fused Completion)으로 융합하여 네트워크 RTT를 1회 절감합니다.</li>
+<li>디코딩 완료 후 16토큰 블록의 SSD 쓰기는 FUA(Force Unit Access) 플래그가 적용된 저우선순위 전용 큐를 통해 백그라운드 비동기로 수행되므로 읽기 윈도우(Fetch window)에 전혀 영향을 주지 않습니다.</li>
+</ul>
+</li>
+<li><strong>[실제 사례 및 실험 데이터]</strong>: 디바이스 실행 그래프(Device Execution Graph) 내에서 GPU 커널이 I/O 요청을 직접 게시함으로써, 호스트 CPU-GPU 간 전송 동기화 오버헤드 및 디코딩 연산 그래프 파괴 현상을 완벽히 방지합니다.</li>
+<li><strong>[태그 분류]</strong>: <strong>[사실(Fact)]</strong> (issue/finish 커널 분리, Fused completion 단일 RDMA 체인 메커니즘, FUA 쓰기) / <strong>[소스의 주장(Claim)]</strong> (CPU 개입 배제 및 연산-I/O 완벽 은닉) / <strong>[작성자 해석(Interpretation)]</strong> (디바이스 실행 그래프 통합을 통한 파이프라이닝 효율성 평가)</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-persons-authors-speakers">3. 등장 인물 및 화자 (Persons &amp; Authors / Speakers)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">이름 (한글 표기 및 로마자)</th>
+<th style="text-align:left">소속 기관 (Affiliation)</th>
+<th style="text-align:left">소스 내 역할 / 비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">위치 쉬 (Weiqi Xu)</td>
+<td style="text-align:left">미니맥스 (MiniMax)</td>
+<td style="text-align:left">공동 저자 (세부 역할 소스 내 미기재/확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">웨이웨이 천 (Weiwei Chen)</td>
+<td style="text-align:left">미니맥스 (MiniMax)</td>
+<td style="text-align:left">교신 저자 (*)</td>
+</tr>
+<tr>
+<td style="text-align:left">쉰하오 라이 (Xunhao Lai)</td>
+<td style="text-align:left">미니맥스 (MiniMax)</td>
+<td style="text-align:left">공동 저자 (세부 역할 소스 내 미기재/확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">린쉬안 리 (Linxuan Li)</td>
+<td style="text-align:left">미니맥스 (MiniMax)</td>
+<td style="text-align:left">공동 저자 (세부 역할 소스 내 미기재/확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">지쩌 궈 (Jize Guo)</td>
+<td style="text-align:left">미니맥스 (MiniMax)</td>
+<td style="text-align:left">공동 저자 (세부 역할 소스 내 미기재/확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">스민 시웅 (Simin Xiong)</td>
+<td style="text-align:left">미니맥스 (MiniMax)</td>
+<td style="text-align:left">공동 저자 (세부 역할 소스 내 미기재/확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">위센 장 (Yusen Zhang)</td>
+<td style="text-align:left">미니맥스 (MiniMax)</td>
+<td style="text-align:left">공동 저자 (세부 역할 소스 내 미기재/확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">자치 좡 (Jiaqi Zhuang)</td>
+<td style="text-align:left">미니맥스 (MiniMax)</td>
+<td style="text-align:left">공동 저자 (세부 역할 소스 내 미기재/확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">제 장 (Jie Zhang)</td>
+<td style="text-align:left">베이징대학교 (Peking University)</td>
+<td style="text-align:left">공동 저자 (세부 역할 소스 내 미기재/확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">성원 리앙 (Shengwen Liang)</td>
+<td style="text-align:left">중국과학원 (University of Chinese Academy of Sciences)</td>
+<td style="text-align:left">공동 저자 (세부 역할 소스 내 미기재/확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">쥔빈 롼 (Junbin Ruan)</td>
+<td style="text-align:left">미니맥스 (MiniMax)</td>
+<td style="text-align:left">공동 저자 (세부 역할 소스 내 미기재/확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">옌시 우 (Yanxi Wu)</td>
+<td style="text-align:left">미니맥스 (MiniMax)</td>
+<td style="text-align:left">공동 저자 (세부 역할 소스 내 미기재/확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">샤오룽 리 (Xiaolong Li)</td>
+<td style="text-align:left">미니맥스 (MiniMax)</td>
+<td style="text-align:left">공동 저자 (세부 역할 소스 내 미기재/확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">비토 장 (Vito Zhang)</td>
+<td style="text-align:left">미니맥스 (MiniMax)</td>
+<td style="text-align:left">공동 저자 (세부 역할 소스 내 미기재/확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">하이차오 주 (Haichao Zhu)</td>
+<td style="text-align:left">미니맥스 (MiniMax)</td>
+<td style="text-align:left">공동 저자 (세부 역할 소스 내 미기재/확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">신제 장 (Xinjie Zhang)</td>
+<td style="text-align:left">미니맥스 (MiniMax)</td>
+<td style="text-align:left">공동 저자 (세부 역할 소스 내 미기재/확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">멍거 리우 (Mengge Liu)</td>
+<td style="text-align:left">미니맥스 (MiniMax)</td>
+<td style="text-align:left">공동 저자 (세부 역할 소스 내 미기재/확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">싱위 황 (Xingyu Huang)</td>
+<td style="text-align:left">미니맥스 (MiniMax)</td>
+<td style="text-align:left">공동 저자 (세부 역할 소스 내 미기재/확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">쥔지에 옌 (Junjie Yan)</td>
+<td style="text-align:left">미니맥스 (MiniMax)</td>
+<td style="text-align:left">공동 저자 (세부 역할 소스 내 미기재/확인 불가)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-주요-수치-및-시점-key-figures-timeline-points-in-time">4. 주요 수치 및 시점 (Key Figures &amp; Timeline / Points in Time)</h4>
+<ul>
+<li><strong>스토리지 단가 데이터</strong>: NVMe SSD 약 $1.25/GB 대 DRAM 약 $220/GB (SSD가 약 22배 저렴, 호스트 DRAM $10~34/GB 대비로도 대폭 우수).</li>
+<li><strong>모델 아키텍처 수치</strong>: 3조 파라미터 클래스(3T-parameter class) 미니맥스-M4 (총 68 레이어).</li>
+<li><strong>최소 전송 및 블록 단위</strong>: 4 KiB (16 토큰 기준 shared FP8 KV; 토큰당 256 B).</li>
+<li><strong>인덱스 압축률 수치</strong>: 16토큰 블록당 인덱스 키 용량을 4,096 B (FP16)에서 288 B (FP4 Softmax Pool)로 <strong>14.2배 압축</strong> (토큰당 18 B).</li>
+<li><strong>정량적 읽기 지연 시간 데이터 (Table 1)</strong>:
+<ul>
+<li>로컬 SSD 4 KiB 읽기 (fio QD1): P50 <strong>32.3 $\mu$s</strong>, P99 <strong>37.1 $\mu$s</strong>.</li>
+<li>원격 단일 SSD 4 KiB 읽기 (RoCEv2): P50 <strong>65.6 $\mu$s</strong>, P99 <strong>82.4 $\mu$s</strong>.</li>
+<li>원격 64개 블록 배치 읽기 완료 시간: P50 <strong>137.0 $\mu$s</strong>, P99 <strong>155.7 $\mu$s</strong> (블록당 실질 지연 시간 <strong>2.1 $\mu$s</strong>로 극적 단축).</li>
+<li>원격 16개 블록 직렬 읽기 완료 시간: P50 <strong>802.1 $\mu$s</strong>, P99 <strong>825.6 $\mu$s</strong>.</li>
+</ul>
+</li>
+<li><strong>성능 개선 수치 (vs 최신 시스템)</strong>:
+<ul>
+<li>Janus 대비 <strong>출력 처리량 1.5~1.8배 향상</strong>.</li>
+<li>Janus 대비 <strong>토큰당 지연 시간(TPOT) 48~52% 감소</strong>.</li>
+<li>HiSparse (DRAM 오프로딩) 대비 <strong>종단간 피크 처리량 25.3% 향상</strong>.</li>
+</ul>
+</li>
+<li><strong>테스트베드 및 워크로드 상세 수치</strong>:
+<ul>
+<li>4개 노드에 분산된 32개 저지연 NVMe SSD 분리형 풀, Queue Depth 1,024, RoCEv2 연결.</li>
+<li>3개의 파이프라인 병렬 프리필 인스턴스, 16-way 데이터 병렬 어텐션 및 전문가 병렬(EP) MoE 디코드 인스턴스.</li>
+<li>DeepSWE 429개 세션 (총 51,225개 요청) 클로즈드 루프 리플레이.</li>
+<li>평균 프롬프트 길이: <strong>114.4K 토큰</strong> (113.8K 세션 히스토리 + 0.65K 신규 입력), 평균 출력: <strong>0.77K 토큰</strong>.</li>
+<li>스펙큘러티브 드래프트 모델: 5레이어 구조, 스텝당 7토큰 제안, 평균 수락 확률 0.8 (스텝당 평균 <strong>4.16토큰 수락</strong>).</li>
+</ul>
+</li>
+<li><strong>저작권 시점</strong>: © 2026 MiniMax. All rights reserved.</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<ul>
+<li><strong>논문 생략에 따른 정량 평가 미확인</strong>: 제공된 소스 문서 발췌문 중 8.2절~8.5절의 일부 상세 성능 그래프 및 비교 수치 표가 <code>...</code>으로 생략되어 있어 세부 서빙 실험의 전면적 검증이 불가능합니다.</li>
+<li><strong>초기 레이어 구조적 윈도우 부재 및 소배치 지연</strong>:
+<ul>
+<li>레이어 0과 1은 참조할 2단계 전 레이어가 존재하지 않으므로 룩어헤드 윈도우를 구성할 수 없어 KV 캐시를 HBM에 필수 상주시시켜야 합니다.</li>
+<li>레이어 2~5는 미니맥스-M4의 조밀(Dense) 레이어(레이어 0~3)를 룩어헤드 소스로 참조하므로, 전문가 병렬화(EP) 수행 시 통신을 은닉해 주는 MoE All-to-all 통신 구간이 존재하지 않습니다. 따라서 소규모 배치 실행 시 미세한 I/O Read Stall이 발생할 수 있습니다.</li>
+</ul>
+</li>
+<li><strong>짧은 프리필 프롬프트 웜업 한계</strong>: 신규 프롬프트 토큰 길이($L_{\text{ext}}$)가 극도로 짧은 도구 호출(Tool call) 반환 세션의 경우, 꼬리 웜업에 활용할 수 있는 프리필 토큰 수가 절대적으로 부족하여 디코딩 Step 1에서 초기 캐시 히트율이 저하될 수 있습니다.</li>
+<li><strong>외부 모델 및 실질 서비스 일반화 부재</strong>: 평가 데이터가 미니맥스 자체 프레임워크 및 DeepSWE 코딩 에이전트 트레이스에 한정되어 있어, 타 오픈소스 LLM 아키텍처(예: Llama, Qwen 시리즈)나 실시간 트래픽 환경에서의 일반화 성능은 소스상 파악할 수 없습니다.</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>27개 페이지</summary><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/minimax/">MiniMax</a></li>
+<li><a href="../../entities/people/haichao-zhu/">하이차오 주</a></li>
+<li><a href="../../entities/people/jiaqi-zhuang/">자치 좡</a></li>
+<li><a href="../../entities/people/jie-zhang/">제 장</a></li>
+<li><a href="../../entities/people/jize-guo/">지쩌 궈</a></li>
+<li><a href="../../entities/people/junbin-ruan/">쥔빈 롼</a></li>
+<li><a href="../../entities/people/junjie-yan/">쥔지에 옌</a></li>
+<li><a href="../../entities/people/linxuan-li/">린쉬안 리</a></li>
+<li><a href="../../entities/people/mengge-liu/">멍거 리우</a></li>
+<li><a href="../../entities/people/shengwen-liang/">성원 리앙</a></li>
+<li><a href="../../entities/people/simin-xiong/">스민 시웅</a></li>
+<li><a href="../../entities/people/vito-zhang/">비토 장</a></li>
+<li><a href="../../entities/people/weiqi-xu/">위치 쉬</a></li>
+<li><a href="../../entities/people/weiwei-chen/">웨이웨이 천</a></li>
+<li><a href="../../entities/people/xiaolong-li/">샤오룽 리</a></li>
+<li><a href="../../entities/people/xingyu-huang/">싱위 황</a></li>
+<li><a href="../../entities/people/xinjie-zhang/">신제 장</a></li>
+<li><a href="../../entities/people/xunhao-lai/">쉰하오 라이</a></li>
+<li><a href="../../entities/people/yanxi-wu/">옌시 우</a></li>
+<li><a href="../../entities/people/yusen-zhang/">위센 장</a></li>
+<li><a href="../../kinds/pdf/">PDF</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li></ul></details></section>
+</main>
+</body>
+</html>
