@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TensorLean: Formal Verification of Production GPU Kernels</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>TensorLean: Formal Verification of Production GPU Kernels</h1>
+<p class="page-meta">논문 · 2026-12-06</p>
+<h2 id="요약">요약</h2>
+<p>TENSORLEAN은 상용 GPU 커널의 PTX 인스턴스 1,180개를 검증하고 고유 결함 66개를 발견했다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/paper/">논문</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://arxiv.org/pdf/2612.05654">출처</a> · <a href="https://www.youtube.com/watch?v=hPHFjlFAgxo">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/ganxiang-yang/">Ganxiang Yang</a></li>
+<li><a href="../../entities/people/ronghui-gu/">Ronghui Gu</a></li>
+<li><a href="../../entities/people/tri-dao/">Tri Dao</a></li>
+<li><a href="../../entities/people/wei-qiang/">Wei Qiang</a></li>
+<li><a href="../../entities/people/yi-rong/">Yi Rong</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/energy-compute/">에너지·컴퓨팅</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="tensorlean-상용-gpu-커널의-형식-검증-formal-verification-프레임워크-기술-해설-보고서">TENSORLEAN: 상용 GPU 커널의 형식 검증(Formal Verification) 프레임워크 기술 해설 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>현대 AI 컴퓨팅의 핵심 컴퓨팅 엔진인 상용 GPU 커널(FlashAttention, DeepSeek DeepGEMM, LinkedIn Liger Kernel 등)은 대규모 언어 모델(LLM)의 학습 및 추론 성능을 극대화하기 위해 동적 스케줄링(Dynamic Scheduling), 웜 스페셜라이제이션(Warp Specialization), 소프트웨어 파이프라이닝(Software Pipelining), 부동소수점 양자화(Floating-Point Quantization) 등 고도로 복잡한 이종 하드웨어 맞춤형 최적화를 적용하고 있다. 그러나 이러한 비동기적·병렬적 구조의 복잡성은 동시성 제어 및 메모리 관리의 난이도를 수직 상승시켜, 데이터 레이스(Data Race), 교착 상태(Deadlock), 부동소수점 정밀도 오차 및 누적 정밀도 상실, 연산 및 메모리 접근 오류 등 심각한 결함 위험에 노출되어 있다. 실제로 상용 AI 프레임워크 및 기계 학습 모듈 내부의 단 한 개 커널 버그가 수천 개의 GPU로 구성된 프론티어 AI 모델 학습을 돌연 중단시키거나, 수년간 프레임워크 수준에서 수치 계산 왜곡을 은밀하게 유발해 모델 정밀도를 저하시키는 문제가 지속적으로 발생해 왔다.</p>
+<p>TENSORLEAN은 컴파일된 PTX(Parallel Thread Execution) 어셈블리 코드 레벨에서 텐서 수준 명세(Tensor-Level Specification)를 직접 검증하는 최초의 상용 GPU 커널 형식 검증(Formal Verification) 프레임워크이다. 종래의 검증 방식이 구체적인(Concrete) 입력 크기와 스케줄에 한정되거나 단일 인스턴스 명세 작성에 방대한 수작업을 요구했던 한계를 극복하고, TENSORLEAN은 일반화된(Generic) 텐서 연산 명세와 하드웨어 종속적인 메모리 레이아웃 및 부동소수점 허용 오차 한계를 완벽히 분리함으로써, 수천 개의 PTX 실행 인스턴스 전반에 걸쳐 범용적으로 재사용 가능한 기술적 검증 체계를 제공한다.</p>
+<p>본 프레임워크는 PTX 의미론(Semantics) 및 건전성 증명(Soundness Proofs) 전체 체계를 대수적 정리 증명기인 Lean 4로 기계화(Mechanize)하여 수학적 엄밀성을 확보하였다. 이를 바탕으로 3개 프로덕션 라이브러리(FlashAttention-2/3/4, DeepSeek DeepGEMM, LinkedIn Liger Kernel)의 143개 커널, 총 2,078개 PTX 인스턴스를 대상으로 검증을 수행하였다. 그 결과, 1,180개 인스턴스의 수학적 및 기능적 정합성을 성공적으로 완전 증명(부동소수점 오차 한계 내)하였으며, 기존의 모의 실행 및 테스트 체계에서 발견되지 않았던 66개의 고유 결함(888개 인스턴스에 영향을 미침)을 정밀하게 포착하여 해당 개발진에게 보고하는 성과를 거두었다.</p>
+<hr />
+<h4 id="2-주요-논점-key-technical-arguments-evidence">2. 주요 논점 (Key Technical Arguments &amp; Evidence)</h4>
+<h5 id="2-1-논점-1-텐서-수준-명세-tensor-level-specification-와-분리-구조">2.1 논점 1: 텐서 수준 명세(Tensor-Level Specification)와 분리 구조</h5>
+<p>TENSORLEAN은 GPU 커널의 기능적 정합성(Functional Correctness)을 텐서 레벨에서 명세하여, 텐서 컴퓨팅 연산(Tensor Computation)과 GPU 물리 메모리 레이아웃(Memory Layout) 및 부동소수점 오차 한계(Tolerance)를 완전 분리한다. 기존 PTX 레벨 명세는 메모리 물리 주소 및 데이터 타입이 정형화되지 않은 채 뒤얽혀 있어 인스턴스별로 명세의 규모가 폭발적으로 증가하는 구조적 한계가 존재하였으나, TENSORLEAN은 텐서 명세를 하향식(Lowering)으로 자동 변환하여 호어 삼중주(Hoare Triple) 형태의 PTX 명세를 동적으로 생성한다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">범위 (Scope)</th>
+<th style="text-align:left">명세 구성 요소 (Specification Component)</th>
+<th style="text-align:left">정의 및 아키텍처적 역할 (Definition &amp; Function)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>텐서 연산자 라이브러리</strong></td>
+<td style="text-align:left"><code>Tensor.*</code></td>
+<td style="text-align:left">Lean 4의 Mathlib을 기반으로 정립된 정형 텐서 연산자 프레임워크</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>커널 공통 (Per Kernel)</strong></td>
+<td style="text-align:left"><code>requires</code></td>
+<td style="text-align:left">호스트(Host) 측에서 보장해야 하는 입력 및 상태 텐서의 전제 조건 (Precondition)</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><code>spec_math</code></td>
+<td style="text-align:left">커널이 수학적으로 구현해야 하는 입력/상태 $\to$ 출력 텐서 매핑 함수</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><code>spec_mut</code></td>
+<td style="text-align:left">메모리 제자리(In-place) 업데이트 함수 (입력/상태 $\to$ 갱신 상태 <code>state'</code>)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>인스턴스 개별 (Per Instance)</strong></td>
+<td style="text-align:left"><code>spec_layout</code></td>
+<td style="text-align:left">각 텐서의 논리적 인덱스를 실제 PTX 메모리 물리 주소로 맵핑하는 뷰 함수</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><code>spec_tol</code></td>
+<td style="text-align:left">부동소수점 결과값과 수학적 실수(Real) 최적값 간의 허용 오차 한계 ($\varepsilon$)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>구체적 적용 사례:</strong>
+FlashAttention-3의 경우, 8개의 헤드 차원 설정, 3개의 데이터 타입, paged KV-cache / split-KV 등 10개 파라미터 조합으로 인해 단일 커널 템플릿이 220개의 PTX 인스턴스로 분기된다. TENSORLEAN은 이 220개 인스턴스 전체가 단 113줄로 작성된 공통 텐서 명세(<code>spec_math</code> 및 <code>spec_mut</code>)를 공유하도록 구조화함으로써 명세 작성에 소요되는 인적 노동을 획기적으로 절감하였다.</p>
+<hr />
+<h5 id="2-2-논점-2-심볼릭-발생-이전-그래프-symbolic-happens-before-graph-와-동시성-검증">2.2 논점 2: 심볼릭 발생-이전 그래프(Symbolic Happens-Before Graph)와 동시성 검증</h5>
+<p>TENSORLEAN은 TMA(Tensor Memory Accelerator) 로드, mbarrier, wgmma 등 현대 GPU의 비동기 파이프라인 연산을 심볼릭 발생-이전 그래프(Symbolic Happens-Before Graph, $hb$)로 모델링하여 데이터 레이스 부재(Data-Race Freedom, DRF)를 검증한다.</p>
+<ul>
+<li>
+<p><strong>동시성 모델링 및 위상 추적:</strong><br />
+mbarrier의 연산 순서는 <code>phase</code>와 <code>parity</code>($phase \bmod 2$)의 정밀 추적을 통해 계산된다. 특정 동기화 연산의 발생 단계(Occurrence)는 프로그램 순서($po$) 상의 선행 연산 누적을 통해 산출된다:
+$$\text{occ}<em>{arrive}(e) = \left\lfloor \frac{\sum</em>{e' \prec_{po} e} \mathbf{1}[e' \text{ arrives on } b]}{ab} \right\rfloor$$
+$$\text{occ}<em>{wait}(w) = -q(w_1) + \sum</em>{w_1 \prec_{po} w' \preceq_{po} w} \mathbf{1}[w' \text{ flips parity on } b]$$
+이를 통해 동일 phase의 arrive와 wait 연산 간 심볼릭 동기화 간선($hb_sync$)을 자동 생성한다.</p>
+</li>
+<li>
+<p><strong>약한 메모리 리덕션 정리 (Weak-Memory Reduction Theorem, Theorem 2):</strong><br />
+심볼릭 그래프 상에서 데이터 레이스 부재(DRF)가 증명되고 $hb$ 그래프가 비순환적(Acyclic)임이 증명되면, GPU의 약한 메모리 모델(Weak Memory Model) 상에서의 모든 실행 트레이스가 순차 일관성(Sequentially Consistent, SC)을 가지는 실행 트레이스 $L$로 위상 정렬(Topological Sort)될 수 있음을 증명한다. 이로 인해 모든 읽기 연산 $r$은 $hb$ 상에서 바로 선행하는 유일한 쓰기 연산의 값을 읽게 되며, 하드웨어 상의 비순차 실행을 단일 글로벌 스텝 순서로 리덕션할 수 있게 된다.</p>
+</li>
+</ul>
+<pre><code>[Producer Warp, tid=0]                     [Consumer Warps, tid=128..255]
+TMA_LOAD (k_smem) ───────(1: hb_sync)─────&gt; mbar_full.wait()
+                                                 │ (po)
+                                           apply_K_contiguous()
+                                           - write k_cache[head*D + left]
+                                           - write k_cache[head*D + right]
+                                                 │ (po)
+mbar_empty.wait() &lt;──────(2: hb_sync)────── mbar_empty.arrive()
+       │                                         │
+       └────────────(3: hb_sync)─────────────────┘ (bar_AppendKV.sync / arrive)
+
+========================================================================================
+[Cross-CTA Data Race Point]
+CTA (head):   st.global k_cache[(head)*D + 80]     (col=40, left=80, write zero padding)
+                                 │
+                   [No hb edge between CTAs!] ──&gt; ⚡ Cross-CTA Write-Write Race! ⚡
+                                 │
+CTA (head+1): st.global k_cache[(head+1)*D + 0]    (col=0,  left=0,  write rotated key)
+========================================================================================
+</code></pre>
+<p><strong>FlashAttention-3 KV-캐시 버그 포착 사례 (Figure 1, 2, 6):</strong>
+FlashAttention-3의 <code>append_kv</code> 커널 검증 중 포착된 버그로, 헤드 차원 $D=80$, 회전 차원 $r=80$, pre-defined 헤드 차원 $kHeadDim=96$ 인 설정에서 발생하였다.</p>
+<ol>
+<li><code>col = 16*i + 8*(threadIdx.x % 2)</code> 연산에 의해 <code>col &lt; D</code> 조건(80 미만)을 만족하는 <code>i=2</code>, <code>threadIdx.x % 2 = 1</code> (<code>col=40</code>) 인스턴스가 분기 조건 <code>col &lt; r/2</code> ($40 &lt; 40$, false)를 비켜가 비회전 복사 로직으로 진입한다.</li>
+<li>해당 로직은 <code>left = col + r/2 = 80</code>, <code>right = col + D/2 = 80</code>으로 오프셋을 계산한다.</li>
+<li>코드 상 <code>right &lt; D</code> ($80 &lt; 80$) 검증은 경계 조건에 걸려 스킵되지만, <code>left</code>는 경계 검사 없이 <code>k_cache[head*D + left]</code> 위치에 <code>rK_left</code> 쓰기를 무조건 수행한다.</li>
+<li>$D=80$이므로 <code>head*80 + 80 = (head+1)*80</code>이 되어, 현재 CTA(<code>head</code>)의 잘못된 오프셋 쓰기가 인접한 다음 헤드 CTA(<code>head+1</code>)의 첫 번째 키 저장 영역을 오염시킨다.</li>
+<li>TENSORLEAN은 심볼릭 그래프 상에서 서로 다른 두 CTA 간의 <code>k_cache[(head+1)*D]</code> 주소 메모리 접근을 분석하여, 두 스토어 연산 간에 $hb$ 동기화 간선이 존재하지 않음을 포착하고 Cross-CTA Write-Write 데이터 레이스 버그를 포착하였다.</li>
+</ol>
+<hr />
+<h5 id="2-3-논점-3-종료성-termination-증명-및-교착-상태-방지">2.3 논점 3: 종료성(Termination) 증명 및 교착 상태 방지</h5>
+<p>TENSORLEAN은 무한 루프 및 mbarrier wait 대기 상태에 의한 교착 상태(Deadlock)를 방지하기 위해 랭킹 함수(Ranking Function)와 FED(Fed), NOCYCLE 조건을 정밀하게 검증한다.</p>
+<ul>
+<li>
+<p><strong>랭킹 함수 체계:</strong></p>
+<ul>
+<li><strong>루프 랭킹 함수 ($rank_{loop}$):</strong><br />
+$$rank_{loop}(n, args) = \max\left(0, \left\lceil \frac{B - i_n}{s} \right\rceil\right)$$<br />
+반복 루프 시마다 남은 반복 횟수가 엄밀히 감소함을 SMT로 증명한다.</li>
+<li><strong>커널 전체 랭킹 함수 ($rank_{kernel}$):</strong><br />
+$$rank_{kernel}(mem) = 2 \sum_{t} remain_{t}(mem) + |mem.inflight|$$<br />
+모든 스레드 $t$가 실행해야 할 남아있는 명령어 수($remain_t(mem)$)와 비동기 대기열 크기($|mem.inflight|$)의 합으로 정의된다. 각 스레드의 실행 스텝마다 전체 값이 유한하게 감소함을 증명한다.</li>
+<li><strong>노드 랭킹 함수 ($rank_{node}$):</strong><br />
+$$rank_{node}(op@\langle cta, tid, n \rangle) = M \cdot rank_{loop}(n, args) + offset(op)$$<br />
+프로그램 순서 및 동기화 간선 상에서 노드 랭킹이 단조 감소함을 증명하여 NOCYCLE 조건을 수식적으로 정립한다.</li>
+</ul>
+</li>
+<li>
+<p><strong>종료성 필수 조건 (Theorem 3):</strong></p>
+<ul>
+<li><strong>FED (Fed):</strong> 대기 중인 모든 <code>wait</code> 노드에 대해 필요한 arrival/TMA 소스가 $hb_sync$ 간선으로 완전히 공급됨을 보장한다.</li>
+<li><strong>NOCYCLE:</strong> $hb$ 그래프 상에 순환 간선($hb(n, n)$)이 존재하지 않음을 보장한다.</li>
+</ul>
+</li>
+</ul>
+<p><strong>FlashAttention-3 교착 상태 버그 사례 (Bug 3, Figure 21):</strong>
+<code>FlashAttnFwdSm90</code> 커널에서 단일 프로듀서 워프(<code>tid 0..31</code>)가 <code>elect_one_sync()</code>로 <code>tid 0</code>을 선출한 후, <code>bar_O.wait()</code> 연산을 수행할 때 발생한 교착 상태 메커니즘 4단계는 다음과 같다.</p>
+<pre><code>[Producer tid=0]              [Producer tid=1..31]             [Consumers tid=128..255]
+Step 1: elect_one_sync()      Step 1: elect_one_sync()
+Step 2: bar_O.wait(0) Pass!   
+        TMA_LOAD issue
+        (No __syncwarp()!)
+                                                               Step 3: bar_O.arrive()
+                                                                       (phase 0 -&gt; 1)
+                              Step 4: bar_O.wait(0)
+                                      ⚡ Lock! (Phase is now 1)
+Step 4: Loop w=1 entry
+        elect_one_sync()
+        ⚡ Wait for tid 1..31!
+        (DEADLOCK DETECTED)
+</code></pre>
+<ol>
+<li><strong>Step 1:</strong> 프로듀서 워프 전체(<code>tid 0..31</code>)가 <code>elect_one_sync()</code>를 호출하여 <code>tid 0</code>을 대표 스레드로 선출한다.</li>
+<li><strong>Step 2:</strong> <code>__syncwarp()</code> 명시적 동기화가 누락되어 <code>tid 0</code>이 홀로 빠르게 나아가 <code>bar_O.wait(0)</code>을 통과하고 비동기 TMA 로드를 발행한다.</li>
+<li><strong>Step 3:</strong> 소비자 스레드들(<code>tid 128..255</code>)이 타일 연산을 완료하고 <code>bar_O.arrive()</code>를 실행하여 <code>bar_O</code>의 phase를 0에서 1로 진행시킨다.</li>
+<li><strong>Step 4:</strong> 뒤늦게 진입한 프로듀서 스레드들(<code>tid 1..31</code>)은 이미 phase 1이 된 <code>bar_O.wait(0)</code> 대기열에 영구적으로 락(Lock)이 걸린다. 한편, 다음 타일($w=1$)로 넘어간 <code>tid 0</code>은 <code>elect_one_sync()</code>에서 <code>tid 1..31</code>과의 재동기화를 기다리며 영구적인 교착 상태에 진입한다 (NOTLAPPED 조건 위반).</li>
+</ol>
+<hr />
+<h5 id="2-4-논점-4-푸시-풀-push-pull-모델과-기능적-정합성-functional-correctness-검증">2.4 논점 4: 푸시/풀(Push/Pull) 모델과 기능적 정합성(Functional Correctness) 검증</h5>
+<p>스레드 그룹 간 메모리 소유권 이전과 텐서 업데이트의 기능적 정합성을 검증하기 위해 Rely-Guarantee 기반의 푸시/풀(Push/Pull) 모델과 SMT/e-graph 반-단일화(Anti-Unification) 기반 증명 절차를 사용한다.</p>
+<ul>
+<li>
+<p><strong>푸시/풀(Push/Pull) 모델:</strong><br />
+각 스레드 그룹은 로컬 메모리 뷰를 유지하다가 동기화 발생 시(<code>arrive</code>, TMA 완료) 메모리 변경 사항을 <strong>Push</strong>하여 보장 조건(Guarantee $G_g$)으로 게시하고, 수신 시(<code>wait</code>) 이를 <strong>Pull</strong>하여 의존 조건(Rely $R_g$)으로 합성함으로써 병렬 연산의 상태 전이를 순차적 뷰로 합성한다 (Theorem 4).</p>
+</li>
+<li>
+<p><strong>e-graph 기반 대수 재작성 규칙 (Algebraic Rewrite Rules):</strong><br />
+루프 언롤링, wgmma 누적 연산, shfl 워프 리덕션으로 얽힌 심볼릭 항을 e-graph anti-unification으로 추상화하고 아래의 정형화된 대수 규칙들을 통해 단순화한다.</p>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">규칙 ID</th>
+<th style="text-align:left">대수 재작성 규칙 공식 (Algebraic Rewrite Rule)</th>
+<th style="text-align:left">기술적 목적 및 적용 효과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>R1</strong></td>
+<td style="text-align:left">$\text{lo}(x \odot_{f16x2} y) \implies \text{lo}(x) \odot \text{lo}(y)$</td>
+<td style="text-align:left">SIMD 하프 벡터 연산 요소의 독립적 분리</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R2</strong></td>
+<td style="text-align:left">$(c ? u_1 : u_2) \odot (c ? v_1 : v_2) \implies c ? (u_1 \odot v_1) : (u_2 \odot v_2)$</td>
+<td style="text-align:left">삼항 조건문(Conditional) 분배 법칙 적용</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R3</strong></td>
+<td style="text-align:left">$(x \le y ? y : x) \implies \max(x, y)$</td>
+<td style="text-align:left">비교 조건 분기를 수학적 $\max$ 연산자로 승격</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R4</strong></td>
+<td style="text-align:left">$\bigoplus_{a&lt;m} \bigoplus_{b&lt;B} f(B \cdot a + b) \implies \bigoplus_{k&lt;m \cdot B} f(k)$</td>
+<td style="text-align:left">타일링된 다중 리덕션을 단일 범위로 통합</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R5</strong></td>
+<td style="text-align:left">$\bigoplus_{j&lt;hi} (j &lt; D ? f(j) : 0_{\oplus}) \implies \bigoplus_{j&lt;\min(hi, D)} f(j)$</td>
+<td style="text-align:left">마스킹 경계조건을 $\min$ 범주로 축소 단순화</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R6</strong></td>
+<td style="text-align:left">$\min(\lceil D/B \rceil \cdot B, D) \implies D$</td>
+<td style="text-align:left">올림 처리된 타일 범위를 원시 차원으로 복원</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R7</strong></td>
+<td style="text-align:left">$\sum_{k&lt;n} c \cdot f(k) \implies c \cdot \sum_{k&lt;n} f(k)$</td>
+<td style="text-align:left">인덱스 독립 상수의 합기호 외부 인출</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R8</strong></td>
+<td style="text-align:left">$\exp(a - b) \implies \exp a / \exp b$</td>
+<td style="text-align:left">지수 함수 차를 분수 표현식으로 변환</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R9</strong></td>
+<td style="text-align:left">$(y \bmod B) + B \cdot \lfloor y/B \rfloor \implies y$</td>
+<td style="text-align:left">몫과 나머니 인덱스를 단일 차원으로 복원</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>메모리 안전성 3대 검증 조건:</strong>
+<ol>
+<li><code>writes_in_outputs</code>: 모든 글로벌 스토어가 출력 텐서 범위 내에만 쓰여짐을 검증.</li>
+<li><code>outputs_covered</code>: 출력 텐서의 모든 인덱스가 최소 한 번 이상 쓰여짐을 검증.</li>
+<li><code>reads_from_inputs</code>: 모든 글로벌 로드가 입력 텐서의 유효 범위 내에서만 읽어옴을 검증.</li>
+</ol>
+</li>
+</ul>
+<hr />
+<h5 id="2-5-논점-5-부동소수점-오차-상한-추론-inductive-round-off-bound-inference-및-프로덕션-스케일링">2.5 논점 5: 부동소수점 오차 상한 추론(Inductive Round-off Bound Inference) 및 프로덕션 스케일링</h5>
+<p>부동소수점 PTX 의미론 상에서 SMT 비트블라스팅(Bit-blasting) 타임아웃과 <code>.approx</code> 비표준 명령어 연산 한계를 극복하기 위해, 실수 연산 결과값 $mem'R$에 대해 귀납적 오차 상한 추론 기법(<em>Inductive Round-off Bound Inference</em>)을 적용한다.</p>
+<p>$$|mem'[addr] - mem'R[addr]| \le atol_{addr} + rtol_{addr} \cdot |mem'R[addr]| \le spec_tol.\varepsilon$$</p>
+<p>상기 공식을 만족함을 검증하며, $atol_{addr}$과 $rtol_{addr}$은 입력 연산자부터 결과 주소까지 구간 아리스메틱(Interval Arithmetic)과 반올림 오차(Unit Roundoff $u$)를 전파하여 산출된다.</p>
+<ul>
+<li>
+<p><strong>반환지리(Semiring) 기반 타일 루프 불변량 자동 추론:</strong><br />
+타일 루프 상태 업데이트를 반환지리 $( \oplus, \otimes )$ 상의 재귀식 $f(k+1) = a(k) \otimes f(k) \oplus b(k)$로 정형화하여, 코드 언롤링 없이 아래의 닫힌 형태(Closed-form) 불변량을 자동 도출한다:</p>
+<p>$$f(k) = \left( \bigotimes_{i&lt;k} a(i) \right) \otimes f(0) \oplus \bigoplus_{j&lt;k} \left( \bigotimes_{j&lt;i&lt;k} a(i) \right) \otimes b(j)$$</p>
+</li>
+<li>
+<p><strong>개발자 소스코드 힌트(Assertion Hints)의 3가지 유형:</strong></p>
+<ol>
+<li><strong>Lemma Instances:</strong> <code>FastDivmod</code> 연산($idx / seqlen$)과 같이 SMT가 해결하지 못하는 비선형 정수 나눗셈에 대해 사전 검증된 Lean 4 렌마 힌트를 제공.</li>
+<li><strong>VC Splits:</strong> Paged KV-cache 인덱스 오프셋 $off = n \bmod P$와 같은 비선형 식을 새로운 독립 변수 $x$ ($0 \le x &lt; P$)로 대체하고, $0 \le off &lt; P$ 범주를 별도로 잘라 증명함으로써 SMT 쿼리의 타임아웃을 방지.</li>
+<li><strong>Inductive Loop Invariants:</strong> FlashAttention-3/4의 동적 타일 스케줄러와 같이 스레드 제어 흐름이 데이터 종속적인 루프에 대해 관계적 불변량($ptile(k) = ctile(k)$)을 명시하여 UNIFORM 조건 성립을 증명.</li>
+</ol>
+</li>
+<li>
+<p><strong>Liger Kernel NaN 오류 포착 사례 (Bug 2):</strong><br />
+Log-softmax 및 Loss 커널에서 첫 번째 블록의 모든 logit이 <code>-inf</code>로 입력되었을 때, <code>m_new = max(m, max(X_blk))</code>가 <code>-inf</code>를 반환하고, 이어지는 <code>m - m_new</code> 연산에서 <code>-inf - (-inf) = NaN</code>이 발생하는 부동소수점 오차 한계 위반 결함을 성공적으로 포착하였다.</p>
+</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-entities-authors-and-target-libraries">3. 등장 인물 및 화자 (Entities, Authors, and Target Libraries)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">명칭 / 성명</th>
+<th style="text-align:left">소속 기관 및 역할</th>
+<th style="text-align:left">비고 및 기술적 기여 Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>연구 저자</strong></td>
+<td style="text-align:left">Wei Qiang</td>
+<td style="text-align:left">Columbia University (동등 기여 주저자)</td>
+<td style="text-align:left">프레임워크 핵심 설계 및 검증 엔진 구현</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Ganxiang Yang</td>
+<td style="text-align:left">Columbia University (동등 기여 주저자)</td>
+<td style="text-align:left">프레임워크 핵심 설계 및 의미론 정형화</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Yi Rong</td>
+<td style="text-align:left">Columbia University</td>
+<td style="text-align:left">공동 연구원 (SMT 및 대수 재작성 분석)</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Ronghui Gu</td>
+<td style="text-align:left">Columbia University &amp; CertiK</td>
+<td style="text-align:left">교신 저자 (수석 정보 아키텍트 / 분석 리드)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>검증 대상 프레임워크</strong></td>
+<td style="text-align:left">FlashAttention-2, 3, 4</td>
+<td style="text-align:left">Tri Dao 등 연구 커뮤니티</td>
+<td style="text-align:left">Ampere, Hopper, Blackwell 용 커널 35개 검증</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">DeepGEMM</td>
+<td style="text-align:left">DeepSeek 팀</td>
+<td style="text-align:left">DeepSeek-V3.2, DeepSeek-V4 적용 MoE GEMM 20개 검증</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Liger Kernel</td>
+<td style="text-align:left">LinkedIn 개발팀</td>
+<td style="text-align:left">Hugging Face TRL, Axolotl 배포 88개 커널 검증</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>배포 대상 시스템</strong></td>
+<td style="text-align:left">PyTorch, vLLM, SGLang</td>
+<td style="text-align:left">ML 프레임워크 오픈소스 생태계</td>
+<td style="text-align:left">TENSORLEAN 검증 결과가 통합되는 타겟 시스템</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>기타 하드웨어</strong></td>
+<td style="text-align:left">AMD (ROCm / CDNA)</td>
+<td style="text-align:left">확인 불가 (Scope 외)</td>
+<td style="text-align:left">본 보고서의 Formal Verification은 NVIDIA PTX에 한정</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-수치-및-시점-quantitative-metrics-evaluation-results">4. 수치 및 시점 (Quantitative Metrics &amp; Evaluation Results)</h4>
+<h5 id="4-1-전체-검증-데이터-및-통합-성과">4.1 전체 검증 데이터 및 통합 성과</h5>
+<ul>
+<li><strong>검증 대상 데이터 규모:</strong> 3개 프로덕션 라이브러리, 총 143개 커널, 80,800 줄(80.8K LoC) 소스 코드, 2,078개 컴파일된 PTX 인스턴스.</li>
+<li><strong>검증 결과 지표 수치:</strong>
+<ul>
+<li><strong>지원 인스턴스 수:</strong> 2,068개 (전체 대상의 99.5%)</li>
+<li><strong>정합성 완전 증명 완료 ($\checkmark$):</strong> 1,180개 인스턴스 (4대 속성 완전 증명)</li>
+<li><strong>발견된 고유 결함 ($\mathbf{q}$):</strong> 66개 고유 버그 포착 (총 888개 인스턴스에 파급 영향)</li>
+<li><strong>미지원 인스턴스 ($\mathbf{p}$):</strong> 10개 인스턴스 (전체의 0.5%)</li>
+</ul>
+</li>
+</ul>
+<h5 id="4-2-라이브러리별-세부-평가-데이터">4.2 라이브러리별 세부 평가 데이터</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">라이브러리 명칭</th>
+<th style="text-align:left">커널 수</th>
+<th style="text-align:left">소스 LoC</th>
+<th style="text-align:left">인스턴스 Total</th>
+<th style="text-align:left">증명 완료 ($\checkmark$)</th>
+<th style="text-align:left">결함 인스턴스 ($\mathbf{q}$)</th>
+<th style="text-align:left">미지원 인스턴스 ($\mathbf{p}$)</th>
+<th style="text-align:left">고유 버그 수</th>
+<th style="text-align:left">인스턴스당 최장 시간</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>FlashAttention-2</strong></td>
+<td style="text-align:left">6</td>
+<td style="text-align:left">3.7K</td>
+<td style="text-align:left">91</td>
+<td style="text-align:left">20</td>
+<td style="text-align:left">71</td>
+<td style="text-align:left">0</td>
+<td style="text-align:left">19</td>
+<td style="text-align:left">48분 44초</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>FlashAttention-3</strong></td>
+<td style="text-align:left">6</td>
+<td style="text-align:left">10.1K</td>
+<td style="text-align:left">131</td>
+<td style="text-align:left">36</td>
+<td style="text-align:left">95</td>
+<td style="text-align:left">0</td>
+<td style="text-align:left">14</td>
+<td style="text-align:left">53분 59초</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>FlashAttention-4</strong></td>
+<td style="text-align:left">23</td>
+<td style="text-align:left">43.8K</td>
+<td style="text-align:left">24</td>
+<td style="text-align:left">11</td>
+<td style="text-align:left">13</td>
+<td style="text-align:left">0</td>
+<td style="text-align:left">10</td>
+<td style="text-align:left">74분 13초</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>DeepSeek DeepGEMM</strong></td>
+<td style="text-align:left">20</td>
+<td style="text-align:left">14.9K</td>
+<td style="text-align:left">70</td>
+<td style="text-align:left">40</td>
+<td style="text-align:left">20</td>
+<td style="text-align:left">10</td>
+<td style="text-align:left">9</td>
+<td style="text-align:left">77분 31초</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>LinkedIn Liger Kernel</strong></td>
+<td style="text-align:left">88</td>
+<td style="text-align:left">10.7K</td>
+<td style="text-align:left">1,762</td>
+<td style="text-align:left">1,073</td>
+<td style="text-align:left">689</td>
+<td style="text-align:left">0</td>
+<td style="text-align:left">14</td>
+<td style="text-align:left">17분 59초</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>전체 통합 합계</strong></td>
+<td style="text-align:left"><strong>143</strong></td>
+<td style="text-align:left"><strong>80.8K</strong></td>
+<td style="text-align:left"><strong>2,078</strong></td>
+<td style="text-align:left"><strong>1,180</strong></td>
+<td style="text-align:left"><strong>888</strong></td>
+<td style="text-align:left"><strong>10</strong></td>
+<td style="text-align:left"><strong>66</strong></td>
+<td style="text-align:left"><strong>77분 31초 (Max)</strong></td>
+</tr>
+</tbody>
+</table>
+<h5 id="4-3-코드-구조에-따른-4가지-결함-전파-분류-체계-figure-20-taxonomy">4.3 코드 구조에 따른 4가지 결함 전파 분류 체계 (Figure 20 Taxonomy)</h5>
+<p>포착된 66개의 고유 버그는 코드 작성 및 특수화 구조에 따라 888개의 실행 인스턴스로 파급되며, 이는 컴파일된 모든 PTX 인스턴스를 심볼릭하게 검증해야 하는 소프트웨어 아키텍처적 당위성을 제공한다.</p>
+<pre><code>[Type 1: Cross-Kernel, Shared Library]  ──&gt; 공유 라이브러리(cdiv 등) 결함 (12개 버그 → 2~4개 커널, 2~57개 인스턴스 영향)
+[Type 2: Cross-Kernel, Duplicated Code]  ──&gt; 커널 간 인라인 중복 코드 결함 (18개 버그 → 2~11개 커널, 2~367개 인스턴스 영향)
+[Type 3: Intra-Kernel, Shared Body]     ──&gt; 커널 공통 바디 결함 (18개 버그 → 1개 커널의 전체 인스턴스 1~54개 영향)
+[Type 4: Intra-Kernel, Compile Branch]  ──&gt; 템플릿 컴파일 분기 조건 결함 (18개 버그 → 1개 커널의 일부 인스턴스 1~45개 영향)
+</code></pre>
+<h5 id="4-4-검증-성능-및-코드-분량-proof-to-code-ratio">4.4 검증 성능 및 코드 분량 (Proof-to-Code Ratio)</h5>
+<ul>
+<li><strong>소요 시간 지표:</strong> 인스턴스 당 <strong>중앙값 40초</strong>, 평균 2분 ~ 18분, 최대 78분 (DeepGEMM <code>sm90_bf16_gemm_impl</code>).</li>
+<li><strong>Lean 4 프레임워크 구축 코드:</strong> TENSORLEAN 구현체 80.7K LoC (PTX 파서 2.5K, 텐서 명세 7.3K, 동시성/종료성 16.8K, 기능적 정합성 34.9K, 부동소수점 9.0K, 불변량/힌트 10.2K).</li>
+<li><strong>수학적 건전성 증명 (Soundness Proofs):</strong> 총 30.8K LoC의 Lean 4 기계화 증명 코드 (Table 6).</li>
+<li><strong>증명 대 코드 비율 (Proof-to-Code Ratio):</strong> 커널 라이브러리 당 0.1:1 ~ 0.5:1 (FA-4 0.1:1, FA-2 0.4:1, Liger Kernel 0.5:1).</li>
+</ul>
+<h5 id="4-5-발견된-66개-고유-버그의-유형별-통계-복수-분류-집계-기준">4.5 발견된 66개 고유 버그의 유형별 통계 (복수 분류 집계 기준)</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">버그 분류 유형 (Bug Category)</th>
+<th style="text-align:left">수치 통계 (개수)</th>
+<th style="text-align:left">대표적 결함 현상 및 영향</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>알고리즘 구현 오류 (Algorithm)</strong></td>
+<td style="text-align:left">8개</td>
+<td style="text-align:left">공식 및 분기 조건 오기로 인한 수치 출력 오염</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>수치 및 정밀도 오류 (Numerical)</strong></td>
+<td style="text-align:left">22개</td>
+<td style="text-align:left">오버플로우, NaN 발생 및 부동소수점 허용 오차 초과</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>미초기화 메모리 (Uninit Memory)</strong></td>
+<td style="text-align:left">10개</td>
+<td style="text-align:left">메모리 미초기화 읽기로 인한 비결정적 출력 산출</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>메모리 접근 오류 (Memory Access)</strong></td>
+<td style="text-align:left">42개</td>
+<td style="text-align:left">인덱스 계산 오리 및 경계 미검사로 인한 out-of-bounds 접근</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>데이터 레이스 (Data Race)</strong></td>
+<td style="text-align:left">8개</td>
+<td style="text-align:left">$hb$ 동기화 부재 상태에서 동일 메모리 동시 쓰기</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>비종료 및 교착 상태 (Non-Termination)</strong></td>
+<td style="text-align:left">4개</td>
+<td style="text-align:left">mbarrier 대기 엇갈림 및 무한 루프로 인한 커널 무한 대기</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>PTX 미정의 동작 (Undefined Behavior)</strong></td>
+<td style="text-align:left">13개</td>
+<td style="text-align:left">0으로 나누기 및 활성 mbarrier 재초기화 규격 위반</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-and-uncertainties">5. 한계와 불확실성 (Limitations and Uncertainties)</h4>
+<p>TENSORLEAN 프레임워크는 프로덕션 GPU 커널 검증에 탁월한 성과를 거두었으나, 기술 논문 상에 명시된 구조적 한계 및 미지원 영역은 다음과 같다.</p>
+<ul>
+<li><strong>미지원 커널 범주 (Out of Scope):</strong>
+<ul>
+<li><strong>멀티 GPU 통신 커널:</strong> NCCL, DeepEP 등 분산 인터커넥트 기반 통신 커널은 단일 GPU 검증 프레임워크 범주 밖임.</li>
+<li><strong>비확정적 무작위 커널:</strong> Top-$p$ 샘플링 등 확률적 비결정론을 따르는 커널은 검증 대항에서 제외됨.</li>
+</ul>
+</li>
+<li><strong>구조적 제약 (UNIFORM 제약 및 동적 바리어):</strong>
+<ul>
+<li><strong>비-UNIFORM 제어 흐름:</strong> 스레드 그룹 내부에서 데이터 종속적인 제어 흐름 분기(Intra-group divergence)가 발생하는 커널은 현재 심볼릭 발생-이전 그래프 구축이 불가능함 (DeepGEMM 내 2개 인스턴스).</li>
+<li><strong>동적 mbarrier 주소지정:</strong> 런타임 값에 의해 바리어 주소가 유동적으로 결정되는 커널은 동기화 그래프 구축이 불가능함 (DeepGEMM 내 8개 인스턴스).</li>
+</ul>
+</li>
+<li><strong>불안정성 및 보수적 추론 한계:</strong>
+<ul>
+<li><strong>비-반환지리(Non-semiring) 루프:</strong> 세미링 구조로 변환되지 않는 특수 루프는 자동 불변량 추론이 불가능하여 수동 Assertion 힌트에 의존함.</li>
+<li><strong>SMT 쿼리 타임아웃:</strong> 복잡한 비선형 인덱스 연산 시 SMT 타임아웃(5초 설정)이 발생할 수 있어 VC Split 작성 필요.</li>
+<li><strong>완화된 데이터 레이스 패턴 한계:</strong> 원자적(Atomic) 반환값을 스레드 간 완화된 상태로 교환하는 Lock-free 패턴은 정밀 모델링에 한계가 존재함.</li>
+<li><strong>보수적 오차 상한 오탐:</strong> 최악 조건 오차 상한 추론 방식의 보수적 성격으로 인해 실제 런타임 오차가 작음에도 검증이 실패하는 오탐(False Positive) 가능성 상존.</li>
+</ul>
+</li>
+<li><strong>확인 불가 사항:</strong>
+<ul>
+<li>NVIDIA PTX 아키텍처(Ampere, Hopper, Blackwell) 외 타사 GPU 아키텍처(AMD ROCm/CDNA 등)에 대한 검증 적용 여부는 서술되어 있지 않아 확인 불가함.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="6-참고-문헌-및-출처-references">6. 참고 문헌 및 출처 (References)</h4>
+<ol>
+<li>Qiang, W., Yang, G., Rong, Y., &amp; Gu, R. (2026). <em>TENSORLEAN: Formal Verification of Production GPU Kernels</em>. Columbia University &amp; CertiK Technical Report.</li>
+<li>NVIDIA Corporation. (2025). <em>Parallel Thread Execution ISA Version 9.5</em>.</li>
+<li>Dao, T., et al. (2023-2025). <em>FlashAttention-2, 3, 4: Fast and Memory-Efficient Exact Attention with Architecture-Aware Optimizations</em>.</li>
+<li>DeepSeek-AI. (2026). <em>DeepGEMM: High-Performance FP8/BF16 GEMM Library for MoE Models</em>.</li>
+<li>LinkedIn Corporation. (2024). <em>Liger Kernel: Efficient Triton Engines for LLM Training</em>.</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/ganxiang-yang/">Ganxiang Yang</a></li>
+<li><a href="../../entities/people/ronghui-gu/">Ronghui Gu</a></li>
+<li><a href="../../entities/people/tri-dao/">Tri Dao</a></li>
+<li><a href="../../entities/people/wei-qiang/">Wei Qiang</a></li>
+<li><a href="../../entities/people/yi-rong/">Yi Rong</a></li>
+<li><a href="../../kinds/paper/">논문</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/energy-compute/">에너지·컴퓨팅</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></section>
+</main>
+</body>
+</html>

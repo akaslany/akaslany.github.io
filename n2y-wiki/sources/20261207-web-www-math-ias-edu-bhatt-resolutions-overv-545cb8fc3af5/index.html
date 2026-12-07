@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An overview of the Resolution Lean project: statements and structure of the proofs</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>An overview of the Resolution Lean project: statements and structure of the proofs</h1>
+<p class="page-meta">PDF · 2026-12-07</p>
+<h2 id="요약">요약</h2>
+<p>Lean 4 프로젝트 Resolution의 특이점 해소 정리, 증명 구조와 적용 한계를 분석한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/pdf/">PDF</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.math.ias.edu/~bhatt/resolutions/overview.pdf">출처</a> · <a href="https://www.youtube.com/watch?v=dSpCBm32pao">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/lean/">Lean</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/hilbert/">힐베르트</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="해설-보고서-lean-4-기반-resolution-프로젝트의-대수기하학적-특이점-해소-정형-검증-체계-및-증명-구조-분석">[해설 보고서] Lean 4 기반 'Resolution' 프로젝트의 대수기하학적 특이점 해소 정형 검증 체계 및 증명 구조 분석</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 해설 보고서는 대수기하학의 핵심 난제인 특이점 해소(Resolution of Singularities) 및 이와 연계된 제반 기하학적 구조들의 정형 검증을 성공적으로 완수한 Lean 4 기반 대규모 대화형 정리 증명 프로젝트 <code>Resolution</code>의 수학적 성과와 증명 아키텍처를 수석 아키텍트의 관점에서 종합 분석한다. 본 프로젝트는 Lean 4 툴체인 <code>leanprover/lean4:v4.33.1</code> 환경에서 작동하며, Mathlib의 특정 커밋(<code>0df444a360eaa60ab8c11dca51a86af692955474</code>)에 고정(pin)되어 개발되었다. 전체 코드베이스는 총 38,409개의 Lean 파일과 약 450만 줄(4.5 million lines)에 달하는 거대한 규모를 자랑하며, 6개의 핵심 메인 라이브러리인 <code>Desingularization</code>(33,763개 파일), <code>Foliation</code>(3,334개 파일), <code>LargeCharacteristic</code>(757개 파일), <code>ResolutionCharZero</code>(481개 파일), <code>Together</code>(68개 파일), <code>WeakFactorisation</code>(3개 파일)으로 구성되어 있다. 이에 더하여 <code>lakefile.toml</code>에는 <code>Desingularization</code> 내 단일 파일에 뿌리를 둔 3개의 소규모 라이브러리(<code>WeakFactorizationAndEmbedded</code>, <code>FunctorialOverPerfectFields</code>, <code>FunctorialOverIntegers</code>)가 추가 선언되어 있어, 총 9개 라이브러리 전체가 빌드 오류 없이 완전하게 컴파일되는 완결성을 확보하고 있다.</p>
+<p>프로젝트의 수학적 핵심 목표는 축약된 노터 준우수 도식(Reduced Noetherian Quasi-Excellent Schemes)에 대한 특이점 해소를 비롯하여 로그 해소(Log Resolution), 미분 환(DVR) 및 정규 곡선 패밀리 상에서의 준안정 반감(Semistable Reduction), 임의의 아이디얼에 대한 인수인계(Principalization), 그리고 표수 0에서의 엽사(Foliation) 특이점 감소 정리 등을 정밀하게 정형 검증하는 것이다. 헤드라인 정리를 포함한 주요 성과들은 특이점 집합을 포함하는 경계 상의 양의 잔여 표수 점에서 F-단순성(F-finiteness) 조건을 만족할 때, 복수의 단사 계열이 아닌 단 한 차례의 단사(Single Blowup)만으로 대역적 로그 해소가 달성됨을 증명해 냈다는 점에서 현대 대수기하학 및 정형 검증 분야에 획기적인 이정표를 제시한다.</p>
+<p>이러한 정형 검증을 가능하게 한 핵심 방법론은 자리스키(Zariski) 프로그램의 국소 정규화(Local Uniformization) 체계를 튀이예(Thuillier) 세미놀름 공간 내 콤팩트 반경 링크(Normalized Link) 상에서의 파칭(Patching) 메커니즘과 결합한 것이다. 프레임(Frame)이라 불리는 구조체 상에서 분할 토러스 작용과 형식군 플로우 체인(Chain of Flows)을 구축하고, 콤팩트 공간 상의 이산 불변량과 상대적 성질 (R)을 도출하여 강한 귀납법을 수행한다. 이 과정에서 도출된 정규 로그 모델을 엄격한 십자 일반 교차(snc) 보증 구조로 변환한 뒤, 도체 정리(Conductor Lemma)와 정규화의 유한성을 결합하여 대역적인 단일 단사 조작으로 환원하는 대수기하학적 증명 아키텍처를 정밀하게 정형화하였다.</p>
+<hr />
+<h4 id="2-주요-논점-key-points-main-theorems">2. 주요 논점 (Key Points &amp; Main Theorems)</h4>
+<h5 id="2-1-헤드라인-정리-단일-단사에-의한-엄격한-로그-해소-headline-theorem-strict-log-resolution">2.1. 헤드라인 정리: 단일 단사에 의한 엄격한 로그 해소 (Headline Theorem: Strict Log Resolution)</h5>
+<p>소스 텍스트 2절의 Theorem A (<code>strictLogResolutionTheorem</code>)는 준우수 도식 상에서 단 한 번의 단사로 엄격한 로그 해소를 달성하는 대표 정리로, 아래와 같이 사실, 소스의 주장, 작성자 해석으로 구획을 엄격히 분리하여 분석한다.</p>
+<ul>
+<li><strong>사실 (Fact):</strong>
+<ul>
+<li><strong>가정조건:</strong> $X$는 축약된 노터 준우수 도식(Reduced Noetherian Quasi-Excellent Scheme)이며, $B \subseteq X$는 특이점 집합 $\text{Sing } X$를 포함하고 내부가 비어있는(empty interior) 닫힌 집합이다. 또한 $B$의 점들 중 양의 잔여 표수(positive residue characteristic)를 갖는 모든 점의 잔여 체는 F-단순(F-finite, 즉 $[k : k^p] &lt; \infty$)하다.</li>
+<li><strong>결론:</strong> $B$가 엄격한 일반 교차(strict normal crossings, snc) 성질을 만족하는 점들의 집합 $G$는 $X$의 열린 집합이다. 또한 영점 집합이 $B$에 포함되는 아이디얼 $J$($V(J) \subseteq B$)가 존재하여, $J$에 대한 단사사상 $\pi: W \to X$는 고유 사상(proper morphism)이고, $W$는 정규 도식(regular scheme)이며, $\pi^{-1}(B)$는 snc를 만족한다. $\pi$는 $G$ 상에서 동형사상(isomorphism)이 되며, $G$의 각 점에서 $J$의 스톡(stalk)은 비영인수(nonzerodivisor) 하나로 생성되는 주 아이디얼(principal ideal)이 된다.</li>
+</ul>
+</li>
+<li><strong>소스의 주장 (Source Claim):</strong>
+<ul>
+<li>$B = \text{Sing } X$로 설정하면, 양의 잔여 표수 특이점이 F-단순 잔여 체를 갖는 모든 축약 노터 준우수 도식은 특이점 로커스에 중심을 둔 단 한 번의 아이디얼 단사만으로 정규 로커스 상의 동형사상이자 snc 예외 로커스를 갖는 대역적 특이점 해소를 완전하게 얻을 수 있다.</li>
+</ul>
+</li>
+<li><strong>작성자 해석 (Author's Interpretation):</strong>
+<ul>
+<li>대역적 정리의 증명은 $B$의 국소 점 $x$에서의 국소 상대 성질인 '국소 로그 해소(Local Log Resolution)'로 환원된 후 노터 인덕션(Noetherian Induction)을 통해 수행된다. $B$ 상에서 snc 성질이 성립하지 않는 비-snc 로커스 $\Phi = X \setminus G$는 준우수성의 J-2 성질(모든 유한 유형 대수 상에서 정규 로커스가 열림)에 의해 닫힌 집합임이 보장된다. 국소 단사 해결책을 극대 극대화 점(generic point)에서 폐쇄(closure) 조작으로 대역 확장하고, 두 번의 연속된 단사를 단 한 번의 아이디얼 단사로 합성하는 대수적 메커니즘(<code>blowupCompIsBlowup</code>)을 적용함으로써 비-snc 로커스의 닫힌 이미지를 엄격하게 줄여나간다. 이 국소-대역 환원 아키텍처는 국소 해들 사이의 일치성을 직접 비교하거나 파칭할 필요 없이 노터 공간의 하강 사슬 조건을 통해 대역적 단일 단사를 완성하는 정교성을 보여준다.</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-2-준우수-도식-f-단순-환-및-기저-환-확장-quasi-excellent-schemes-base-rings">2.2. 준우수 도식, F-단순 환 및 기저 환 확장 (Quasi-Excellent Schemes &amp; Base Rings)</h5>
+<p>소스 2절의 Theorem B, C, K, L, M을 종합하면 다양한 기저 환(Base Ring) 상에서의 특이점 해소, 인수인계, 국소 정규화 결과를 체계적으로 정리할 수 있다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">기저 환 ($R$)</th>
+<th style="text-align:left">추가 조건</th>
+<th style="text-align:left">준우수성(Quasi-Excellence) 입력 근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">임의의 준우수 환</td>
+<td style="text-align:left">모든 잔여 체가 F-단순</td>
+<td style="text-align:left">준우수 환 상의 유한 유형 대수는 준우수성을 유지함</td>
+</tr>
+<tr>
+<td style="text-align:left">완전체 (Perfect Field, $\text{char } p$)</td>
+<td style="text-align:left">없음</td>
+<td style="text-align:left">완전체는 준우수성을 만족함</td>
+</tr>
+<tr>
+<td style="text-align:left">F-단순 체 (F-finite Field, $\text{char } p$)</td>
+<td style="text-align:left">$[k : k^p] &lt; \infty$</td>
+<td style="text-align:left">F-단순 체는 준우수성을 만족함</td>
+</tr>
+<tr>
+<td style="text-align:left">표수 0 체 / 수체 (Number Field)</td>
+<td style="text-align:left">없음</td>
+<td style="text-align:left">표수 0 체는 준우수성을 만족함</td>
+</tr>
+<tr>
+<td style="text-align:left">정수 환 $\mathbb{Z}$ / 수체 정수 환 $O_K$</td>
+<td style="text-align:left">없음</td>
+<td style="text-align:left">$\mathbb{Z}$는 준우수 환이며 $O_K$는 $\mathbb{Z}$ 상 유한 모듈임</td>
+</tr>
+<tr>
+<td style="text-align:left">비트 벡터 환 $W(k)$</td>
+<td style="text-align:left">$k$는 완전체</td>
+<td style="text-align:left">완비 이산 가치 환(Complete DVR) 준우수성 성립</td>
+</tr>
+<tr>
+<td style="text-align:left">표수 0 완비 DVR</td>
+<td style="text-align:left">잔여 체가 F-단순</td>
+<td style="text-align:left">F-단순 잔여 체를 갖는 완비 DVR 준우수성 성립</td>
+</tr>
+<tr>
+<td style="text-align:left">$p$-진 정수 환 $\mathbb{Z}_p$</td>
+<td style="text-align:left">없음</td>
+<td style="text-align:left">완비 DVR 준우수성 성립</td>
+</tr>
+<tr>
+<td style="text-align:left">노터 F-단순 환 ($\text{char } p$)</td>
+<td style="text-align:left">없음</td>
+<td style="text-align:left">쿤츠(Kunz) 타입 정리: F-단순 노터 환은 준우수성을 만족함</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>핵심 결과 정리:</strong>
+<ul>
+<li><strong>인수인계 (Principalization, Theorem B(iii)):</strong> 모든 점의 잔여 체가 F-단순인 경우, 임의의 아이디얼 $I$는 2차례의 단사(첫째는 $I$ 자체의 단사 $\pi_1$, 둘째는 엄격한 로그 해소 $\pi_2$)를 통해 $I O_W$를 유효 카르티에(Effective Cartier) 아이디얼이자 snc 분할 모노미얼 형태로 변환한다.</li>
+<li><strong>국소 정규화 (Local Uniformization, Theorem B(iv)):</strong> 대역적 로그 해소 정리로부터 임의의 가치화 환(Valuation Ring)이 $O_{X,x}$를 지배할 때 이를 정규 점으로 변환하는 단사 존재성을 직접 연출한다.</li>
+<li><strong>F-단순 체 상의 단일 단사 로그 해소 (Theorem M, <code>logResolutionOfFiniteFrobenius</code>):</strong> 표수 $p&gt;0$인 F-단순 체 $k$ 상의 분리된 유한 유형 다항 도식 $X$와 닫힌 부분집합 $D \subsetneq X$에 대해, $D \cup \text{Sing } X$에 중심을 둔 단 한 번의 단사 $\pi: W \to X$만으로 $W$의 절대적 정규성을 보장하고 예외 로커스를 snc 인자로 만들며, $D$가 이미 snc인 로커스 $G_D$ 상에서 정확히 동형사상이 됨을 증명한다.</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-3-대표수-large-characteristic-에서의-특이점-해소-section-1-largecharacteristic">2.3. 대표수(Large Characteristic)에서의 특이점 해소 (Section 1 / <code>LargeCharacteristic</code>)</h5>
+<p>독자적 라이브러리인 <code>LargeCharacteristic</code>은 Mathlib만을 독립적 의존성으로 가지며, F-단순성 가설 없이 표수 하한 $p_0(d)$ 존재만으로 작동하는 독자적 특이점 해소 이론을 제공한다.</p>
+<ol>
+<li><strong>주요 정리 (Theorems A~F):</strong>
+<ul>
+<li><strong>대표수 정리 (Theorem A):</strong> 차원 $d \ge 0$에 대해 대표수 하한 $p_0(d)$가 존재하여, $p \ge p_0$인 임의의 표수 $p$ 체 상의 차원 $\le d$인 축약 국소 유한 유형 준콤팩트 도식은 특이점 로커스 내부의 단일 아이디얼 단사로 해소된다.</li>
+<li><strong>인수인계 및 등변성 (Theorems B, C):</strong> 아이디얼 $I$에 대한 인수인계를 수행하며, $I$를 보존하는 모든 $k$-동형사상 $\varphi$에 대해 단사 중심 $J$가 불변이고 $W$ 상의 고유한 동형사상으로 리프팅된다.</li>
+<li><strong>우수 도식, 표수 0 및 혼합 표수 확장 (Theorems D, E, F):</strong> 우수 도식(Excellent Schemes) 및 표수 0, 혼합 표수로 확장된다 (혼합 표수는 2차례 단사 적용).</li>
+</ul>
+</li>
+<li><strong>핵심 도구 (Core Tools):</strong>
+<ul>
+<li><strong>게이지 (Gauge):</strong> $N = d + 2$개의 독립적인 긍정 실수 계수 $c_0 &gt; c_1 &gt; \dots &gt; c_{N-1} &gt; 0$로 구성되며 $\mathbb{Q}$ 상에서 선형 독립이다.</li>
+<li><strong>Class DD 환 및 히로나카 특성 다면체 불변량 $\text{inv}_g(D)$:</strong> 완비 노터 국소 환으로 힐베르트-사무엘 다중도 $\mu(D)$를 최소화하는 투영 상에서 다면체 중량 불변량 $\text{inv}_g$를 가중치 최적화를 통해 산출한다.</li>
+<li><strong>추상 단계 불변량 (Stage Invariant, S1~S8 공리):</strong> 반연속성, 반직선 불변성, 정규형 존재성, Rees 대수 덧붙임 시 불변량의 엄격한 개선(Vertex 공리 S7), ACC 조건을 포함하는 8가지 아키텍처 공리로 구성된다.</li>
+</ul>
+</li>
+<li><strong>증명 아키텍처 (Proof Architecture):</strong>
+<ul>
+<li>다중 차수 확장 리스 대수(Extended Rees Algebra)를 이용하여 무수히 많은 가중치 단사를 하나의 단계(Stage)로 인코딩한다.</li>
+<li><strong>1단계 (Phase One) $\to$ 2단계 (Phase Two) $\to$ 최종 단계 (Last Stage):</strong> 최악의 불변량 값 $v_0$과 레벨 벡터를 추적하여 불변량을 개선한 뒤, 데스택화(Destackification)를 거쳐 군 구조 안정화 요소(Stabilizer)를 제거하여 최종 단계에 도달한다.</li>
+<li><strong>단일 단사 환원 및 대표수 $p \ge p_0(d)$의 수학적 오차 통제 역할:</strong> 최종 단계의 유한 생성성(S1)에 의해 차수 상수 $c$가 존재하여 $J = J_{c\lambda}$의 단일 일반 단사만으로 전체 가중치 단사 계열을 대체한다. 비아르키메데스 가치체 상에서 다항식의 근을 근사할 때 발생하는 비분해(Inseparable) 확장 오차 $\Delta/p$를 게이지 최저 분리 간격 $\kappa_n c_{n-1} \Delta$보다 작게 억제함으로써 한계 정리(Limit Lemma)와 환원 정리(Reduction Lemma)의 반연속성을 보장하는 핵심 장치가 바로 $p \ge p_0(d)$ 및 $p \ge B^*$ 조건이다. F-단순성 가설이 필요 없는 이유는 게이지 실수 선형 독립성과 최대 접촉 하이퍼면 대신 최적 가중 중심(Optimal Weighted Centre)을 계산하여 사용하기 때문이다.</li>
+</ul>
+</li>
+</ol>
+<h5 id="2-4-준안정-반감-semistable-reduction-및-가치화-함수-체-sections-2-7-8">2.4. 준안정 반감(Semistable Reduction) 및 가치화 함수 체 (Sections 2, 7, 8)</h5>
+<p>소스 2절(Theorems D~G)과 7절, 8절의 준안정 반감 및 가치화 함수 체 관련 성과는 아래와 같이 정밀 정형화되었다.</p>
+<ul>
+<li><strong>핵심 정리 정리:</strong>
+<ul>
+<li><strong>임의의 이산 가치 환(DVR) 상의 준안정 반감 (Theorem D):</strong> 평탄하고 분리된 유한 유형 $O$-도식 $X$에 대해, 분수 체의 유한 확장 $E/F$와 정수적 폐포의 단 하나의 극대 아이디얼 국소화 $O' = (O_E)<em>M$이 존재하여 $X \otimes_O O'$의 특수 섬유 중심 단사 $W \to X</em>{O'}$가 정규 준안정(Regular Semistable) 및 국소 표준형(Locally Standard)을 만족한다.</li>
+<li><strong>곡선 상의 패밀리에 대한 준안정 반감 (Theorem E):</strong> 대수적으로 닫힌 표수 $p$ 체 상의 정규 곡선 패밀리에 대해 유한 사영 기저 변경 후 정규 준안정 단사를 형성한다.</li>
+<li><strong>가치화 함수 체의 준안정 국소 정규화 (Theorem F):</strong> 대수적으로 닫힌 체 $C$ 상의 가치화 함수 체 $L/C$의 실수 가치화 $v$에 대해, 상대 유리 랭크 $r$, 잔여 초월 차수 $s$, 그리고 차원 공식 $\text{trdeg}(L/C) = r + s + c$ ($c \ge 0$)를 만족한다. 이때 에탈 사상으로 도달하는 표준 준안정 모델 환의 규격은 $S_{r,c,s}(\varpi) = O_C[X_0, \dots, X_r] / (X_0 \cdots X_r - \varpi) [Y_1 \dots Y_c, W_1 \dots W_s]$ (단, $0 &lt; |\varpi| &lt; 1$)이며, 이를 통해 단항 분모(Monomial Denominators)와 준안정 차트를 도출한다.</li>
+<li><strong>크누센-멈포드-워터맨(Knudsen-Mumford-Waterman) 삼각분할 정리 (Theorem G):</strong> 원뿔 복합체(Cone Complex) 상에서 높이 $c$의 단일 모듈라(Unimodular) 삼각분할과 엄격하게 오목/유목 조각적 선형 지원 함수 존재성을 보증한다.</li>
+</ul>
+</li>
+<li><strong>분석 및 한계:</strong>
+<ul>
+<li>본 정리들은 기저가 1차원(DVR 또는 곡선)인 경우에 작동하며, 이산 가치 환 $O$ 상의 정수적 폐포 $O_E$에 대해 모든 극대 아이디얼이 아닌 '단 하나의 극대 아이디얼 $M$'에서의 국소화 $O'$ 상에서만 성립한다는 명시적 한계를 갖는다.</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-5-표수-0-표수-p-및-정수-상에서의-함자적-해소-theorems-h-i-j-sections-10-11-12-13">2.5. 표수 0, 표수 p 및 정수 상에서의 함자적 해소 (Theorems H, I, J &amp; Sections 10, 11, 12, 13)</h5>
+<ul>
+<li><strong>표수 0에서의 함자적 해소 (Theorem H, Section 12):</strong>
+<ul>
+<li>알고리즘은 <strong>일반 규칙 (Order Reduction) $\to$ 최대 차수 규칙 (Maximal Contact) $\to$ 경계 인자 규칙 (Boundary-Divisor) $\to$ 하위 차원 일반 규칙</strong>으로 이어지는 엄격한 차원 귀환 3대 순환 규칙으로 작동하며, 평활 사상 및 체 확장에 대한 완벽한 함자성(Functoriality)을 보장한다.</li>
+</ul>
+</li>
+<li><strong>완전체 및 정수 $\mathbb{Z}$ 상의 함자적 해소 (Theorems I, J, Section 10, 11):</strong>
+<ul>
+<li>Frobenius 절단 제트(Jets) 군포를 활용해 타워를 구축하며, 정규성 도달까지 정확히 $\text{dim } V$ 단계가 소요된다.</li>
+<li><strong>미약 인수인계 (Weak Factorization, Theorem J(iv)):</strong> 정규 도식 사이의 단사사상 $\varphi: X \to Y$를 정규 중심을 갖는 단사 및 역단사(Blowdown)의 쌍유리 코보디즘(Birational Cobordism) 계열로 분해한다.</li>
+</ul>
+</li>
+<li><strong>엽사(Foliations) 특이점 감소 (Section 13):</strong>
+<ul>
+<li>표수 0 완비 유의 상의 임의 랭크 엽사에 대해 에탈 차트 $\text{Spec } B^G \to W$ 상의 유도 엽사가 로그 일반 교차 예외 인자를 따라 로그화되었을 때, 올바른 랭크의 자유 모듈(Free Module)을 형성하고 모든 닫힌 점에서 <strong>비-닐포텐트(Non-nilpotent) 선형부</strong>를 가짐(로그 카노니컬 타입 특이점)을 증명한다.</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-6-기반-구조-및-17대-핵심-내부-정리-foundations-core-internal-theorems-r1-r17">2.6. 기반 구조 및 17대 핵심 내부 정리 (Foundations &amp; Core Internal Theorems R1~R17)</h5>
+<p>프로젝트 기초부(Section 3)는 Rees 대수의 $\text{Proj}$를 통한 단사의 보편 성질 및 존재성, $p$-베이시스($p$-basis) 기반 정규성 판정법, 쿤츠 타입 정리(F-단순 환의 준우수성 증명)를 제공한다. 소스 텍스트 2.3.1절에 명시된 17대 핵심 내부 정리는 아래 마크다운 표와 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">정리 번호 및 내용</th>
+<th style="text-align:left">Lean 로직 루트</th>
+<th style="text-align:left">의존 핵심 정리/방법론</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>R1</strong> 표수 $p$ 경계 단일 단사 엄격 로그 해소</td>
+<td style="text-align:left"><code>strictLogResolutionOfFFiniteBoundary</code></td>
+<td style="text-align:left">프레임 상대 해소 정리, 국소 단항화, 완비 환 대수화</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R2</strong> 잔여 표수 $p$ DVR 준안정 반감</td>
+<td style="text-align:left"><code>semistableReductionEtaleLocallyStandardOfResidueCharP</code></td>
+<td style="text-align:left">준안정 국소 정규화 (R10), KMW 삼각분할 (R13)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R3</strong> 잔여 표수 0 DVR 준안정 반감</td>
+<td style="text-align:left"><code>semistableReductionResidueCharZero</code></td>
+<td style="text-align:left">헤드라인 정리 A, 표수 0 준우수성, KMW 삼각분할</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R4</strong> 완전체 상의 함자적 해소</td>
+<td style="text-align:left"><code>functorialResolution</code></td>
+<td style="text-align:left">프레임 상대 해소 정리, Hahn 체 차트 정리</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R5</strong> 정수 $\mathbb{Z}$ 상의 함자적 해소</td>
+<td style="text-align:left"><code>functorialResolutionOverIntegers</code></td>
+<td style="text-align:left">표수 $p$ 제트 타워, 표수 0 알고리즘 (R6, R7)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R6</strong> 표수 0 강한 특이점 해소</td>
+<td style="text-align:left"><code>strongResolutionOfSingularitiesCharZero</code></td>
+<td style="text-align:left">최대 접촉 하이퍼면, Order Reduction 알고리즘</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R7</strong> 표수 0 함자적 인수인계</td>
+<td style="text-align:left"><code>isFunctorialPrincipalization</code></td>
+<td style="text-align:left">Włodarczyk 타입 등가화 렘마, 에탈 하강</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R8</strong> 동표수 $p$ 가치화 체 준안정 국소 정규화</td>
+<td style="text-align:left"><code>posCharLocalUniformizationMonomialDenominators</code></td>
+<td style="text-align:left">가치화 함수 체 미분 유계성, 근사 가법 플로우</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R9</strong> 혼합 표수 가치화 체 준안정 국소 정규화</td>
+<td style="text-align:left"><code>localUniformizationMonomialDenominatorsMixedChar</code></td>
+<td style="text-align:left">Fontaine 틸팅(Tilting) 및 윈도우 명제</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R10</strong> 잔여 표수 $p$ 가치화 체 준안정 국소 정규화</td>
+<td style="text-align:left"><code>localUniformizationMonomialDenominatorsResidueChar</code></td>
+<td style="text-align:left">R8 및 R9의 틸팅 통합 체계</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R11</strong> 정규 곡선 패밀리 준안정 반감</td>
+<td style="text-align:left"><code>semistableReductionFamily</code></td>
+<td style="text-align:left">동표수 준안정 국소 정규화 (R8), KMW 삼각분할 (R13)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R12</strong> 완전체 상의 미약 인수인계</td>
+<td style="text-align:left"><code>weakFactorisationPerfect</code></td>
+<td style="text-align:left">분할 토러스 랭크 1 프레임 상대 해소, 토릭 단사</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R13</strong> KMW 삼각분할 정리</td>
+<td style="text-align:left"><code>RationalConeComplexes.knudsenMumfordWaterman</code></td>
+<td style="text-align:left">원뿔 복합체 높이 $c$ 단일 모듈라 삼각분할</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R14</strong> 완전체 상 주 아이디얼 단일 단사 인수인계</td>
+<td style="text-align:left"><code>existsPrincipalization</code></td>
+<td style="text-align:left">프레임 상대 해소 정리, 국소 단항화</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R15</strong> 완전체 상 매립 해소 및 구조 해소</td>
+<td style="text-align:left"><code>existsEmbeddedResolution</code> / <code>resolutionOverPerfectField</code></td>
+<td style="text-align:left">프레임 상대 해소 정리, Hahn 체 차트 정리</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R16</strong> 준우수성 패키지</td>
+<td style="text-align:left"><code>finiteTypeQuasiExcellentTheorem</code> 등</td>
+<td style="text-align:left">쿤츠(Kunz) 타입 정리를 통한 F-단순 환의 준우수성 입증</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>R17</strong> <code>Together</code> 라이브러리 매립 해소 패키지</td>
+<td style="text-align:left"><code>Together.Embedded.*</code> / <code>Together.LastLinks.*</code></td>
+<td style="text-align:left">헤드라인 정리 A, R16 준우수성 패키지, 단사 기반 구조</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>코드베이스의 2대 독립 로직 축(Import Graph) 아키텍처 분석:</strong>
+<ul>
+<li>전체 프로젝트는 ① 헤드라인 정리 A 중심의 <code>LogResolution</code> 커널(약 13,000개 모듈)과 ② 완전체 및 준안정 반감 중심의 <code>SemistableReduction</code> 커널(약 4,800~5,700개 모듈)이라는 상호 의존성이 극히 적은 두 개의 독립된 축으로 분리되어 있다.</li>
+<li>두 거대 커널은 오직 프레임(Frame) 정의 및 추상 파칭 모듈(<code>CubePatching</code>)을 포함한 <strong>445개의 공통 기초 모듈만 공유</strong>한다.</li>
+<li>이로 인해 양의 표수 완전체 상의 특이점 해소 정리(Theorem J(iii))는 <code>LogResolution</code> 경로(Theorem M을 통한 C)와 <code>SemistableReduction</code> 경로(Section 9 프레임 경로)에서 <strong>서로 다른 코드베이스를 통해 총 2회 독립적으로 이중 증명</strong>된 구조적 독특성을 갖는다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-화자-및-주요-학자-figures-speakers-and-named-mathematicians">3. 등장 인물·화자 및 주요 학자 (Figures, Speakers, and Named Mathematicians)</h4>
+<p>본 보고서의 소스 텍스트 원문에는 문서 작성자 또는 발표자의 본명이 직접적으로 명시되어 있지 않으므로 아래와 같이 기록한다.</p>
+<ul>
+<li><strong>보고서 작성자/발표자:</strong> 확인 불가</li>
+</ul>
+<p>소스 텍스트 내에 직접 인용되거나 이론적 아키텍처의 학술적 기반으로 언급된 수학자들의 성과 및 관련 개념은 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">학자명</th>
+<th style="text-align:left">소스 내 역할 및 관련 개념</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>그로텐디크 (Grothendieck)</strong></td>
+<td style="text-align:left">준우수성(Quasi-excellence: G-ring, J-2) 개념의 원류 및 대수기하학 기본 체계 제공</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>자리스키 (Zariski)</strong></td>
+<td style="text-align:left">국소 정규화 프로그램(Local Uniformization Program)의 아키텍처 제공</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>히로나카 (Hironaka)</strong></td>
+<td style="text-align:left">표수 0 특이점 해소 알고리즘 및 가중치 특성 다면체(Characteristic Polyhedron) 불변량</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>카토 (Kato)</strong></td>
+<td style="text-align:left">로그 정규성(Log Regularity) 및 로그 구조(Log Structure), 토릭 에탈 차트 정의</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>튀이예 (Thuillier)</strong></td>
+<td style="text-align:left">세미놀름 공간(Space of Seminorms) 및 반경 링크(Normalized Link) 콤팩트화 이론</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>엘킥 &amp; 툴롱 (Elkik &amp; Tougeron)</strong></td>
+<td style="text-align:left">절대 미분 기반 대수화(Algebraization) 및 뉴턴 리프팅(Newton Lifting) 메커니즘</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>쿤츠 (Kunz)</strong></td>
+<td style="text-align:left">F-단순 환의 평탄성 기준 및 정규성 판정 수단</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>퐁텐 (Fontaine)</strong></td>
+<td style="text-align:left">혼합 표수 해석을 위한 언틸트(Untilt) 점 및 $\theta$ 사상 체계</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>크누센, 멈포드, 워터맨 (Knudsen, Mumford, Waterman)</strong></td>
+<td style="text-align:left">원뿔 복합체(Cone Complex) 단일 모듈라 삼각분할 정리</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>브워다르치크 (Włodarczyk)</strong></td>
+<td style="text-align:left">쌍유리 코보디즘 기반 미약 인수인계 및 등가화 렘마</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>콜라르 (Kollár)</strong></td>
+<td style="text-align:left">표수 0 인수인계 알고리즘 및 제어 변환 구조</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>쿨만 (Kuhlmann)</strong></td>
+<td style="text-align:left">무결함(Defectlessness) 가치화 체 국소 정규화 이론</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>크라스너 (Krasner)</strong></td>
+<td style="text-align:left">분해 가능 다항식 근의 접근성에 관한 크라스너 반경 렘마</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>스트라스만 (Strassmann)</strong></td>
+<td style="text-align:left">비아르키메데스 다항식 앙상블 극점/영점 개수 통제</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>루셰 (Rouché)</strong></td>
+<td style="text-align:left">비아르키메데스 루셰 다항식 연속성 정리</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>켐프, 생드나 (Kempf, Saint-Donat)</strong></td>
+<td style="text-align:left">토릭 다양체 준안정 반감 하강 구조</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>카플란스키 (Kaplansky)</strong></td>
+<td style="text-align:left">가치화 체의 십자 체 확장 및 Hahn 체 매립 정리</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>나가타 (Nagata)</strong></td>
+<td style="text-align:left">개방 정규 로커스 판정법(Nagata's Criterion) 및 완비 국소 도메인 유한 정규화 정리 제공</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>아비앙카 (Abhyankar)</strong></td>
+<td style="text-align:left">가치체 랭크 상한 부등식(Abhyankar's Inequality) 및 아비앙카 가치화 분기 이론</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>코엔 (Cohen)</strong></td>
+<td style="text-align:left">완비 국소 환의 구조 정리(Cohen Structure Theorem) 및 코엔 환(Cohen Ring) 체계 제공</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-수치-및-시점-정보-figures-data-and-timestamps">4. 수치 및 시점 정보 (Figures, Data, and Timestamps)</h4>
+<p>소스 텍스트에 등장하는 정량적 수치, 날짜, 버전, 코드 규모 데이터를 분류별로 정렬한 결과는 다음과 같다.</p>
+<ul>
+<li><strong>문서 작성 시점:</strong>
+<ul>
+<li>2026년 12월 6일 (Date: 6 December 2026)</li>
+</ul>
+</li>
+<li><strong>소프트웨어 및 라이브러리 버전:</strong>
+<ul>
+<li>Lean 4 툴체인: <code>leanprover/lean4:v4.33.1</code></li>
+<li>Mathlib 커밋 핀: <code>0df444a360eaa60ab8c11dca51a86af692955474</code></li>
+</ul>
+</li>
+<li><strong>프로젝트 규모 데이터:</strong>
+<ul>
+<li>총 Lean 파일 수: 38,409개</li>
+<li>총 코드 줄 수: 약 4,500,000줄 (about 4.5 million lines)</li>
+<li>6대 메인 라이브러리별 파일 수:
+<ol>
+<li><code>Desingularization</code>: 33,763개 파일</li>
+<li><code>Foliation</code>: 3,334개 파일</li>
+<li><code>LargeCharacteristic</code>: 757개 파일</li>
+<li><code>ResolutionCharZero</code>: 481개 파일</li>
+<li><code>Together</code>: 68개 파일</li>
+<li><code>WeakFactorisation</code>: 3개 파일</li>
+</ol>
+</li>
+<li>단일 파일 기반 라이브러리: 3개 (<code>WeakFactorizationAndEmbedded</code>, <code>FunctorialOverPerfectFields</code>, <code>FunctorialOverIntegers</code>)</li>
+</ul>
+</li>
+<li><strong>수학적 불변량 및 상수 규격:</strong>
+<ul>
+<li>게이지(Gauge) 문자 수: $N = d + 2$개</li>
+<li>대표수 상수의 성장치: 차원 $d$에 대해 2중 지수적(Doubly Exponential) 증가 $O(N^2)$</li>
+<li>상수 설정치: $C_0 = 1000$, $L_n = 100 \cdot 200^{n^2}$, $\kappa_n = \left(\frac{1}{6}\right)^{1-n}$</li>
+</ul>
+</li>
+<li><strong>이벤트 및 발표 시점:</strong>
+<ul>
+<li>소스 텍스트 내 발표/이벤트 관련 별도 시점 기록 없음 $\to$ <strong>확인 불가</strong></li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-and-uncertainties">5. 한계와 불확실성 (Limitations and Uncertainties)</h4>
+<p>소스 텍스트의 &quot;Limits of the statements&quot; 섹션 및 각 절의 비설명 구간(Not described here)을 근거로 본 정형 검증 프로젝트가 지닌 명시적 한계점과 확인 불가능한 요소들을 다음과 같이 정리한다.</p>
+<ol>
+<li><strong>중심의 정규성(Regularity of Centres) 한계:</strong> 표수 0이 아닌 양의 표수 및 혼합 표수 환경에서, 미약 인수인계를 제외한 특이점 해소 정리들은 단사 중심이나 타워의 중심이 정규(Regular) 또는 평활(Smooth)함을 보장하지 않는다 (단지 아이디얼의 단사이거나 중심의 위치만 지정됨). 표수 0의 함자적 해소 정리 역시 중심의 평활성을 직접 주장하지 않는다.</li>
+<li><strong>F-단순성(F-finiteness) 조건의 의존성:</strong> 헤드라인 정리(Theorem A)는 경계 상의 양의 잔여 표수 점에서만 F-단순 잔여 체를 요구하지만, 인수인계 및 기저 환 확장 정리들은 도식의 모든 점에서 F-단순성을 요구한다. 이는 준우수 환 상의 유한 유형 대수가 준우수성을 유지한다는 증명이 F-단순 잔여 체 조건 하에서만 완결되었기 때문이다. 비-F-단순 잔여 체를 갖는 도식에는 대표수(Large Characteristic) 정리만 적용 가능하다.</li>
+<li><strong>함자성(Functoriality)의 제한:</strong> 준우수 도식, 정규 사상, 양의 표수 체 확장에 대한 함자성이 주장되지 않는다. 표수 0 환경에서도 함자적 해소는 고정된 상대 차원(Fixed Relative Dimension)을 갖는 평활 사상에 대해서만 함자성이 성립한다.</li>
+<li><strong>준안정 반감의 기저 차원 및 국소화 한계:</strong> 준안정 반감 정리들은 1차원 기저(DVR 또는 정규 곡선) 상에서만 성립한다. 특히 이산 가치 환 $O$ 상의 준안정 반감은 분수 체의 유한 확장 정수적 폐포 $O_E$의 모든 극대 아이디얼이 아닌 '단 하나의 극대 아이디얼 $M$'에서 국소화한 $O'$ 상에서만 성립한다.</li>
+<li><strong>엽사(Foliation) 오디피케이션 한계:</strong> 엽사 특이점 감소 정리에서 오디피케이션 사상은 단사의 계열(Sequence of Blowups)이거나 사영적/평활성이 보장되지 않으며, 변형된 도식 $W$ 자체 상에 유도되는 엽사의 성질에 대해서는 정리로 서술되어 있지 않다.</li>
+<li><strong>미다룸 대상 (Excluded Geometric Objects):</strong> 축약되지 않은 도식(Non-reduced schemes), 대수적 공간(Algebraic spaces), 스택(Stacks), 형식적 및 해석적 공간(Formal and analytic spaces)에 대해서는 어떠한 정형화된 정리도 서술되어 있지 않다.</li>
+<li><strong>확인 불가 요소 (Internal Mechanism Uncertainties):</strong> F-단순성 가설을 제거한 일반적인 유한 유형 대수의 준우수성 정리(<code>FiniteTypeQuasiExcellentGeneralTheorem</code>)는 Lean 상에 명제만 선언되어 있고 완전한 증명이 존재하지 않는다. 또한 각 모듈 내부의 구체적 가중치 개선 계산이나 구체적 대수화 증명 코드의 세부 매커니즘은 소스 텍스트에 기술되어 있지 않아 <strong>확인 불가</strong>하다.</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/lean/">Lean</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/hilbert/">힐베르트</a></li>
+<li><a href="../../kinds/pdf/">PDF</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></section>
+</main>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jupyter at any scale — Quadrillion</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Jupyter at any scale — Quadrillion</h1>
+<p class="page-meta">웹 · 2026-12-07</p>
+<h2 id="요약">요약</h2>
+<p>퀄리아는 표준 주피터 노트북 형식을 유지하며 대용량 파일 처리와 실시간 협업을 지원한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://quadrillion.ai/blog/jupyter-at-any-scale">출처</a> · <a href="https://www.youtube.com/watch?v=LRlzsZcsL9U">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/alex-foster/">알렉스 포스터</a></li>
+<li><a href="../../entities/people/alice/">앨리스</a></li>
+<li><a href="../../entities/people/bob/">밥</a></li>
+<li><a href="../../entities/people/fernando-perez/">페르난도 페레스</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="보고서-주피터-jupyter-노트북의-대규모-확장을-위한-퀄리아-qualia-아키텍처-해설-보고서">[보고서] 주피터(Jupyter) 노트북의 대규모 확장을 위한 퀄리아(Qualia) 아키텍처 해설 보고서</h3>
+<hr />
+<h5 id="1-개요-overview">1. 개요 (Overview)</h5>
+<p><code>[사실]</code> 주피터(Jupyter) 노트북은 과학 연구 및 데이터 분석 분야에서 가장 성공적인 소프트웨어 중 하나로 자리 잡았습니다. <code>[사실]</code> 페르난도 페레스(Fernando Pérez)가 2001년 물리학과 대학원생 시절 대화형 쉘을 개선하기 위해 IPython 프로젝트를 시작한 이래, 약 10년 뒤 단일 사용자·단일 기기·단일 커널·단일 파일이라는 핵심 전제 위에서 주피터 노트북이 탄생했습니다. <code>[사실]</code> 그러나 15년이 지난 2025년 기준 깃허브(GitHub) 내 노트북 활용 리포지토리가 240만 개에 달할 정도로 생태계가 팽창했습니다. <code>[소스의 주장]</code> 이에 따라 현대의 클라우드, 브라우저 기반 협업, GPU 연산, AI 에이전트 통합 환경은 주피터의 초기 설계 전제와 강하게 충돌하고 있습니다.</p>
+<p><code>[소스의 주장]</code> 기존의 주피터 모델을 호스팅 환경에 단순 이식하는 방식은 대규모 확장 시 극심한 한계에 봉착합니다. 일반적인 호스팅 주피터 서버는 특정 작업공간(Workspace)과 노트북 상태를 단일 서버 프로세스(소유자 노드)의 메모리에 고정(Pinning)합니다. <code>[소스의 주장]</code> 이 구조에서는 배포 작업 시 오류가 발생하기 쉽고, 실행 중 서버가 크래시될 경우 메모리에 보관되던 편집 내역과 출력 결과가 유실되는 치명적인 문제가 발생합니다. 나아가 다수의 연구자와 AI 에이전트가 동시에 참여하는 실시간 협업 시 상태 동기화가 불가능해지며, 대용량 아웃풋 파일(Base64 이미지 등)로 인해 노트북 파일이 수백 메가바이트(MB) 단위로 거대해지면 전체 파일의 로딩 및 파싱 속도가 기하급수적으로 저하됩니다.</p>
+<p><code>[소스의 주장]</code> 퀄리아(Qualia)는 기존 대안 솔루션들과 달리 표준 <code>.ipynb</code> 파일 포맷과 로컬 파일 시스템 호환성을 포기하지 않는 해결책을 제시합니다. 퀄리아는 특정 서버가 영구 상태를 소유하지 않는 무상태(Stateless) 노드 구조와 분산 저장소를 결합하였습니다. <code>[소스의 주장]</code> 이를 통해 300 MB에 달하는 대용량 파일이나 100만 개 셀을 가진 노트북이라도 전체 파싱 없이 요청에 필요한 최소한의 바이트만 읽어 들임으로써, 파일 크기와 무관하게 빠른 응답 속도와 완벽한 클라우드 수평 확장성을 달성했습니다.</p>
+<ul>
+<li><strong>출처 위치</strong>: 소스 텍스트 도입부 및 &quot;Jupyter at any scale&quot;, &quot;Keeping the file&quot; 섹션.</li>
+</ul>
+<hr />
+<h5 id="2-주요-논점-및-기술-아키텍처-분석-key-arguments-technical-architecture">2. 주요 논점 및 기술 아키텍처 분석 (Key Arguments &amp; Technical Architecture)</h5>
+<h6 id="2-1-기존-주피터-확장의-한계와-타-솔루션-비교">2.1 기존 주피터 확장의 한계와 타 솔루션 비교</h6>
+<p>주피터 기반 호스팅 제품과 대안 솔루션들은 클라우드 확장 및 협업을 달성하기 위해 각기 다른 기술적 타협을 선택했습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">솔루션/제품명</th>
+<th style="text-align:left">저장 방식 및 아키텍처</th>
+<th style="text-align:left">장점/특징</th>
+<th style="text-align:left">한계 및 타협점</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>세이지메이커 주피터랩&lt;br&gt;(SageMaker's JupyterLab)</strong></td>
+<td style="text-align:left"><code>[사실]</code> 단일 아마존 EC2(Amazon EC2) 인스턴스 상에 커널과 파일 저장소를 1:1로 배치.</td>
+<td style="text-align:left"><code>[사실]</code> 기존 <code>.ipynb</code> 파일 포맷 및 디렉터리 구조를 완벽하게 유지함.</td>
+<td style="text-align:left"><code>[소스의 주장]</code> 단일 기기 자원에 제한되며, 수평 확장(Scale-out)이 불가능함. 서버 배포나 크래시 시 메모리 상태 유실 위험 존재.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>헥스&lt;br&gt;(Hex)</strong></td>
+<td style="text-align:left"><code>[사실]</code> 포스트그레스(Postgres) 관계형 데이터베이스의 여러 테이블 행(Rows)으로 노트북 상태를 분할 저장.</td>
+<td style="text-align:left"><code>[소스의 주장]</code> 팀 단위 실시간 동시 협업 및 클라우드 인프라 수평 확장이 매우 용이함.</td>
+<td style="text-align:left"><code>[사실]</code> 원본 <code>.ipynb</code> 파일 포맷을 포기함. 로컬 CLI 도구(git, grep 등)와의 직접 호환성이 결여되며 내보내기(Export) 시에만 파일로 직렬화됨.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>마리모 &amp; 플루토&lt;br&gt;(marimo &amp; Pluto)</strong></td>
+<td style="text-align:left"><code>[사실]</code> 반응형(Reactivity) 실행 모델을 채택하여 셀 간의 의존성을 추적.</td>
+<td style="text-align:left"><code>[사실]</code> 셀 실행 순서 꼬임으로 인한 숨겨진 상태(Hidden state) 문제를 근본적으로 해결함.</td>
+<td style="text-align:left"><code>[사실]</code> 표준 <code>.ipynb</code> 파이프라인 및 생태계와의 호환성을 완전히 포기함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>퀄리아&lt;br&gt;(Qualia)</strong></td>
+<td style="text-align:left"><code>[사실]</code> 무상태(Stateless) 노드 + 분산 블록 저장소(JuiceFS/S3) + 레디스(Redis) 인덱스 + 포스트그레스(Postgres) 오버레이의 4계층 구조.</td>
+<td style="text-align:left"><code>[소스의 주장]</code> <code>.ipynb</code> 파일 포맷 및 파일시스템 완벽 유지. 다중 노드 수평 확장, 실시간 동시 협업, 대용량 파일 초고속 로딩 지원.</td>
+<td style="text-align:left"><code>[작성자 해석]</code> 4개의 고성능 인프라 계층을 동시 운용해야 하므로 분산 시스템 분기 및 동기화 메커니즘의 복잡성이 증가함.</td>
+</tr>
+</tbody>
+</table>
+<h6 id="2-2-퀄리아의-4개-계층-4-layers-아키텍처">2.2 퀄리아의 4개 계층(4 Layers) 아키텍처</h6>
+<p>퀄리아 시스템은 무상태 노드와 분산 공유 저장소를 바탕으로 4가지 핵심 계층으로 구성되어 있습니다.</p>
+<ol>
+<li><strong>클라이언트 및 서버 노드 (Clients and Servers / Nodes)</strong>: <code>[사실]</code> 로드 밸런서 뒤에 위치한 무상태(Stateless) 애플리케이션 노드입니다. 특정 작업공간이나 노트북에 대한 영구 상태를 전혀 소유하지 않으므로, 요청마다 다른 노드가 배정되거나 무중단 배포 중 노드가 교체되어도 작업 연속성이 유지됩니다.</li>
+<li><strong>드래프트 베이스 파일 및 오버레이 (Draft Base File + Overlay)</strong>: <code>[사실]</code> 읽기 전용으로 고정된 불변(Immutable) 베이스 <code>.ipynb</code> 파일과, 변경 사항(셀 순서, 텍스트 편집, 실행 출력)을 포스트그레스(Postgres)에 기록하는 차분 저장(Overlay) 계층입니다.</li>
+<li><strong>인덱스 (Index - Redis)</strong>: <code>[사실]</code> 셀 단위의 바이트 오프셋 위치 정보 및 메타데이터를 저장하는 메모리 캐시 계층입니다. 셀당 약 150바이트의 극소 용량만 사용하여 노드 간 인덱스 정보를 공유합니다.</li>
+<li><strong>파일 분산 저장소 (File - JuiceFS / S3)</strong>: <code>[사실]</code> S3 오브젝트 스토리지 기반의 4 MiB 블록 저장소와 분산 메타데이터 관리 DB를 갖춘 JuiceFS 분산 파일 시스템입니다. 작업공간 내 실제 파일들을 안전하게 보관합니다.</li>
+</ol>
+<h6 id="2-3-fastnb를-통한-파일-인덱싱-및-고속-스캐닝">2.3 FastNB를 통한 파일 인덱싱 및 고속 스캐닝</h6>
+<p>대용량 <code>.ipynb</code> JSON 파일을 전체 파싱하지 않고 임의의 셀에 무작위 접근(Random Access)하기 위해, 퀄리아는 Rust 언어로 작성된 고성능 인덱싱 스캐너인 <strong>FastNB</strong>를 개발했습니다.</p>
+<ul>
+<li><strong>동작 원리 및 메커니즘</strong>: <code>[사실]</code> FastNB는 JSON 문법, UTF-8, nbformat v4 스키마를 검증하지만 파이썬 메모리 객체를 생성하지 않고 증분 파싱을 수행합니다. 2011년 11월 정립된 주피터 표준 레이아웃 규칙을 활용하여 <code>\n {\n</code> 바이트 패턴을 셀 시작점으로 인식, 파일을 여러 조각으로 나누어 다중 쓰레드로 병렬 스캐닝합니다.</li>
+<li><strong>SIMD 고속 건너뛰기</strong>: <code>[사실]</code> 파일 용량의 대부분을 차지하는 Base64 인코딩 이미지 데이터(특수문자/역슬래시가 없음)를 만날 경우, SIMD(Single Instruction, Multiple Data) 명령어를 사용하여 한 번에 16바이트 이상을 비교함으로써 초당 기가바이트 속도로 따옴표를 검색해 데이터를 건너뜁니다.</li>
+<li><strong>성능 비교 수치 (M4 Pro 환경 기준)</strong>:
+<ul>
+<li>FastNB 단일 쓰레드 스캐닝: <code>[사실]</code> 약 900 MB/s</li>
+<li>FastNB 8개 쓰레드 스캐닝: <code>[사실]</code> 약 4.5 GB/s</li>
+<li>FastNB 이미지 위주 파일 스캐닝: <code>[사실]</code> 6 ~ 7 GB/s</li>
+<li>파이썬 표준 <code>json.loads</code>: <code>[사실]</code> 약 170 MB/s (불필요한 파이썬 객체 트리 생성)</li>
+<li><code>ijson</code> 스트리밍 파서: <code>[사실]</code> 약 50 ~ 100 MB/s (구조화된 JSON 대상 파싱 속도 한계 및 바이트 오프셋 정보 미제공)</li>
+<li>주피터 레거시 <code>nbformat</code>: <code>[사실]</code> 약 16 MB/s (1GB 파일 로딩에 60초 이상 소요)</li>
+</ul>
+</li>
+<li><strong>레디스 인덱스 무효화 기준 4가지</strong>: <code>[사실]</code> 인덱스는 파일의 <code>inode</code>(아이노드), <code>length</code>(파일 길이), <code>mtime</code>(수정 시간), <code>ctime</code>(변경 시간)의 4가지 식별 정보에 결합됩니다.</li>
+<li><strong>외부 편집 감지 방식</strong>: <code>[사실]</code> 외부에서 <code>git pull</code>이나 외부 에디터, 스크립트 등으로 파일이 변경되면 식별값이 바뀌어 레디스의 기존 인덱스는 즉시 무효화되며, 다음 로딩 시 새로운 인덱스 스캔을 유발합니다. 퀄리아 내부 저장 작업 시에는 저장과 동시에 인덱스를 자동 갱신합니다.</li>
+</ul>
+<h6 id="2-4-드래프트-draft-오버레이-overlay-및-동시-협업-메커니즘">2.4 드래프트(Draft), 오버레이(Overlay) 및 동시 협업 메커니즘</h6>
+<ul>
+<li><strong>카피-온-라이트(Copy-on-Write) 기반 베이스 드래프트</strong>: <code>[사실]</code> 퀄리아는 노트북을 열 때 파일 전체를 복사하지 않고 JuiceFS, APFS(clonefile), Btrfs/XFS(reflinks)의 Copy-on-Write 기능을 이용합니다. S3 멀티파트 업로드 API를 패치하여 바이트 데이터 복사 없이 메타데이터 레벨의 포인터만 복사합니다. 이 방식을 통해 280 MB 파일의 드래프트 생성 시에도 0바이트의 S3 추가 용량과 단 1회의 메타데이터 쓰기만으로 즉시 불변(Immutable) 베이스 드래프트를 만듭니다.</li>
+<li><strong>피스 테이블(Piece Table)과 분수 키(Fractional Key)</strong>: <code>[사실]</code> VS Code의 텍스트 버퍼 아키텍처와 유사하게, 셀 순서 변경 시 전체 순서 목록을 재작성하지 않습니다. 포스트그레스 오버레이 테이블에 삽입, 이동, 삭제된 셀 정보만 기록하며, 셀 간의 순서는 분수 키(Fractional Key) 알고리즘을 사용해 최소한의 DB 쓰기(1개 셀 이동 시 1개 행 기록)로 처리합니다.</li>
+<li><strong>동시성 편집 (Yjs CRDT &amp; Postgres Append-only Log)</strong>: <code>[사실]</code> Lock 방식의 Operational Transformation 대신 충돌 없는 분산 데이터 타입인 CRDT(Yjs)를 채택했습니다. 브라우저 편집 내역은 HTTP를 통해 무작위 노드로 전송되며, 노드는 3~5ms 내에 포스트그레스의 추가 전용(Append-only) 로그 테이블에 기록합니다. 커밋 후 레디스 Pub/Sub을 통해 다른 사용자에게 전파됩니다.</li>
+<li><strong>메시지 유실 및 재동기화</strong>: <code>[사실]</code> 배포나 노드 크래시로 레디스 Pub/Sub 메시지(fire-and-forget)가 유실되더라도, 클라이언트는 Yjs의 상태 벡터(State Vector)를 노드에 보내 빠진 업데이트 번호만 포스트그레스에서 다시 조회하여 안전하게 재동기화(Resync)합니다. AI 에이전트의 편집은 읽은 시점의 텍스트와 현재 텍스트 간의 Diff를 계산하여 일반 사용자의 타자 입력과 동일한 CRDT 업데이트 로그로 통합됩니다.</li>
+</ul>
+<h6 id="2-5-셀-실행-execution-및-사후-처리">2.5 셀 실행(Execution) 및 사후 처리</h6>
+<ul>
+<li><strong>Read-your-writes 보장</strong>: <code>[사실]</code> 사용자가 셀 실행(Run)을 클릭하면 브라우저는 아직 서버에 도달하지 않은 미확인 편집 배치 ID를 함께 전송합니다. 서버 노드는 해당 편집 배치가 포스트그레스에 커밋될 때까지 대기한 후 커널에 코드를 전달함으로써, 사용자가 눈으로 본 시점 이상의 코드가 반드시 실행되도록 보장합니다(10초 타임아웃 적용).</li>
+<li><strong>단일 트랜잭션 큐 처리 및 30ms 실행</strong>: <code>[소스의 주장]</code> 실행 큐는 포스트그레스에 범위(Range)와 커서 형식으로 효율적으로 저장됩니다. 셀 실행이 끝난 커널 박스(Box)가 노드에 출력을 업로드할 때, 노드는 출력을 저장함과 동시에 동일한 포스트그레스 트랜잭션 내에서 다음 실행할 셀을 클레임(Claim)하여 응답에 실어 보냅니다. 이를 통해 불필요한 네트워크 왕복을 제거하여 단순 셀들의 연속 실행 간격을 약 30ms 수준으로 단축했습니다.</li>
+<li><strong>펜싱 토큰(Fencing Token / Epoch)</strong>: <code>[사실]</code> 커널 재시작 시마다 고유한 에포크(Epoch) 번호가 부여됩니다. 네트워크 지연 등으로 이전 커널의 지연된 출력 메시지가 뒤늦게 도착하더라도 펜싱 토큰 역할을 하는 에포크 번호 검증을 통해 파기되므로 신규 커널의 실행 상태가 오염되지 않습니다.</li>
+</ul>
+<h6 id="2-6-부분-저장-partial-save-및-섀도-페이징-shadow-paging">2.6 부분 저장(Partial Save) 및 섀도 페이징(Shadow Paging)</h6>
+<ul>
+<li><strong>부분 저장(Partial Save) 기술</strong>: <code>[사실]</code> 전체 파일을 다시 업로드하는 대신, S3 멀티파트 복사 기능을 활용합니다. 변경되지 않은 셀 구간은 드래프트 베이스의 바이트 범위를 참조(Reference)로 지정하여 메타데이터만 작성하고, 오버레이에 축적된 변경 셀만 개별 파트로 새로 업로드합니다. (예: 24 MiB 파일 중 1.5 KB 셀 추가 시, 1,516 바이트만 업로드하며 전체 저장 소요 시간은 약 95ms).</li>
+<li><strong>원자적 교체 및 섀도 페이징</strong>: <code>[사실]</code> 신규 파일은 비공개 영역에서 먼저 구성된 후, JuiceFS 메타데이터 트랜잭션 내에서 원자적 비교 교체(Compare-and-swap rename) 방식으로 원래 파일 경로와 교체됩니다. 저장 준비 시점에 원본 파일이 외부 수정 없이 저장 기준 레비전(Revision)을 유지하고 있을 때만 성공하며, 다른 프로세스가 먼저 파일을 변경한 경우 저장이 거부되어 데이터 덮어쓰기를 방지합니다(섀도 페이징 원리). 노드 크래시에 대비해 저장 의존성 및 다이제스트를 사전에 기록하여 안전성을 보장합니다.</li>
+</ul>
+<hr />
+<h5 id="3-등장-인물-및-화자-figures-and-speakers">3. 등장 인물 및 화자 (Figures and Speakers)</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">이름 / 주체</th>
+<th style="text-align:left">역할 및 관련 설명</th>
+<th style="text-align:left">소스 상 확인 가능 여부 및 위치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>알렉스 포스터&lt;br&gt;(Alex Foster)</strong></td>
+<td style="text-align:left"><code>[사실]</code> 보고서 아티클의 작성자이며 퀄리아(Qualia) 개발에 참여한 쿼드릴리온(Quadrillion) 소속 엔지니어/아티클 저자.</td>
+<td style="text-align:left">확인 가능 (본문 상단 저자명 및 Thanks 섹션)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>페르난도 페레스&lt;br&gt;(Fernando Pérez)</strong></td>
+<td style="text-align:left"><code>[사실]</code> 2001년 물리학과 대학원생 시절 대화형 쉘 개선을 위해 IPython 프로젝트를 시작한 인물.</td>
+<td style="text-align:left">확인 가능 (본문 도입부)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>앨리스 (Alice)</strong></td>
+<td style="text-align:left"><code>[사실]</code> 퀄리아의 드래프트 생성, 동시 편집, Read-your-writes 실행 동작 등을 설명하기 위해 사용된 시나리오상의 사용자/연구자 예시.</td>
+<td style="text-align:left">확인 가능 (Drafts, Storing edits, Running cells 섹션 등)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>밥 (Bob)</strong></td>
+<td style="text-align:left"><code>[사실]</code> 앨리스와 동일한 노트북을 동시 편집하는 상황 및 네트워크 메시지 유실/재동기화 시나리오를 설명하기 위해 사용된 동료 사용자 예시.</td>
+<td style="text-align:left">확인 가능 (Storing edits 섹션)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>기타 인물/화자</strong></td>
+<td style="text-align:left"><code>[사실]</code> 본문 감사(Thanks) 섹션에 퀄리아 개발팀 및 최초 400셀 대용량 노트북 문제를 제기한 초기 테스터가 언급되었으나 구체적 실명은 명시되지 않음.</td>
+<td style="text-align:left">추가 인물 실명 확인 불가</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="4-수치-및-시점-데이터-data-figures-and-timestamps">4. 수치 및 시점 데이터 (Data Figures and Timestamps)</h5>
+<h6 id="날짜-및-시점-데이터">날짜 및 시점 데이터</h6>
+<ul>
+<li><strong>2001년</strong>: <code>[사실]</code> 페르난도 페레스가 IPython 프로젝트 착수.</li>
+<li><strong>2011년 11월</strong>: <code>[사실]</code> 주피터의 표준 JSON 레이아웃 포맷 정립.</li>
+<li><strong>2016년</strong>: <code>[사실]</code> 주피터 유지관리자가 셀 간 DAG(유향 아시클릭 그래프) 미지원 방침을 언급.</li>
+<li><strong>2025년</strong>: <code>[사실]</code> 깃허브 내 주피터 노트북 활용 리포지토리 수가 240만 개 도달.</li>
+<li><strong>2026년 12월 1일</strong>: <code>[사실]</code> 본 퀄리아 기술 보고서 아티클 게시일.</li>
+</ul>
+<h6 id="성능-및-레이턴시-수치">성능 및 레이턴시 수치</h6>
+<ul>
+<li><strong>L1 캐시 참조 속도</strong>: <code>[사실]</code> 1 ns</li>
+<li><strong>RAM 읽기 속도</strong>: <code>[사실]</code> 100 ns</li>
+<li><strong>로컬 SSD 4KB 읽기 속도</strong>: <code>[사실]</code> 수십 µs</li>
+<li><strong>Redis 왕복 시간 (RTT)</strong>: <code>[사실]</code> 0.2 ms (첫 페이지 인덱스 조회 시 0.2 ~ 0.5 ms)</li>
+<li><strong>JuiceFS 게이트웨이 조각 읽기 (Ranged Read)</strong>: <code>[사실]</code> 1.4 ms</li>
+<li><strong>S3 소형 GET 요청</strong>: <code>[사실]</code> 수십 ms</li>
+<li><strong>브라우저 왕복 시간 (RTT)</strong>: <code>[사실]</code> 40 ~ 100 ms</li>
+<li><strong><code>nbformat</code> 파일 읽기 속도</strong>: <code>[사실]</code> 약 16 MB/s (1 GB 파일 로딩 시 약 60초 이상 소요)</li>
+<li><strong>100 Mbit/s 네트워크 전송 속도</strong>: <code>[사실]</code> 300 MB 파일 전송 시 약 24초 소요</li>
+<li><strong>FastNB 파싱 속도 (M4 Pro 환경)</strong>: <code>[사실]</code> 단일 쓰레드 약 900 MB/s, 8개 쓰레드 약 4.5 GB/s, 이미지 중심 파일 6 ~ 7 GB/s</li>
+<li><strong>파이썬 <code>json.loads</code> 파싱 속도</strong>: <code>[사실]</code> 약 170 MB/s</li>
+<li><strong><code>ijson</code> 스트리밍 파서 속도</strong>: <code>[사실]</code> 50 ~ 100 MB/s</li>
+<li><strong>Postgres 편집 트랜잭션 소요 시간</strong>: <code>[사실]</code> 3 ~ 5 ms</li>
+<li><strong>셀 연속 실행 간격 (Gap)</strong>: <code>[사실]</code> 약 30 ms</li>
+<li><strong>부분 저장 소요 시간</strong>: <code>[사실]</code> 24 MiB 파일 중 1.5 KB 변경 시 95 ms (실제 업로드 데이터: 1,516 바이트)</li>
+</ul>
+<h6 id="파일-및-용량-수치">파일 및 용량 수치</h6>
+<ul>
+<li><strong>초기 문제 제기 대용량 파일 예시</strong>: <code>[사실]</code> 400개 셀, 300 MB 용량 (단일 플롯 이미지가 Base64로 20 MB 차지)</li>
+<li><strong>시스템 확장성 테스트 한계치</strong>: <code>[사실]</code> 1,000,000 (100만) 개 셀</li>
+<li><strong>JuiceFS / S3 블록 크기</strong>: <code>[사실]</code> 최대 4 MiB</li>
+<li><strong>Redis 인덱스 크기</strong>: <code>[사실]</code> 셀당 약 150 바이트</li>
+<li><strong>JuiceFS 디스크 캐시 용량</strong>: <code>[사실]</code> 2 GiB</li>
+<li><strong>S3 부분 저장 최소 용량 제한</strong>: <code>[사실]</code> 5 MiB (8 MiB 미만 파일은 전체 업로드가 더 빨라 부분 저장 미적용)</li>
+<li><strong>게이트웨이 파트당 오버헤드</strong>: <code>[사실]</code> 약 5 ms</li>
+<li><strong>브라우저 스크롤 렌더링 임계 속도</strong>: <code>[사실]</code> 4,000 px/s 초과 시 셀 데이터 로딩 스킵, 750 px/s 이하 진입 시 에디터 마운트</li>
+</ul>
+<hr />
+<h5 id="5-한계와-불확실성-limitations-and-uncertainties">5. 한계와 불확실성 (Limitations and Uncertainties)</h5>
+<ul>
+<li><strong>FastNB 스캐너의 예외 처리 한계</strong>: <code>[사실]</code> 바이트 순서 표식(BOM), 구형 <code>nbformat</code> 버전, 손상된 JSON 등 엄격한 <code>nbformat v4</code> 표준 레이아웃을 벗어나는 파일의 경우 고속 FastNB 파서가 실패하며, 파이썬 표준 <code>nbformat</code> 레거시 리더로 되돌아가게(Fallback) 됩니다. 이 경우 속도 저하가 발생하며 정상 레이아웃으로 다시 저장된 이후에야 고속 인덱싱이 가능해집니다.</li>
+<li><strong>소형 파일에서의 부분 저장 제한</strong>: <code>[사실]</code> 8 MiB 미만의 파일은 S3 파트의 최소 용량 제한(5 MiB) 및 파트당 발생하는 오버헤드(약 5ms)로 인해 부분 저장의 실익이 없으며, 단일 전체 업로드가 더 빠르므로 부분 저장을 적용하지 않습니다.</li>
+<li><strong>프론트엔드 상세 구현 내용의 부재</strong>: <code>[사실]</code> 아티클 후반부에 프론트엔드 가상 스크롤링 및 DOM 마운트 최적화 기술에 대해 &quot;추후 세부 포스팅 예정(coming soon)&quot;으로 밝히고 있으므로, 본 소스 텍스트만으로는 프론트엔드의 세부 아키텍처 및 내부 코드를 확인할 수 없습니다.</li>
+<li><strong>사설 설정 및 소스 코드 명세의 부재</strong>: <code>[확인 불가]</code> 퀄리아 시스템의 내부 소스 코드, 구체적인 백엔드 서버 구성 매개변수, 상용 클라우드 가격 모델의 상세 사양은 소스 텍스트에 다루어지지 않아 확인이 불가능합니다.</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/alex-foster/">알렉스 포스터</a></li>
+<li><a href="../../entities/people/alice/">앨리스</a></li>
+<li><a href="../../entities/people/bob/">밥</a></li>
+<li><a href="../../entities/people/fernando-perez/">페르난도 페레스</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></section>
+</main>
+</body>
+</html>
