@@ -4,21 +4,12 @@ title: "Today's Report"
 permalink: /todays-report/
 ---
 
-<!-- todays-report-date: 2026-12-07 -->
+<!-- todays-report-date: 2026-12-08 -->
 
 # Today's Report
 
-공개일: **2026-12-07 (Asia/Seoul)**
+공개일: **2026-12-08 (Asia/Seoul)**
 
-오늘 GitHub Pages에 게시된 보고서입니다.
-
-- **20:44 KST** — [KRX 트렌드 스크린 — 2026-12-07](/krx-trend/2026-12-07/)
-- **08:00 KST** — [FED 일일 브리프 — 2026-12-06](/fed-daily/2026-12-06/)
-- **07:55 KST** — [미국 유동성·자금시장 인텔리전스 v2 — 2026-12-07](/liquidity/2026-12-07/)
-- **07:30 KST** — [Trump Truth Social 발언 요약 — 2026-12-07](/trump-truth/2026-12-07/)
-- **07:13 KST** — [글로벌 경제 및 리스크 브리핑 — 2026-12-07](/2026/12/07/global-economic-risk-briefing/)
-- **06:09 KST** — [AI Daily Intel — 2026-12-06](/ai-intel/2026-12-06/)
-- **02:00 KST** — [한국은행 보도자료 브리핑 — 2026-12-06](/bok-briefing/2026-12-06/)
-- **01:39 KST** — [미국 정책 인텔리전스 데일리 — 2026-12-07](/us-policy-intel/2026-12-07/)
+오늘 게시된 보고서가 없습니다. 새 보고서가 게시되면 이 페이지가 자동 갱신됩니다.
 
 이 페이지는 매일 자정 이후 새 날짜 기준으로 자동 초기화됩니다.
