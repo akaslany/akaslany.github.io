@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lean은 미국 연방법의 어떤 오류를 잡아낼 수 있나?</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Lean은 미국 연방법의 어떤 오류를 잡아낼 수 있나?</h1>
+<p class="page-meta">문서 · 2026-12-08</p>
+<h2 id="요약">요약</h2>
+<p>미국 법령 인용 단절의 형식 검증 범위를 설명하고 논리 유형 1,516건 중 증명된 항목이 0건임을 확인한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/document/">문서</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.youtube.com/watch?v=SAIHfAPxDGI">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/lean/">Lean</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/policy-regulation/">정책·규제</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="lean-us-law-공개-스냅샷-데이터-해설-보고서-dangling-reference-검증과-logic-분류-구조-해석">lean-us-law 공개 스냅샷 데이터 해설 보고서: Dangling Reference 검증과 Logic 분류 구조 해석</h3>
+<h4 id="1-서론-1-cfr-21-45-인용-추적과-문제-제기">1. 서론: 1 CFR 21.45 인용 추적과 문제 제기</h4>
+<p>미국 연방규정집 <code>1 CFR 21.45</code>의 근거 법률 주석(Authority note)에 기재된 <code>49 U.S.C. 1657</code> 인용을 따라갈 때, 도착점인 미국 연방법전 제49편 색인 데이터상에 1657번 조문이 존재하지 않아 인용과 색인 사이의 참조가 끊어지는 참조 단절(Dangling Reference) 현상이 관찰된다.</p>
+<p>본 보고서의 핵심 목적은 소스 데이터(<code>01-reference.md</code>, <code>02-logic.md</code>)를 바탕으로 정보 아키텍처 관점에서 <strong>관찰(Observation)</strong>, <strong>모델 안의 증명(Verification/Proof inside Model)</strong>, 그리고 법적/문언적 해석(Interpretation)의 삼분법적 구분을 문장 및 구조 단위로 명확히 단절하여 정밀 해설하는 것이다. 본 보고서 내의 모든 고유명사는 <code>1 CFR 21.45</code>, <code>49 U.S.C. 1657</code> 등 원문 규격의 영문 표기를 엄격히 준수하며 한자나 타 국어 음차 표기를 포함하지 않는다.</p>
+<hr />
+<h4 id="2-끊어진-참조-dangling-reference-와-lean-4-형식-검증">2. 끊어진 참조(Dangling Reference)와 Lean 4 형식 검증</h4>
+<h5 id="2-1-인용-단절-관찰-및-결과표-행-eb43df64fbc3-분석">2.1. 인용 단절 관찰 및 결과표 행 eb43df64fbc3 분석</h5>
+<p>미국 연방 규정 및 법전 구조 데이터 대조 과정에서 발생한 참조 단절 사실은 아래와 같은 단계적 정보 체계로 수록 및 판명된다.</p>
+<ul>
+<li><strong>[관찰 Fact]</strong>: 출발점인 <code>1 CFR 21.45</code> 근거 법률 주석(Authority note)은 도착지로 <code>49 U.S.C. 1657</code>을 가리키고 있으나, 미국 연방법전 제49편(Title 49) 색인 데이터베이스에는 1657번 조문 항목이 누락되어 있다.</li>
+<li><strong>[결과표 수록 명세]</strong>: 공개 결과표 <code>faults.csv</code>의 <code>eb43df64fbc3</code> 행에는 출발지 인용 위치(<code>1 CFR 21.45</code> 주석)와 가리키는 도착지 정보(<code>49 U.S.C. 1657</code>)가 각 열에 명시적으로 분리 수록되어 있다.</li>
+</ul>
+<h5 id="2-2-lean-4-커널-검증과-색인-부재-증명">2.2. Lean 4 커널 검증과 색인 부재 증명</h5>
+<p><code>Lean 4</code> 커널은 형식 논리 규칙에 따라 작성된 형식 증명(Formal Proof)이 지정된 명제를 엄밀하게 뒷받침하는지 여부를 검증하는 시스템이다.</p>
+<ul>
+<li><strong>[모델 내 증명 Proof]</strong>: 동일한 식별자를 사용하는 Lean 선언은 모델 내 제49편 색인 데이터 구조인 <code>UsLaw.Usc.T49.Idx.index</code>와 <code>.notAmong 1657</code> 선언을 인수로 수신한다. 증명 구문인 <code>by decide +kernel</code>은 연산을 통한 참·거짓 판정을 수행하여 <code>Fault.ok</code> 정리(Theorem)가 명제 차원에서 참임을 최종 보증한다.</li>
+</ul>
+<pre><code class="language-lean">-- Lean 4 검증 구조 모델 예시
+theorem F176_dangling_ref : Fault.ok := by decide +kernel
+</code></pre>
+<h6 id="기술적-한계-경계-및-탐색-범위-scope-bounding">기술적 한계 경계 및 탐색 범위(Scope Bounding)</h6>
+<ol>
+<li><strong>색인의 구조적 성격</strong>: 색인은 프로젝트가 공식 법령 자료로부터 구성한 고정된 구조(Structure)의 일부이다. 이 구조에는 조문, 하위 항목, 그리고 모델에 수록된 효력 상태가 포함된다.</li>
+<li><strong>편(Title) 식별 범위 지정</strong>: 인용 추적 시 조문 번호 단독으로 전체 법전을 검색하면 참조 대상 오류가 발생한다. 본 모델에서는 <code>1</code>을 통해 연방규정집(CFR) 내 출발점을 지정하고, <code>49</code>를 통해 연방법전(USC) 내 도착 편을 정확히 제한한다. <code>1657</code>이라는 번호만으로 전체 자료를 무차별 검색하면 본래 인용이 가리킨 도착지를 상실할 수 있다.</li>
+<li><strong>재검증(Re-verification) 필요성</strong>: <code>by decide +kernel</code>을 통한 <code>Fault.ok</code> 증명은 &quot;해당 편의 특정 색인 구조 내에 1657번 항목이 존재하지 않는다&quot;는 명제에 한정된다. 검증 대상이 된 기본 색인 데이터 구조가 수용/변경되는 경우, 과거의 증명 결과는 효력을 잃으며 변경된 대상 색인에 맞춰 다시 검증(Re-verification)을 수행해야 한다.</li>
+</ol>
+<h5 id="2-3-증명-proof-과-법적-결론-interpretation-의-엄격한-분리">2.3. 증명(Proof)과 법적 결론(Interpretation)의 엄격한 분리</h5>
+<p>데이터 스키마 수준에서 사실 정보와 해석 정보는 서로 다른 필드에 명확히 격리되어 수록된다.</p>
+<ul>
+<li><strong>데이터 필드 분리 명세</strong>: <code>49 U.S.C. 1657</code>이 1983년에 폐지되고 그 내용이 <code>49 U.S.C. 322 et seq.</code>로 재편되었다는 역사적 연혁 설명은 <code>note</code> 데이터 영역에 저장된다. 반면, 제49편 색인에 해당 조문 번호가 존재하지 않는다는 형식적 검증 증거는 <code>evidence</code> 데이터 영역에 엄격히 분리 수록된다.</li>
+</ul>
+<p>삼분법적 아키텍처에 따른 세 영역의 구별은 다음과 같다.</p>
+<ol>
+<li><strong>[관찰 Fact]</strong>: <code>faults.csv</code> 행 <code>eb43df64fbc3</code>에 출발점(<code>1 CFR 21.45</code>)과 도착점(<code>49 U.S.C. 1657</code>)이 기록되어 있고, 색인 내 해당 번호의 부재가 발견된 상태.</li>
+<li><strong>[모델 내 증명 Proof]</strong>: <code>Lean 4</code> 커널이 <code>UsLaw.Usc.T49.Idx.index</code>에 <code>1657</code>이 없음을 결정 절차(<code>by decide +kernel</code>)로 검증하여 <code>Fault.ok</code>를 확정하는 형식화 단계.</li>
+<li><strong>[법적/문언적 해석 Interpretation]</strong>: 의회의 권한 이양 의도, 조문 폐지 연혁 평가, 인용 단절이 <code>1 CFR 21.45</code> 규정의 실체적 법적 효력에 미치는 영향 등 입법/법률적 판단 단계. 이는 커널의 증명 범위를 넘어서는 구명 작업이다.</li>
+</ol>
+<h5 id="2-4-가상-사례를-통한-구조적-구별-주민센터-예시">2.4. 가상 사례를 통한 구조적 구별 (주민센터 예시)</h5>
+<p>형식적 구조 검증과 실체적 규범 해석의 차이를 명확히 하기 위해 가상의 주민센터 시설 관리 사례를 인용한다. <em>(본 예시는 법조문이 아닌 이해를 돕기 위해 구성된 가상 안내문 예시이다.)</em></p>
+<h6 id="규범-norm-모델링-체계">규범(<code>Norm</code>) 모델링 체계</h6>
+<p>프로젝트는 조문이 부과하는 <strong>규범</strong>을 별도의 데이터 구조인 <code>Norm</code> 체계로 정밀하게 표현한다. 실체법 조항을 분석할 때 규범의 성격을 <strong>의무(Obligation)</strong>, <strong>금지(Prohibition)</strong>, <strong>허용(Permission)</strong> 등의 유형으로 명시적으로 분류하고, 해당 규칙을 명시한 하위 조항 및 공식 원문 텍스트를 결합하여 구조화한다.</p>
+<ul>
+<li><strong>구조 검증 (대장 번호 대조)</strong>: 안내문 표지판에 '305호'가 명시되어 있으나 실제 시설 대장 색인에 305호가 존재하지 않을 때, 표지판과 대장 구조를 단순 대조하여 참조 단절을 확정하는 작업.</li>
+<li><strong>규범 해석 (<code>Norm</code> 체계 구명)</strong>: 동일 안내문에 &quot;마지막 이용자는 퇴실할 때 조명을 꺼야 한다&quot;라는 문장이 있을 때, 이를 <code>Norm</code> 모델상 <strong>의무(Obligation)</strong> 유형으로 분류하고, 의무 주체(마지막 이용자)와 행동 지침(퇴실 시 조명 소등)을 판독하는 작업.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">주요 검증 및 분석 내용</th>
+<th style="text-align:left">모델링 대상 및 필요 데이터</th>
+<th style="text-align:left">결과물 및 작업 성격</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>구조 검증</strong></td>
+<td style="text-align:left">안내문 표기와 시설 대장 간 번호 대조 (참조 연결 검증)</td>
+<td style="text-align:left">방 번호, 시설 대장 색인 (<code>Idx.index</code>)</td>
+<td style="text-align:left"><strong>[모델 내 증명 Proof]</strong>&lt;br&gt;참조 단절 유무 확정 (<code>Fault.ok</code>)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>규범 해석</strong></td>
+<td style="text-align:left">규칙 적용 대상, 의무·금지·허용 유형 구명 및 법적 평가</td>
+<td style="text-align:left">조문 문맥, 행동 주체, 규범 체계 (<code>Norm</code>)</td>
+<td style="text-align:left"><strong>[법적/문언적 해석 Interpretation]</strong>&lt;br&gt;실체적 의무 파악 및 판단</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="3-공개-스냅샷-65-288건-집계-및-논리-logic-유형군-해설">3. 공개 스냅샷 65,288건 집계 및 논리(logic) 유형군 해설</h4>
+<h5 id="3-1-공개-스냅샷-데이터-전체-집계-현황">3.1. 공개 스냅샷 데이터 전체 집계 현황</h5>
+<p>본 보고서에서 세는 1건의 수량 단위는 CSV 결과표 한 행에 기록된 발견 항목(recorded finding)을 의미한다. lean-us-law 프로젝트의 특정 공개 스냅샷 데이터 전체 결과 행 수는 총 <strong>65,288건</strong>이다. 근거 유형(<code>basis</code>)별 행 수 집계 현황은 아래 수치 비교 테이블과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">근거 유형 (<code>basis</code>)</th>
+<th style="text-align:left">설명 및 검증 수준</th>
+<th style="text-align:left">발견 항목 수 (CSV 행)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>proved</code></td>
+<td style="text-align:left">공식 자료 구조에 관한 정리를 Lean 4 커널이 직접 검증함</td>
+<td style="text-align:left">26,199행</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>mechanical</code></td>
+<td style="text-align:left">구조 검사, 공식 편찬자 주석, 공식 표 기반 기록 (증명 미첨부)</td>
+<td style="text-align:left">7,577행</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>reading</code></td>
+<td style="text-align:left">문률 판독 및 재확인을 거쳐 프로젝트 수록 기준에 따라 기록함</td>
+<td style="text-align:left">31,512행</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>전체 합계</strong></td>
+<td style="text-align:left"><strong>공개 스냅샷 총 수록 발견 항목</strong></td>
+<td style="text-align:left"><strong>65,288행</strong></td>
+</tr>
+</tbody>
+</table>
+<h5 id="3-2-논리-logic-유형군-1-516건의-세부-구성과-해석상-금기-사항">3.2. 논리(logic) 유형군 1,516건의 세부 구성과 해석상 금기 사항</h5>
+<p>전체 발견 항목 중 문제 분류 유형(<code>family</code>)이 논리 유형군(<code>logic</code>)으로 분류된 기록은 총 <strong>1,516건</strong>이다. 해당 유형군의 근거(<code>basis</code>)별 세부 구성은 다음과 같다.</p>
+<ul>
+<li><code>reading</code> (문언 판독 기반): <strong>1,514건</strong></li>
+<li><code>mechanical</code> (기계적/편찬 주석 기반): <strong>2건</strong></li>
+<li><code>proved</code> (형식 검증 완료): <strong>0건</strong></li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+<strong>데이터 분류 해석에 관한 핵심 경고 (Misclassification Error 방지)</strong></p>
+<p>논리 유형군(<code>logic</code>) 1,516건 중 Lean 4 커널에 의해 증명된 <code>proved</code> 항목은 정확히 0건(Zero)이다.
+따라서 전체 데이터셋에 <code>proved</code> 수치가 존재한다는 이유로 이 1,516건의 <code>logic</code> 항목을 <strong>&quot;Lean에 의해 형식 검증된 논리 오류&quot;라고 인용하거나 서술하는 것은 데이터셋 스키마 수치 체계를 완전히 오독한 치명적 분류 오류</strong>이다. 논리 유형군의 성격을 파악하기 위해서는 전체 통계와 별도로 해당 유형군 내부의 <code>basis</code> 행 수를 정밀하게 격리하여 집계해야 한다.</p>
+</blockquote>
+<h5 id="3-3-logic-유형군-내-mechanical-2건의-편찬-주석-근거-분석">3.3. logic 유형군 내 mechanical 2건의 편찬 주석 근거 분석</h5>
+<p><code>logic</code> 유형군 내 <code>mechanical</code> 2건은 증명 코드 첨부 없이 미국 법전 공식 편찬자의 주석(Compiler's Notes) 문언을 근거로 수록되었다.</p>
+<ol>
+<li><code>42 U.S.C. 300jj-18(c)</code>: 공식 편찬자 주석상 해당 조항의 문구가 개정 의도와 달리 법령집 출간 시 '원문 그대로(original)' 기재되어 있음을 표시하고 있으며, 2016년 개정 주석을 직접 지칭한다.</li>
+<li><code>42 U.S.C. 8803(a)(2)</code>: 법령 개정으로 인해 관련 예산액 수치는 감소하였으나 조문 내에 명시된 타 금액 표기는 수정되지 않고 종전 액수로 남아 있음을 공식 편찬자 주석이 서술한다.</li>
+</ol>
+<h6 id="결과표-메타데이터-열-schema-기능-매핑">결과표 메타데이터 열(<code>schema</code>) 기능 매핑</h6>
+<p>결과표(<code>logical.csv</code> 등)의 각 열은 데이터의 출처와 판단 체계를 다음과 같이 정밀하게 규정한다.</p>
+<ul>
+<li><code>family</code>: 해당 기록이 어떠한 문제 유형으로 분류되었는지 지칭함 (예: <code>logic</code>).</li>
+<li><code>basis</code>: 판정의 판단 근거 체계를 나타냄 (예: <code>mechanical</code>, <code>reading</code>, <code>proved</code>).</li>
+<li><code>source</code>: 해당 기록이 의존하고 있는 정보 출처 및 원천 재료를 지칭함 (예: 공식 편찬자 주석).</li>
+</ul>
+<h5 id="3-4-문언-읽기-reading-와-가상-사례-공동자료실-예시">3.4. 문언 읽기(reading)와 가상 사례 (공동자료실 예시)</h5>
+<p><code>reading</code> 항목은 문구 판독 및 공식 문언 재대조를 거쳐 프로젝트 수록 기준에 따라 기록된다.</p>
+<h6 id="screen_note-부과-조건-및-사례-명세"><code>screen_note</code> 부과 조건 및 사례 명세</h6>
+<p>공식 문구를 재대조하는 과정에서 즉각적인 충돌 판정을 보류해야 하는 구조적 이유가 확인되는 경우 <code>screen_note</code>가 부과된다. 소스 데이터에 명시된 대표적 사례는 다음과 같다.</p>
+<ul>
+<li><strong>발생 예시</strong>: 특정 단일 조문 내에서 미비되거나 누락된 것으로 보이는 정의(Definition)가 존재하더라도, 공식 법전 체계상 해당 <strong>조문이 속한 편(Title) 전체에 일괄 적용되는 공통 정의</strong>로 기능할 수 있는 경우. 이 경우 조문 단독 판독만으로 오류를 확정하지 않고 <code>screen_note</code>를 부과하여 보류 사유를 명시한다.</li>
+</ul>
+<h6 id="가상-사례를-통한-충돌-분석-공동자료실-예시">가상 사례를 통한 충돌 분석 (공동자료실 예시)</h6>
+<p>문언 판독 과정의 해석적 검토를 설명하기 위해 가상의 공동자료실 관리 수칙을 제시한다. <em>(본 예시는 구조 해석 이해를 위한 가상 사례이다.)</em></p>
+<ol>
+<li><strong>상충 문언 발견</strong>: 마감 수칙에는 &quot;마감 담당자는 오후 9시에 출입문을 잠가야 한다&quot;라고 명시되어 있고, 시설 점검 지침에는 &quot;동일 담당자가 오후 9시부터 점검 종료 시까지 출입문을 열어 두어야 한다&quot;라고 명시되어 있음. 단일 시점(오후 9시), 동일 주체, 동일 대상에 대해 잠금(금지/의무)과 개방(허용/의무)이 충돌함.</li>
+<li><strong>단서 조항 및 적용 범위 검토</strong>: 마감 수칙 하단에 &quot;단, 시설 점검이 있는 날에는 점검이 끝나는 시각에 잠근다&quot;라는 단서 조항이 존재하는지 확인.</li>
+<li><strong>판단 보류 및 검증</strong>: 해당 단서 조항이 충돌하는 동일 담당자 및 동일 출입문에 적용되는 예외 규정임이 확인되면, 초기 충돌 기록의 판단이 달라지는 사유를 설명할 수 있게 된다.</li>
+</ol>
+<hr />
+<h4 id="4-해석의-한계-및-관련-자료-링크">4. 해석의 한계 및 관련 자료 링크</h4>
+<h5 id="4-1-데이터셋-수치의-해석상-한계-명시">4.1. 데이터셋 수치의 해석상 한계 명시</h5>
+<p>본 보고서에서 다루는 수치 집계(전체 65,288행 및 logic 유형 1,516행 등)의 최소 집계 단위는 CSV 결과표 한 행에 기록된 발견 항목(recorded finding)에 한정된다.</p>
+<p>본 수치는 lean-us-law 프로젝트가 정의한 내부 수록 기준에 따라 연방 법률 및 규정 자료에서 발견 항목을 기술적으로 기록한 현황 수치에 불과하다. 따라서 본 수치를 다음 항목으로 확대 해석하는 것은 엄격히 금지된다.</p>
+<ul>
+<li>사법부(법원)의 판결 판단 건수</li>
+<li>독립된 외부 감사의 평가 결과</li>
+<li>기록된 발견 항목 중 실제 오류 비율을 뜻하는 정밀도(Precision) 추정치</li>
+</ul>
+<p>본 보고서는 제공된 소스 데이터(<code>01-reference.md</code>, <code>02-logic.md</code>) 외의 임의적인 법률 자문이나 본문 이외의 미검증 결과를 추가하지 않는다.</p>
+<h5 id="4-2-프로젝트-출처-및-자료-링크-data-source-code-links">4.2. 프로젝트 출처 및 자료 링크 (Data &amp; Source Code Links)</h5>
+<p>본 보고서에 사용된 소스 코드, 검증 선언 및 결과 데이터셋의 고정본 출처(CC0) 마크다운 링크는 다음과 같다.</p>
+<ul>
+<li><a href="https://github.com/lexifina/lean-us-law/blob/e3450c9726c604cae17b00d62b46ddb0d5eac787/README.md">프로젝트 README / 집계 실린 README</a></li>
+<li><a href="https://github.com/lexifina/lean-us-law/blob/e3450c9726c604cae17b00d62b46ddb0d5eac787/results/faults.csv">결과표 faults.csv</a></li>
+<li><a href="https://github.com/lexifina/lean-us-law/blob/e3450c9726c604cae17b00d62b46ddb0d5eac787/UsLaw/Faults/Cfr/DanglingRef/F176.lean#L71-L72">Lean 선언 F176.lean</a></li>
+<li><a href="https://github.com/lexifina/lean-us-law/blob/e3450c9726c604cae17b00d62b46ddb0d5eac787/results/SCHEMA.md">열 정의 SCHEMA.md</a></li>
+<li><a href="https://github.com/lexifina/lean-us-law/blob/e3450c9726c604cae17b00d62b46ddb0d5eac787/results/logical.csv">논리 항목 logical.csv</a></li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/lean/">Lean</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../kinds/document/">문서</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/policy-regulation/">정책·규제</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></section>
+</main>
+</body>
+</html>

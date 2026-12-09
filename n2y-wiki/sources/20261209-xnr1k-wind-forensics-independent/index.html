@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기후 데이터의 바람값은 왜 절반이 됐을까?</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>기후 데이터의 바람값은 왜 절반이 됐을까?</h1>
+<p class="page-meta">문서 · 2026-12-09</p>
+<h2 id="요약">요약</h2>
+<p>XNR1K 수평 바람의 위도 코사인 왜곡을 진단하고 구면조화 복구를 961개 시점 중 1개에서 검증했다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/document/">문서</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.youtube.com/watch?v=EXl0U9AZo4U">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/yureopjunggiyebosenteo/">유럽중기예보센터</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="xnr1k-대기-모의실험-수평-바람-데이터-진단-및-복구-검증-보고서">XNR1K 대기 모의실험 수평 바람 데이터 진단 및 복구 검증 보고서</h3>
+<h4 id="1-분석-개요-및-정보-출처-overview-attribution">1. 분석 개요 및 정보 출처 (Overview &amp; Attribution)</h4>
+<p>본 보고서는 전 지구 대기 모의실험 데이터셋인 <code>XNR1K</code>의 수평 바람 성분($u, v$) 데이터에 발생한 위도별 배율 왜곡 현상을 기술적으로 진단하고, 구면조화 변환(Spherical Harmonic Transform) 기법을 통한 데이터 복원 메커니즘 및 그 검증 결과를 심층 분석·감사한 기술 보고서이다.</p>
+<p>본 분석 및 검증 결과는 다음의 공식 기술 문서 및 공개 저장소 기록에 근거하여 작성 및 귀속되었다:</p>
+<ul>
+<li>오크리지 리더십 컴퓨팅 시설(<code>OLCF</code>)의 대기 해커톤 안내서: <a href="https://www.olcf.ornl.gov/ifs-nr-data-hackathon/">OLCF IFS-NR Data Hackathon</a></li>
+<li>유럽중기예보센터(<code>ECMWF</code>)의 수치 모델링 공개 실험 기록: <a href="https://apps.ecmwf.int/ifs-experiments">ECMWF IFS Experiments</a></li>
+<li><code>ERA5</code> 재분석 데이터셋 공식 기술 문서: <a href="https://confluence.ecmwf.int/spaces/CKB/pages/76414402/ERA5+data+documentation">ERA5 Data Documentation</a></li>
+<li>복구팀의 공식 저장소 내 재현성 검증 기록: <a href="https://github.com/anantharajvg/xnr1k-vod2uv-recovery/blob/3eaf5cfb31902ed1508311d3430a37e64abadf38/docs/REPRODUCE.md">GitHub docs/REPRODUCE.md</a> 및 <a href="https://github.com/anantharajvg/xnr1k-vod2uv-recovery/tree/3eaf5cfb31902ed1508311d3430a37e64abadf38">복구팀 공개 구현 저장소</a></li>
+</ul>
+<blockquote>
+<p><strong>[기술 감사자 고지 사항 (Technical Auditor Disclaimer)]</strong>
+본 보고서 작성자는 소스 코드 직접 복제, 논문 및 저장소 원문의 독립적 독해, 기존 시각화 도표의 재현, 신규 수치 측정이나 독립적인 계산 실험을 직접 수행하지 않았습니다. 본 문서는 제공된 산출 노드의 기술 기록과 연계 문서를 바탕으로 고성능 대기 수치 모델 데이터 시스템 시각에서 요약·합성·평가한 결과입니다.</p>
+</blockquote>
+<hr />
+<h4 id="2-수치-검증-체계-체크섬-대-물리량-직접-대조-data-integrity-vs-physical-verification">2. 수치 검증 체계: 체크섬 대 물리량 직접 대조 (Data Integrity vs. Physical Verification)</h4>
+<p>대기 수치 모델링 데이터 검증 체계에서는 바이트 단위 무결성을 확인하는 체크섬(Checksum) 검증과 변수의 과학적 정합성을 확인하는 물리량 직접 대조 검증을 명확히 분리하여 다루어야 한다.</p>
+<h5 id="가상-수치-계산-예시와-적용-경계">가상 수치 계산 예시와 적용 경계</h5>
+<p>중위도를 포함한 특정 격자점 몇 곳을 임의로 선정하여 원래 바람 속도가 위도와 상관없이 동일하게 12 m/s라고 가정하자. 이 수치에 해당 위도의 코사인 값($\cos(\text{lat})$)을 곱하면, 적도(위도 0°)에서는 12 m/s가 유지되지만 위도 60°에서는 6 m/s로 감소하게 된다.</p>
+<p><strong>본 예시는 위도 변화에 따른 수치 배율 패턴을 직관적으로 설명하기 위해 몇 개 격자점을 임의로 지정하여 단순 계산한 가상 예시일 뿐이며, 실제 관측치나 수치 모델의 실측 산출 사례가 아니다.</strong></p>
+<h5 id="체크섬-checksum-검증의-기술적-한계">체크섬(Checksum) 검증의 기술적 한계</h5>
+<p>만약 데이터 파일 생성 시점부터 위 가상 예시의 6 m/s라는 변형된 수치가 패킹되어 저장되었다면, 이후 보관 및 파일 전송 과정에서 체크섬을 측정하더라도 초기 저장 시점의 바이트와 완벽히 일치하게 된다. 체크섬 검증은 기록 완료 '이후' 발생할 수 있는 바이트 훼손이나 비트 반전(Bit flip)만을 감지할 수 있다.</p>
+<p>따라서 헤더의 변수명이 올바르고 수치가 지정된 16비트 패킹 포맷 범주 내에 정상 수용되어 있더라도, 물리적으로 12 m/s가 들어가야 할 위치에 수치 패킹/변환 상의 오류로 6 m/s가 오저장된 물리적 결함은 체크섬으로 감지할 수 없다. 저장된 값이 원래의 물리적 바람을 올바르게 반영하는지는 상호 연관된 물리 변수 간의 직접 대조 검증을 통해서만 식별 가능하다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">검증 대상</th>
+<th style="text-align:left">감지 가능 오류 유형</th>
+<th style="text-align:left">대기 데이터 시스템 한계 및 시사점 (Operational Impact)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>체크섬(Checksum) 무결성 검증</strong></td>
+<td style="text-align:left">파일의 바이트 구조 및 체크섬 해시 값</td>
+<td style="text-align:left">전송·보관 중 발생한 바이트 손상, 파일 훼손</td>
+<td style="text-align:left">데이터 생성/패킹 단계의 물리적 수치 왜곡이나 잘못된 배율 적용을 구조적으로 감지하지 못함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>물리량 직접 대조 검증</strong></td>
+<td style="text-align:left">물리 변수 간의 역학적 정합성 및 공간 패턴</td>
+<td style="text-align:left">변수 생성/패킹 상의 물리적 오저장, 위도별 코사인 배율 적용 오류</td>
+<td style="text-align:left">원본 수평 바람이 왜곡된 경우 소용돌이도·발산 등 외부 정합 변수가 존재해야만 비교 검증 가능.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="3-위도-코사인-배율-패턴-진단-latitude-cosine-pattern-diagnosis">3. 위도 코사인 배율 패턴 진단 (Latitude Cosine Pattern Diagnosis)</h4>
+<h5 id="xnr1k-수치-모델-구조">XNR1K 수치 모델 구조</h5>
+<p><code>XNR1K</code>는 전 지구 대기의 열역학 및 동역학 과정을 계산한 초고해상도 수치 모의실험이다.</p>
+<ul>
+<li><strong>명목 해상도 (Nominal Resolution)</strong>: 1 km (실제 수치 격자 간격: 약 1.4 km)</li>
+<li><strong>연직 격자 구조</strong>: 137개 연직 층 (Vertical Levels)</li>
+</ul>
+<h5 id="진단-절차-및-대립-가설-검증">진단 절차 및 대립 가설 검증</h5>
+<p>복구팀은 보관된 수평 바람의 동쪽 성분($u$)과 북쪽 성분($v$)에 위도에 의존하는 배율 왜곡이 발생하였음을 확인하고 다음의 단계적 진단을 수행하였다.</p>
+<ol>
+<li><strong>대립 가설 설정</strong>: 모델이 산출한 수평 바람에 해당 위도의 코사인을 한 번 곱한 가설($\cos(\text{lat})$)과 코사인을 두 번 곱한 가설($\cos^2(\text{lat})$)을 비교 대상 가설로 설정함.</li>
+<li><strong>이론적 패턴 분석</strong>: 두 가설 모두 적도에서 극지방으로 갈수록 배율이 감소하는 경향을 보인다. 그러나 중위도 영역에서는 $\cos^2(\text{lat})$ 가설의 감쇄 폭이 $\cos(\text{lat})$ 가설보다 훨씬 가파르므로, 중위도 격자점에서의 감쇄율을 측정한 결과 두 가설을 명확히 구별할 수 있음.</li>
+<li><strong>격자점 직접 대조 및 가설 기각</strong>: 진단 대상 모델 층을 선정하여 중위도 격자점별 수치 배율을 검증한 결과, 코사인 제곱 가설($\cos^2(\text{lat})$)이 최종 기각되었으며 단일 코사인 배율($\cos(\text{lat})$) 패턴이 실제 데이터와 정확히 일치함이 입증됨.</li>
+</ol>
+<blockquote>
+<p><strong>[진단 결과와 원인 코드 간의 독립성 원칙 (Audit Callout)]</strong>
+특정 시점 및 층에서 위도 코사인 배율 패턴을 확인한 진단 결과와, 과거 모델 실행 프로그램의 특정 코드 줄(Line)을 직접적인 발생 원인으로 지목하는 것은 논리적으로 엄격히 분리되어야 합니다. 특정 프로그램 코드 줄을 원인으로 지칭하기 위해서는 단순한 배율 패턴 일치 외에 해당 코드가 실행되었음을 입증하는 독립적인 역사적 추적 근거가 반드시 제시되어야 합니다.</p>
+</blockquote>
+<hr />
+<h4 id="4-구면조화-변환을-통한-바람-복구-기법-wind-recovery-via-relative-vorticity-divergence">4. 구면조화 변환을 통한 바람 복구 기법 (Wind Recovery via Relative Vorticity &amp; Divergence)</h4>
+<h5 id="극지방-역수-곱셈-시의-수치적-불안정성">극지방 역수 곱셈 시의 수치적 불안정성</h5>
+<p>저장된 바람 데이터에서 코사인 배율을 제거하기 위해 단순 역수($1/\cos(\text{lat})$)를 곱하는 방식은 극지방 부근에서 심각한 수치적 불안정성을 유발한다. 고위도로 갈수록 $\cos(\text{lat})$이 0으로 수렴하기 때문이다.</p>
+<ul>
+<li><strong>극지방 오차 증폭 예시</strong>: 위도 85°에서 단순 나눗셈을 적용할 경우, 저장값에 포함되어 있던 미세한 수치 오차가 <strong>약 11.5배로 증폭</strong>된다. 이는 순수하게 위도 코사인 역수 계산 기하 구조에서 기인하는 수치 불안정성이다.</li>
+</ul>
+<h5 id="물리량-재활용-및-구면조화-변환-메커니즘">물리량 재활용 및 구면조화 변환 메커니즘</h5>
+<p>복구팀은 배율 오차의 영향을 받지 않은 동역학 변수인 상대 소용돌이도(Relative Vorticity)와 발산(Divergence)을 활용하여 수평 바람을 역산하는 방식을 채택하였다.</p>
+<ul>
+<li><strong>물리적 변수 정의</strong>:
+<ul>
+<li><strong>상대 소용돌이도 (Relative Vorticity, $\zeta$)</strong>: 수평 대기 흐름이 특정 지점 주변에서 회전하는 정도(Rotation)를 나타내는 물리량.</li>
+<li><strong>발산 (Divergence, $D$)</strong>: 수평 대기 흐름이 특정 지점에서 수평으로 퍼져나가거나 모여드는 정도(Stretching/Shrinking)를 나타내는 물리량.</li>
+</ul>
+</li>
+</ul>
+<pre><code>[1단계: 입력 변수 추출]
+상대 소용돌이도(ζ) &amp; 발산(D) 획득 (배율 오류 미발생 정상 변수)
+               │
+               ▼
+[2단계: 구면조화 변환 적용]
+Spherical Harmonic Transform 수행 -&gt; 수평 바람(u, v) 물리적 재계산
+               │
+               ▼
+[3단계: 제한적 대조 검증]
+재계산된 u, v와 저장된 u, v / cos(lat) 대조 (검증용으로만 활용)
+</code></pre>
+<ul>
+<li><strong>복구 순서 단계별 기술</strong>:
+<ol>
+<li><strong>입력 물리량 추출</strong>: 배율 오적용 문제의 영향을 받지 않고 보관된 상대 소용돌이도($\zeta$)와 발산($D$) 필드를 추출함.</li>
+<li><strong>구면조화 변환 수행</strong>: 추출된 $\zeta$와 $D$를 입력값으로 삼아 구면조화 변환(Spherical Harmonic Transform) 수치 알고리즘을 실행, 수평 바람 성분($u, v$)을 극지방 오차 증폭 없이 재계산함.</li>
+<li><strong>대조 검증 수행</strong>: 저장된 $u, v$를 코사인으로 나눈 값은 오직 바람 재계산을 마친 후 결과 대조용으로만 제한적으로 사용함. (단, 이 대조군 역시 초기 저장값에 존재하던 정밀도 한계 및 불확실성을 포함함)</li>
+</ol>
+</li>
+</ul>
+<hr />
+<h4 id="5-era5-대조-시험-및-xnr1k-복구-범위-분석-era5-benchmarking-xnr1k-scope">5. ERA5 대조 시험 및 XNR1K 복구 범위 분석 (ERA5 Benchmarking &amp; XNR1K Scope)</h4>
+<h5 id="era5-통제-대조-시험-benchmark-evaluation">ERA5 통제 대조 시험 (Benchmark Evaluation)</h5>
+<p>복구팀은 정답을 수식 및 정밀 데이터로 파악할 수 있는 통제된 조건(Controlled Benchmark Environment)에서 복원 방법론 자체의 타당성을 평가하기 위해 <code>ERA5</code> 재분석 자료를 대조군으로 활용하였다. 시험 결과는 입력 데이터 형태에 따라 명확히 엇갈렸다.</p>
+<ol>
+<li><strong>스펙트럼 입력 시험 (Spectral Input Test)</strong>: 연직 137개 층 전체에 대해 <code>ECMWF</code> 기준 바람 자료와 대조한 결과, 공개된 16비트 패킹 정밀도 허용 기준을 완벽히 충족함.</li>
+<li><strong>격자 입력 시험 (Grid Input Test - 사전 등록 시험)</strong>: 사전 등록된 시험 조건(Preregistered Test Condition) 하에서 격자 데이터를 입력으로 사용했을 때, <strong>137개 층 중 135번째 층의 동쪽 바람 성분($u$)이 패킹 정밀도 기준을 통과하지 못하고 실패함.</strong>
+<ul>
+<li><strong>가설의 미확정성</strong>: 복구팀은 이 135번째 층의 실패 원인이 기준 바람 자료(Reference Wind) 자체의 오차일 가능성을 제기하였으나, 이는 <strong>검증되지 않은 미확정 가설(Unconfirmed Hypothesis)</strong> 상태로 남아 있다.</li>
+</ul>
+</li>
+</ol>
+<h5 id="xnr1k-적용-범위-및-잔차-residuals-한계-분석">XNR1K 적용 범위 및 잔차(Residuals) 한계 분석</h5>
+<ul>
+<li><strong>전체 데이터 규모 추산</strong>: <code>XNR1K</code> 모델 산출물 전체의 수평 바람 데이터 규모는 961개 출력 시점에 걸쳐 약 <strong>135 TB</strong>에 달함.</li>
+<li><strong>실제 공개 검증 범위</strong>: 전체 961개 시점 중 실제 재계산 및 검증이 수행되어 공개된 범위는 <strong>단 1개 시점의 137개 연직 층</strong>에 한정됨. (나머지 960개 시점은 전수 검증 미실행)</li>
+<li><strong>검증 결과 및 미상 잔차</strong>: 공개된 1개 시점에서 재계산된 바람은 코사인 배율을 제거한 저장값과 16비트 패킹 정밀도 범위 내에서 일치함이 확인됨. 그러나 패킹 정밀도 한계로 설명되지 않는 미세한 잔차(Residuals)가 여전히 잔재하며, 이 잔차의 발생 원인은 밝혀지지 않음.</li>
+</ul>
+<blockquote>
+<p><strong>[16비트 패킹 정밀도 충족의 기술적 의미]</strong>
+16비트 패킹 정밀도 기준 통과는 수치를 정수 형태로 저장 및 복원할 때 발생하는 압축 허용 오차 범위 내에 수치가 들어왔음을 의미할 뿐입니다. 이 기준을 통과했다고 해서 데이터의 수치적·물리적 오차가 완전히 0(Zero)임을 뜻하지 않으며, 감지되지 않은 미상 잔차가 존재할 수 있습니다.</p>
+</blockquote>
+<hr />
+<h4 id="6-검증-책무성-및-연구-수행-체계와-최종-결론-governance-summary">6. 검증 책무성 및 연구 수행 체계와 최종 결론 (Governance &amp; Summary)</h4>
+<h5 id="6-1-검증-책무성-및-연구-수행-체계-governance-roles">6.1 검증 책무성 및 연구 수행 체계 (Governance &amp; Roles)</h5>
+<p>공개 저장소(<code>GitHub</code>) 및 재현 문서 기록에 근거한 본 데이터 복구 프로젝트의 역할 분담 및 기술 거버넌스 체계는 다음과 같다.</p>
+<ul>
+<li><strong>책임연구자 (Principal Investigator, PI)</strong>: 복원 정합성 판정 기준 및 통과 허용 정밀도를 최종 승인하고, 대규모 수치 계산의 실행 및 검증 책무를 총괄함.</li>
+<li><strong>에이전트 (Agent)</strong>: 구면조화 변환 기반 바람 복원 코드를 직접 작성하고, 위도 코사인 진단 알고리즘 및 ERA5/XNR1K 대조 시험 결과를 집계·문서화하는 실무를 담당함.</li>
+</ul>
+<h5 id="6-2-최종-기술-감사-요약">6.2 최종 기술 감사 요약</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">검증 단계</th>
+<th style="text-align:left">복구 및 검증 적용 범위</th>
+<th style="text-align:left">남은 한계점 및 미해결 과제 (Audit Findings)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>ERA5 대조 시험 (통제 환경 벤치마크)</strong></td>
+<td style="text-align:left">연직 137개 층 전체&lt;br&gt;(스펙트럼 및 격자 입력)</td>
+<td style="text-align:left">• <strong>격자 입력 시험 실패</strong>: 사전 등록 시험 조건에서 135번째 층 동쪽 바람 성분($u$)의 검증 실패 발생 (기준 바람 오차 가설은 미확정 상태).&lt;br&gt;• <strong>정밀도 한계</strong>: 16비트 패킹 정밀도를 통과한 스펙트럼 시험에서도 미세 수치/물리 오차 잔재 가능성 존재.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>XNR1K 검증 (실제 데이터셋 적용)</strong></td>
+<td style="text-align:left">전체 961개 시점 (약 135 TB) 중 <strong>단 1개 시점</strong> (137개 층)</td>
+<td style="text-align:left">• <strong>미검증 시점 팽창</strong>: 전체 데이터의 99.9%에 해당하는 960개 시점에 대한 전수 검증 미실행.&lt;br&gt;• <strong>미상 잔차 존재</strong>: 패킹 정밀도 범주로 설명되지 않는 잔차(Residuals) 잔재 및 원인 미규명.&lt;br&gt;• <strong>원인 규명 독립성 결여</strong>: 진단된 위도 코사인 패턴을 과거 특정 코드 줄(Line)과 연결 짓는 독립적 증거 부재.</td>
+</tr>
+</tbody>
+</table>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/yureopjunggiyebosenteo/">유럽중기예보센터</a></li>
+<li><a href="../../kinds/document/">문서</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li></ul></section>
+</main>
+</body>
+</html>

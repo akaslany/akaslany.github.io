@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>퍼플렉서티는 AI 개발의 정지선을 정할 수 있을까?</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>퍼플렉서티는 AI 개발의 정지선을 정할 수 있을까?</h1>
+<p class="page-meta">문서 · 2026-12-08</p>
+<h2 id="요약">요약</h2>
+<p>퍼플렉서티는 학습 추세를 보여주며, AI 개발 중단 판단에는 별도의 역량 평가와 인간 감독 검증이 필요하다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/document/">문서</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.youtube.com/watch?v=cYiiq-JovT8">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/human-in-the-loop/">Human-in-the-Loop</a></li>
+<li><a href="../../concepts/pretraining/">Pretraining</a></li>
+<li><a href="../../concepts/reinforcement-learning/">Reinforcement Learning</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/jakub-pachocki/">야쿠프 파초츠키</a></li>
+<li><a href="../../entities/people/jared-kaplan/">자레드 카플란</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/ai-safety-governance/">AI 안전·거버넌스</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="퍼플렉서티는-ai-개발의-정지선을-정할-수-있을까">퍼플렉서티는 AI 개발의 정지선을 정할 수 있을까?</h3>
+<h4 id="1-해설-노트-개요-및-기본-개념-정의">1. 해설 노트 개요 및 기본 개념 정의</h4>
+<p>본 해설 노트는 최신 AI 안전성 평가 프레임워크를 다룬 두 편의 공개 연구 리포트(OpenAI의 야쿠프 파호츠키 및 Anthropic의 재러드 캐플런)를 바탕으로 작성된 기술 분석 해설서입니다. AI 안전성 및 기술 평가의 관점에서 모델의 사전학습(Pre-training) 변화 속도를 측정하는 기술적 평가와, 위험 도달 시 실제 모델 개발을 일시 중단(Pause)할지 판정하는 거버넌스적 정지선 설정은 엄격히 분리되어야 합니다. 사전학습 손실이나 퍼플렉서티 같은 단일 대리 지표(Surrogate Metrics)는 모델의 연산 효율 및 초기 학습 진행 상황을 추적하는 데는 유용하지만, 후속 강화학습(RL)이나 정렬(Alignment) 단계를 거치며 발현되는 위험 능력 및 실제 위협 수준을 완전하게 포착하지 못하므로 독립적인 개발 정지선으로 기능할 수 없습니다.</p>
+<p>언어 모델의 사전학습 성능 측정에 활용되는 핵심 기술 개념은 다음과 같습니다.</p>
+<ul>
+<li><strong>언어 모델(Language Model)</strong>: 이전 토큰 시퀀스를 조건으로 하여 다음에 도래할 토큰 후보들에 확률 분포를 할당하는 확률적 자기회귀(Autoregressive) 모델입니다.</li>
+<li><strong>토큰(Token)</strong>: 모델이 자연어 텍스트나 소스코드를 토큰화(Tokenization) 알고리즘을 통해 분할하여 처리하는 수치적 기본 단위입니다.</li>
+<li><strong>다음 토큰 예측(Next-token prediction)</strong>: 주어진 컨텍스트에서 다음 토큰이 나타날 조건부 확률을 계산하고 가장 적합한 토큰을 예측하는 핵심 사전학습 매커니즘입니다.</li>
+<li><strong>교차 엔트로피(Cross-entropy)</strong>: 모델이 예측한 다음 토큰 확률 분포와 실제 데이터 분포 간의 차이를 평가하는 손실 함수로, 데이터셋 전체에 대한 마이너스 로그 확률의 평균값으로 정량화됩니다.</li>
+<li><strong>로그 퍼플렉서티(Log Perplexity)</strong>: 교차 엔트로피와 수학적으로 완전히 동일한 값을 나타내며, 동일한 평가 셋과 토큰화 환경에서 값이 낮을수록 모델이 실제 데이터 시퀀스에 더 높은 평균 확률을 부여했음을 의미합니다.</li>
+</ul>
+<hr />
+<h4 id="2-평가-조건에-따른-퍼플렉서티-추세-분석과-비교의-한계">2. 평가 조건에 따른 퍼플렉서티 추세 분석과 비교의 한계</h4>
+<p>통제된 동일한 테스트 환경 내에서 시간에 따른 모델의 성능 개선 추세를 추적하는 것과, 서로 다른 기관이 구축한 불투명한 테스트 데이터셋 기반 점수를 직접 상호 대조하는 것은 과학적·기술적으로 완전히 다른 작업입니다.</p>
+<p>이를 기상 관측소의 온도계 비유로 설명할 수 있습니다. 동일한 기상 관측소의 고정된 자리에 설치된 온도계의 눈금을 시간에 따라 지속적으로 기록하면 기온의 변화 추세를 정확하게 파악할 수 있습니다. 그러나 햇볕 직사광선 아래 놓인 온도계와 숲속 그늘에 놓인 온도계의 눈금을 직접 대조하여 두 지역의 절대적 기온 차이를 단순 비교하는 것은 측정 환경의 변수 차이로 인해 불가능합니다.</p>
+<p>OpenAI의 야쿠프 파호츠키(Jakub Pachocki)는 내부 코드베이스의 특정 시점 표본을 비공개로 고정·격리하여 데이터 오염을 방지하는 방식으로 모델의 예측 성능 개선 추세를 추적했습니다. 그러나 인공지능 개발사마다 자체 구축한 비공개 텍스트·코드 데이터의 분포와 구성비가 상이하며, 동일한 텍스트 자료를 평가하더라도 어휘 집합(Vocabulary) 구성 및 토큰 분할(Tokenization Split) 기준이 달라 채점 단위 자체의 불일치가 발생합니다. 따라서 각 기업이 제시하는 퍼플렉서티 원점수를 직접 대조할 수 있는 공통 척도는 존재하지 않습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">동일 조건 내 추세 추적 (Within-Condition Trend Tracking)</th>
+<th style="text-align:left">서로 다른 데이터셋 간 비교 (Cross-Dataset Score Comparison)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>평가 메커니즘</strong>: 평가용 데이터셋을 비공개로 격리하고 고정된 동일 표본을 유지하며 시점별 손실 변화를 추적함</td>
+<td style="text-align:left"><strong>평가 메커니즘</strong>: 서로 다른 기관이 개별 구축한 비공개 데이터셋 및 평가 결과를 직접 상호 대조함</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>비유적 표현</strong>: 기상 관측소의 <strong>동일 위치에 고정된 온도계</strong>를 주기적으로 관찰하여 기온 변화 추세를 측정하는 것에 대응됨</td>
+<td style="text-align:left"><strong>비유적 표현</strong>: <strong>햇볕 아래 설치된 온도계</strong>와 <strong>그늘 아래 설치된 온도계</strong>의 눈금을 직접 대조하는 것에 대응됨</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>분석적 유효성</strong>: 미학습 데이터셋에 대한 모델의 사전학습 예측 성능이 시간에 따라 어떻게 개선되는지 수평적으로 추적하는 데 유효함</td>
+<td style="text-align:left"><strong>분석적 유효성</strong>: 데이터 분포 차이 및 토큰화 방식의 불일치로 인해 원점수(Absolute Score) 직접 비교의 유효성이 결여됨</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>핵심 한계점</strong>: 단일 기관 내 추세 파악은 가능하나, 타 기관의 독립적 평가 체계와 수치적으로 직접 호환되는 공통 척도로 사용 불가함</td>
+<td style="text-align:left"><strong>핵심 한계점</strong>: 각 기업별 비공개 데이터의 구성을 통합할 척도가 없고 토큰 분할 단위가 달라 원점수의 직접 비교 불가능</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="3-단일-지표의-한계-및-두-연구자-제안의-공통점">3. 단일 지표의 한계 및 두 연구자 제안의 공통점</h4>
+<p>OpenAI의 야쿠프 파호츠키와 Anthropic의 재러드 캐플런(Jared Kaplan)은 사전학습 손실이나 퍼플렉서티 같은 단일 대리 지표(Surrogate Metrics)만으로 AI 개발 한도나 규제 정지선을 설정하는 기술적 접근법의 위험성을 공통적으로 지적합니다.</p>
+<p>이러한 한계가 발생하는 근본적인 원인은 사전학습 매커니즘과 사후 역량 발현 간의 기술적 분리(Decoupling)에 있습니다. 교차 엔트로피 손실은 사전학습 말뭉치 전체에 대한 평균적 다음 토큰 예측 로그 확률만을 산출할 뿐입니다. 반면 다단계 연구용 코딩이나 복합적인 논리 추론과 같은 고차원적 <strong>종합 실질 능력 평가(Downstream Capability Evaluations)</strong> 지표는 사전학습 분포 자체를 크게 흔들지 않으면서도, 사후 훈련(RL 및 정렬) 과정을 거치며 폭발적으로 비선형적 증폭을 일으킵니다.</p>
+<p>단일 대리 지표에만 규제 한도를 둘 경우 발생하는 3가지 주요 한계점은 다음과 같습니다.</p>
+<ol>
+<li><strong>사전학습 손실과 사후 훈련(RL) 간 역량 분리 및 실질 수행 능력 포착 불가</strong>: 교차 엔트로피 손실 지표는 사전학습 훈련 이후 후속 강화학습(RL) 및 정렬 절차를 통해 발현되는 고차원적 문제 해결 능력 및 고위험 역량의 급격한 증가를 포착해내지 못합니다.</li>
+<li><strong>굿하트의 법칙(Goodhart's Law)에 따른 개발 유인 편향과 규제회피성 안전성 위험</strong>: 단일 대리 지표에 규제 정지선을 설정하면 AI 개발 주체는 모니터링되는 사전학습 연산을 억제하고 규제 외 영역인 사후 강화학습(RL) 연산에 자원을 집중할 유인을 갖게 됩니다(Goodhart's Law). 이처럼 손실 지표에 묶인 채 강화학습으로 역량이 편중될 경우, 해당 역량 변화가 정렬 및 안전성에 미치는 영향을 사전에 검증하기 어렵습니다.</li>
+<li><strong>단일 수치 기반 정지선의 정적 한계 및 통합 위험 평가의 부재</strong>: 퍼플렉서티 관리에만 의존하는 방식으로는 모델의 자율성 증대나 오용 가능성 등 복합적인 안전성 변수를 다룰 수 없으므로, 사전학습 지표와 별도의 실질 역량 평가 체계가 수반되어야 합니다.</li>
+</ol>
+<p>이에 따라 두 연구자는 단일 지표에 의존하는 정지선 대신 <strong>다차원적 목표 중심 평가 체계</strong>를 마련해야 한다는 공통된 솔루션을 제시합니다.</p>
+<ul>
+<li>야쿠프 파호츠키는 퍼플렉서티 지표와 여타 실질 능력 벤치마크를 결합하여 공동 한도를 설정하고, 모델에 대한 내부 이해도 향상 및 감시 역량이 미리 설정한 구체적 목표에 도달할 경우 정해둔 한도를 재검토하는 유연한 검증 메커니즘을 제안했습니다.</li>
+<li>재러드 캐플런 역시 독자적인 능력 평가 체계 수립의 필요성에 찬성하며, Anthropic의 자체 능력 측정 곡선을 대외적으로 공개하여 투명한 척도 마련에 기여했습니다.</li>
+</ul>
+<hr />
+<h4 id="4-전체-능력과-감독-가능성을-통합한-평가-체계">4. 전체 능력과 감독 가능성을 통합한 평가 체계</h4>
+<p>사전학습 손실 지표가 동일 수준에 도달하더라도 별도의 종합 실질 능력 평가를 도입하면 모델 간 실질적 위험 및 수행 능력의 격차가 뚜렷하게 드러납니다. 야쿠프 파호츠키와 재러드 캐플런이 제시한 실증 데이터는 대리 지표와 다운스트림 능력 간의 분리 현상을 명확하게 보여줍니다.</p>
+<blockquote>
+<p><strong>실증 데이터 비교: 사전학습 손실(Surrogate Metric) 대 실질 능력 평가(Downstream Capability)</strong></p>
+<ul>
+<li>
+<p><strong>사전학습 손실 수치 출처</strong>: 야쿠프 파호츠키 (OpenAI, 2026-11-22 발표 손실 그래프)</p>
+<ul>
+<li><strong>측정 지표</strong>: 사전학습 손실 (Pre-training Loss)</li>
+<li><strong>비교 모델 및 결과</strong>: <strong>GPT-4o</strong> (~0.904) vs <strong>o1</strong> (~0.904) — 두 모델의 사전학습 손실은 동일한 수준 기록</li>
+</ul>
+</li>
+<li>
+<p><strong>실질 능력 평가 수치 출처</strong>: 재러드 캐플런 (Anthropic, 2026-12-04 발표 내부 평가)</p>
+<ul>
+<li><strong>측정 지표</strong>: AECI (Anthropic이 내부 평가용으로 변형한 ECI 벤치마크)</li>
+<li><strong>비교 모델 및 결과</strong>: <strong>GPT-4o</strong> (127점) vs <strong>o1</strong> (142.5점) — 동일한 사전학습 손실 수치에도 불구하고 o1이 실질 능력에서 현저히 우세함</li>
+</ul>
+</li>
+</ul>
+</blockquote>
+<p>이 데이터는 사전학습 교차 엔트로피 손실 수치가 약 0.904로 동일하더라도, 사후 훈련 및 추론 구조가 결합된 o1 모델이 실질 능력 평가(AECI 142.5점)에서 GPT-4o(127점)를 크게 능가한다는 점을 입증합니다.</p>
+<p>따라서 재러드 캐플런은 단일 대리 지표 측정을 넘어 모델의 고차원 역량과 인간의 통제 가능성을 통합 검증하는 종합 평가 프레임워크를 강조합니다.</p>
+<ul>
+<li><strong>독립 평가자의 역할</strong>: 개발 주체와 독립된 제3의 전문 평가 기관이 학습 및 정렬이 완료된 모델의 종합적 수행 능력을 객관적으로 검증해야 합니다.</li>
+<li><strong>AI 연구개발 가속화 능력 정량화</strong>: 모델이 자기 개선(Self-improvement) 및 자율적 AI 연구개발(R&amp;D)을 얼마나 가속화하고 전면화하는지 그 속도와 범위를 측정해야 합니다.</li>
+<li><strong>인간 개입 감독 체계(Human-in-the-Loop Oversight Mechanisms) 유지</strong>: 모델의 역량이 고도화되더라도 개발 전 과정에서 인간 감독자가 모델의 내부 동작 및 출력을 제어하고 비상 정지할 수 있는 감독 가능성이 유지되는지 종합 점검해야 합니다.</li>
+</ul>
+<hr />
+<h4 id="5-추가-안전-검토-수행을-위한-가상-사례-시뮬레이션">5. 추가 안전 검토 수행을 위한 가상 사례 시뮬레이션</h4>
+<p>다음 시나리오는 사전학습 대리 지표에는 큰 변화가 없으나 다운스트림 정밀 평가에서 고위험 능력이 감지되었을 때, 개발 체계가 어떠한 안전 검토 프로세스를 거쳐 훈련 일시 중단(Pause)을 집행하는지 보여주는 가상 시뮬레이션(Hypothetical Scenario)입니다.</p>
+<p><em>(본 가상 시나리오에 기술된 개발 제한 및 통제 기준은 확정된 국제 표준이나 산업계 통일 합의안이 아니며, 평가 프로토콜 작동 절차를 기술하기 위해 설정된 연구용 기준입니다.)</em></p>
+<ul>
+<li><strong>1단계: 독립 평가를 통한 다단계 연구용 코딩 수행 능력 급증 감지</strong><br />
+모델의 기본 사전학습 손실(Pre-training Loss) 그래프는 정체 상태를 유지하고 있으나, 외부 독립 평가기관의 <strong>종합 실질 능력 평가</strong> 결과 모델이 고도의 다단계 연구용 코딩(Multi-step Research Coding) 과제를 자율적으로 완수하는 능력이 급격하게 향상되었음이 감지됩니다.</li>
+<li><strong>2단계: 기술적 위험 평가 및 추가 심사 절차 개시</strong><br />
+사전학습 지표만으로는 모델의 실제 위험 역량을 담보할 수 없다는 비상 프로토콜에 따라, 연구팀은 즉각 훈련 절차를 동결하고 고위험 능력 발현에 대한 추가 기술 안전 심사를 개시합니다.</li>
+<li><strong>3단계: 인간 개입 감독 체계(Human-in-the-Loop Oversight)의 제어력 검증</strong><br />
+안전 심사위원회는 <strong>인간 개입 감독 체계</strong>가 실효성을 유지하고 있는지 검증합니다. 즉, 인간 감독자가 모델이 출력하는 중간 연구 결과를 검토 및 수정할 수 있는지, 그리고 정해진 안전 범위를 벗어날 경우 훈련 및 추론 연산을 비상 정지(Pause)할 수 있는 실질적 제어권이 확보되었는지 점검합니다.</li>
+<li><strong>4단계: 점검 통과 시까지 훈련 보류 및 가상 정지선 적용</strong><br />
+합의된 인간 개입 감독성 기준을 완전히 충족하고 검증을 통과할 때까지, 사전 설정된 가상의 개발 한도를 초과하는 모델의 추가 사전학습 및 사후 확장 훈련을 엄격히 일시 보류(Pause)합니다.</li>
+</ul>
+<hr />
+<h4 id="6-참고-문헌-references">6. 참고 문헌 (References)</h4>
+<ul>
+<li>Jakub Pachocki, OpenAI, 2026-11-22, <code>https://openai.com/index/perplexity-and-intelligence/</code></li>
+<li>Jared Kaplan, Anthropic, 2026-12-04, <code>https://www.anthropic.com/research/measuring-capabilities-pacing-frontier</code></li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/human-in-the-loop/">Human-in-the-Loop</a></li>
+<li><a href="../../concepts/pretraining/">Pretraining</a></li>
+<li><a href="../../concepts/reinforcement-learning/">Reinforcement Learning</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/jakub-pachocki/">야쿠프 파초츠키</a></li>
+<li><a href="../../entities/people/jared-kaplan/">자레드 카플란</a></li>
+<li><a href="../../kinds/document/">문서</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/ai-safety-governance/">AI 안전·거버넌스</a></li></ul></section>
+</main>
+</body>
+</html>
