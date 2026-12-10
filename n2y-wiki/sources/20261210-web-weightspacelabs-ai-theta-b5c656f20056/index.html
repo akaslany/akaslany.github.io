@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introducing Theta</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Introducing Theta</h1>
+<p class="page-meta">웹 · 2026-12-10</p>
+<h2 id="요약">요약</h2>
+<p>Theta는 신경망 가중치를 잠재 공간에 압축해 모델 검색·복원·최적화에 활용한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://weightspacelabs.ai/theta">출처</a> · <a href="https://www.youtube.com/watch?v=Syx2ZvIk1Pw">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/aron-asefaw/">Aron Asefaw</a></li>
+<li><a href="../../entities/people/boris-knyazev/">Boris Knyazev</a></li>
+<li><a href="../../entities/people/damian-borth/">Damian Borth</a></li>
+<li><a href="../../entities/people/damian-falk/">Damian Falk</a></li>
+<li><a href="../../entities/people/david-bucher/">David Bucher</a></li>
+<li><a href="../../entities/people/david-jin/">David Jin</a></li>
+<li><a href="../../entities/people/iman-zeraatcar/">Iman Zeraatcar</a></li>
+<li><a href="../../entities/people/konstantinos-tzevelekakis/">Konstantinos Tzevelekakis</a></li>
+<li><a href="../../entities/people/leo-meynent/">Léo Meynent</a></li>
+<li><a href="../../entities/people/martin-eigenmann/">Martin Eigenmann</a></li>
+<li><a href="../../entities/people/moritz-gravinghoff/">Moritz Grävinghoff</a></li>
+<li><a href="../../entities/people/rico-stadeli/">Rico Städeli</a></li>
+<li><a href="../../entities/people/tobias-ettling/">Tobias Ettling</a></li>
+<li><a href="../../entities/people/urban-lutz/">Urban Lutz</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="theta-신경망-가중치-기반-파운데이션-모델-분석-보고서">Theta: 신경망 가중치 기반 파운데이션 모델 분석 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<h5 id="1-1-소스-개요-및-핵심-기술-요약">1.1 소스 개요 및 핵심 기술 요약</h5>
+<p>2026년 12월 8일, AI 연구 기관 Weight Space Labs와 장트갈렌 대학교(University of St.Gallen) 연구진은 신경망 가중치(Neural Network Weights) 자체를 직접 인코딩 및 디코딩하도록 설계된 최초의 가중치 기반 파운데이션 모델 <strong>Theta</strong>를 공식 발표하였다. 기존의 인공지능 모델들이 텍스트, 이미지, 오디오, 코드 등의 프라이머리 데이터를 학습 모달리티로 활용한 반면, Theta는 신경망의 가중치 자체를 독립적인 데이터 모달리티로 취급하는 <strong>가중치 공간 학습(Weight Space Learning, WSL)</strong> 패러다임을 3B 파라미터 스케일의 파운데이션 모델로 최초 실현하였다.</p>
+<p>Theta는 허깅페이스(Hugging Face) 플랫폼에 공개된 320만 개 이상의 오픈 소스 모델 풀에서 엄격하게 큐레이션된 5만 개의 신경망 가중치 데이터셋(총 1,700억 개의 가중치 토큰)을 바탕으로 사전에 학습되었다. 이 모델은 임의의 신경망 아키텍처 가중치를 조밀하고 미분 가능한 잠재 공간(Latent Space)으로 압축 표현(Encode)하며, 이 잠재 표현을 다시 완전한 기능을 수행하는 원본 형태의 가중치로 복원(Decode)하는 트랜스포머 변분 오토인코더(cVAE) 아키텍처를 취하고 있다.</p>
+<p>본 분석 보고서는 제공된 연구 보고서 &quot;Introducing Theta&quot;의 기술 명세와 실증 데이터를 바탕으로, 신경망 가중치 기반 파운데이션 모델인 Theta의 아키텍처적 구조, 토큰화 기법, 학습 데이터셋 구성 메커니즘, 4대 핵심 실증 성능 평가 결과, 저자 및 관련 기관 정보, 정량적 하드웨어 스펙, 그리고 본 기술이 지닌 한계점을 테크니컬 리서치 분석가의 관점에서 객관적이고 체계적으로 분석하여 전달하는 데 목적이 있다.</p>
+<h5 id="1-2-대표적-성과-요약-카드">1.2 대표적 성과 요약 카드</h5>
+<ul>
+<li><strong>가중치 공간 학습(Weight Space Learning) 파운데이션 모델</strong>: 신경망 가중치를 독립적 데이터 모달리티로 처리하여 인코딩 및 디코딩을 직접 수행하는 최초의 3B 스케일 파운데이션 모델.</li>
+<li><strong>256차원 뉴런 단위 토큰화 및 LAPE 구조</strong>: 가중치 행렬을 256개 단위 뉴런 행별로 절단하는 토큰화와 레이어 이름 및 형상 정보를 주입하는 <strong>언어 확장 위치 임베딩(LAPE)</strong> 기술 최초 적용.</li>
+<li><strong>연속적·미분 가능한 cVAE 잠재 공간</strong>: 가중치를 2배 압축된 128차원 잠재 공간으로 표현하며, 단일 GPU 환경에서 경사하강법 기반의 연속적 가중치 편집 및 경량 최적화 가능.</li>
+<li><strong>비지도 사전 학습 기반 제로샷 역량 (Out-of-the-box)</strong>: 별도의 지도 학습 없이 모델 유사도 임베딩 검색(<strong>94.3%</strong> 도메인 일치), 10스텝 잠재 정제(ResNet-50 정확도 <strong>67.4%</strong> 복원), 잠재 최적화(Adam 대비 <strong>2.8배</strong> 빠른 학습 속도) 달성.</li>
+</ul>
+<hr />
+<h4 id="2-주요-논점-key-points-technical-deep-dive">2. 주요 논점 (Key Points &amp; Technical Deep-Dive)</h4>
+<h5 id="2-1-논점-1-새로운-데이터-모달리티로서의-가중치와-weight-space-learning">2.1 논점 1: 새로운 데이터 모달리티로서의 가중치와 Weight Space Learning</h5>
+<h6 id="논점-본문">논점 본문</h6>
+<p>신경망의 가중치를 데이터 모달리티로 다루는 가중치 공간 학습(WSL)은 모델 파라미터 간의 상호작용과 표현 방식을 직접 학습하는 기술이다. 기존 프론티어 LLM 기반의 가중치 공간 프로그래밍(Weight Space Programming, WSP; 예: GPT-6 Astra) 방식은 가중치 값을 텍스트 형태(숫자 문자열)로 렌더링한 후 LLM이 이를 읽고 추론하여 수정하는 방식을 취하였다. 그러나 이는 극심한 토큰 비효율성을 초래하며 연속적인 가중치 공간에서의 정밀한 기울기(Gradient) 기반 미분 연산을 활용하지 못하는 근본적 한계를 지닌다. Theta는 가중치를 지속 가능한 연속 벡터 공간으로 직접 인코딩함으로써 WSP의 비용 장벽을 해소한다.</p>
+<h6 id="주요-근거">주요 근거</h6>
+<ul>
+<li><strong>토큰 비용 폭증 문제</strong>: WSP 방식에서 LLM이 가중치를 텍스트로 처리할 경우 가중치 1개당 약 2개의 텍스트 토큰이 소모된다. 17만 2천 개의 가중치를 지닌 자율주행 정책 모델 수정에 35만 5천 개의 토큰이 소비되었으며, 0.8B 파라미터 언어 모델의 가중치를 단순 텍스트로 조회하는 데만 수억에서 수십억 개(약 17억 개)의 토큰이 소요된다. 이는 원본 모델의 파인튜닝 비용을 수천 배 초과하는 연산($\approx 3 \times 10^{21}$ FLOPs)을 유발한다.</li>
+<li><strong>Theta의 연산 효율성</strong>: Theta-3B 인코더를 사용할 경우, 0.8B 모델 전체(310만 토큰)를 128차원 잠재 공간으로 압축하는 데 소요되는 연산량은 약 $10^{16}$ FLOPs에 불과하며, 단일 H100 GPU에서 1분 미만에 완료된다.</li>
+</ul>
+<h6 id="구체적-사례-및-대조">구체적 사례 및 대조</h6>
+<p>WSP(GPT-6 Astra 등) 방식은 개별 수정이 이산적인 추측(Discrete Guess)에 의존하며 기울기 정보를 전달할 수 없다. 반면, Theta는 가중치를 매끄럽고(Smooth) 미분 가능한 연속 잠재 공간(Continuous Latent Space)에 매핑하므로, 딥러닝 기반의 손실 함수 기울기를 타고 가중치 공간 내부에서 실시간으로 역전파 및 최적화를 수행할 수 있다.</p>
+<h5 id="2-2-논점-2-theta-아키텍처-토큰화-기법-256-d-tokens-및-lape">2.2 논점 2: Theta 아키텍처, 토큰화 기법(256-d Tokens) 및 LAPE</h5>
+<h6 id="뉴런-단위-토큰화-256-d-tokenization-및-하드웨어-트레이드오프">뉴런 단위 토큰화 (256-d Tokenization) 및 하드웨어 트레이드오프</h6>
+<p>Theta는 신경망의 입출력 뉴런 구조를 보존하기 위해 가중치 행렬을 뉴런(행) 단위로 슬라이싱하여 256개 가중치 크기의 토큰으로 분할한다. 행의 가중치 수가 256을 초과하면 복수의 토큰으로 분할되고, 부족할 경우 제로 패딩(Zero-padding) 처리된다. LayerNorm 가중치 등 1차원 파라미터는 256 크기의 단일 토큰으로 패킹된다. 이에 따라 모든 입력 신경망은 $N \times 256$ 크기의 토큰 시퀀스로 변환된다 (여기서 $N$은 총 시퀀스 길이).</p>
+<p>토큰 크기 $k=256$ 선정은 컴퓨팅 연산 효율성과 정보 모델링 난이도 간의 엄밀한 트레이드오프 결과다. 시퀀스 길이 $L = W/k$ (여기서 $W$는 전체 가중치 수)가 커지면 FlashAttention 및 cuDNN 메모리 입출력(IO-aware) 스케일링 특성상 활성화 메모리(Activation Memory, $O(L)$ 선형 스케일링)가 급격히 증가한다. H100(80GB) 및 B300(288GB) GPU 노드 환경에서 전체 네트워크를 단일 시퀀스로 입출력 처리하기 위해 $k=256$이 컴퓨팅 최적점으로 산정되었다. 이는 ViT의 16×16 패치 토큰화와 동일한 기법적 타당성을 가진다.</p>
+<h6 id="위치-임베딩-및-lape-language-augmented-positional-embedding">위치 임베딩 및 LAPE (Language-Augmented Positional Embedding)</h6>
+<p>각 토큰에는 텐서 내부 위치 인덱스인 <code>[row, col]</code> 신호가 투영된 삼각함수(Sinusoidal) 형태로 부여된다. 이에 더해 허깅페이스의 수천 가지 서로 다른 모듈 명명 규칙(예: <code>blocks.0.mlp.fc1.weight</code> vs <code>layer.0.feed_forward.w1.weight</code>) 속에서도 레이어의 정체성을 통합 표현하기 위해 <strong>LAPE</strong> 기법을 최초 도입하였다. LAPE는 텐서의 이름과 차원 형상 정보(예: <code>name: blocks.0.mlp.fc1.weight, shape: (1536, 384)</code>)를 텍스트 인코더로 변환한 후 포지션 코드에 결합함으로써 인코더와 디코더가 임의의 계층 종류를 정확히 식별하도록 보장한다.</p>
+<h6 id="cvae-보틀넥-adaln-텍스트-조건화-및-배치노름-처리">cVAE 보틀넥, AdaLN 텍스트 조건화 및 배치노름 처리</h6>
+<p>Theta는 트랜스포머 변분 오토인코더(cVAE) 아키텍처를 취한다. 256차원의 입력 가중치 토큰은 128차원의 잠재 벡터(Latent Vector)로 인코딩되어 2배 축소(2× Compression)된다. 디코더 블록 전체는 512차원의 텍스트 설명 임베딩을 AdaLN(Adaptive LayerNorm)을 통해 전달받아 조건화(Text Conditioning)되며, 무조건부 활용을 위해 학습 데이터의 10%는 드롭아웃 처리된다. 복원된 가중치 디코딩 후 BatchNorm 레이어를 포함하는 네트워크의 경우, 미학습 미니배치를 통해 활성화 통계량(Activation Statistics)을 다시 추정(Re-estimation)하는 과정을 거쳐 정확도 붕괴를 방지한다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">세부 스펙 및 작동 방식</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>토큰화 방식 (Tokenization)</strong></td>
+<td style="text-align:left">가중치 행렬을 뉴런(행) 단위로 256개 가중치씩 절단 (부족분 제로 패딩), 1D 파라미터 포함 $N \times 256$ 행렬 변환</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>위치 임베딩 (LAPE &amp; Positions)</strong></td>
+<td style="text-align:left">삼각함수 기반 <code>[row, col]</code> 포지션 인덱스 + 모듈 이름/형상 텍스트 인코딩 LAPE 결합 (이종 리포지토리 명명 통합)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>cVAE 및 보틀넥 스펙</strong></td>
+<td style="text-align:left">대칭 트랜스포머 인코더/디코더, 256차원 토큰을 128차원 Gaussian 잠재 공간으로 2배 압축, AdaLN 기반 512차원 텍스트 조건화 (10% 드롭아웃)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>처리 윈도우 및 배치노름</strong></td>
+<td style="text-align:left">윈도우 당 2,048 토큰 (윈도우당 524,288개 가중치 처리), 디코딩 후 미학습 미니배치 기반 BatchNorm 통계량 재추정 필수</td>
+</tr>
+</tbody>
+</table>
+<h5 id="2-3-논점-3-학습-데이터셋-구축-큐레이션-및-품질-평가-지표-3-2m-50k">2.3 논점 3: 학습 데이터셋 구축 – 큐레이션 및 품질 평가 지표 (3.2M → 50K)</h5>
+<h6 id="데이터-큐레이션-과정">데이터 큐레이션 과정</h6>
+<p>허깅페이스 스냅샷(2026년 11월 11일 기준)의 3,230,084개 오픈 소스 모델 중 <code>safetensors</code> 포맷을 사용하고 파라미터 수가 명시된 933,618개 후보를 1차 추출하였다. 이 중 파라미터 수 3B 이하인 599,897개 모델을 대상으로 독자적인 품질 점수(Quality Score) 메커니즘을 적용하여 최상위 <strong>50,000개</strong>의 모델(총 1,700억 개의 가중치 토큰, fp16/fp32 기준 약 90~175TB 상당)을 학습 데이터셋으로 최종 큐레이션하였다.</p>
+<h6 id="4대-품질-평가-영역-quality-score">4대 품질 평가 영역 (Quality Score)</h6>
+<p>각 후보 모델은 다음 4가지 핵심 평가 영역(11개 지표)의 동일 가중치 평균을 통해 품질 점수가 매겨졌다:</p>
+<ol>
+<li><strong>Popularity (인기도)</strong>: 누적 다운로드 수, 좋아요(Likes) 수, 트렌딩 점수.</li>
+<li><strong>Originality (독창성)</strong>: 모델 카드 템플릿과의 차별성 및 arXiv 논문 링크 유무.</li>
+<li><strong>Influence (영향력)</strong>: 해당 모델로부터 파생(Fine-tune/Adapter 등)된 모델 수 및 베이스 모델 여부.</li>
+<li><strong>Documentation (문서화)</strong>: 리포팅된 평가 성과 데이터 및 핵심 메타데이터(라이브러리, 타스크, 데이터셋, 아키텍처) 완비성.</li>
+</ol>
+<h6 id="도메인-및-타스크-분포-데이터">도메인 및 타스크 분포 데이터</h6>
+<ul>
+<li><strong>4대 도메인 구성</strong>:
+<ul>
+<li><strong>Text (텍스트)</strong>: 20,000개 (40%)</li>
+<li><strong>Vision (비전)</strong>: 15,000개 (30%)</li>
+<li><strong>VLM (비전-언어)</strong>: 5,000개 (10%)</li>
+<li><strong>Other (기타 - 오디오, 음성, RL, 시계열 등)</strong>: 10,000개 (20%)</li>
+</ul>
+</li>
+<li><strong>파이프라인 타스크 커버리지</strong>: 허깅페이스 공식 57개 파이프라인 타스크 중 55개를 수용함.
+<ul>
+<li>상위 주요 타스크: <code>text-generation</code> (11,543개), <code>image-classification</code> (7,585개), <code>text-to-image</code> (5,423개), <code>image-text-to-text</code> (3,701개), <code>automatic-speech-recognition</code> (2,969개), <code>text-classification</code> (2,497개), <code>sentence-similarity</code> (1,635개), <code>token-classification</code> (1,575개), <code>fill-mask</code> (1,115개), <code>feature-extraction</code> (1,057개) 등.</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-4-논점-4-4대-주요-핵심-역량-평가-및-실험-결과-분석">2.4 논점 4: 4대 주요 핵심 역량 평가 및 실험 결과 분석</h5>
+<h6 id="①-모델-임베딩-및-유사도-검색-model-embedding-search">① 모델 임베딩 및 유사도 검색 (Model Embedding &amp; Search)</h6>
+<ul>
+<li><strong>주장</strong>: Theta 인코더를 통해 생성된 128차원 잠재 벡터 평균값은 라벨 정보 없이도 모델의 기능과 아키텍처적 유사도를 정확히 군집화한다.</li>
+<li><strong>실증 근거</strong>: 50,000개 학습 모델 전체를 잠재 공간으로 투영한 후 코사인 유사도 기반 최단 인접(Nearest Neighbor) 검색을 수행한 결과, 가장 가까운 모델이 동일한 도메인에 속할 확률이 <strong>94.3%</strong> (Theta-3B 기준), 동일한 모델 패밀리(Model Family)에 속할 확률이 90.9%로 나타났다.</li>
+<li><strong>비교 사례</strong>: 라벨이 없는 원시 가중치 토큰(Raw Weight Tokens) 평균 벡터를 기반으로 검색했을 때의 동일 도메인 일치율 89.5%, 동일 패밀리 일치율 86.0% 대비 유의미한 성능 향상을 보였다 (랜덤 추측 확률: 도메인 ~40%, 패밀리 &lt;1%).</li>
+</ul>
+<h6 id="②-재구성-및-잠재-정제-reconstruction-latent-refinement">② 재구성 및 잠재 정제 (Reconstruction &amp; Latent Refinement)</h6>
+<ul>
+<li><strong>주장</strong>: Theta는 학습 시 보지 못한(Unseen) 신경망 가중치를 2배 압축하면서 성공적으로 복원하며, 10스텝 이상의 디코더 잠재 정제(Latent Refinement)를 통해 원본에 근접한 성능을 회복한다.</li>
+<li><strong>실증 근거</strong>:
+<ul>
+<li><strong>ImageNet ResNet-50</strong>: 인코더 복원 직후 Top-1 정확도 60.4% → 10-step 잠재 정제 적용 후 <strong>67.4%</strong> 도달 (원본 76.3%).</li>
+<li><strong>ImageNet ViT-S</strong>: 초기 인코더 복원 시 모든 스케일에서 0%에 가까운 복원율을 보였으나(200M: 0.1%, 1B: 0.3%, 3B: 0.8%), 10스텝 정제 후 Theta-3B 모델에서만 30.6%로 급격한 위상 변화(Phase Transition)를 일으키며 수렴하였다 (200M: 0.1%, 1B: 0.6%로 복원 실패).</li>
+<li><strong>GPT-2 (LM1B 오퍼스, 7.75M)</strong>: 인코더 복원 손실 6.49 → 10-step 정제 후 손실 <strong>5.75</strong>로 감소 (원본 4.75, 균일 무작위 추측 손실 10.8).</li>
+<li><strong>6개 비전 모델 평균 및 정제 스텝 확장</strong>: 10스텝 정제 시 6개 비전 모델 평균 Top-1 정확도는 44.6%(200M) → 55.1%(1B) → <strong>65.3%</strong>(3B)로 상승하였다. 정제 스텝을 50스텝 및 200스텝으로 확장 시, Theta-1B는 <strong>62.8%</strong>, Theta-3B는 69.8%까지 도달하여 원본 평균 베이스라인(77.7%)에 근접하였다.</li>
+</ul>
+</li>
+<li><strong>비교 사례</strong>: Theta-200M, 1B, 3B 스케일이 커짐에 따라 인코더 복원 및 정제 효율이 급격히 상승함을 입증하였다.</li>
+</ul>
+<h6 id="③-잠재-공간-최적화를-통한-학습-속도-향상-및-다중-타스크-검증-latent-optimization">③ 잠재 공간 최적화를 통한 학습 속도 향상 및 다중 타스크 검증 (Latent Optimization)</h6>
+<ul>
+<li><strong>주장</strong>: 동결된 Theta 디코더의 잠재 공간 상에서 경사하강법(Adam)을 실행함으로써 원본 가중치를 직접 최적화하는 것보다 대폭 적은 스텝 수로 타스크 목표 성능에 도달할 수 있다.</li>
+<li><strong>실증 근거</strong>:
+<ul>
+<li><strong>CIFAR-10 CNN (14,666개 가중치)</strong>: Theta-200M 잠재 공간 상에서 Shell Constraint 기법 적용 시 목표 정확도(66%) 도달까지 <strong>2,822 스텝</strong> 소요 (Adam 직접 최적화 7,934 스텝 대비 <strong>2.8배</strong> 속도 향상).</li>
+<li><strong>Tiny ViT on CIFAR-10 (108,554개 가중치)</strong>: 목표 정확도(64.8%) 도달까지 Theta-3B 잠재 최적화는 <strong>2,540 스텝</strong> 소요 (튜닝된 Adam 3,060 스텝 대비 <strong>1.2배</strong> 속도 향상).</li>
+<li><strong>Higgs MLP (Tabular 데이터셋)</strong>: 목표 정확도 도달까지 Theta-3B 잠재 최적화는 <strong>1,400 스텝</strong> 소요 (튜닝된 Adam 1,730 스텝 대비 <strong>1.2배</strong> 속도 향상).</li>
+</ul>
+</li>
+<li><strong>비교 사례</strong>:
+<ul>
+<li><strong>연산 효율성</strong>: Theta-200M 잠재 최적화(2,822 스텝)는 동결 디코더 연산을 포함하여 $\approx 2 \times 10^{14}$ FLOPs를 소모한다. 원본 가중치 Adam은 $\approx 2 \times 10^{13}$ FLOPs, WSP(Claude Opus 5.5) 방식은 23회 호출 및 38,500 토큰 생성 후 31.8% 성능에 그치며 $\approx 10^{17} \sim 2 \times 10^{18}$ FLOPs를 소모하여, Theta가 WSP 대비 1,000배 이상의 연산 효율성을 증명하였다.</li>
+<li><strong>Random Decoder 베이스라인</strong>: Theta 디코더를 무작위 고정 선형 디코더로 대체한 경우(CNN 5,656 스텝, ViT 3,230 스텝, Higgs 2,070 스텝) 튜닝된 Adam보다 저조한 속도를 보여, 최적화 속도 향상이 단순 차원 축소 효과가 아닌 Theta가 학습한 유효 가중치 매니폴드(Learned Manifold)에 기인함을 실증하였다.</li>
+</ul>
+</li>
+</ul>
+<h6 id="④-kl-항에-의한-잠재-공간-강건성-및-연속성-확보-kl-smoothness">④ KL 항에 의한 잠재 공간 강건성 및 연속성 확보 (KL Smoothness)</h6>
+<ul>
+<li><strong>주장</strong>: cVAE의 KL 손실(Kullback-Leibler Loss) 항은 잠재 공간을 Gaussian 분포로 정규화하여 가중치 공간 표현의 연속성과 잡음 강건성(Robustness)을 부여한다.</li>
+<li><strong>실증 근거</strong>: ImageNet ResNet-18 가중치 잠재 표현에 가우시안 노이즈($a$)를 주입했을 때, KL 항이 포함된 Theta-3B는 노이즈 수준 $a=0.2$에서 Top-1 정확도 46.8%를 유지한 반면, KL 항이 없는 결정론적(Deterministic) 디코더는 29.2%로 급락했다 ($a=0.1$ 조건: KL 적용 <strong>62.8%</strong> vs 미적용 <strong>57.5%</strong>).</li>
+<li><strong>비교 사례</strong>: CIFAR-10 CNN 잠재 최적화 진행 시, KL 항을 적용한 Theta-3B는 목표 정확도 도달에 3,766 스텝이 소요된 반면, KL 항이 없는 모델은 4,456 스텝이 소요되어 KL 정규화가 최적화 효율성을 직접 향상시킴을 입증하였다.</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-key-figures-roles">3. 등장 인물 및 화자 (Key Figures &amp; Roles)</h4>
+<h5 id="3-1-논문-저자-및-소속-기관">3.1 논문 저자 및 소속 기관</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">저자명 (Author)</th>
+<th style="text-align:left">소속 기관 (Affiliation)</th>
+<th style="text-align:left">역할 및 기여 구분</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Boris Knyazev</strong></td>
+<td style="text-align:left">Weight Space Labs</td>
+<td style="text-align:left">공동 제1저자 ($*$)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Urban Lutz</strong></td>
+<td style="text-align:left">Weight Space Labs</td>
+<td style="text-align:left">공동 제1저자 ($*$)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Damian Falk</strong></td>
+<td style="text-align:left">University of St.Gallen</td>
+<td style="text-align:left">공동 제1저자 ($*$)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>David Jin</strong></td>
+<td style="text-align:left">Weight Space Labs</td>
+<td style="text-align:left">공동 제1저자 ($*$)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Aron Asefaw</strong></td>
+<td style="text-align:left">University of St.Gallen</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Léo Meynent</strong></td>
+<td style="text-align:left">University of St.Gallen</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Moritz Grävinghoff</strong></td>
+<td style="text-align:left">University of St.Gallen</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Tobias Ettling</strong></td>
+<td style="text-align:left">University of St.Gallen</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Konstantinos Tzevelekakis</strong></td>
+<td style="text-align:left">University of St.Gallen</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Rico Städeli</strong></td>
+<td style="text-align:left">University of St.Gallen</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Damian Borth</strong></td>
+<td style="text-align:left">Weight Space Labs, University of St.Gallen</td>
+<td style="text-align:left">책임 연구원 / 지도 교수</td>
+</tr>
+</tbody>
+</table>
+<h5 id="3-2-컴퓨팅-파트너-및-기타-기여-부문">3.2 컴퓨팅 파트너 및 기타 기여 부문</h5>
+<h6 id="연구-참여-인력">연구 참여 인력</h6>
+<ul>
+<li><strong>David Bucher, Martin Eigenmann, Iman Zeraatcar</strong>: 비하인드 씬 작업 및 피드백 제공 (구체적 세부 역할: <strong>확인 불가</strong>)</li>
+</ul>
+<h6 id="인프라-및-컴퓨팅-파트너">인프라 및 컴퓨팅 파트너</h6>
+<ul>
+<li><strong>Lyceum, DCAI, Nebius</strong>: 컴퓨팅 파트너 기관 (구체적 클러스터 수량 및 서버 스펙: <strong>확인 불가</strong>)</li>
+<li><strong>NVIDIA</strong>: Inception Program 지원</li>
+<li><strong>Google</strong>: Startups Cloud Program 지원</li>
+<li><strong>Hugging Face</strong>: 320만 개 이상 모델 데이터 호스팅 인프라 제공</li>
+</ul>
+<h6 id="연구-자금-지원-기관">연구 자금 지원 기관</h6>
+<ul>
+<li><strong>SPRIND (독일 혁신청)</strong>: Next Frontier AI Challenge 프로그램을 통한 Weight Space Labs 자금 지원</li>
+</ul>
+<hr />
+<h4 id="4-수치-및-시점-key-metrics-timeframes">4. 수치 및 시점 (Key Metrics &amp; Timeframes)</h4>
+<h5 id="4-1-주요-타임라인-및-시점-데이터">4.1 주요 타임라인 및 시점 데이터</h5>
+<ol>
+<li><strong>2022년</strong>: Hugging Face <code>safetensors</code> 등록 모델의 가중치 토큰 업로드량 8B, 파라미터 수 중앙값 125M 기록.</li>
+<li><strong>2023년</strong>: 가중치 토큰 업로드량 411B, 파라미터 수 중앙값 184M 기록.</li>
+<li><strong>2024년</strong>: 가중치 토큰 업로드량 3.3T, 파라미터 수 중앙값 568M 기록.</li>
+<li><strong>2025년</strong>: Hugging Face 연간 신규 업로드 모델 수 1.1M 개, 가중치 토큰 업로드량 7.5T, 파라미터 수 중앙값 878M 기록.</li>
+<li><strong>2026년 11월 11일</strong>: 본 연구를 위한 Hugging Face 데이터셋 스냅샷 수집 완료 (총 3,230,084개 모델 중 <code>safetensors</code> 규격 933,618개 확인; 2026년 연간 토큰 20T 및 파라미터 중앙값 1.54B 프로젝션 반영).</li>
+<li><strong>2026년 12월 8일</strong>: 가중치 파운데이션 모델 <strong>Theta</strong> 및 연구 보고서 공식 발표.</li>
+</ol>
+<p><em>참고 메커니즘 (Infinite-Data Regime)</em>: Theta의 사전 학습(170B 토큰)은 50,000개 큐레이션 모델의 약 1에포크(1 pass)에 해당한다. 따라서 Theta는 데이터가 무한히 공급되는 무한 데이터 영역(Infinite-Data Regime)에서 학습되어, 학습 손실(Training Loss) 곡선 자체가 검증 손실(Validation Loss)과 동일하게 일반화 성능을 대변한다.</p>
+<h5 id="4-2-모델-스케일링-학습-파라미터-및-성능-비교-정량-지표">4.2 모델 스케일링, 학습 파라미터 및 성능 비교 정량 지표</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">세부 스펙 / 정량 지표</th>
+<th style="text-align:left">Theta-200M</th>
+<th style="text-align:left">Theta-1B</th>
+<th style="text-align:left">Theta-3B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>파라미터 수 (N)</strong></td>
+<td style="text-align:left">0.20B (200,000,000)</td>
+<td style="text-align:left">0.91B (910,000,000)</td>
+<td style="text-align:left">3.17B (3,170,000,000)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>학습 가중치 토큰 수 (D)</strong></td>
+<td style="text-align:left">1,700억 개 (170B)</td>
+<td style="text-align:left">1,700억 개 (170B)</td>
+<td style="text-align:left">1,700억 개 (170B)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>파라미터당 토큰 비율 (D/N)</strong></td>
+<td style="text-align:left">839</td>
+<td style="text-align:left">184</td>
+<td style="text-align:left">53</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>학습 연산 정밀도 (Precision)</strong></td>
+<td style="text-align:left">bf16</td>
+<td style="text-align:left">bf16</td>
+<td style="text-align:left">fp8</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>소요 시간 (8×H100 1노드 기준)</strong></td>
+<td style="text-align:left">1일 7시간</td>
+<td style="text-align:left">4일 11시간</td>
+<td style="text-align:left">9일 11시간</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>총 GPU 소요 시간 (GPU-hours)</strong></td>
+<td style="text-align:left">248 시간</td>
+<td style="text-align:left">856 시간</td>
+<td style="text-align:left">1,819 시간</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>총 누적 연산량 (Compute FLOPs)</strong></td>
+<td style="text-align:left">$2.7 \times 10^{20}$</td>
+<td style="text-align:left">$1.1 \times 10^{21}$</td>
+<td style="text-align:left">$3.5 \times 10^{21}$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>GPU당 연산 처리량 (Throughput)</strong></td>
+<td style="text-align:left">303 TFLOP/s</td>
+<td style="text-align:left">362 TFLOP/s</td>
+<td style="text-align:left">542 TFLOP/s</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>최종 학습 손실 (Final Loss)</strong></td>
+<td style="text-align:left">0.328</td>
+<td style="text-align:left">0.236</td>
+<td style="text-align:left">0.165</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>토큰당 가중치 크기 (Token Size)</strong></td>
+<td style="text-align:left">256</td>
+<td style="text-align:left">256</td>
+<td style="text-align:left">256</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>토큰당 잠재 차원 (Latent Dim)</strong></td>
+<td style="text-align:left">128</td>
+<td style="text-align:left">128</td>
+<td style="text-align:left">128</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>은닉층 차원 (Hidden Size)</strong></td>
+<td style="text-align:left">1,024</td>
+<td style="text-align:left">1,536</td>
+<td style="text-align:left">3,072</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>레이어 수 (Encoder + Decoder)</strong></td>
+<td style="text-align:left">8 + 8</td>
+<td style="text-align:left">16 + 16</td>
+<td style="text-align:left">14 + 14</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>어텐션 헤드 수 (Head Dim 128)</strong></td>
+<td style="text-align:left">8</td>
+<td style="text-align:left">12</td>
+<td style="text-align:left">24</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>윈도우 × 글로벌 배치 크기</strong></td>
+<td style="text-align:left">2,048 × 1,024</td>
+<td style="text-align:left">2,048 × 1,024</td>
+<td style="text-align:left">2,048 × 1,024</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Muon 학습률 (행렬 파라미터)</strong></td>
+<td style="text-align:left">$2 \times 10^{-3}$</td>
+<td style="text-align:left">$2 \times 10^{-3}$</td>
+<td style="text-align:left">$2 \times 10^{-3}$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>AdamW 학습률 (비행렬 파라미터)</strong></td>
+<td style="text-align:left">$3 \times 10^{-4}$</td>
+<td style="text-align:left">$2 \times 10^{-4}$</td>
+<td style="text-align:left">$1 \times 10^{-4}$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>cVAE KL 가중치 ($\beta$)</strong></td>
+<td style="text-align:left">$2 \times 10^{-4}$</td>
+<td style="text-align:left">$3 \times 10^{-4}$</td>
+<td style="text-align:left">$6 \times 10^{-4}$</td>
+</tr>
+</tbody>
+</table>
+<h6 id="연산-예산-배분-분석-n-vs-d-스케일링-법칙">연산 예산 배분 분석 ($N$ vs $D$ 스케일링 법칙)</h6>
+<p>동일 연산 예산($\approx 1.1 \times 10^{21}$ FLOPs)을 투입하여 Theta-200M을 4배 길게 학습한 모델(320k 스텝 / 670B 토큰)과 Theta-1B(80k 스텝 / 170B 토큰)를 대조 실험한 결과:</p>
+<ul>
+<li>10스텝 정제 후 6개 비전 모델 평균 Top-1 정확도에서 4배 학습된 200M 모델은 52.3%를 기록한 반면, Theta-1B 모델은 55.1%를 기록하였다.</li>
+<li>이는 가중치 공간 학습에서도 Chinchilla 법칙($D/N \approx 20$)과 동일하게, 동일 연산 예산 하에서는 토큰 수($D$)를 늘리는 것보다 모델 파라미터 규모($N$)를 확장하는 것이 훨씬 우수한 성능을 도출함을 실증한다. Theta-3B ($D/N=53$)는 200M ($D/N=839$) 대비 컴퓨팅 최적점에 훨씬 근접해 있다.</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<h5 id="5-1-소스에서-명시한-한계-영역-및-미다뤄진-범위">5.1 소스에서 명시한 한계 영역 및 미다뤄진 범위</h5>
+<h6 id="소거된-범위-excluded-scope">소거된 범위 (Excluded Scope)</h6>
+<ul>
+<li><strong>초대형 LLM 미포함</strong>: Hugging Face 플랫폼에 활발히 공유되는 7B~70B 이상의 대형 언어 모델(LLM) 체크포인트는 파운데이션 모델 초기 버전의 목표 스케일을 넘어서므로 학습 데이터셋에서 소거되었다 (최대 3B 이하 모델 중심 구성).</li>
+</ul>
+<h6 id="기술적-한계점-technical-limitations">기술적 한계점 (Technical Limitations)</h6>
+<ul>
+<li><strong>특정 아키텍처 재구성 실패</strong>: 50,000개 학습 데이터셋 모델 중 682개 모델에서 $R^2$ 결정 계수가 0 미만(음수)으로 떨어지는 재구성 실패 현상이 발생하였다. 특히 시계열 예측 모델인 <strong>TimesFM</strong> 및 멀티모달 모델인 <strong>Florence-2</strong> 아키텍처에서 정교한 복원이 이루어지지 않는 한계가 관찰되었다.</li>
+<li><strong>타 도메인에 대한 포괄적 성능 평가 미비</strong>: 비전 및 언어 도메인 외 오디오, 강화학습, 시계열 등 기타 도메인 모델에 대해 $R^2$ 복원 지표 외에 실제 다운스트림 타스크 상에서의 상세한 정량적 성능 평가가 완료되지 않았다.</li>
+<li><strong>타사 비교 대상 모델 파라미터의 추정치 의존</strong>: 비교 대상으로 언급된 WSP 패러다임의 GPT-6 Astra 모델의 파라미터 수(~1T Active Parameters)는 공개 데이터가 아니므로 가설적 추정치에 의존하여 FLOPs를 계산하였다.</li>
+</ul>
+<h5 id="5-2-소스-상-확인-불가-unverifiable-항목-명시">5.2 소스 상 확인 불가(Unverifiable) 항목 명시</h5>
+<ul>
+<li><strong>GPT-6 Astra의 정확한 파라미터 수 및 아키텍처 명세</strong>: 소스 문서에서 ~1T 파라미터 수준으로 추정만 제시할 뿐, 공식 정량 수치는 <strong>확인 불가</strong>.</li>
+<li><strong>AdaLN 텍스트 프롬프트 조건화 시의 구체적 성능 수치</strong>: 512차원 텍스트 설명으로 디코더를 조율할 때 생성/수정 성능에 대한 정량 지표는 본 보고서 범위 내에서 무조건부(Unconditional) 평가에 집중되어 있어 <strong>확인 불가</strong>.</li>
+<li><strong>기타 연구 기여진(David Bucher, Martin Eigenmann, Iman Zeraatcar)의 구체적 담당 업무</strong>: &quot;behind the scenes work 및 helpful feedback&quot;으로만 기재되어 구체적 세부 역량은 <strong>확인 불가</strong>.</li>
+<li><strong>컴퓨팅 파트너사(Lyceum, DCAI, Nebius)가 제공한 클러스터 인프라의 물리적 장비 구성 수량</strong>: 단순 지원 기관 명단만 명시되어 세부 GPU 대수 등 스펙은 <strong>확인 불가</strong>.</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>20개 페이지</summary><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/aron-asefaw/">Aron Asefaw</a></li>
+<li><a href="../../entities/people/boris-knyazev/">Boris Knyazev</a></li>
+<li><a href="../../entities/people/damian-borth/">Damian Borth</a></li>
+<li><a href="../../entities/people/damian-falk/">Damian Falk</a></li>
+<li><a href="../../entities/people/david-bucher/">David Bucher</a></li>
+<li><a href="../../entities/people/david-jin/">David Jin</a></li>
+<li><a href="../../entities/people/iman-zeraatcar/">Iman Zeraatcar</a></li>
+<li><a href="../../entities/people/konstantinos-tzevelekakis/">Konstantinos Tzevelekakis</a></li>
+<li><a href="../../entities/people/leo-meynent/">Léo Meynent</a></li>
+<li><a href="../../entities/people/martin-eigenmann/">Martin Eigenmann</a></li>
+<li><a href="../../entities/people/moritz-gravinghoff/">Moritz Grävinghoff</a></li>
+<li><a href="../../entities/people/rico-stadeli/">Rico Städeli</a></li>
+<li><a href="../../entities/people/tobias-ettling/">Tobias Ettling</a></li>
+<li><a href="../../entities/people/urban-lutz/">Urban Lutz</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></details></section>
+</main>
+</body>
+</html>

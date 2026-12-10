@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로컬 LLM 하드웨어 2027~2028 로드맵: 아키텍처 대격변, 메모리 병목 해법 및 시장·가격 시나리오</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>로컬 LLM 하드웨어 2027~2028 로드맵: 아키텍처 대격변, 메모리 병목 해법 및 시장·가격 시나리오</h1>
+<p class="page-meta">AI 대화 공유 · 2026-12-10</p>
+<h2 id="요약">요약</h2>
+<p>2027~2028년 로컬 LLM 하드웨어의 통합 메모리 전환 전망과 공급망·도입 비용을 분석한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/ai-share/">AI 대화 공유</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://share.gemini.google/9Moe4WCNvsjn">출처</a> · <a href="https://www.youtube.com/watch?v=GdTUBBkdmQA">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/decode/">Decode</a></li>
+<li><a href="../../concepts/high-bandwidth-memory/">High Bandwidth Memory</a></li>
+<li><a href="../../concepts/prefill/">Prefill</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/skhainikseu/">SK하이닉스</a></li>
+<li><a href="../../entities/people/jim-keller/">짐 켈러</a></li>
+<li><a href="../../entities/people/mark-gurman/">마크 거먼</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/energy-compute/">에너지·컴퓨팅</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="로컬-llm-하드웨어-2027-2028-로드맵-및-시장-기술-종합-분석-보고서">로컬 LLM 하드웨어 2027~2028 로드맵 및 시장·기술 종합 분석 보고서</h3>
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>2027년부터 2028년까지 로컬 거대언어모델(LLM) 하드웨어 시장은 기존의 <strong>'외장 GPU VRAM 확보 경쟁'에서 'LPDDR6 기반 고대역폭 통합 메모리(UMA) 및 이종 행렬 가속기의 전면전'으로 중심축이 대대적으로 이동</strong>한다. 2026년 12월 기준 데이터센터용 고대역폭메모리(HBM) 생산이 일반 DRAM 및 GDDR7 웨이퍼 물량을 심각하게 잠식함에 따라 소비자용 플래그십 GPU(RTX 5090 실거래가 6,000~6,600달러 대, 국내 1,500만 원대)와 대용량 통합 메모리 기기(Mac Studio M5 Ultra 512GB 22,299달러) 가격이 전례 없는 폭등세를 기록했다. 그러나 트렌드포스(TrendForce) 등 주요 시장조사기관은 2027년 하반기 메모리 가격의 고점 횡보를 거쳐 2028년 신규 팹 가동에 따른 수급 정상화 및 가격 하락 가능성을 전망하고 있다. 이 시점에 맞춰 차세대 통합 메모리 아키텍처가 시장에 본격 공급될 예정이다.</p>
+<p>연산 아키텍처 측면에서는 <strong>이종 코어의 한계 극복과 연산 역할의 명확한 분화</strong>가 이뤄지고 있다. 40~100 TOPS급 독립형 NPU는 대역폭 한계로 인해 저전력 상시 에이전트 및 소형 언어모델(SLM) 전담 엔진으로 역할이 재정립된 반면, 본격적인 고성능 LLM 추론은 GPU 내장 행렬 가속기, CPU 내장 행렬 엔진(ARM SME, 인텔 AMX, AMD Zen 7 Matrix Engine)이 주도하는 구조로 수렴하고 있다. 동시에 4대 플랫폼 트랙(데스크톱 dGPU, PC UMA APU, 애플 실리콘 맥, 전용 추론 ASIC) 전반에서 HBM의 전력·원가 장벽을 우회하는 차세대 메모리(LPDDR6, SOCAMM2, HBF) 탑재 노력이 가속화되고 있다.</p>
+<p>본 보고서는 2027~2028년 로컬 LLM 하드웨어 시장을 구성하는 <strong>추론 물리학의 변화, 연산·메모리 마이크로아키텍처 혁신, 4대 플랫폼별 상세 로드맵, 공급망·TCO 경제학, 실전 도입 의사결정 프레임워크, 그리고 향후 시장 전개 4대 시나리오</strong>를 종합 분석하여 독자에게 명확하고 실용적인 정보 구조화 프레임워크를 제공한다.</p>
+<hr />
+<h4 id="2-주요-논점-key-arguments-detailed-analysis">2. 주요 논점 (Key Arguments &amp; Detailed Analysis)</h4>
+<h5 id="2-1-로컬-llm-추론의-물리학과-소프트웨어-알고리즘-공진화">2.1. 로컬 LLM 추론의 물리학과 소프트웨어·알고리즘 공진화</h5>
+<h6 id="연산-바운드-vs-메모리-대역폭-바운드">연산 바운드 vs 메모리 대역폭 바운드</h6>
+<p><strong>[사실(Fact)]</strong> 트랜스포머 모델 추론은 입력 프롬프트를 병렬 처리하여 첫 번째 토큰을 생성하는 <strong>프리필(Prefill)</strong> 단계와, 이전 문맥을 참조하여 출력 토큰을 순차 생성하는 <strong>디코드(Decode)</strong> 단계로 명확히 분리된다.</p>
+<ul>
+<li><strong>프리필(Prefill):</strong> 대량의 입력 토큰을 행렬-행렬 곱셈(GEMM)으로 처리하므로 가속기의 순수 연산 성능(TFLOPS/TOPS)에 좌우되는 <strong>연산 바운드(Compute-bound)</strong> 특성을 가진다.</li>
+<li><strong>디코드(Decode):</strong> 토큰 1개를 생성할 때마다 전체 활성 가중치와 누적 키-값(KV) 캐시를 메모리에서 매번 읽어오는 행렬-벡터 곱셈(GEMV) 위주로 작동하여 <strong>메모리 대역폭 바운드(Memory-bandwidth-bound)</strong> 특성을 띤다.</li>
+</ul>
+<h6 id="디코드-tps-수식-및-실효-활용률">디코드 TPS 수식 및 실효 활용률</h6>
+<p><strong>[사실(Fact)]</strong> 단일 사용자 배치(Batch=1) 기준 디코드 단계의 물리적 속도 상한(Roofline)은 다음 근사식으로 정의된다.</p>
+<p>$$\text{Decode TPS} \approx \frac{\text{Effective Memory Bandwidth (GB/s)} \times \eta}{\text{Active Model Weights (GB)} + \text{Active KV Cache Read (GB)}}$$</p>
+<ul>
+<li><strong>실효 대역폭 활용률 계수 ($\eta$):</strong> 메모리 컨트롤러 및 커널 효율을 나타내며, llama.cpp 공개 벤치마크 기준 애플 실리콘에서 이론 상한의 43~80% 수준이 실측된다. 일반적인 성능 모델링 기준치는 약 75%(0.75)로 설정된다.</li>
+</ul>
+<h6 id="모델-아키텍처-3대-혁신-분석">모델 아키텍처 3대 혁신 분석</h6>
+<p><strong>[주장(Source Claim)]</strong> 2026년 이후 등장한 차세대 오픈 웨이트 모델들은 알고리즘 재설계를 통해 하드웨어 요구 조건의 공식을 근본적으로 재편했다.</p>
+<ol>
+<li><strong>MoE(전문가 혼합) 라우팅을 통한 용량-대역폭 분리:</strong>
+<ul>
+<li><strong>[사실(Fact)]</strong> Qwen 3.6 35B MoE는 토큰당 약 3B 파라미터만 활성화하며, 816B 규모의 Muse Spark Open은 42B, 1조 파라미터급 Kimi K2.6은 32B만 활성화한다.</li>
+<li><strong>[해석(Author/Source Interpretation)]</strong> 전체 가중치를 상주시킬 대용량 메모리만 확보되면 생성 속도는 활성 파라미터에만 종속되므로, 단일 카드 32GB 제한에 갇힌 소비자용 dGPU보다 128~512GB 통합 메모리(UMA) 기기가 구조적 우위를 점하게 된다.</li>
+</ul>
+</li>
+<li><strong>KV 캐시 압축 및 어텐션 기법 혁신:</strong>
+<ul>
+<li><strong>[사실(Fact)]</strong> 표준 GQA 기반 70B 밀집 모델은 1M 컨텍스트에서 FP16 KV 캐시로 320GB를 소비한다. 반면 다중 헤드 잠재 어텐션(MLA)과 FP4 KV 양자화를 결합하면 DeepSeek 671B급 모델의 1M 컨텍스트 KV 캐시가 약 17.16GB(또는 17.2GB)로 감소한다.</li>
+<li><strong>[사실(Fact)]</strong> DeepSeek V4-Pro는 희소 어텐션을 결합해 1M 컨텍스트 기준 토큰당 연산량을 V3.2 대비 1/4, KV 점유량을 1/10로 줄였으며, Qwen 3.8은 Gated DeltaNet, Kimi K3는 KDA 선형 하이브리드 어텐션을 적용했다.</li>
+</ul>
+</li>
+<li><strong>극저비트 양자화 및 트리 추측 디코딩(Tree Speculative Decoding):</strong>
+<ul>
+<li><strong>[사실(Fact)]</strong> NVFP4 및 MXFP4는 Qwen 3.6 27B 용량을 일반 4비트 양자화(~17GB)에서 ~14GB로 압축한다.</li>
+<li><strong>[사실(Fact)]</strong> 1.58비트 삼진 양자화 기반 bitnet.cpp는 CPU 단독 환경에서 llama.cpp 대비 x86 최대 6.17배, ARM 최대 5.07배 속도 향상을 보고했다. 노타AI(Nota AI)는 30B급 모델을 약 60GB에서 10GB로 압축해 24GB 맥북에서 원 BF16 성능의 89.4%를 복원했음을 공개했다.</li>
+<li><strong>[사실(Fact)]</strong> 미라이 랩스(Mirai Labs)의 uzu 엔진은 16~32토큰 규모의 트리 추측 디코딩을 통해 153 GB/s 대역폭의 M5 맥북 프로에서 Qwen3.5 9B를 92.1 tok/s(MLX 25.1 tok/s 대비 약 4배)로 구동했다.</li>
+</ul>
+</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">모델 아키텍처 예시</th>
+<th style="text-align:left">전체 가중치 (4-bit)</th>
+<th style="text-align:left">활성 가중치 (4-bit)</th>
+<th style="text-align:left">토큰당 KV 크기 (FP16)</th>
+<th style="text-align:left">32K 컨텍스트 KV (FP16 / FP4)</th>
+<th style="text-align:left">128K 컨텍스트 KV (FP16 / FP4)</th>
+<th style="text-align:left">1M 컨텍스트 KV (FP16 / FP4)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Llama-3.1-8B</strong> (Dense GQA)</td>
+<td style="text-align:left">4.8 GB</td>
+<td style="text-align:left">4.8 GB</td>
+<td style="text-align:left">128.0 KB</td>
+<td style="text-align:left">4.00 GB / 1.00 GB</td>
+<td style="text-align:left">16.00 GB / 4.00 GB</td>
+<td style="text-align:left">128.00 GB / 32.00 GB</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Qwen3.8-27B</strong> (Dense GQA)</td>
+<td style="text-align:left">15.0 GB</td>
+<td style="text-align:left">15.0 GB</td>
+<td style="text-align:left">128.0 KB</td>
+<td style="text-align:left">4.00 GB / 1.00 GB</td>
+<td style="text-align:left">16.00 GB / 4.00 GB</td>
+<td style="text-align:left">128.00 GB / 32.00 GB</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Llama-3.3-70B</strong> (Dense GQA)</td>
+<td style="text-align:left">40.0 GB</td>
+<td style="text-align:left">40.0 GB</td>
+<td style="text-align:left">320.0 KB</td>
+<td style="text-align:left">10.00 GB / 2.50 GB</td>
+<td style="text-align:left">40.00 GB / 10.00 GB</td>
+<td style="text-align:left">320.00 GB / 80.00 GB</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>DeepSeek-V3 계열 671B</strong> (MoE A37B + MLA)</td>
+<td style="text-align:left">360.0 GB</td>
+<td style="text-align:left">20.5 GB</td>
+<td style="text-align:left">68.6 KB</td>
+<td style="text-align:left">2.14 GB / 0.54 GB</td>
+<td style="text-align:left">8.58 GB / 2.14 GB</td>
+<td style="text-align:left">68.62 GB / 17.16 GB</td>
+</tr>
+</tbody>
+</table>
+<p><em>(주: 표준 GQA는 레이어당 K·V 두 벡터를 저장하며, MLA는 압축 잠재 벡터 512차원과 위치 임베딩 64차원을 합산한 576차원 단일 표현 기준의 이론 산출치임.)</em></p>
+<hr />
+<h5 id="2-2-cpu-및-npu-아키텍처-로드맵-이종-코어의-종말과-연산-역할-분화">2.2. CPU 및 NPU 아키텍처 로드맵: 이종 코어의 종말과 연산 역할 분화</h5>
+<h6 id="cpu-마이크로아키텍처-대전환">CPU 마이크로아키텍처 대전환</h6>
+<p><strong>[주장(Source Claim)]</strong> CPU 시장은 기존 P+E 이종 코어 구조에서 단일 유니파이드 코어로의 회귀 및 CPU 내부 행렬 연산 엔진 탑재로 대전환을 진행 중이다.</p>
+<ul>
+<li><strong>인텔(Intel):</strong>
+<ul>
+<li><strong>노바 레이크 (Nova Lake, Core Ultra Series 4):</strong> 2026년 말~2027년 초 출시 거론. LGA1954 소켓(Z990), 최대 52코어(16P 코요테 코브 + 32E 아크틱 울프 + 4 LPE), 288MB bLLC 캐시, TSMC N2 및 인텔 18A-P 공정 병행. AMX 확장 및 최대 77 TOPS NPU 탑재 유출.</li>
+<li><strong>레이저 레이크 (Razor Lake):</strong> 2027년 4분기~2028년 초. P+E 하이브리드의 마지막 세대.</li>
+<li><strong>타이탄 레이크 (Titan Lake):</strong> 2028년. P+E 하이브리드 폐지 및 유니파이드 코어(Unified Core) 전환.</li>
+<li><strong>인텔×엔비디아 칩렛 (서펜트 레이크, 타이탄 레이크-B/BX):</strong> 2028년 1분기 유출. 인텔 x86 CPU와 엔비디아 RTX GPU 타일을 EMIB/Foveros 3D 패키징으로 결합, LPDDR6 지원.</li>
+</ul>
+</li>
+<li><strong>AMD:</strong>
+<ul>
+<li><strong>젠 6 (Zen 6):</strong> 2026년 말~2027년 상반기. TSMC N2 공정, AVX-512, FP16, VNNI 파이프라인 확장.</li>
+<li><strong>젠 7 (Zen 7):</strong> EPYC 베라노(2027년 SOCAMM2 지원) 및 2028년 이후 라인업. CPU 코어 내 전용 매트릭스 엔진(Matrix Engine) 최초 내장.</li>
+</ul>
+</li>
+<li><strong>ARM 진영:</strong> 저전력 리틀 코어를 폐기하는 올-빅(All-Big) 구조 전면 채용.
+<ul>
+<li>애플 실리콘 M4~M7: ARMv9 SME 및 AMX 내장.</li>
+<li>퀄컴 스냅드래곤 X2/X3 엘리트: Oryon V3 전용 고성능 코어 탑재.</li>
+<li>엔비디아: 2027~2028년 베라 루빈 스파크부터 자사 독자 설계 '베라(Vera)' CPU 코어 투입.</li>
+</ul>
+</li>
+</ul>
+<h6 id="npu의-tops-착시-와-실상">NPU의 'TOPS 착시'와 실상</h6>
+<p><strong>[사실(Fact)]</strong> 40~100 TOPS급 NPU(퀄컴 헥사곤 80~85 TOPS, AMD XDNA 2 60 TOPS, 인텔 NPU 5 50 TOPS, 애플 M6 듀얼 16코어)의 피크 연산 수치는 로컬 LLM 실무 추론 속도와 비례하지 않는다.</p>
+<ul>
+<li><strong>[사실(Fact)]</strong> 한계 원인: 128비트 공유 LPDDR5X 메모리 대역폭 한계(136.5 GB/s)로 인해 4비트 8B 모델 디코드 속도는 물리적으로 ~34 tok/s 상한에 갇힌다. 컴파일러 미숙으로 인한 CPU 폴백 오버헤드도 원인이다. (AuroraIMG-6M 실험 시 4,750회 디스패치 발생으로 CPU FP32 대비 11배 지연 발생)</li>
+<li><strong>[사실(Fact)]</strong> NPU의 실질적 가치: 라이젠 AI MAX 385 오프로드 실험 시 Llama-3.1-8B 구동에서 43.7 tok/s를 0.947 J/tok (Vulkan iGPU 대비 10W 절감) 전력 효율로 달성했다. NPU는 저전력 상시 에이전트(STT, 번역, SLM) 전담 및 GPU 자원 해방에 핵심 가치가 있다.</li>
+</ul>
+<h6 id="3극화-연산-아키텍처">3극화 연산 아키텍처</h6>
+<p><strong>[해석(Author/Source Interpretation)]</strong> 2027~2028년 연산 아키텍처는 ① PCIe 기반 외장 GPU 분리형, ② 제로카피 통합 메모리 SoC형, ③ PIM·CXL·HBF 기반 메모리 중점/전용 가속기형의 3극화 구도로 정착하며 상호 보완적으로 시장을 분할한다.</p>
+<hr />
+<h5 id="2-3-메모리-대역폭-및-아키텍처-혁신-lpddr6-ddr6-gddr7-및-pim-cxl-hbf">2.3. 메모리 대역폭 및 아키텍처 혁신: LPDDR6, DDR6, GDDR7 및 PIM·CXL·HBF</h5>
+<h6 id="lpddr6-구조-및-88-9-실효-대역폭-산출-메커니즘">LPDDR6 구조 및 88.9% 실효 대역폭 산출 메커니즘</h6>
+<p><strong>[사실(Fact)]</strong> JEDEC이 2025년 7월 발표한 LPDDR6(JESD209-6)는 24비트(2×12-bit) 비이진 구조, NRZ 신호 방식, 버스트 길이 BL24를 채택했다.</p>
+<ul>
+<li><strong>[사실(Fact)]</strong> 오버헤드 및 실효 페이로드: 데이터 마스킹/ECC 정보를 메인 데이터 버스트에 통합함에 따라 BL24 1회 전송(총 288비트) 중 실제 사용자 페이로드는 256비트이다. 따라서 실효 페이로드 효율은 256/288 (약 88.9%)이다.</li>
+</ul>
+<p>$$\text{Effective BW}_{\text{die}} = \frac{24\text{ bits} \times \text{Data Rate (Gbps)}}{8} \times \frac{8}{9}$$</p>
+<ul>
+<li><strong>[사실(Fact)]</strong> 단일 다이 실효 대역폭 수식 대입 산출:
+<ul>
+<li>초기 10.667 Gbps 규격: $\frac{24 \times 10.667}{8} \times \frac{8}{9} = 32.0 \times \frac{8}{9} = 28.444... \approx 28.45\text{ GB/s}$</li>
+<li>최고 14.400 Gbps 규격: $\frac{24 \times 14.400}{8} \times \frac{8}{9} = 43.2 \times \frac{8}{9} = 38.40\text{ GB/s}$</li>
+</ul>
+</li>
+</ul>
+<h6 id="플랫폼별-lpddr6-실효-대역폭-추정치">플랫폼별 LPDDR6 실효 대역폭 추정치</h6>
+<p><strong>[주장(Source Claim)]</strong> LPDDR6 적용 다이 수 및 버스 폭에 따른 실효 대역폭 추정치는 다음과 같다.</p>
+<ul>
+<li><strong>192비트 (8다이):</strong> 실효 227.6 ~ 307.2 GB/s (일반 울트라북 적용)</li>
+<li><strong>384비트 (16다이 - 메두사 헤일로 / 루빈 스파크):</strong> 실효 455.1 ~ 614.4 GB/s</li>
+<li><strong>애플 M7 Max (24/48다이 추정):</strong> 실효 850 ~ 920 GB/s</li>
+<li><strong>애플 M7 Ultra (추정):</strong> 실효 1,700 ~ 1,843 GB/s (1.7 ~ 1.8 TB/s)</li>
+</ul>
+<h6 id="ddr6-폼팩터-gddr7-동향">DDR6, 폼팩터, GDDR7 동향</h6>
+<p><strong>[사실(Fact)]</strong> DDR6, 모듈 폼팩터 및 GDDR7 기술 전개 상황은 다음과 같다.</p>
+<ul>
+<li><strong>DDR6:</strong> 96비트 버스, 단일 DIMM당 최대 172.8 GB/s. JEDEC 사전 공개 완료했으나 상용화는 2028~2029년 데이터센터 서버에 우선 적용된다. 2027~2028년 데스크톱 PC는 DDR5 CUDIMM / CQDIMM(6,400~8,000+ MT/s)이 주력이다.</li>
+<li><strong>LPCAMM2 / SOCAMM2:</strong> LPCAMM2는 2027~2028년 LPDDR6 모듈형으로 이행된다. SOCAMM2는 초고밀도 교체형 LPDDR 모듈로, 엔비디아 베라 및 AMD EPYC 베라노에 채택된다.</li>
+<li><strong>GDDR7:</strong> <strong>[주장(Source Claim)]</strong> 2027~2028년 패키지당 32Gb(4GB) 및 48Gb(6GB) 칩 등장 유출. 512비트 버스 36 Gbps 적용 시 2,304 GB/s 대역폭 및 단일 보드 128~192GB VRAM 구현이 가능해진다.</li>
+</ul>
+<h6 id="pim-cxl-3-1-hbf의-한계-및-현실성-검증">PIM, CXL 3.1, HBF의 한계 및 현실성 검증</h6>
+<p><strong>[사실(Fact)]</strong> 메모리 신기술의 실질적 양산 시점 및 한계는 다음과 같다.</p>
+<ol>
+<li><strong>LPDDR6-PIM:</strong> DRAM 내부 연산으로 데이터 이동 에너지 20~25% 절감 및 대역폭 4~8배 확장이 가능하나, 제조 관리/표준화 난항 및 적층 메모리 발열 문제로 2027~2028년에는 파일럿 및 특화 엣지 단계에 머무를 것으로 명시됨.</li>
+<li><strong>CXL 3.1:</strong> 인텔 다이아몬드 래피즈 지연으로 삼성 CMM-D 3.1 양산이 2027년 1분기 이후로 연기됨. KV 캐시 오프로딩 및 유휴 메모리 풀링 용도로 활용된다.</li>
+<li><strong>HBF (고대역폭플래시):</strong> SK하이닉스·샌디스크 공동 표준화(AIN B, 512GB, 0.4~3.0 TB/s, UCIe). 2028년 POC 1.0 상용화를 목표로 하며 초거대 모델 가중치/KV 적재용으로 부상한다. Phison의 NPU 통합 컴퓨팅 SSD는 컨트롤러·전력·가격 미정의 초기 단계이다.</li>
+</ol>
+<hr />
+<h5 id="2-4-플랫폼별-2027-2028-로드맵-심층-비교">2.4. 플랫폼별 2027~2028 로드맵 심층 비교</h5>
+<h6 id="2-4-1-데스크톱-pc-외장-gpu">2.4.1 데스크톱 PC &amp; 외장 GPU</h6>
+<ul>
+<li><strong>엔비디아 RTX 60 (Rubin):</strong> <strong>[주장(Source Claim)]</strong> TSMC N3 공정, GDDR7, GR202(512비트, 최대 48GB VRAM) 유출. 데이터센터 우선 정책으로 소비자용 출시 시점은 2027년 하반기~2028년으로 지연. <strong>[사실(Fact)]</strong> NVLink 제거 및 PCIe P2P 상용 카드 제한 등 의도적 시장 분리(Segmentation) 정책 유지. RTX PRO 6000 블랙웰 가격이 8,565달러에서 16,000달러로 폭등함.</li>
+<li><strong>AMD 라데온 RDNA 5 / UDNA (gfx1310):</strong> <strong>[주장(Source Claim)]</strong> 게이밍과 데이터센터 아키텍처 통합. TSMC N3P, 뉴럴 어레이 탑재. 최상위 AT0(96 CU / 12,288코어, 384~512비트, 24~32GB+), 중급 AT2 준비 중. <strong>[사실(Fact)]</strong> Radeon AI PRO R9700(32GB, MSRP 1,299달러)과 ROCm 10.0 생태계 구축.</li>
+<li><strong>인텔 아크 Pro B60 Dual / B70:</strong> <strong>[사실(Fact)]</strong> 셀레스티얼 게이밍 취소 후 Arc Pro B60 Dual 48GB(1,200달러), B70(32GB, 949달러)을 통해 가성비 멀티 GPU 틈새 시장 공략.</li>
+</ul>
+<h6 id="2-4-2-pc-통합-메모리-apu">2.4.2 PC 통합 메모리 APU</h6>
+<ul>
+<li><strong>AMD 메두사 헤일로 (Ryzen AI Max 500):</strong> <strong>[주장(Source Claim)]</strong> Zen 6 (24코어), RDNA 5 iGPU, LPDDR6 결합. 대역폭 455~460 GB/s (최대 614 GB/s) 달성 예상.</li>
+<li><strong>엔비디아 RTX 스파크 N1X → N2:</strong> <strong>[사실(Fact)]</strong> 1세대 N1X는 미디어텍 협력 20코어 Arm Grace CPU + 6,144코어 블랙웰 GPU 및 128GB LPDDR5X(~300 GB/s) 탑재. <strong>[주장(Source Claim)]</strong> 2세대 베라 루빈 스파크(N2, 2027년 하반기~2028년)는 독자 베라 CPU, 루빈 GPU, LPDDR6(460~600+ GB/s) 탑재 예정.</li>
+<li><strong>인텔 레이저 레이크-AX &amp; 서펜트/타이탄 레이크:</strong> <strong>[주장(Source Claim)]</strong> 레이저 레이크-AX(32코어 Xe3 iGPU, 700 TOPS), 서펜트/타이탄 레이크(x86 CPU + 엔비디아 RTX GPU 칩렛 통합).</li>
+<li><strong>퀄컴 스냅드래곤 X3 엘리트:</strong> <strong>[주장(Source Claim)]</strong> 2027년 TSMC 2nm 및 LPDDR6 기반 출격.</li>
+</ul>
+<h6 id="2-4-3-애플-실리콘-맥-mac">2.4.3 애플 실리콘 맥 (Mac)</h6>
+<ul>
+<li><strong>전략 전환:</strong> <strong>[사실(Fact)]</strong> 애플은 M6 Pro/Max/Ultra 라인업을 전면 생략하고 M7 패밀리로 조기 직행함. (이유: 메모리 가격 폭등, TSMC 2nm WMCM 패키징 전환, 자체 AI 서버 칩 '발트라' 자원 집중). M5 Ultra는 UltraFusion &gt;4.4 TB/s, 최대 36코어 CPU·80코어 GPU, 1,228 GB/s 대역폭 및 512GB 메모리를 제공함.</li>
+<li><strong>M7 예상 스펙:</strong> <strong>[주장(Source Claim)]</strong> M7 기본형(240 GB/s), M7 Pro/Max(Pro 350+ GB/s, Max 850~920 GB/s), M7 Ultra(1.7~1.8 TB/s, 최대 1.5TB 메모리 목표). <em>(단, 미확정 유출 정보임)</em></li>
+<li><strong>RDMA over Thunderbolt 5:</strong> <strong>[사실(Fact)]</strong> macOS Tahoe 26.2부터 지원. M5 Ultra 512GB 4대를 풀-메시로 연결한 2TB 클러스터가 816B MoE(Muse Spark Open)를 36.73 tok/s로 구동 실측. 단, 4대 구축 시 세전 단가가 89,196달러에 달하는 한계 존재.</li>
+</ul>
+<h6 id="2-4-4-전용-추론-시스템-비엔비디아-asic">2.4.4 전용 추론 시스템 &amp; 비엔비디아 ASIC</h6>
+<ul>
+<li><strong>엔비디아 DGX 스파크 (GB10) &amp; DGX 스테이션 GB300:</strong> <strong>[사실(Fact)]</strong> DGX 스파크는 128GB/273 GB/s 구성으로 출시가 3,999달러에서 6,950달러로 가격 상승. DGX 스테이션 GB300은 748GB 코히어런트 메모리(252GB HBM3e @ 7.1 TB/s + 496GB LPDDR5X @ 396 GB/s)를 제공함.</li>
+<li><strong>글로벌 도전자:</strong> <strong>[주장(Source Claim)]</strong> 텐스토렌트(Blackhole PCIe 및 QuietBox, 차세대 2nm/GDDR7 'Quasar'), 포지트론 AI(Atlas 후속 HBM 미탑재 2TB LPDDR5X 'Asimov' 가설 실증).</li>
+<li><strong>한국 3각 편대:</strong> <strong>[사실(Fact)]</strong> 퓨리오사AI RNGD(TSMC 5nm, 48GB HBM3, 180W 공랭, RTX PRO 6000 대비 kW당 최대 2배 처리량), 리벨리온 Rebel100(UCIe 4칩렛, 144GB HBM3E, 600W), 하이퍼엑셀 베르다(LPDDR5X 빅코어 LPU, 2027년 2분기 양산).</li>
+<li><strong>초저전력 엣지:</strong> <strong>[사실(Fact)]</strong> 헤일로-10H(2.5W, 40 TOPS), 모빌린트 ARIES/REGULUS, 딥엑스 DX-M2(삼성 2nm, 5W 미만 생성형 AI).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">대표 하드웨어 플랫폼 (2026년 말 기준)</th>
+<th style="text-align:left">분류</th>
+<th style="text-align:left">메모리 용량</th>
+<th style="text-align:left">실효 대역폭</th>
+<th style="text-align:left">출시 MSRP / 2025 기준가</th>
+<th style="text-align:left">2026년 말 실거래가 (추정)</th>
+<th style="text-align:left">가격 변동</th>
+<th style="text-align:left">GB당 비용 ($/GB)</th>
+<th style="text-align:left">표준화 20GB 활성 모델 이론 TPS*</th>
+<th style="text-align:left">TPS당 비용 ($/TPS)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>보급형 AI 노트북 (128b LPDDR5X)</strong></td>
+<td style="text-align:left">Tier 1 (PC)</td>
+<td style="text-align:left">16 GB</td>
+<td style="text-align:left">136.5 GB/s</td>
+<td style="text-align:left">$1,050</td>
+<td style="text-align:left">$1,550</td>
+<td style="text-align:left">+48%</td>
+<td style="text-align:left">$96.9</td>
+<td style="text-align:left">5.1 (8B 주력)</td>
+<td style="text-align:left">$302.8</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RTX 5080 (단품 카드)</strong></td>
+<td style="text-align:left">Tier 2 (dGPU)</td>
+<td style="text-align:left">16 GB</td>
+<td style="text-align:left">960.0 GB/s</td>
+<td style="text-align:left">$999</td>
+<td style="text-align:left">$1,500</td>
+<td style="text-align:left">+50%</td>
+<td style="text-align:left">$93.8</td>
+<td style="text-align:left">36.0 (14B 이하)</td>
+<td style="text-align:left">$41.7</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Intel Arc Pro B70 (단품 카드)</strong></td>
+<td style="text-align:left">Tier 2 (Pro GPU)</td>
+<td style="text-align:left">32 GB</td>
+<td style="text-align:left">608.0 GB/s</td>
+<td style="text-align:left">$949</td>
+<td style="text-align:left">$1,050</td>
+<td style="text-align:left">+11%</td>
+<td style="text-align:left">$32.8</td>
+<td style="text-align:left">22.8</td>
+<td style="text-align:left">$46.1</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>AMD Radeon AI Pro R9700 (단품)</strong></td>
+<td style="text-align:left">Tier 2 (Pro GPU)</td>
+<td style="text-align:left">32 GB</td>
+<td style="text-align:left">640.0 GB/s</td>
+<td style="text-align:left">$1,299</td>
+<td style="text-align:left">$1,450</td>
+<td style="text-align:left">+12%</td>
+<td style="text-align:left">$45.3</td>
+<td style="text-align:left">24.0</td>
+<td style="text-align:left">$60.4</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Intel Arc Pro B60 Dual (단품)</strong></td>
+<td style="text-align:left">Tier 2 (Pro GPU)</td>
+<td style="text-align:left">48 GB</td>
+<td style="text-align:left">912.0 GB/s</td>
+<td style="text-align:left">$1,200</td>
+<td style="text-align:left">$1,600</td>
+<td style="text-align:left">+33%</td>
+<td style="text-align:left">$33.3</td>
+<td style="text-align:left">34.2</td>
+<td style="text-align:left">$46.8</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RTX 5090 (단품 카드)</strong></td>
+<td style="text-align:left">Tier 2-3 (dGPU)</td>
+<td style="text-align:left">32 GB</td>
+<td style="text-align:left">1,792.0 GB/s</td>
+<td style="text-align:left">$1,999</td>
+<td style="text-align:left">$6,300</td>
+<td style="text-align:left">+215%</td>
+<td style="text-align:left">$196.9</td>
+<td style="text-align:left">67.2</td>
+<td style="text-align:left">$93.8</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>AMD Strix Halo 미니PC (Max+ 395)</strong></td>
+<td style="text-align:left">Tier 2 (APU)</td>
+<td style="text-align:left">128 GB</td>
+<td style="text-align:left">256.0 GB/s</td>
+<td style="text-align:left">$2,199</td>
+<td style="text-align:left">$3,639</td>
+<td style="text-align:left">+65%</td>
+<td style="text-align:left">$28.4</td>
+<td style="text-align:left">9.6</td>
+<td style="text-align:left">$379.1</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>AMD Gorgon Halo 미니PC (Max+ 495)</strong></td>
+<td style="text-align:left">Tier 2-3 (APU)</td>
+<td style="text-align:left">192 GB</td>
+<td style="text-align:left">273.0 GB/s</td>
+<td style="text-align:left">$3,500</td>
+<td style="text-align:left">$6,799</td>
+<td style="text-align:left">+94%</td>
+<td style="text-align:left">$35.4</td>
+<td style="text-align:left">10.2</td>
+<td style="text-align:left">$664.1</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>NVIDIA RTX Spark N1X 노트북</strong></td>
+<td style="text-align:left">Tier 2 (ARM APU)</td>
+<td style="text-align:left">128 GB</td>
+<td style="text-align:left">300.8 GB/s</td>
+<td style="text-align:left">$2,899</td>
+<td style="text-align:left">$4,500</td>
+<td style="text-align:left">+55%</td>
+<td style="text-align:left">$35.2</td>
+<td style="text-align:left">11.3</td>
+<td style="text-align:left">$398.9</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>NVIDIA DGX Spark (GB10 FE)</strong></td>
+<td style="text-align:left">Tier 2-3 (AI 박스)</td>
+<td style="text-align:left">128 GB</td>
+<td style="text-align:left">273.1 GB/s</td>
+<td style="text-align:left">$3,999</td>
+<td style="text-align:left">$6,950</td>
+<td style="text-align:left">+74%</td>
+<td style="text-align:left">$54.3</td>
+<td style="text-align:left">10.2</td>
+<td style="text-align:left">$678.6</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Apple Mac Studio M5 Max</strong></td>
+<td style="text-align:left">Tier 2 (Mac UMA)</td>
+<td style="text-align:left">128 GB</td>
+<td style="text-align:left">614.4 GB/s</td>
+<td style="text-align:left">$3,499</td>
+<td style="text-align:left">$5,399</td>
+<td style="text-align:left">+54%</td>
+<td style="text-align:left">$42.2</td>
+<td style="text-align:left">23.0</td>
+<td style="text-align:left">$234.3</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Apple Mac Studio M5 Ultra (256GB)</strong></td>
+<td style="text-align:left">Tier 3 (Mac UMA)</td>
+<td style="text-align:left">256 GB</td>
+<td style="text-align:left">1,228.8 GB/s</td>
+<td style="text-align:left">$6,799</td>
+<td style="text-align:left">$10,799</td>
+<td style="text-align:left">+59%</td>
+<td style="text-align:left">$42.2</td>
+<td style="text-align:left">46.1</td>
+<td style="text-align:left">$234.4</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Apple Mac Studio M5 Ultra (512GB)</strong></td>
+<td style="text-align:left">Tier 3 (Mac UMA)</td>
+<td style="text-align:left">512 GB</td>
+<td style="text-align:left">1,228.8 GB/s</td>
+<td style="text-align:left">$9,499</td>
+<td style="text-align:left">$22,299</td>
+<td style="text-align:left">+135%</td>
+<td style="text-align:left">$43.6</td>
+<td style="text-align:left">46.1</td>
+<td style="text-align:left">$483.9</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Tenstorrent TT-QuietBox (4×p150c)</strong></td>
+<td style="text-align:left">Tier 3 (ASIC WS)</td>
+<td style="text-align:left">128 GB</td>
+<td style="text-align:left">2,048.0 GB/s</td>
+<td style="text-align:left">$11,999</td>
+<td style="text-align:left">$11,999</td>
+<td style="text-align:left">0%</td>
+<td style="text-align:left">$93.7</td>
+<td style="text-align:left">76.8</td>
+<td style="text-align:left">$156.2</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>NVIDIA RTX PRO 6000 BW (단품)</strong></td>
+<td style="text-align:left">Tier 3 (Pro GPU)</td>
+<td style="text-align:left">96 GB</td>
+<td style="text-align:left">1,792.0 GB/s</td>
+<td style="text-align:left">$8,565</td>
+<td style="text-align:left">$16,000</td>
+<td style="text-align:left">+87%</td>
+<td style="text-align:left">$166.7</td>
+<td style="text-align:left">67.2</td>
+<td style="text-align:left">$238.1</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>NVIDIA DGX Station GB300</strong></td>
+<td style="text-align:left">엔터프라이즈 데스크</td>
+<td style="text-align:left">748 GB</td>
+<td style="text-align:left">7,100.0 GB/s</td>
+<td style="text-align:left">$85,000</td>
+<td style="text-align:left">$99,000</td>
+<td style="text-align:left">+16%</td>
+<td style="text-align:left">$132.4</td>
+<td style="text-align:left">266.2</td>
+<td style="text-align:left">$371.8</td>
+</tr>
+</tbody>
+</table>
+<p><em>(주: 표준화 이론 TPS는 활성 가중치+KV 20GB 읽기 및 75% 대역폭 활용률을 적용한 모델링 지표임.)</em></p>
+<hr />
+<h5 id="2-5-공급망-병목-가격-폭등의-구조-및-클라우드-대비-tco-경제학">2.5. 공급망 병목, 가격 폭등의 구조 및 클라우드 대비 TCO 경제학</h5>
+<h6 id="공급망-3중-병목">공급망 3중 병목</h6>
+<p><strong>[사실(Fact)]</strong> 반도체 물리적 제조 병목으로 인한 가격 폭등 구조는 다음과 같다.</p>
+<ol>
+<li><strong>HBM의 DRAM 웨이퍼 잠식:</strong> HBM3E/HBM4는 DDR5 대비 3배 이상의 웨이퍼 면적을 소비함. 2026년 말 기준 DRAM 웨이퍼 투입량의 22%를 흡수하나 비트 출하량 기여도는 9%에 불과하여 일반 DRAM 공급을 구축함.</li>
+<li><strong>파운드리/패키징 단가 인상:</strong> TSMC 2nm 웨이퍼 단가가 N3 대비 50% 상승(~30,000달러)하였으며, CoWoS 패키징 단가 인상이 지속됨.</li>
+<li><strong>PC BOM 내 메모리 비중 상승:</strong> 기존 15~18%에서 35%로 두 배 폭등하여 PC 출하량이 10.4~11.3% 감소함.</li>
+</ol>
+<h6 id="2027-2028년-수급-변곡점-시각-차이">2027~2028년 수급 변곡점 시각 차이</h6>
+<p><strong>[주장 및 전망 비교]</strong> 2027~2028년 메모리 수급 변곡점에 대한 기업 및 조사기관의 시각 차이는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">기관 / 기업</th>
+<th style="text-align:left">발표 시점</th>
+<th style="text-align:left">2027~2028년 메모리 수급·가격 핵심 전망</th>
+<th style="text-align:left">해석 시 고려할 구조적 유인 및 변수</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>삼성전자·SK하이닉스·마이크론</strong></td>
+<td style="text-align:left">2026년 7~10월</td>
+<td style="text-align:left">2027년 HBM·DRAM 물량 사실상 매진; 2027년이 사상 최악의 공급 부족이며 2028년(SK하이닉스 CEO는 2030년 이후)까지 부족 지속</td>
+<td style="text-align:left">다년 장기공급계약(LTA)과 가격 하한선 협상력 극대화 유인 존재</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>골드만삭스 · IDC</strong></td>
+<td style="text-align:left">2026년 6월</td>
+<td style="text-align:left">PC·스마트폰 메모리 수급 완화 2027년 말 이전 불가; DRAM·NAND·HBM 전반 부족 2028년 초까지 연장</td>
+<td style="text-align:left">소비자 단말 출하 급감(스마트폰 -16.7%, PC -11.3%)에 따른 수요 파괴 압력 동시 경고</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>트렌드포스 (TrendForce)</strong></td>
+<td style="text-align:left">2026년 11월</td>
+<td style="text-align:left">NAND 2027년 1분기 0~5% 하락 전환; DRAM은 2027년 하반기 분기 상승폭 0~5%로 둔화 후 2028년 계약가 하락 위험 고조</td>
+<td style="text-align:left">2027년 하반기~2028년 신규 팹(SK M15X/용인, 마이크론 보이시, 삼성 P5) 가동 및 아시아 CSP 구매 둔화 반영</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>가트너 · 씨티(Citi) · AMD</strong></td>
+<td style="text-align:left">2026년 3~7월</td>
+<td style="text-align:left">메모리 가격 2027년 1~2분기 정점 형성 후 점진 안정화; AMD 경영진은 DDR5 가격 2028년 정상화 전망</td>
+<td style="text-align:left">하이퍼스케일러의 차입 기반 AI 설비투자 둔화 시 2019년식 공급 과잉(Glut) 재현 가능성</td>
+</tr>
+</tbody>
+</table>
+<h6 id="로컬-vs-클라우드-tco-방정식">로컬 vs 클라우드 TCO 방정식</h6>
+<p><strong>[사실(Fact)]</strong> 에이전틱 코딩 확산과 클라우드 대비 로컬 TCO 분석 결과는 다음과 같다.</p>
+<ul>
+<li><strong>에이전틱 코딩의 토큰 소모:</strong> 클로드 코드 등 CLI 에이전트 요청 1회당 69K~150K 토큰 소모. 다중 에이전트 병렬 실행 시 5~7배 확산.</li>
+<li><strong>개인 프로슈머:</strong> 128GB APU($3,639) / Mac Studio M5 Max($5,399) 3년 월할 TCO는 각각 $107, $157 수준임. 주력 클라우드 API($4.00/1M) 기준 월 2,670만~3,930만 토큰 이상 사용 시 로컬 인프라 손익분기점 달성.</li>
+<li><strong>10인 개발팀 (월 15억 토큰):</strong> 100% 클라우드 이용 시 3년 32.4만 달러 소요. 2만 달러급 사내 로컬 서버를 활용한 하이브리드 라우팅(80% 로컬 / 20% 클라우드) 시 3년 10.9만 달러로 <strong>66.4% 비용 절감</strong>. (2028년 클라우드 단가 75% 하락 시에도 53.6~64.8% 절감 유지)</li>
+<li><strong>규제 동향:</strong> EU AI Act(2026년 8월 투명성, 2027년 8월 GPAI, 2027년 12월 고위험 규제) 및 데이터 주권 요건이 로컬 수요를 강하게 지지함.</li>
+</ul>
+<hr />
+<h5 id="2-6-2027-2028년-하드웨어-시장-가격-변화-4대-시나리오">2.6. 2027~2028년 하드웨어·시장·가격 변화 4대 시나리오</h5>
+<h6 id="시나리오-1-기본-점진적-정상화와-하이브리드-안착-확률-45">시나리오 1: 기본 / 점진적 정상화와 하이브리드 안착 (확률 45%)</h6>
+<ul>
+<li><strong>[해석(Author/Source Interpretation)]</strong> 2027년 하반기 고점 횡보 후 2028년 DRAM 가격 15~25% 점진적 하락.</li>
+<li><strong>[사실(Fact)]</strong> 128GB UMA(메두사 헤일로, 루빈 스파크, M7 Max)가 프로슈머 표준으로 안착.</li>
+<li><strong>[주장(Source Claim)]</strong> 2028년 예상 가격: Tier 1(32GB) ~$1,300, Tier 2(128GB UMA) ~$3,200 ($139.0/TPS), Tier 3(256~512GB) ~$12,500 ($185.2/TPS).</li>
+</ul>
+<h6 id="시나리오-2-강세-uma-대중화-및-2028년-메모리-공급-과잉-반전-확률-25">시나리오 2: 강세 / UMA 대중화 및 2028년 메모리 공급 과잉 반전 (확률 25%)</h6>
+<ul>
+<li><strong>[해석(Author/Source Interpretation)]</strong> CSP 설비투자 둔화 + 신규 팹 물량 폭발로 2028년 DRAM가 35~40% 급락.</li>
+<li><strong>[사실(Fact)]</strong> 128~256GB UMA 기기가 대중 가격대에 공급되며 온디바이스 AI 대중화 성취.</li>
+<li><strong>[주장(Source Claim)]</strong> 2028년 예상 가격: Tier 1 ~$1,100, Tier 2 ~$2,400 ($69.6/TPS), Tier 3 ~$9,500 ($115.2/TPS).</li>
+</ul>
+<h6 id="시나리오-3-약세-공급-경색-장기화-및-클라우드-회귀-확률-20">시나리오 3: 약세 / 공급 경색 장기화 및 클라우드 회귀 (확률 20%)</h6>
+<ul>
+<li><strong>[해석(Author/Source Interpretation)]</strong> 하이퍼스케일러 투자 지속 및 HBM4 잠식 심화로 고물가 고착.</li>
+<li><strong>[사실(Fact)]</strong> 대용량 로컬 기기는 사치재로 고착화되며, 클라우드 API 및 초경량 SLM/NPU로 양극화.</li>
+<li><strong>[주장(Source Claim)]</strong> 2028년 예상 가격: Tier 1 ~$1,750, Tier 2 ~$5,800 ($336.2/TPS), Tier 3 ~$22,000 ($391.1/TPS).</li>
+</ul>
+<h6 id="시나리오-4-파괴적-전환-비엔비디아-전용-추론-박스-약진-확률-10">시나리오 4: 파괴적 전환 / 비엔비디아 전용 추론 박스 약진 (확률 10%)</h6>
+<ul>
+<li><strong>[해석(Author/Source Interpretation)]</strong> HBM 탈피 LPDDR/GDDR/HBF 전용 추론 어플라이언스(포지트론, 하이퍼엑셀, 텐스토렌트, 퓨리오사AI, 리벨리온)의 온프레미스 침투.</li>
+<li><strong>[사실(Fact)]</strong> 5~50인 기업 온프레미스 시장을 1만 달러 미만 전용 추론 박스가 잠식.</li>
+<li><strong>[주장(Source Claim)]</strong> 2028년 예상 가격: Tier 1 ~$1,350, Tier 2 ~$2,800, Tier 3 ~$8,500 ($90.7/TPS).</li>
+</ul>
+<hr />
+<h5 id="2-7-사용자-유형별-실전-구매-도입-의사결정-프레임워크-및-점검-체크리스트">2.7. 사용자 유형별 실전 구매·도입 의사결정 프레임워크 및 점검 체크리스트</h5>
+<h6 id="사용자-유형별-실전-구매-도입-지침">사용자 유형별 실전 구매·도입 지침</h6>
+<p><strong>[해석(Author/Source Interpretation)]</strong> 2026년 말부터 2028년까지의 사용자 유형별 합리적 구매 로드맵은 다음과 같다.</p>
+<ol>
+<li><strong>개인 AI 개발자 및 로컬 코딩 프로슈머 (예산 200만~600만 원대):</strong>
+<ul>
+<li><strong>[사실(Fact)]</strong> 현시점 실거래가 폭등 기기(RTX 5090, 512GB Mac Studio) 구매 지양.</li>
+<li><strong>[해석(Author/Source Interpretation)]</strong> 64GB M5 Pro(307 GB/s), Strix Halo 128GB 미니PC(정상가 복귀 시), Radeon AI PRO R9700(32GB), Arc Pro B60 Dual(48GB)이 대안. 6~12개월 대기 가능 시 2027년 하반기~2028년 LPDDR6 기반 APU(Medusa Halo, M7 Max, Rubin Spark) 도입 권장.</li>
+</ul>
+</li>
+<li><strong>스타트업 및 중소기업 개발팀 (5~20인 규모, 에이전틱 코딩·RAG 중심):</strong>
+<ul>
+<li><strong>[해석(Author/Source Interpretation)]</strong> 2026년 말~2027년 상반기에는 단일 로컬 서버(M5 Ultra 256GB 또는 RTX PRO 5000 / R9700 멀티 GPU) 기반 하이브리드 라우팅(80% 로컬 오프로드 / 20% 클라우드)을 구축해 6개월~1년 내 투자금 회수. 2차 증설은 2027년 하반기~2028년 전용 ASIC 및 M7 Ultra 실측 TCO 검증 후 진행.</li>
+</ul>
+</li>
+<li><strong>금융·의료·공공·대기업 (보안 폐쇄망 및 EU AI Act 규제 대응 조직):</strong>
+<ul>
+<li><strong>[해석(Author/Source Interpretation)]</strong> 2027년 상반기까지 단일 테넌트 추론 인프라 및 WORM 로깅 파이프라인 구축. 동시 사용자 서빙에는 RTX PRO 6000 블랙웰, DGX Station GB300, 또는 저전력 TCO 우위의 퓨리오사AI RNGD / 리벨리온 Rebel100 PoC 검토.</li>
+</ul>
+</li>
+</ol>
+<h6 id="2027-2028년-하드웨어-전환기-5대-핵심-모니터링-체크리스트">2027~2028년 하드웨어 전환기 5대 핵심 모니터링 체크리스트</h6>
+<p><strong>[사실(Fact)]</strong> 향후 24개월간 시장 대응을 위한 5대 선행 지표는 다음과 같다.</p>
+<ol>
+<li><strong>DRAM 계약가와 스팟 가격 스프레드 전환 시점:</strong> 트렌드포스 기준 DRAM 분기 상승률 0% 수렴 시점이 가격 정상화의 1차 신호.</li>
+<li><strong>LPDDR6 실장 기기의 실효 대역폭 검증:</strong> 10.667 Gbps(실효 ~455 GB/s급) vs 14.4 Gbps(실효 ~614 GB/s급) 채택 여부 확인.</li>
+<li><strong>윈도우 CUDA 실측 데이터 및 안정성:</strong> ARM 윈도우 및 이종 칩렛(Serpent/Titan Lake) 환경에서 PyTorch·vLLM·WSL2 무결성 동작 검증.</li>
+<li><strong>비엔비디아 ASIC의 Day-0 모델 지원 속도:</strong> 신규 오픈 웨이트 모델 출시 후 수 주 내 커널 배포 여부가 채택의 관건.</li>
+<li><strong>에이전틱 토큰 단가 대비 로컬 추론 속도 발전 추이:</strong> uzu·MTP·FP4 등 로컬 디코드 가속 기술 발전 속도와 클라우드 API 단가 간 상대적 우위 점검.</li>
+</ol>
+<hr />
+<h4 id="3-등장-인물-및-화자-key-figures-organizations">3. 등장 인물 및 화자 (Key Figures &amp; Organizations)</h4>
+<h5 id="주요-인물">주요 인물</h5>
+<ul>
+<li><strong>짐 켈러 (Jim Keller):</strong> 텐스토렌트(Tenstorrent) CEO.</li>
+<li><strong>마크 거먼 (Mark Gurman):</strong> 블룸버그(Bloomberg) 기자 (애플 실리콘 로드맵 보도).</li>
+<li><strong>기타 인물:</strong> 소스 내 구체적 성명 언급 인물 없음 (소속/역할: 소스 내 세부 정보 확인 불가).</li>
+</ul>
+<h5 id="주요-제조사-및-기관">주요 제조사 및 기관</h5>
+<ul>
+<li><strong>가속기 및 CPU/GPU 제조사:</strong> 엔비디아(NVIDIA), 애플(Apple), AMD, 인텔(Intel), 퀄컴(Qualcomm), 미디어텍(MediaTek), 소니(Sony - 프로젝트 아메시스트).</li>
+<li><strong>메모리 및 파운드리 제조사:</strong> 삼성전자, SK하이닉스, 마이크론(Micron), TSMC, CXMT, 샌디스크(SanDisk), 파이슨(Phison).</li>
+<li><strong>전용 추론 ASIC 및 엣지 기업:</strong> 텐스토렌트, 포지트론 AI(Positron AI), 퓨리오사AI(FuriosaAI), 리벨리온(Rebellions), 하이퍼엑셀(HyperAccel), 모빌린트(Mobilint), 딥엑스(DeepX), 헤일로(Hailo).</li>
+<li><strong>소프트웨어 및 AI 알고리즘 기업/조직:</strong> 노타AI(Nota AI), 미라이 랩스(Mirai Labs), 모듈러(Modular), 알파웨이브(Alphawave), 벤타나(Ventana), DeepSeek, OpenAI, Meta, Kimi.</li>
+<li><strong>시장조사 및 금융 기관:</strong> 트렌드포스(TrendForce), 가트너(Gartner), 골드만삭스(Goldman Sachs), 씨티(Citi), IDC, CSIS, 스토리지리뷰(StorageReview).</li>
+</ul>
+<hr />
+<h4 id="4-수치-및-시점-정리-key-metrics-timeline-summary">4. 수치 및 시점 정리 (Key Metrics &amp; Timeline Summary)</h4>
+<h5 id="주요-핵심-수치">주요 핵심 수치</h5>
+<ul>
+<li><strong>하드웨어 가격 지표:</strong>
+<ul>
+<li>RTX 5090 실거래가: $6,000~$6,600 (국내 1,500만 원대)</li>
+<li>Mac Studio M5 Ultra 512GB: $22,299 (4대 풀-메시 클러스터 단가 $89,196)</li>
+<li>RTX PRO 6000 블랙웰: $16,000 (국내 2,630만~2,790만 원)</li>
+<li>DGX Spark (GB10): $6,950</li>
+<li>DGX Station GB300: $85,000~$160,195</li>
+</ul>
+</li>
+<li><strong>메모리 대역폭 수치:</strong> 136.5 GB/s (128b LPDDR5X) ~ 1.8 TB/s (M7 Ultra 추정) / 7.1 TB/s (GB300 HBM3e 구간).</li>
+<li><strong>연산 및 전력 수치:</strong> NPU 40~100 TOPS, 라이젠 AI MAX 385 오프로드 전력 효율 0.947 J/tok (10W 절감), TSMC 2nm 웨이퍼 단가 ~$30,000.</li>
+<li><strong>TCO 단가 지표:</strong> Claude Opus 5.5 $8.00/1M, Workhorse Sonnet 5.5 $4.00/1M, 저가 오픈 API ~$0.40/1M.</li>
+</ul>
+<h5 id="시점별-타임라인">시점별 타임라인</h5>
+<ul>
+<li><strong>2025년:</strong>
+<ul>
+<li><strong>7월:</strong> JEDEC LPDDR6 (JESD209-6) 공식 표준 발표.</li>
+<li><strong>10월:</strong> 엔비디아 DGX 스파크(GB10) 출시 ($3,999).</li>
+</ul>
+</li>
+<li><strong>2026년:</strong>
+<ul>
+<li><strong>상·하반기:</strong> DeepSeek V4, Qwen 3.5~3.8 등 차세대 오픈 웨이트 모델 등장 및 HBM DRAM 잠식 심화.</li>
+<li><strong>7~8월:</strong> SK하이닉스·샌디스크 HBF POC 0.7 공개, 애플 M6 기본형 및 M5 Ultra 발표.</li>
+<li><strong>10~11월:</strong> uzu 엔진 공개, JEDEC DDR6 사전 공개 및 SC26 전용 ASIC 시연.</li>
+</ul>
+</li>
+<li><strong>2027년:</strong>
+<ul>
+<li><strong>상반기:</strong> CES 2027 노바 레이크 출시 거론, 애플 기본형 M7 및 2nm 기기 본격 출하, 메모리 가격 고점 횡보 및 안정화 기점.</li>
+<li><strong>8~12월:</strong> EU AI Act 범용 AI 규제(8월) 및 부속서 III 고위험 AI 규제(12월 2일) 본격 시행. AMD RDNA 5 / 베라 루빈 스파크 출격.</li>
+</ul>
+</li>
+<li><strong>2028년:</strong>
+<ul>
+<li>인텔 타이탄 레이크(유니파이드 코어) 및 서펜트 레이크 양산.</li>
+<li>AMD 메두사 헤일로 성숙기, 엔비디아 베라 루빈 스파크 양산.</li>
+<li>SK하이닉스 HBF POC 1.0 상용화 및 신규 메모리 팹 가동에 따른 DRAM 가격 하락·정상화 시나리오 성립.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<ol>
+<li><strong>공급망 유출 및 미확정 사양 변수:</strong>
+<ul>
+<li><strong>[확인 불가]</strong> 2027~2028년 출시 예정인 엔비디아 RTX 60 시리즈, 애플 M7 패밀리, AMD 메두사 헤일로, 인텔 타이탄/서펜트 레이크의 세부 클럭, 다이 면적, 세부 대역폭 및 정확한 출시 일자는 제조사 공식 발표가 아닌 공급망 유출 및 외신 분석에 기반함. (M6 기본형 대역폭 사후 수정 사례 존재)</li>
+</ul>
+</li>
+<li><strong>메모리 수급 전망의 첨예한 상충:</strong>
+<ul>
+<li><strong>[불확실성]</strong> 삼성전자·SK하이닉스·마이크론 메모리 3사(2028년 이후까지 장기 공급 부족 경고)와 독립 조사기관(트렌드포스·가트너 등: 2027년 하반기 고점 후 2028년 하락 전환) 간의 전망이 대립함. 하이퍼스케일러의 AI 설비투자 지속 여부에 따른 가변성이 매우 큼.</li>
+</ul>
+</li>
+<li><strong>전용 추론 ASIC 벤치마크 검증의 한계:</strong>
+<ul>
+<li><strong>[불확실성]</strong> 포지트론(Asimov), 하이퍼엑셀(Bertha), 퓨리오사AI(RNGD), 리벨리온(Rebel100) 등의 성능·TCO 수치 다수는 제조사 자체 측정치임. 최신 오픈 모델(DeepSeek V4, Qwen 3.8 등)에 대한 컴파일러 지원 속도 및 독립적 교차 검증 데이터가 현재 시점에서는 <strong>확인 불가</strong>하며 도입 시 현장 실측이 필수적임.</li>
+</ul>
+</li>
+<li><strong>소프트웨어 및 생태계 실행 변수:</strong>
+<ul>
+<li><strong>[불확실성]</strong> uzu 등 트리 추측 디코딩 엔진의 경우 비정형·예측 불가능한 텍스트 입력 시 수락률 급감 문제 존재. ARM 윈도우 환경에서의 네이티브 CUDA/WSL2/안티치트 완전 호환성 여부는 지속적인 검증이 필요함.</li>
+</ul>
+</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/decode/">Decode</a></li>
+<li><a href="../../concepts/high-bandwidth-memory/">High Bandwidth Memory</a></li>
+<li><a href="../../concepts/prefill/">Prefill</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/skhainikseu/">SK하이닉스</a></li>
+<li><a href="../../entities/people/jim-keller/">짐 켈러</a></li>
+<li><a href="../../entities/people/mark-gurman/">마크 거먼</a></li>
+<li><a href="../../kinds/ai-share/">AI 대화 공유</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/energy-compute/">에너지·컴퓨팅</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li></ul></section>
+</main>
+</body>
+</html>

@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inference Water and Energy Use</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Inference Water and Energy Use</h1>
+<p class="page-meta">PDF · 2026-12-09</p>
+<h2 id="요약">요약</h2>
+<p>챗GPT·코덱스 쿼리당 전력·용수 소비와 탄소 배출의 실측 기반 산정 결과 및 한계를 설명한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/pdf/">PDF</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf">출처</a> · <a href="https://www.youtube.com/watch?v=aBTOjVaOfjY">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/data-center/">Data Center</a></li>
+<li><a href="../../concepts/pretraining/">Pretraining</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/openai/">OpenAI</a></li>
+<li><a href="../../entities/people/ali-mohammad/">Ali Mohammad</a></li>
+<li><a href="../../entities/people/grubert/">Grubert</a></li>
+<li><a href="../../entities/people/john-bistline/">John Bistline</a></li>
+<li><a href="../../entities/people/li/">리</a></li>
+<li><a href="../../entities/people/renaud-gaubert/">Renaud Gaubert</a></li>
+<li><a href="../../entities/people/robert-donnelly/">Robert Donnelly</a></li>
+<li><a href="../../entities/people/steven-chun/">Steven Chun</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/energy-compute/">에너지·컴퓨팅</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="openai-ai-인퍼런스-전력-용수-소비-및-탄소-배출-해설-보고서">OpenAI AI 인퍼런스 전력·용수 소비 및 탄소 배출 해설 보고서</h3>
+<hr />
+<h4 id="1-개요">1. 개요</h4>
+<p>본 보고서는 OpenAI 연구진(Steven Chun, Robert Donnelly, Ali Mohammad, Renaud Gaubert)이 발표한 실측 데이터 기반 연구를 바탕으로, 챗GPT(ChatGPT) 및 코덱스(Codex)의 쿼리(Query)당 전력 소비량, 온사이트 직접 용수 사용량, 전력망 기반 간접 용수 사용량, 온실가스 탄소 배출량을 종합적으로 분석하고 그 산정 방법론을 정밀 해설합니다.</p>
+<p>기존 인공지능(AI)의 환경 영향 평가 연구는 데이터센터의 실측 데이터 부재로 인해 단순 모델링 수치에 의존하는 한계가 있었습니다. 이에 따라 쿼리당 용수 소비량이 &quot;물 다섯 방울(5 drops)&quot;에서 &quot;이메일 작성 시 물 한 병&quot;에 이르기까지 연구자별로 유의미한 수치 편차와 추측성 불일치를 보여왔습니다. 이러한 불확실성을 해소하고자 OpenAI는 주요 클라우드 서비스 제공업체(CSP)들과 협력하여 실제 운영되는 인퍼런스(추론) 서버 및 데이터센터 전력·용수 계측 기록을 바탕으로 정밀한 실증 연구를 수행했습니다.</p>
+<p>연구진은 2026년 7월 한 달간 처리된 전체 챗GPT 및 코덱스 쿼리 중 0.1%를 무작위 샘플링하여 분석을 진행했습니다. 본 샘플 데이터에는 일반 텍스트 쿼리뿐만 아니라 오디오 및 이미지 처리 요청을 포함하는 다중모달(Multimodal) 쿼리가 모두 포함되어 있으며, 각 쿼리는 실제 추론을 수행한 물리 서버와 정밀 매핑되었습니다. 조사 대상 인프라는 OpenAI 전체 인퍼런스 용량의 27% 이상을 차지하는 3개 핵심 CSP(Google Cloud, Azure, CoreWeave)의 데이터센터로, 시간 단위 GPU 전력 측정값 및 데이터센터 월별 운영 기록을 연계하여 분석했습니다.</p>
+<p>2026년 7월 측정 결과, 사용자 쿼리당 중앙값(Median) 기준으로 <strong>전력 소비량은 0.33 Wh</strong>, <strong>온사이트 직접 용수 소비량은 0.002 mL</strong>, <strong>전력망 기반 간접 용수 소비량은 0.91 mL</strong>(수력 발전 상류 증발량 포함 기준 / 수력 제외 시 0.55 mL), <strong>온실가스 배출량은 0.15 g CO2e</strong>로 집계되었습니다. 본 연구는 인퍼런스 구동 시 소모되는 직접적 에너지뿐만 아니라 유휴 설비, 기계적 냉각 부하, 전력망 상류의 간접적 자원 소비까지 포괄하는 광범위한 경계를 설정하여 프론티어 AI 모델의 실체적 환경 발자국에 대한 검증 가능한 학술적 기준을 제시했다는 점에서 중요한 의의를 갖습니다.</p>
+<hr />
+<h4 id="2-주요-논점-및-근거-분석">2. 주요 논점 및 근거 분석</h4>
+<h5 id="2-1-인퍼런스-쿼리당-전력-및-직접-용수-사용량-측정">2.1 인퍼런스 쿼리당 전력 및 직접 용수 사용량 측정</h5>
+<p>[사실] 데이터센터 인퍼런스 구동 시 소모되는 전력은 크게 컴퓨팅 장비(GPU, CPU, 메모리, 네트워크, 스토리지)가 직접 소비하는 IT 부하(IT Load)와, 데이터센터 내 열을 식히고 전력을 변환·전달하는 과정에서 발생하는 기계적 부하(Mechanical Load)로 나뉩니다. 일반적으로 IT 부하는 데이터센터 전체 전력 소비의 70% 이상을 차지합니다.</p>
+<p>[소스의 주장] OpenAI 연구진은 측정 경계를 단순히 활성화된 GPU 단에 국한하지 않는 '광범위한 경계(Broad Boundary)'를 채택했습니다. 이에 따라 사용자 요청을 직접 처리하는 순간의 가변 전력뿐만 아니라 대기 중인 유휴 서버(Idle engines), 검수 및 수리 중인 불용 용량, 변압기 및 UPS의 전력 손실, 그리고 데이터센터 전체의 기계적 냉각 부하(PUE)를 모두 계산에 포함하여 개별 쿼리에 배분했습니다.</p>
+<p>[사실] 2026년 7월 샘플링 데이터를 바탕으로 산출된 쿼리당 자원 소비량 지표는 다음과 같습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">자원 소비 항목</th>
+<th style="text-align:left">중앙값 (Median)</th>
+<th style="text-align:left">90분위수 (90th Percentile)</th>
+<th style="text-align:left">평균값 (Mean)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>전력 소비량 (Energy)</strong></td>
+<td style="text-align:left"><strong>0.33 Wh</strong> <em>(IT: 0.25 Wh)</em></td>
+<td style="text-align:left"><strong>2.7 Wh</strong> <em>(IT: 2.5 Wh)</em></td>
+<td style="text-align:left"><strong>2.9 Wh</strong> <em>(IT: 2.5 Wh)</em></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>직접 용수 사용량 (Direct Water)</strong></td>
+<td style="text-align:left"><strong>0.002 mL</strong></td>
+<td style="text-align:left"><strong>1.0 mL</strong></td>
+<td style="text-align:left"><strong>0.97 mL</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>간접 용수 사용량 (Indirect Water, 미국)</strong></td>
+<td style="text-align:left"><strong>0.91 mL</strong></td>
+<td style="text-align:left"><strong>11 mL</strong></td>
+<td style="text-align:left"><strong>11 mL</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>간접 용수 (수력 발전 제외 시, 미국)</strong></td>
+<td style="text-align:left"><strong>0.55 mL</strong></td>
+<td style="text-align:left"><strong>4.9 mL</strong></td>
+<td style="text-align:left"><strong>5.7 mL</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>온실가스 배출량 (Emissions, 미국)</strong></td>
+<td style="text-align:left"><strong>0.15 g CO2e</strong></td>
+<td style="text-align:left"><strong>1.5 g CO2e</strong></td>
+<td style="text-align:left"><strong>1.5 g CO2e</strong></td>
+</tr>
+</tbody>
+</table>
+<p>[작성자 해석] 실체적 비유를 통해 각 수치의 직관적 의미를 파악하면 다음과 같습니다:</p>
+<ul>
+<li><strong>중앙값 0.002 mL (직접 용수)</strong>: 참깨 한 알(Sesame seed, 약 2.00 mm³) 부피에 해당하는 극소량입니다.</li>
+<li><strong>중앙값 0.33 Wh (전력)</strong>: 평균적인 가정용 TV(81W 기준)를 약 15초간 시청할 때 소모되는 전력량입니다.</li>
+<li><strong>중앙값 0.15 g CO2e (탄소 배출)</strong>: 일반 가솔린 승용차로 약 2피트(0.6 m, 차량 길이의 일부)를 주행할 때 발생하는 배출량입니다.</li>
+<li><strong>평균값 0.97 mL (직접 용수)</strong>: 표준 찻숟가락(Teaspoon, 약 4.93 mL)의 5분의 1 미만(약 0.20 tsp) 수준입니다.</li>
+<li><strong>평균값 2.9 Wh (전력)</strong>: TV를 약 2분 9초 동안 시청하는 전력량입니다.</li>
+</ul>
+<p>데이터 분포 특성을 살피면 평균값(2.9 Wh, 0.97 mL)이 중앙값(0.33 Wh, 0.002 mL)에 비해 현저히 높게 형성되어 있습니다. 이는 복잡한 추론(Reasoning) 및 장문 응답 생성을 요청하는 '헤비 유저(Power users)'의 쿼리가 비대칭적으로 많은 토큰과 전력을 소비하기 때문입니다. 따라서 대다수 일반 사용자의 일상적 사용 경험을 가장 정확히 대표하는 지표는 중앙값으로 해석됩니다.</p>
+<hr />
+<h5 id="2-2-직접-용수와-간접-용수의-구분-및-수력-발전-상쇄-관계-trade-off">2.2 직접 용수와 간접 용수의 구분 및 수력 발전 상쇄 관계(Trade-off)</h5>
+<p>[사실] AI 인퍼런스의 용수 소비는 데이터센터 온사이트에서 직접 증발되는 직접 용수(Direct Water Use)와 전력망(Grid)을 통해 전기를 공급하는 발전소 상류에서 소비되는 간접 용수(Indirect Water Use)로 엄격히 구분됩니다.</p>
+<ul>
+<li><strong>직접 용수</strong>: 데이터센터 온사이트 냉각탑 등에서 서버 열을 식히기 위해 증발 소비(Consumptive use)되는 물을 의미합니다. (화장실, 주방 등 단순 인입 수량(Withdrawal)은 제외하고 정산됨)</li>
+<li><strong>간접 용수</strong>: 전력을 생산하는 화력·원자력 발전의 식힘수 증발 및 수력 발전 댐 수면에서의 증발로 인해 발생하는 상류 용수 소비입니다.</li>
+</ul>
+<p>[소스의 주장] 데이터센터 냉각 설비 설계 시 밀폐식(Closed-loop)과 개방식(Open-loop) 구조 사이에는 에너지 및 용수 효율성 간의 명확한 기술적 상쇄 관계(Trade-off)가 존재합니다.</p>
+<ul>
+<li><strong>밀폐식(Closed-loop) 냉각</strong>: 냉매와 물을 재순환시키며 공랭식 칠러를 사용하므로 일상적인 온사이트 용수 소비가 사실상 0(Functionally zero)에 가깝습니다. 그러나 공랭 과정에서 팬과 칠러 구동에 전력이 더 소모되어 PUE 수치가 높아집니다.</li>
+<li><strong>개방식(Open-loop) 냉각</strong>: 수랭식 칠러를 이용해 물의 자연 증발열로 냉각하므로 온사이트 직접 용수를 지속적으로 소비하지만, 공학적 냉각 효율이 높아 데이터센터의 전력 사용량(PUE)을 낮출 수 있습니다.</li>
+</ul>
+<p>[작성자 해석] 밀폐 방식을 통해 온사이트 직접 용수를 절감하더라도, 증가한 전력 사용량이 전력망 상류 발전소의 간접 용수 소비를 증가시킬 수 있습니다. 특히 수력 발전은 댐 건설로 인한 수면적 확대 및 증발량 증가로 인해 전력 단위당 용수 소비 강도가 매우 높습니다(원자력/석탄 대비 6배, 가스 복합화력 대비 22배).</p>
+<p>학술적으로 Grubert(2016) 연구에 따르면 수력 발전의 용수 소비 산정 시 댐 상류의 총증발량(Gross Evaporation: 11 m³/GJ)을 모두 반영할 것인지, 댐 건설 전 토지의 자연 증발산량을 차감한 순증발량(Net Evaporation: 1.7 m³/GJ)을 반영할 것인지에 따라 수치 차이가 크게 발생합니다. 총증발량을 적용할 경우 쿼리당 간접 용수 중앙값은 <strong>0.91 mL</strong>가 되며, 수력 발전 증발량을 0으로 처리할 경우 <strong>0.55 mL</strong>(평균 5.7 mL)로 감소합니다. 실제 환경적 영향을 나타내는 수치는 이 두 사이값에 존재합니다.</p>
+<hr />
+<h5 id="2-3-활성-토큰-active-tokens-기반-전력-할당-방법론">2.3 활성 토큰(Active Tokens) 기반 전력 할당 방법론</h5>
+<p>[사실] 데이터센터 단위의 전체 IT 전력 소비량을 개별 인퍼런스 쿼리 단위로 균등 및 비례 배분하기 위해 연구진은 <strong>활성 토큰(Active Tokens)</strong> 기반의 할당 수식을 도입했습니다. 활성 토큰이란 프롬프트 입력 시 캐시되지 않은 입력 컨텍스트 토큰(Uncached context tokens)과 모델이 새로 생성한 토큰(Reasoning 및 Response 토큰)의 합을 정의합니다. (캐시된 컨텍스트 토큰은 이미 연산이 완료되어 추가 연산 부하가 적으므로 제외함)</p>
+<p>[소스의 주장] GPU 전력 소비량과 활성 토큰 간의 선형 회귀 분석을 수행한 결과, 모델 패밀리 및 GPU 개수를 통제했을 때 활성 토큰 변수가 GPU 에너지 변동성의 86%를 설명($R^2=0.86$)하여 할당 기준으로서의 타당성이 입증되었습니다.</p>
+<p>[사실] 개별 요청($r$) 레벨에서 최종 쿼리($q$) 레벨로 이어지는 5단계 자원 소비 할당 수식 체계는 다음과 같습니다:</p>
+<ol>
+<li>
+<p><strong>요청($r$) 단위 GPU 에너지 할당 수식</strong>:
+특정 시간($h$) 동안 특정 엔진($e$)에서 실행된 요청 $r$에 할당되는 GPU 에너지 $\hat{E}<em>{r}^{\text{GPU}}$는 다음과 같이 계산됩니다.
+$$\hat{E}</em>{r}^{\text{GPU}} = E_{e,h}^{\text{GPU}} \times \frac{A_{r,e,h}}{A_{e,h}^{\text{all}}}$$</p>
+<ul>
+<li>$E_{e,h}^{\text{GPU}}$: 시간 $h$ 동안 엔진 $e$가 소비한 측정된 총 GPU 에너지 (Wh)</li>
+<li>$A_{r,e,h}$: 요청 $r$로 인해 엔진 $e$에서 발생한 활성 토큰 수</li>
+<li>$A_{e,h}^{\text{all}}$: 시간 $h$ 동안 해당 엔진이 처리한 전체 활성 토큰 수</li>
+</ul>
+</li>
+<li>
+<p><strong>전체 IT 에너지로의 확장 및 유휴 용량 상각 수식</strong>:
+GPU 전력은 전체 IT 전력의 약 절반을 차지하므로, CPU, 메모리, 네트워크 등의 비-GPU IT 요소를 비례 확장(Scale)하고 유휴 설비를 상각합니다.
+$$E_{r}^{\text{IT}} = \hat{E}<em>{r}^{\text{GPU}} \times \frac{E</em>{s,m}^{\text{IT}}}{E_{s,m}^{\text{GPU}}}$$</p>
+<ul>
+<li>$E_{s,m}^{\text{IT}}$: 데이터센터 지점 $s$의 해당 월($m$) 전체 측정 IT 전력</li>
+<li>$E_{s,m}^{\text{GPU}}$: 해당 지점의 활성 엔진들에서 소비된 총 GPU 전력</li>
+<li><em>유휴 인프라 상각</em>: 요청을 처리하지 않은 유휴 엔진(Idle engines) 및 검수·수리 대기 중인 불용 서버의 전력 소비량은 분모 산정 시 비활성 처리되어 활성 요청들에 자동 상각 배분됩니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>PUE 및 WUE 적용을 통한 총 전력 및 온사이트 직접 용수 산출</strong>:
+$$E_{r}^{\text{Total}} = E_{r}^{\text{IT}} \times PUE_{s,m}$$
+$$W_{r}^{\text{Direct}} = E_{r}^{\text{IT}} \times WUE_{s,m}$$</p>
+<ul>
+<li>$PUE_{s,m}$: 지점별/지역별 전력 사용 효율 (Total Energy / IT Energy)</li>
+<li>$WUE_{s,m}$: 지점별/지역별 용수 사용 효율 (Water Consumed / IT Energy)</li>
+</ul>
+</li>
+<li>
+<p><strong>전력망 기반 간접 용수 및 온실가스 배출량 산출</strong>:
+$$W_{r}^{\text{Indirect}} = E_{r}^{\text{Total}} \times WI_{b,h}$$
+$$C_{e,r} = E_{r}^{\text{Total}} \times EI_{b,h}$$</p>
+<ul>
+<li>$WI_{b,h}$: 해당 시간($h$) 및 지역 전력망 구역(Balancing Authority $b$)의 용수 강도 (L/kWh)</li>
+<li>$EI_{b,h}$: 해당 시간 및 지역 전력망 구역의 위치 기반 탄소 배출 강도 (kg CO2e/kWh)</li>
+</ul>
+</li>
+<li>
+<p><strong>요청($r$) 레벨에서 최종 사용자 쿼리($q$) 레벨로의 최종 합산 수식</strong>:
+하나의 사용자 쿼리 $q$를 완결하기 위해 수행된 모든 인퍼런스 요청의 집합을 $R_q$라 할 때, 쿼리의 최종 환경 발자국은 다음과 같이 합산 산출됩니다.
+$$E_{q}^{\text{Total}} = \sum_{r \in R_q} E_{r}^{\text{Total}}, \quad W_{q}^{\text{Direct}} = \sum_{r \in R_q} W_{r}^{\text{Direct}}, \quad W_{q}^{\text{Indirect}} = \sum_{r \in R_q} W_{r}^{\text{Indirect}}, \quad C_{q} = \sum_{r \in R_q} C_{e,r}$$</p>
+</li>
+</ol>
+<hr />
+<h5 id="2-4-효율성-개선-추세-및-사전-학습-pretraining-에너지-상각">2.4 효율성 개선 추세 및 사전 학습(Pretraining) 에너지 상각</h5>
+<p>[사실] 동일한 CSP 보고 체계를 통해 2026년 3월부터 7월까지의 시급별 변화 추이를 추적한 결과, 쿼리당 전력 및 직접 용수 소비량은 뚜렷한 감소 경향을 나타냈습니다.</p>
+<ul>
+<li>
+<p><strong>2026년 3월 ~ 7월 쿼리당 평균 전력 사용량 변화 추이</strong>:</p>
+<ul>
+<li>2026년 3월: <strong>3.95 Wh</strong></li>
+<li>2026년 4월: <strong>3.23 Wh</strong></li>
+<li>2026년 5월: <strong>3.17 Wh</strong></li>
+<li>2026년 6월: <strong>3.26 Wh</strong></li>
+<li>2026년 7월: <strong>2.90 Wh</strong>
+<em>(쿼리당 평균 생성 토큰 수가 증가했음에도 불구하고, 소프트웨어 알고리즘 및 시스템 최적화에 힘입어 전력 소비가 <strong>27% 감소</strong>함)</em></li>
+</ul>
+</li>
+<li>
+<p><strong>2026년 3월 ~ 7월 쿼리당 평균 직접 용수 소비량 변화 추이</strong>:</p>
+<ul>
+<li>2026년 3월: <strong>1.91 mL</strong></li>
+<li>2026년 4월: <strong>1.46 mL</strong></li>
+<li>2026년 5월: <strong>1.16 mL</strong></li>
+<li>2026년 6월: <strong>1.26 mL</strong></li>
+<li>2026년 7월: <strong>0.97 mL</strong>
+<em>(전력 효율 향상 및 계절적 데이터센터 냉각 스케줄링 변동에 힘입어 직접 용수 소비량이 <strong>49% 감소</strong>함)</em></li>
+</ul>
+</li>
+</ul>
+<p>[사실] <strong>플래그십 모델 사전 학습(Pretraining) 에너지 상각 수치</strong>:
+모델 개발 단계에서 1회성으로 소모되는 사전 학습 전력량을 해당 모델이 수명 주기 동안 처리하는 누적 전체 쿼리(ChatGPT, Codex, API 포함) 수로 나누어 상각 전력(Amortized energy)을 산출했습니다.</p>
+<ul>
+<li><strong>기준일(2026년 10월 7일 기준)</strong>: 최신 플래그십 모델의 쿼리당 사전 학습 상각 전력은 <strong>2.43 Wh</strong>입니다.</li>
+<li>해당 모델은 밀폐식(Closed-loop) 데이터센터에서 학습되어 학습 과정 중 직접 용수 소비는 사실상 0이었습니다.</li>
+<li>모델 서비스 기간이 지속되고 누적 쿼리량이 증가함에 따라, 이 상각 수치는 매월 전월 대비 약 <strong>34%씩 감소</strong>하고 있습니다.</li>
+</ul>
+<p>[소스의 주장 및 주의사항] <strong>사전 학습 상각 전력의 직접 합산 금지 권고</strong>:
+사전 학습 상각 전력(2.43 Wh)은 모델이 활발히 운용되는 동안 지속적으로 감소하는 '진행형 상각(Unfinished amortization)' 수치입니다. 따라서 연구진은 이 상각 수치를 인퍼런스 실시간 구동 전력/용수 소비량 지표에 명시적으로 직접 합산(explicitly combining)하지 말 것을 강력히 권고합니다.</p>
+<hr />
+<h4 id="3-등장-인물-및-화자">3. 등장 인물 및 화자</h4>
+<p>소스 context에 등장하는 주요 저자, 외부 검토자 및 선행 연구자들의 역할과 핵심 연구 수치는 다음과 같습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">인물 / 연구진</th>
+<th style="text-align:left">연도</th>
+<th style="text-align:left">역할 및 소속</th>
+<th style="text-align:left">주요 연구 내용 및 수치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Steven Chun</strong></td>
+<td style="text-align:left">2026</td>
+<td style="text-align:left">저자 (OpenAI)</td>
+<td style="text-align:left">본 보고서 논문의 공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Robert Donnelly</strong></td>
+<td style="text-align:left">2026</td>
+<td style="text-align:left">저자 (OpenAI)</td>
+<td style="text-align:left">본 보고서 논문의 공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Ali Mohammad</strong></td>
+<td style="text-align:left">2026</td>
+<td style="text-align:left">저자 (OpenAI)</td>
+<td style="text-align:left">본 보고서 논문의 공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Renaud Gaubert</strong></td>
+<td style="text-align:left">2026</td>
+<td style="text-align:left">저자 (OpenAI)</td>
+<td style="text-align:left">본 보고서 논문의 공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Dr. John Bistline</strong></td>
+<td style="text-align:left">2026</td>
+<td style="text-align:left">외부 검토자 (Watershed 과학 총괄)</td>
+<td style="text-align:left">인퍼런스 전력·용수 산정 방법론 초안 검토 및 자문 (원천 데이터/코드 직접 검증은 미실시)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Elsworth et al.</strong></td>
+<td style="text-align:left">2025</td>
+<td style="text-align:left">선행 연구자 (Google 연구진)</td>
+<td style="text-align:left">Google Gemini 텍스트 프롬프트 중앙값 0.24 Wh, 직접 용수 0.26 mL 실측 발표</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Li et al.</strong></td>
+<td style="text-align:left">2025</td>
+<td style="text-align:left">선행 연구자</td>
+<td style="text-align:left">GPT-3 쿼리당 4 Wh 가정하에 온사이트 및 간접 용수 총합을 16.9 mL로 모델링 추정</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Shehabi et al.</strong></td>
+<td style="text-align:left">2024</td>
+<td style="text-align:left">선행 연구자 (LBNL)</td>
+<td style="text-align:left">미국 데이터센터 에너지 보고서 작성. 본 논문의 Direct/Indirect 용수 구분 기준 제공</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Oviedo et al.</strong></td>
+<td style="text-align:left">2026</td>
+<td style="text-align:left">선행 연구자 (Microsoft 연계)</td>
+<td style="text-align:left">H100 생산 규모 모델링 (일반 쿼리 0.31 Wh, 0.004 mL / 추론 쿼리 3.91 Wh 산출)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Samsi et al.</strong></td>
+<td style="text-align:left">2023</td>
+<td style="text-align:left">선행 연구자</td>
+<td style="text-align:left">LLaMA-65B 모델 응답당 0.15~1 Wh GPU 전력 소비 측정</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Luccioni et al.</strong></td>
+<td style="text-align:left">2023</td>
+<td style="text-align:left">선행 연구자</td>
+<td style="text-align:left">BLOOM 모델 요청당 3.96 Wh (기계적 부하 제외) 산출</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Mistral AI</strong></td>
+<td style="text-align:left">2025</td>
+<td style="text-align:left">연구 기관</td>
+<td style="text-align:left">Le Chat 400토큰 전 생애주기 평가(LCA) 기준 45 mL 용수, 1.14 g CO2e 발표</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Siddik et al.</strong></td>
+<td style="text-align:left">2024</td>
+<td style="text-align:left">선행 연구자</td>
+<td style="text-align:left">시공간 고해상도 간접 용수 강도 산출 방법론(Water IMPACT) 개발</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Grubert</strong></td>
+<td style="text-align:left">2016</td>
+<td style="text-align:left">선행 연구자</td>
+<td style="text-align:left">수력 발전의 Gross(11 m³/GJ) vs Net(1.7 m³/GJ) 증발량 개념 정립</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Macknick et al.</strong></td>
+<td style="text-align:left">2011</td>
+<td style="text-align:left">선행 연구자 (NREL)</td>
+<td style="text-align:left">발전 기술별 용수 소비 및 인입 계수 분석</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-수치-및-시점-정리">4. 수치 및 시점 정리</h4>
+<p>본 보고서에서 사용된 주요 측정 시점 및 자원 소비 데이터의 종합 요약은 다음과 같습니다.</p>
+<ul>
+<li><strong>조사 및 샘플링 시점</strong>: <strong>2026년 7월</strong> (챗GPT 및 코덱스 전체 쿼리의 0.1% 무작위 추출 분석)</li>
+<li><strong>효율성 추이 분석 기간</strong>: <strong>2026년 3월 ~ 2026년 7월</strong> (5개월간 평균 전력 27% 감축, 직접 용수 49% 감축)</li>
+<li><strong>사전 학습 상각 기준일</strong>: <strong>2026년 10월 7일</strong> (플래그십 모델 쿼리당 2.43 Wh, 매월 34% 감소)</li>
+<li><strong>OpenAI 분석 대상 인프라 규모</strong>: OpenAI 전체 인퍼런스 용량의 <strong>27% 이상</strong>을 차지하는 데이터센터 (Google Cloud, Azure, CoreWeave 3개 CSP 인프라)</li>
+</ul>
+<h5 id="쿼리당-자원-소비량-종합-비교표-2026년-7월-기준">쿼리당 자원 소비량 종합 비교표 (2026년 7월 기준)</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">항목</th>
+<th style="text-align:left">중앙값 (Median)</th>
+<th style="text-align:left">90분위수 (90th Percentile)</th>
+<th style="text-align:left">평균값 (Mean)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>총 전력 소비량</strong></td>
+<td style="text-align:left"><strong>0.33 Wh</strong></td>
+<td style="text-align:left"><strong>2.7 Wh</strong></td>
+<td style="text-align:left"><strong>2.9 Wh</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>IT 전력 소비량</strong></td>
+<td style="text-align:left"><strong>0.25 Wh</strong></td>
+<td style="text-align:left"><strong>2.5 Wh</strong></td>
+<td style="text-align:left"><strong>2.5 Wh</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>온사이트 직접 용수</strong></td>
+<td style="text-align:left"><strong>0.002 mL</strong></td>
+<td style="text-align:left"><strong>1.0 mL</strong></td>
+<td style="text-align:left"><strong>0.97 mL</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>전력망 간접 용수 (미국)</strong></td>
+<td style="text-align:left"><strong>0.91 mL</strong></td>
+<td style="text-align:left"><strong>11 mL</strong></td>
+<td style="text-align:left"><strong>11 mL</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>간접 용수 (수력 제외 시)</strong></td>
+<td style="text-align:left"><strong>0.55 mL</strong></td>
+<td style="text-align:left"><strong>4.9 mL</strong></td>
+<td style="text-align:left"><strong>5.7 mL</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>온실가스 배출량 (미국)</strong></td>
+<td style="text-align:left"><strong>0.15 g CO2e</strong></td>
+<td style="text-align:left"><strong>1.5 g CO2e</strong></td>
+<td style="text-align:left"><strong>1.5 g CO2e</strong></td>
+</tr>
+</tbody>
+</table>
+<p><em>(주의: 사전 학습 상각 전력 2.43 Wh는 진행형 상각 수치이므로 위 인퍼런스 실시간 자원 소비량 수치와 명시적으로 합산하지 않음)</em></p>
+<hr />
+<h4 id="5-한계와-불확실성">5. 한계와 불확실성</h4>
+<p>본 연구는 실제 CSP 데이터센터의 물리적 계측 기록을 바탕으로 작성되었으나, 학술적 엄밀성을 위해 다음과 같은 분석적 경계, 데이터의 불확실성 및 한계점을 명시합니다.</p>
+<h5 id="5-1-타-연구-google-microsoft-수치-비교-및-경계-차이">5.1 타 연구(Google, Microsoft) 수치 비교 및 경계 차이</h5>
+<p>Google(Elsworth et al. 2025: 중앙값 0.24 Wh / 0.26 mL) 및 Microsoft(Oviedo et al. 2026: 중앙값 0.31 Wh / 0.004 mL)의 연구 결과와 비교할 때, OpenAI의 중앙값 전력 측정치(0.33 Wh)가 소폭 높게 도출된 이유는 다음 두 가지 시스템적 경계 설정 차이에 기인합니다:</p>
+<ol>
+<li><strong>광범위한 측정 경계(Broad Boundary) 적용</strong>: 랙(Rack) 단위나 순수 GPU 구동 전력에 국한하지 않고, 데이터센터 IT 부하 전체(CPU, 메모리, 네트워크) 및 검수·수리 중이거나 할당되지 않은 유휴 인프라(Idle/Spare capacity)의 전력까지 모두 포함하여 활성 쿼리에 상각 분해했기 때문입니다.</li>
+<li><strong>고부하 다중모달(Multimodal) 쿼리 포함</strong>: 단일 텍스트 생성 요청만을 분석한 선행 연구들과 달리, 본 연구의 샘플에는 이미지 처리 및 오디오 생성 등 전력 소비 강도가 상대적으로 높은 고부하 다중모달 쿼리가 포함되어 있습니다.</li>
+</ol>
+<h5 id="5-2-분석-제외-범위-exclusions">5.2 분석 제외 범위 (Exclusions)</h5>
+<ol>
+<li><strong>API 트래픽 제외</strong>: 대면 사용자 쿼리 개념이 성립하지 않는 API 트래픽은 분석 대상에서 제외되었습니다. (단, API 트래픽은 전체 토큰 볼륨의 10% 미만임)</li>
+<li><strong>사후 학습 미반영</strong>: 사전 학습(Pretraining) 상각 전력은 제시되었으나, 사후 학습(Post-training) 및 파인튜닝(Fine-tuning)에 소모된 자원은 포함되지 않았습니다.</li>
+<li><strong>전 수명주기(Lifecycle/Embodied) 자원 제외</strong>: 서버 제조, 데이터센터 건물 건설, 사용자 단말기(스마트폰, PC) 구동에 따른 자원 소비 및 내재된(Embodied) 탄소/용수는 포함되지 않았습니다.</li>
+<li><strong>국소적 지역 영향(Local Impacts) 평가 제외</strong>: 본 보고서는 쿼리당 평균 자원 발자국을 다루며 특정 지역 사회에 미치는 국소적 영향은 평가하지 않습니다. (단, OpenAI의 Project Camellia 사례처럼 밀폐식 냉각 도입, 전력망 스트레스 시 부하 감축, 전력망 인프라 비용 전액 부담 등의 모범적 대책을 통해 국소 영향을 최소화하고 있음)</li>
+</ol>
+<h5 id="5-3-데이터-및-환경-평가의-한계-data-limitations">5.3 데이터 및 환경 평가의 한계 (Data Limitations)</h5>
+<ol>
+<li><strong>계절성 미반영</strong>: 2026년 7월 1개월간의 스냅샷 데이터를 사용했기 때문에 환절기나 겨울철 냉각 효율 변화 등 계절적 변동성이 반영되지 않았습니다.</li>
+<li><strong>CSP 데이터 해상도 불균일</strong>: 용량 기준 <strong>24%만</strong> 지점별·월별 정확한 WUE 수치를 보유하고 있으며, 나머지 76%는 클라우드 공급업체의 지역 평균(Regional average) WUE 값을 적용했습니다. (신규 AI 전용 데이터센터가 더 효율적이므로 지역 평균 적용 시 수치가 실제보다 상향 편향되었을 가능성이 있음)</li>
+<li><strong>온사이트 비상 발전기 미측정</strong>: 디젤/가스 비상 발전기 구동 배출량은 측정되지 않았습니다. (Google 환경 보고서 기준 전체 전력의 0.25% 수준으로 영향은 미미함)</li>
+<li><strong>위치 기반(Location-based) vs 시장 기반(Market-based) 배출량 산정 차이</strong>: 본 보고서는 전력망의 물리적 온실가스 강도를 나타내는 '위치 기반' 배출량을 적용했습니다. (참고: Google 2026 환경 보고서에 따르면, 재생에너지 PPA 및 REC 구매 효과를 반영하는 '시장 기반' 배출량 적용 시 위치 기반 대비 배출량이 <strong>89% 감축</strong>되는 효과가 확인됨)</li>
+<li><strong>간접 용수/배출량의 미국 지역 한정성</strong>: 간접 용수(Water IMPACT) 및 탄소 배출 데이터(Electricity Maps) 제약으로 인해 간접 영향 평가 구역은 미국 내 데이터센터로 한정되었습니다.</li>
+</ol>
+<h5 id="5-4-외부-검토-절차의-한계">5.4 외부 검토 절차의 한계</h5>
+<p>외부 과학 검토자인 Dr. John Bistline(Watershed 과학 총괄)은 OpenAI의 영업 비밀 및 사용자 개인정보 보호를 위해 원천 데이터 기록, 로우 코드, 내부 인프라 데이터에 직접 접근하거나 독립적 재검증을 수행하지 않았으며, 제시된 산정 방법론의 학술적 타당성에 대한 검토 및 자문만 수행했습니다.</p>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>16개 페이지</summary><ul><li><a href="../../concepts/data-center/">Data Center</a></li>
+<li><a href="../../concepts/pretraining/">Pretraining</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/openai/">OpenAI</a></li>
+<li><a href="../../entities/people/ali-mohammad/">Ali Mohammad</a></li>
+<li><a href="../../entities/people/grubert/">Grubert</a></li>
+<li><a href="../../entities/people/john-bistline/">John Bistline</a></li>
+<li><a href="../../entities/people/li/">리</a></li>
+<li><a href="../../entities/people/renaud-gaubert/">Renaud Gaubert</a></li>
+<li><a href="../../entities/people/robert-donnelly/">Robert Donnelly</a></li>
+<li><a href="../../entities/people/steven-chun/">Steven Chun</a></li>
+<li><a href="../../kinds/pdf/">PDF</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/energy-compute/">에너지·컴퓨팅</a></li></ul></details></section>
+</main>
+</body>
+</html>
