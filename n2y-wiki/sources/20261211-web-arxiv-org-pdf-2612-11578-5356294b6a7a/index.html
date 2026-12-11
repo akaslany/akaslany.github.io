@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Proof of the Symmetric q-Stability Conjecture for Boolean Functions on [1/2,9]</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>A Proof of the Symmetric q-Stability Conjecture for Boolean Functions on [1/2,9]</h1>
+<p class="page-meta">논문 · 2026-12-11</p>
+<h2 id="요약">요약</h2>
+<p>균형 부울 함수의 대칭적 q-안정성 가설을 두 임계점에서 증명하고 Lean 4로 형식 검증했다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/paper/">논문</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://arxiv.org/pdf/2612.11578">출처</a> · <a href="https://www.youtube.com/watch?v=LXDe422IoNY">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/lean/">Lean</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/adel-javanmard/">아델 자반마르드</a></li>
+<li><a href="../../entities/people/courtade/">쿠르타드</a></li>
+<li><a href="../../entities/people/david-p-woodruff/">데이비드 P. 우드러프</a></li>
+<li><a href="../../entities/people/kumar/">쿠마르</a></li>
+<li><a href="../../entities/people/mossel/">모셀</a></li>
+<li><a href="../../entities/people/o-donnell/">오도넬</a></li>
+<li><a href="../../entities/people/vahab-mirrokni/">바합 미로크니</a></li>
+<li><a href="../../entities/people/yu/">유</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="대칭적-q-안정성-가설-검증-및-수학적-정증에-관한-한국어-해설-보고서">대칭적 q-안정성 가설 검증 및 수학적 정증에 관한 한국어 해설 보고서</h3>
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 이산 하모닉 분석, 확률론 및 정보이론의 오랜 난제인 부울 함수(Boolean functions)의 대칭적 q-안정성 가설(Symmetric q-stability conjecture)을 하한 임계점 $q = 1/2$ 및 상한 정수 임계점 $q = 9$에서 상관관계 범위 $\rho \in [-1, 1]$ 전체에 대해 증명하고, 극대·극소 조건을 만족하는 극값 함수(extremizers)를 완벽히 규명한 연구 결과를 다룹니다. 이진 하이퍼큐브 ${-1, 1}^n$ 상에서 정의된 임의의 차원 $n \ge 1$ 및 임의의 균형 부울 함수 $g: {-1, 1}^n \to {0, 1}$ ($E[g] = 1/2$)에 대해, 보나미-벡너 노이즈 연산자(Bonami–Beckner noise operator) $T_\rho$가 적용된 안정성 범함수의 최댓값과 최솟값을 엄밀히 판정하였습니다. 모든 내부 상관관계 $0 &lt; |\rho| &lt; 1$에서 극값 조건은 오직 <strong>독재자 함수(dictator)</strong> 또는 반독재자 함수(anti-dictator)에 의해서만 달성됨을 밝혔습니다.</p>
+<p>이 결과는 유(Yu, 2024/26)가 제기한 가설 1.4 및 5.16을 완전히 해결하는 수학적 성과입니다. 본 연구의 두 임계점 증명($q = 1/2$ 및 $q = 9$)은 구간 보간 성질([a, b] interval interpolation property)과 결합하여 $q \in [1/2, 1) \cup (1, 9]$ 전체 구간에서의 대칭적 q-안정성 불등식을 확립합니다. 이 과정에서 $q \to 1$ 한계(derivative limit)를 통해 균형 쿠르타드-쿠마르 불등식(balanced Courtade–Kumar inequality)을 완벽히 회복하였으며, 종전 연구인 유(Yu, 2021/23)의 $q \in [2, 5]$ 범위를 초과하여 3비트 다수결 함수 $\mathrm{Maj}_3$에 의해 독재자 최적성이 깨지는 정수 상한선 $q = 10$ 직전의 엄격한 천장 한계인 $q = 9$까지 입증을 완료하였습니다.</p>
+<p>본 논문의 모든 해석적 증명과 수치적 보증(certificates)은 <strong>Lean 4</strong> 대화형 정리 증명기를 통해 형식 검증(formal verification)되었습니다. $q = 1/2$ 영역(QStab 및 YuHalf 라이브러리)과 $q = 9$ 영역(YuQ9 라이브러리) 모두 <code>sorry</code>나 <code>native decide</code>를 일절 사용하지 않고 Lean의 3대 표준 공리만을 바탕으로 커널 검증을 완료하였습니다. 또한, $q = 9$ 증명에 필요한 대규모 수치 연산 보증은 정확한 유리스 정밀도(exact rational arithmetic)와 <code>flint.arb</code> 구체 공구(ball enclosures) 기반의 독립적인 계산 검증 시스템을 통해 부동소수점 오차 없는 다중 검증 구조를 완성하였습니다.</p>
+<hr />
+<h4 id="2-주요-논점-및-증명-구조-key-arguments-evidence-and-structure">2. 주요 논점 및 증명 구조 (Key Arguments, Evidence, and Structure)</h4>
+<h5 id="2-1-하한-임계점-q-1-2-에서의-대칭적-안정성-증명-section-4-1-4-6-참조">2.1 하한 임계점 $q = 1/2$에서의 대칭적 안정성 증명 (Section 4.1 ~ 4.6 참조)</h5>
+<h6 id="글로벌-환원-및-부호-변환-section-4-1">글로벌 환원 및 부호 변환 (Section 4.1)</h6>
+<ul>
+<li><strong>변환 및 적합성</strong>: ${0, 1}$ 값을 갖는 부울 함수 $g$와 부호화된 함수 $f = 2g - 1 \in {-1, 1}$ 간의 변환을 적용하여 대칭적 $1/2$-안정성 범함수를 $D(T_\rho f)$로 변환합니다. 여기서 $D(t) = \sqrt{(1+t)/2} + \sqrt{(1-t)/2} = 1 + \sqrt{1-t^2}$ ($t \in [-1, 1]$)입니다.</li>
+<li><strong>오목성 및 결손량 판정</strong>: 짝수 함수 $D$의 2계 도함수는 $D''(t) = -\frac{1}{16}(\sigma_+(t)^{-3/2} + \sigma_-(t)^{-3/2}) &lt; 0$ (단, $\sigma_\pm(t) = (1\pm t)/2$)이므로 $[-1, 1]$에서 엄격하게 오목(strictly concave)합니다. 증명 대상 불등식은 반-차수 안정성 결손량(half-order stability deficit) $\Delta_\rho(f) := E[D(T_\rho f)] - D(|\rho|) \ge 0$의 비음성 검증으로 환원됩니다.</li>
+<li><strong>단조 재배열(Monotone Rearrangement)</strong>: 편극화 연산 $S_i f$를 이용한 순차적 단조 재배열을 통해 등가성을 유지하면서 문제를 단조 균형 부울 함수(monotone balanced Boolean functions)로 제한할 수 있음을 증명했습니다(Lemma 4.4). Strict concave 연산자 $D$에 의해 재배열 과정에서 등호가 성립할 조건은 오직 좌표 부호 반전 차이뿐임을 엄밀히 추적하였습니다.</li>
+<li><strong>4변수 최소 영향력 하한 (Lemma 4.5)</strong>: 4개 이상의 활성 좌표를 갖는 단조 부울 함수에 대해 4개 변수 라데마허 테스트를 적용하여 최소 양의 영향력 $\mathrm{Inf}_i(g)$의 상한 $b_4(m) = \min{3/8, 9/16 - |m|/2, 1 - |m|}$ (단, $m = 2E[g] - 1$)을 해석적으로 도출함으로써 차원 인덕션의 안정성을 확보했습니다.</li>
+</ul>
+<h6 id="4개-상관관계-영역-분할-section-4-2-4-5">4개 상관관계 영역 분할 (Section 4.2 ~ 4.5)</h6>
+<p>구간 $(0, 1)$을 4개의 겹치는 영역으로 분할하여 증명을 수행했습니다:</p>
+<ul>
+<li><strong>저상관 영역 ($\rho \in (0, 1/4]$, Section 4.2)</strong>:
+<ul>
+<li><strong>수학적 기법</strong>: 파르스발 정리(Parseval's identity) 및 테일러 팽창 $\phi_{\mathrm{low}}(u) = 1 - D(u)/\sqrt{2} = \sum_{k=1}^\infty c_k u^{2k}$ ($c_k &gt; 0$)을 활용한 푸리에 모멘트 분석.</li>
+<li><strong>핵심 파라미터 및 증명 논리</strong>: 최고 차수-1 푸리에 계수 $a = \max_i |\hat{f}({i})|$에 대해, 일반 영역($a \le 9/10$)에서는 보나미 하이퍼콘트랙티비티(Bonami $L_4/L_6$ hypercontractivity)와 차수-5 헤르미트 다항식 상한 $K^*(\beta)$ 기반의 FKN 결손량 하한을 적용하고, 독재자 근접 영역($a \in [9/10, 1)$)에서는 $E[u^2]$ 중심의 이차 하한 팽창과 분산 $\mathrm{Var}(u^2) \le \rho^4 (1-a)(4 + 18(1-a) + 8\rho^2)$ 제어를 통해 $E[D(u)] &gt; D(\rho)$를 입증했습니다.</li>
+</ul>
+</li>
+<li><strong>반군 연속 영역 ($\rho \in [1/4, 27/50]$, Section 4.3)</strong>:
+<ul>
+<li><strong>수학적 기법</strong>: 보나미-벡너 반군(Bonami–Beckner semigroup) 하향 연속화 기법 및 디리클레 에너지 탈특이화.</li>
+<li><strong>핵심 파라미터 및 증명 논리</strong>: 경계 곡률 특이성($D''(t)$의 $t \to \pm 1$ 발산)을 제거하기 위해 탈특이화 매핑 $F(t) = \int_0^t \sqrt{\varphi'(z)} dz$ (단, $\varphi(t) = -D'(t) = \frac{1}{4}(\sigma_-(t)^{-1/2} - \sigma_+(t)^{-1/2})$)를 도입하였습니다. $F(t)$의 쌍곡선 코사인 경계 비교(hyperbolic-cosine edge inequality) $\partial_i u \partial_i \varphi(u) \ge (\partial_i F(u))^2 + \Phi_{\mathrm{flow}}((\partial_i F(u))^2)$를 통해 하향 디리클레 에nergies를 비교하고, 98-셀 격자 검증으로 교차 조건($\Delta_\rho(f) = 0$ 및 $\frac{d}{d\rho}\Delta_\rho(f) \ge 0$)의 불가능성을 증명하여 anchor $\rho_0 = 27/50 = 0.54$의 양성 상태를 $\rho = 1/4$까지 전파했습니다.</li>
+</ul>
+</li>
+<li><em><em>중-고상관 영역 ($\rho \in [13/25, R^<em>]$, Section 4.4, 역치 상수 $r^</em> = 11139/10000 = 1.1139$, $R^</em> = 1 - (r^{*2}-1)^2 \approx 0.97058$)</em>*:
+<ul>
+<li><strong>수학적 기법</strong>: 차원 비대칭 프로필 $G_{\mathrm{mid}}$ 분해 및 차원 인덕션.</li>
+<li><strong>핵심 파라미터 및 증명 논리</strong>: 대칭적 excess $2 s_1(p) = G_{\mathrm{mid}}(p) + G_{\mathrm{mid}}(1-p)$ 분해를 도입하고, 구간 $[13/25, R^*]$를 10개의 셀로 분할하여 각 셀당 14차 다항식 프로필 $B(m)$을 설정했습니다. 최소 영향력 좌표 쪼개기를 통한 차원 인덕션으로 하한을 확립하였으며, 이 영역의 독립적 증명을 통해 $\rho_0 = 27/50$ anchor를 공급했습니다.</li>
+</ul>
+</li>
+<li><strong>고상관 경계층 영역 ($\rho \in [9/10, 1)$, Section 4.5)</strong>:
+<ul>
+<li><strong>수학적 기법</strong>: 범용 기하평균 인덕션 $\sqrt{y(g)z(g)} \ge S(E[g])$ 및 가우스 이소페리메트릭 프로필.</li>
+<li><strong>핵심 파라미터 및 증명 논리</strong>: 정규화된 범함수 $y(g) = E[G(T_\rho g)]/b(d)$와 $z(g) = y(g^*) = E[G(1 - T_\rho g)]/b(d)$ (단, $b(p) = 2s_1(p)$)를 정의하고, $C^{1,1}$ 범용 프로필 $S(c)$를 도입했습니다. 프로필 $S(c)$는 구간 $[1/4, 3/4]$에서 정규화된 가우스 이소페리메트릭 프로필 $Y(c) = \sqrt{2\pi}\Phi'(\Phi^{-1}(c))$와 곡률 $\pi/4$ 수준에서 완벽히 일치합니다. 19개 분할 밴드 상에서 코시-슈바르츠 코시 변환과 코시-슈바르츠 극쌍대를 적용해 차원 인덕션을 완료했습니다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-2-상한-정수-임계점-q-9-에서의-대칭적-안정성-증명-section-4-7-4-11-참조">2.2 상한 정수 임계점 $q = 9$에서의 대칭적 안정성 증명 (Section 4.7 ~ 4.11 참조)</h5>
+<h6 id="q-9-의-정수-천장-의미">$q = 9$의 정수 천장 의미</h6>
+<p>$q = 10$ 영역에서는 3비트 다수결 함수 $\mathrm{Maj}_3$이 독재자 함수의 안정성을 능가하는 모셀-오도넬(Mossel–O'Donnell) 반례가 존재합니다. 따라서 정수 플레이어 비상호작용 상관 증류(NICD) 문제에서 독재자 최적성이 유지되는 엄격한 정수 상한선은 $q = 9$가 됩니다.</p>
+<h6 id="단면-분해-section-4-7">단면 분해 (Section 4.7)</h6>
+<p>함수 $f$를 최대 차수-1 푸리에 계수 $\beta := \hat{f}({1}) = \max_i \hat{f}({i}) \in [0, 1]$를 갖는 좌표 $x_1$을 기준으로 단면 분해합니다:
+$$f(x_1, z) = f_0(z) + x_1 f_1(z)$$
+여기서 $f_0: {-1, 1}^{n-1} \to {-1, 0, +1}$은 3진 단면($E[f_0] = 0$)이고, $f_1: {-1, 1}^{n-1} \to {0, 1}$은 부울 지시함수($E[f_1] = \beta$)입니다. 단면 함수들은 $f_0 f_1 = 0$ 및 $f_0^2 + f_1 = f_0^2 + f_1^2 = 1$ 대목 조건을 엄격히 만족합니다.
+선형 파트 $L_0(z) = \sum_{i=2}^n \hat{f}({i}) z_i$의 분산 $v = \sum_{i=2}^n \hat{f}({i})^2 = E[L_0^2]$와 결합하여 전체 차수-1 스펙트럼 가중치는 $W_1(f) = \beta^2 + v \le 1$로 정의됩니다. 대칭 안정성 범함수는 짝수 8차 다항식 $F_9(t) = 36t^2 + 126t^4 + 84t^6 + 9t^8$을 이용해 $E[(F_9(\bar{a} + r\bar{b}) + F_9(\bar{a} - r\bar{b}))/2]$ (단, $\bar{a} = T_r f_0, \bar{b} = T_r f_1$) 형태로 변환됩니다.</p>
+<h6 id="외곽-영역과-내부-파티션-비교">외곽 영역과 내부 파티션 비교</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분 (Region / Partition)</th>
+<th style="text-align:left">조건, 범위 및 증명 기법 (Conditions &amp; Proof Engines)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Claim 1: 구조적 차수-1 캡 (Exterior)</strong></td>
+<td style="text-align:left">$\delta_{\mathrm{dict}}(f) \ge 1/32 \implies \beta \le 15/16$. 횔더 불등식 및 피아노-스타인-페예르 킨친 하한을 통해 $W_1(f) \le 29/32$ 및 10-구간 바운딩 엔벨로프 확립.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Claim 2: 소상관 영역 (Exterior)</strong></td>
+<td style="text-align:left">$\rho \in (0, 3/20]$. 보나미-벡너 하이퍼콘트랙티비티 기반 차수-2 결손량 보정 ($F_9(T_\rho f) - F_9(\rho) \le -10.91 \cdot (\rho^2 - E[(T_\rho f)^2]) &lt; 0$).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Claim 3: 독재자 근접 영역 (Exterior)</strong></td>
+<td style="text-align:left">$\delta_{\mathrm{dict}}(f) \le 1/32, \rho \in [3/20, 1)$. 순방향 지시함수 하이퍼콘트랙티비티 및 16개 유리수 번스타인 상자 검증.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Claim 4: 저가중치 차수-1 영역 (Exterior)</strong></td>
+<td style="text-align:left">$W_1(f) \le 2/5, \rho \in [3/20, 99/100]$. 스펙트럼 결손량, 257개 잎 단면 서브커버 및 21개 타원-콘 앵커 결합.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Claim 5: 고상관 외곽 영역 (Exterior)</strong></td>
+<td style="text-align:left">$\delta_{\mathrm{dict}}(f) \ge 1/32, \rho \in [15/16, 1)$. 1,717개 잎 단면 서브커버 및 균형 쿠르타드-쿠마르 엔트로피 한계 연결.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>37-슬래브 내부 영역 (Interior Partition)</strong></td>
+<td style="text-align:left">$(\rho, \beta, v) \in [3/20, 15/16] \times [0, 15/16] \times [0, 29/32], W_1(f) \in [2/5, 29/32]$. 276,778개 잎 분할 및 6대 분석 엔진의 차원 이완 쌍대 검증.</td>
+</tr>
+</tbody>
+</table>
+<h6 id="6대-분석-엔진-section-4-9-4-10">6대 분석 엔진 (Section 4.9 ~ 4.10)</h6>
+<ol>
+<li><strong>바세 푸리에/스펙트럼 이완 엔진 (Base97)</strong>: 98개 슬롯 인터페이스 중 12개 비활성화 슬롯({38, 39, 67~75, 97})을 제로로 고정하고, 활성화된 86개 불등식 행(McCormick 제약, Parseval 수산, Khintchine 계수 캡 등)을 통한 스펙트럼 제약 조건 구성.</li>
+<li><strong>가우스 평활 푸리에-킨친 및 $S_4$-라그랑주 엔진</strong>: 4차 모멘트 편차 $2S_4(f_0) = 3v^2 - E[L_0^4]$와 $W_1(f_1)$을 결합하고, 코수인-격자 엔진 및 Mode 4 이점 가우스 네이만-피어슨/$S_4$-라그랑주 쌍대성을 통해 다수결 리지(Majority ridge) 제어.</li>
+<li><strong>보레르 역하이퍼콘트랙티비티(RHC) 및 이튼-피넬리스 꼬리 엔진</strong>: 3차 이튼-피넬리스 꼬리 상한 $E[(|L_0| - t)<em>+^3] \le E[(|\sqrt{V</em>+} Z| - t)_+^3]$을 통한 라데마허 합의 극단 확률 억제.</li>
+<li><strong>짝수 차수 스펙트럼 캡 엔진 (Theorem 4.35)</strong>: 극소 $\beta$ 가우스 모서리 영역에서의 짝수 차수 푸리에 가중치 $W_{\mathrm{even}}(f_0) \le \frac{E|L_0|-v}{2\sigma} + \frac{\sigma}{\sigma^2+v} + 2\Phi(-\frac{\pi\sigma}{2\beta})$ 상한 제어.</li>
+<li><strong>저-$\beta$ 가우스-카오스 절단 엔진 (Proposition 4.36)</strong>: 지수 모멘트 $\exp(-t L_0^2)$ 및 오차함수 회귀 $\mathrm{erf}(\beta_0 L_0)$ 선형 제어를 통한 카오스 캘리브레이션.</li>
+<li><strong>타원-콘(Elliptic-cone) 2점 서브솔루션 엔진 (Section 4.10)</strong>: 50개 상관관계 앵커 상에서 정의된 4차원 이변량 가우스 서브솔루션 $\Phi^{\mathrm{er}}$을 구축하여 이산 셰파드-보레르(Sheppard–Borell) 가우스 노이즈 안정성 한계를 대폭 강화하고 로렌츠 꼬리(Lorenz tail) 상한 제공.</li>
+</ol>
+<hr />
+<h5 id="2-3-일반-평균-phi--엔트로피-및-차살리스-쿠르타드-쿠마르-불등식-확장-section-3-4-참조">2.3 일반 평균 $\Phi$-엔트로피 및 차살리스/쿠르타드-쿠마르 불등식 확장 (Section 3.4 참조)</h5>
+<h6 id="lemma-3-8의-수학적-근거-및-상대적-볼록성-브리지">Lemma 3.8의 수학적 근거 및 상대적 볼록성 브리지</h6>
+<p>이진 섀논 엔트로피 $h_2(p) = -p \log_2 p - (1-p) \log_2 (1-p)$는 변수 $s_1(p) = \sqrt{p} + \sqrt{1-p} - 1$의 함수로 합성될 수 있습니다 ($h_2(p) = \Psi(s_1(p))$). 본 연구는 $\Psi: [0, \sqrt{2}-1] \to [0, 1]$가 $C^\infty$ 함수이며 엄격하게 증가하고 엄격하게 볼록(strictly convex)함($\Psi'(s) &gt; 0, \Psi''(s) &gt; 0$)을 입증했습니다 (Lemma 3.8).</p>
+<p>Order-1/2 차살리스 상호정보량(Tsallis mutual information) 불등식 $I_{1/2}^{\mathrm{Tsallis}}(g(X); Y) = b(E[g]) - E[b(T_\rho g)] \le b(1/2) - b(d)$ (단, $b(p) = 2s_1(p)$)가 편향된(unbalanced) 쿠르타드-쿠마르 불등식 $I(g(X); Y) \le 1 - h_2(d)$를 직접 함의하는 증명 메커니즘은 다음과 같습니다 (Remark 3.9):</p>
+<ol>
+<li>젠센 불등식(Jensen's inequality)에 의해 $E[h_2(T_\rho g)] = E[\Psi(s_1(T_\rho g))] \ge \Psi(E[s_1(T_\rho g)])$가 성립합니다.</li>
+<li>섀논 상호정보량 상한은 $I(g(X); Y) = h_2(c) - E[h_2(T_\rho g)] \le \Psi(s_1(c)) - \Psi(E[s_1(T_\rho g)])$로 제어됩니다.</li>
+<li>Order-1/2 Tsallis 불등식에 의해 결손 상한 $s_1(c) - E[s_1(T_\rho g)] \le \delta^* := s_1(1/2) - s_1(d)$가 주어지면, 엄격한 볼록 함수 $\Psi$의 증분 함수 $x \mapsto \Psi(x + \delta^*) - \Psi(x)$는 단조 엄격 증가합니다.</li>
+<li>따라서 편향 구간 $[s_1(c) - \delta^*, s_1(c)]$를 최댓값 구간인 $[s_1(d), s_1(1/2)]$로 이동시킴으로써 상한 $\Psi(s_1(1/2)) - \Psi(s_1(d)) = 1 - h_2(d)$를 도출하게 됩니다.</li>
+</ol>
+<h6 id="증명된-범위-및-해석">증명된 범위 및 해석</h6>
+<p>고상관 기하평균 인덕션(Theorem 4.23)에 의해 $|\rho| \in [9/10, 1]$ 구간에서 임의의 편향성 $E[g] \in [0, 1]$을 갖는 부울 함수에 대해 $1/2$차 차살리스 상호정보량 불등식 및 편향된 쿠르타드-쿠마르 불등식이 무조건적으로 성립함이 증명되었습니다 (Theorem 3.10).</p>
+<blockquote>
+<p><strong>작성자 분석 관점의 구별</strong>:</p>
+<ul>
+<li><strong>주장 (Claim)</strong>: $1/2$차 차살리스 상호정보량 불등식은 편향된 쿠르타드-쿠마르 가설보다 대수적으로 엄격한 상위 불등식이다.</li>
+<li><strong>근거 (Evidence)</strong>: Lemma 3.8에서 증명된 $h_2$의 $s_1$에 대한 엄격한 상대적 볼록성 및 젠센 불등식 적용 후 증분 함수의 단조 증가성 전개.</li>
+<li><strong>해석 (Interpretation)</strong>: 대칭적 $1/2$-안정성의 고상관 프로필 $S(c)$가 가우스 이소페리메트릭 곡률과 완벽히 일치하므로, 엔트로피 기반 정보이론 불등식을 기하학적 이소페리메트리 관점에서 포섭할 수 있는 강력한 수학적 연계성을 제공합니다.</li>
+</ul>
+</blockquote>
+<hr />
+<h4 id="3-등장-인물-화자-및-공저자-역할-figures-speakers-and-authors">3. 등장 인물·화자 및 공저자 역할 (Figures, Speakers, and Authors)</h4>
+<p>본 논문에 명시된 연구진, 가설 제안자 및 관련 저명 학자들의 인적 사항과 본 연구에서의 역할을 정리한 표는 다음과 같습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">인물/학자명</th>
+<th style="text-align:left">소속기관</th>
+<th style="text-align:left">본 논문에서의 역할/관련 연구</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>아델 자반마르드 (Adel Javanmard)</strong></td>
+<td style="text-align:left">서던 캘리포니아 대학교 (USC), 구글 (Google)</td>
+<td style="text-align:left">본 논문의 공저자. 증명 구조 설계, 인덕션 프로필 개발 및 해석 검증 수행.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>바합 미르록니 (Vahab Mirrokni)</strong></td>
+<td style="text-align:left">구글 (Google)</td>
+<td style="text-align:left">본 논문의 공저자. 알고리즘 및 계산 검증 파이프라인 주도.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>데이비드 P. 우드러프 (David P. Woodruff)</strong></td>
+<td style="text-align:left">구글 (Google), 카네기 멜론 대학교 (CMU)</td>
+<td style="text-align:left">본 논문의 공저자. 정보이론적 이완 기법 및 해석적 상한 정립.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>유 (Yu)</strong></td>
+<td style="text-align:left">확인 불가 (논문 내 소속 미기재)</td>
+<td style="text-align:left">$q \in [1/2, 9]$ 대칭 안정성 가설(Conjectures 1.4 &amp; 5.16) 제안자. $q \in [2, 5]$ 증명 및 $q = 7/8$ 비대칭 증명 보유.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>모셀 및 오도넬 (Mossel &amp; O'Donnell)</strong></td>
+<td style="text-align:left">확인 불가 (논문 내 소속 미기재)</td>
+<td style="text-align:left">$q = 3$ 비대칭 안정성 증명 및 $q = 10$에서 $\mathrm{Maj}_3$ 반례(dictator optimality 파기) 발견.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>쿠르타드 및 쿠마르 (Courtade &amp; Kumar)</strong></td>
+<td style="text-align:left">확인 불가 (논문 내 소속 미기재)</td>
+<td style="text-align:left">가장 정보량이 많은 부울 함수 가설 (Courtade–Kumar inequality, $q \to 1$ 한계) 제기.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-핵심-수치-및-시점-key-numbers-and-timeframes">4. 핵심 수치 및 시점 (Key Numbers and Timeframes)</h4>
+<p>소스 문서에 명시된 핵심 수치, 상수, 범위 및 발표 시점의 기술적 의미는 다음과 같습니다.</p>
+<ul>
+<li><strong>2026년 12월 8일 (December 8, 2026)</strong>: 본 연구 문서의 최종 작성 및 발표 시점 (Section 1 / Title page).</li>
+<li><strong>$q = 1/2$ 및 $q = 9$</strong>: 대칭적 q-안정성 불등식이 완벽히 입증된 하한 실수 임계점 및 상한 정수 임계점 (Theorem 1.1, Theorem 1.3).</li>
+<li><strong>$q \in [1/2, 1) \cup (1, 9]$</strong>: 두 임계점 증명과 구간 보간 정리(interval interpolation)를 결합하여 해결된 대칭적 안정성 전체 지수 범위 (Corollary 3.6).</li>
+<li><strong>$\rho \in [-1, 1]$</strong>: 증명이 성립하는 상관관계(correlation) 전체 범위 (노이즈 크기 $d = (1-|\rho|)/2 \in [0, 1/2]$).</li>
+<li><em><em>$r^</em> = 11139 / 10000 = 1.1139$ 및 $R^</em> = 1 - (r^{*2} - 1)^2 \approx 0.97058$: 중-고상관 영역(Regime III)의 상한 경계를 결정하는 핵심 유리스 역치 상수 (Section 4.4).</li>
+<li><strong>37개 슬래브(slabs)</strong>: $q = 9$ 증명에서 내부 영역 $D$를 격리하기 위해 분할한 GAP-free 구간 개수 (Section 4.11).</li>
+<li><strong>276,778개 잎(leaves)</strong>: 37개 슬래브 내부를 적응형 이진 분할(binary splits)을 통해 이완 검증한 총 분할 영역(boxes) 수 (모두 이계 검증 통과, Section 4.11).</li>
+<li><strong>50개 타원-콘 앵커(anchors)</strong>: 4차원 가우스 서브솔루션 $\Phi^{\mathrm{er}}$의 정밀도를 보증하기 위해 설정된 상관관계 앵커 수 (Section 4.10, Appendix K).</li>
+<li><strong>476,591,419개 4차원 상자</strong>: 타원-콘 2점 서브솔루션 검증을 위해 <code>flint.arb</code> 구체 공구 검증 시스템이 탐색한 4차원 공간 분할 수 (Section 1.1, Appendix K.5).</li>
+<li><strong>837개 소스 파일</strong>: Lean 4 형식 검증 라이브러리(QStab, YuHalf, YuQ9)를 구성하는 소스 코드 파일 개수 (<code>sorry</code> 0개, <code>native decide</code> 0개, Section 1.1, Appendix L).</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-and-uncertainties">5. 한계와 불확실성 (Limitations and Uncertainties)</h4>
+<p>본 연구에서 명시적으로 확정하지 못했거나 제한 조건으로 남아있는 항목들은 다음과 같습니다.</p>
+<h5 id="5-1-비정수-영역-q-in-9-10-의-임계값-미확정-section-1-figure-1">5.1 비정수 영역 $q \in (9, 10)$의 임계값 미확정 (Section 1 / Figure 1)</h5>
+<ul>
+<li><strong>한계점</strong>: 본 논문은 $q = 9$가 <strong>정수(integer)</strong> 상한 천장임을 입증하였으나, 독재자 함수의 최적성이 최초로 깨지는 진정한 실수 임계값 $q^<em>$는 $9 &lt; q^</em> \le 9.862$ 사이의 비정수 구간에 존재합니다.</li>
+<li><strong>미해결 요소</strong>: 비정수 구간 $q \in (9, 10)$ 상에서의 전역 최적성 및 전이(transition) 양상은 완결되지 않은 미개척 영역(light-gray band)으로 남아있습니다.</li>
+</ul>
+<h5 id="5-2-차살리스-상호정보량-가설의-미해결-구간-section-3-4-conjecture-3-11">5.2 차살리스 상호정보량 가설의 미해결 구간 (Section 3.4, Conjecture 3.11)</h5>
+<ul>
+<li><strong>한계점</strong>: Order-1/2 차살리스 상호정보량 불등식(Tsallis mutual information inequality)은 고상관 영역 $|\rho| \in [9/10, 1]$에 대해서만 증명되었습니다.</li>
+<li><strong>미해결 요소</strong>: 중간 및 저상관 영역인 $|\rho| \in (0, 9/10)$ 구간에서 편향된(unbalanced) 부울 함수를 대상으로 한 불등식 성립 여부는 여전히 해결되지 않은 가설(Conjecture 3.11) 상태입니다.</li>
+</ul>
+<h5 id="5-3-외부-정보-및-컴퓨팅-자원의-미확인성-section-1-1-appendix-l-3">5.3 외부 정보 및 컴퓨팅 자원의 미확인성 (Section 1.1, Appendix L.3)</h5>
+<ul>
+<li><strong>한계점</strong>: 소스 문서 외적인 저자 세부 인적 사항(일부 관련 학자들의 소속 기관) 및 수치 검증 실행 시 소요된 구체적인 계산 시간(CPU/GPU 컴퓨팅 자원의 클락 속도 및 코어 타임 스펙 등)은 소스 텍스트 내에서 명시되어 있지 않습니다.</li>
+<li><strong>미해결 요소</strong>: 해당 항목들은 논문 텍스트 내 근거 부재로 인해 &quot;확인 불가 (논문 내 미기재)&quot; 항목으로 명확히 구분됩니다.</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/lean/">Lean</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/adel-javanmard/">아델 자반마르드</a></li>
+<li><a href="../../entities/people/courtade/">쿠르타드</a></li>
+<li><a href="../../entities/people/david-p-woodruff/">데이비드 P. 우드러프</a></li>
+<li><a href="../../entities/people/kumar/">쿠마르</a></li>
+<li><a href="../../entities/people/mossel/">모셀</a></li>
+<li><a href="../../entities/people/o-donnell/">오도넬</a></li>
+<li><a href="../../entities/people/vahab-mirrokni/">바합 미로크니</a></li>
+<li><a href="../../entities/people/yu/">유</a></li>
+<li><a href="../../kinds/paper/">논문</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li></ul></section>
+</main>
+</body>
+</html>

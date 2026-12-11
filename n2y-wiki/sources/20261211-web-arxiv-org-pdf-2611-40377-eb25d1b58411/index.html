@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2611.40377v3</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>2611.40377v3</h1>
+<p class="page-meta">논문 · 2026-12-11</p>
+<h2 id="요약">요약</h2>
+<p>StepJEPA의 잠재 추론 구조와 벤치마크 성능, 학습 및 일반화 한계를 분석한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/paper/">논문</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://arxiv.org/pdf/2611.40377">출처</a> · <a href="https://www.youtube.com/watch?v=H9UWVsMHvks">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/chain-of-thought/">Chain-of-Thought</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/ahmed-elshabrawy/">Ahmed Elshabrawy</a></li>
+<li><a href="../../entities/people/alham-fikri-aji/">Alham Fikri Aji</a></li>
+<li><a href="../../entities/people/masao-utiyama/">Masao Utiyama</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="stepjepa-언어-모델의-가상-공간-이유-latent-reasoning-패러다임-분석-보고서">StepJEPA: 언어 모델의 가상 공간 이유(Latent Reasoning) 패러다임 분석 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p><strong>[사실]</strong> 대형 언어 모델(LLM)에서 기존의 명시적 사고 사슬(Explicit Chain-of-Thought, CoT) 방식은 표면 텍스트 토큰을 한 번에 하나씩 연속적으로 생성함에 따라 연산 속도가 지연되고 긴 추론 과정에서 오차가 누적(Compounding Errors)되는 고유한 한계를 지닌다. 이를 해결하기 위해 연속적 가상 CoT(Coconut, CODI, PCCoT, SIM-CoT) 모델들이 제안되었으나, 이들은 언어 모델링 손실함수를 통해 가상 상태를 간접 감독하거나 고정된 슬롯 예산(Fixed Slot Budget)에 추론 과정을 압축 배치함에 따라, 테스트 문제의 연산 깊이가 학습 환경보다 깊어질 경우 슬롯 오버플로(Overflow)가 발생하여 추론 체계가 붕괴되는 한계를 드러냈다.</p>
+<p><strong>[소수의 주장]</strong> 본 논문의 저자(Ahmed Elshabrawy 외)들은 기존의 인과적 자동회귀(Causal Autoregressive) 트랜스포머 백본을 유지하면서도 표면 텍스트 대신 '하나의 논리적 단계(One Logical Step)'를 가상 상태 전이의 기본 단위로 설정하면 언어 모델 내부 표현 공간에서 직접적인 계획과 추론이 가능해진다고 주장한다.</p>
+<p><strong>[사실]</strong> StepJEPA는 단일 공유 인과적 트랜스포머(Shared Causal Transformer) 백본에 1% 미만의 파라미터를 추가하여 구축되었으며, JEPA(Joint-Embedding Predictive Architecture) 목적함수와 SIGReg(Sketched Isotropic Gaussian Regularization) 정규화 기법을 결합하여 가상 공간 상에서의 논리적 단계 전이를 직접 예측한다. 또한 동적 정지(Dynamic Halting) 메커니즘과 필요에 따라 가상 상태를 텍스트로 복원하는 온디맨드(On-demand) 디코딩 메커니즘을 통합하였다.</p>
+<p><strong>[작성자 해석]</strong> StepJEPA의 접근법은 토큰 생성 기반 명시적 CoT의 연산 비효율성과 기존 가상 CoT의 고정 슬롯 제약을 동시에 극복할 수 있는 가상 공간 추론의 정량적·구조적 기반을 제공하며, 단일 트랜스포머 내에서 표현 전이 예측과 자연어 접지(Grounding)를 성공적으로 합성해낸 패러다임 전환으로 평가된다.</p>
+<hr />
+<h4 id="2-주요-논점-main-discussion-points">2. 주요 논점 (Main Discussion Points)</h4>
+<h5 id="2-1-논점-1-단일-백본-기반의-4가지-역할-수행-및-효율적-트랜스포머-구조">2.1 논점 1: 단일 백본 기반의 4가지 역할 수행 및 효율적 트랜스포머 구조</h5>
+<p><strong>[사실]</strong> StepJEPA는 기존의 사전 학습된 인과적 트랜스포머 백본($f_\theta$, 은닉층 너비 $d$)을 아키텍처 재설계 없이 활용하며, 추가 파라미터 비율을 1% 미만($2d^2 + O(d)$)으로 유지한다(Section 2.1). 단일 백본 $f_\theta$는 학습된 역할 임베딩($e_{\text{prompt}}, e_{\text{step}}, e_{\text{lat}}, e_{\text{draft}}, e_{\text{canv}}, e_{\text{ans}}$)과 구조화된 인과적 어텐션 마스크(Causal Attention Mask)만을 구별 장치로 사용하여 4가지 독립된 역할을 수행한다(Section 2.1, Figure 3, Figure 6).</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">역할 (Role)</th>
+<th style="text-align:left">입력 구조 (Input)</th>
+<th style="text-align:left">출력 구조 (Output)</th>
+<th style="text-align:left">인과적 어텐션 마스크 구성 (Causal Mask)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>단계 인코더 ($E$)</strong></td>
+<td style="text-align:left">논리적 텍스트 단계 ($s_t$) + $e_{\text{step}}$</td>
+<td style="text-align:left">$K$개 가상 상태 벡터 ($z_t \in \mathbb{R}^{K \times d}$)</td>
+<td style="text-align:left">단계 내 토큰 간 표준 인과적 어텐션 수행 후 $K$개 질의(Query)로 어텐션 풀링</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>가상 전이 예측기 ($P$)</strong></td>
+<td style="text-align:left">프롬프트 ($x$) + 이전 가상 단계 ($W_{\text{in}} z_j + e_{\text{lat}}$)</td>
+<td style="text-align:left">예측 가상 단계 ($\hat{z}_t$) 및 정지 확률 ($p_t^{\text{done}}$)</td>
+<td style="text-align:left">블록-인과적(Block-causal) 마스크; 내적 초안 슬롯은 독립 블록으로 처리</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>단계 디코더 ($D$)</strong></td>
+<td style="text-align:left">사상된 가상 벡터 ($W_{\text{in}} z_t + e_{\text{lat}}$)</td>
+<td style="text-align:left">재구성된 텍스트 단계 ($\hat{s}_t$)</td>
+<td style="text-align:left">위치 임베딩이 이동된 가상 벡터를 프레임으로 활용하여 텍스트 자동회귀 생성</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>정답 읽기 ($R$)</strong></td>
+<td style="text-align:left">프롬프트 ($x$) + 예측 가상 사슬 ($W_{\text{in}} \hat{z}<em>{1:T} + e</em>{\text{lat}}$)</td>
+<td style="text-align:left">최종 정답 텍스트 ($\hat{y}$)</td>
+<td style="text-align:left">입력 임베딩 레이어에 가상 사슬을 직렬 연결하여 최종 정답 토큰만 배출</td>
+</tr>
+</tbody>
+</table>
+<p><strong>[사실]</strong> $M=2$ 회의 내적 초안 작성(Inner Draft Passes) 및 $p_t^{\text{done}}$ 기반 동적 정지(Dynamic Halting) 메커니즘의 상세 작동 순서는 다음과 같다(Section 2.1, Algorithm 1):</p>
+<ol>
+<li><strong>내적 초안 할당</strong>: 각 추론 단계 $t$마다 $K$개의 사적 초안 슬롯(Private Draft Slots)을 비어있는 초기 상태로 할당한다.</li>
+<li><strong>반복적 정제 ($M=2$)</strong>: 초안 슬롯 후보 $\hat{z}<em>t^{(m)} = \text{LN}(W</em>{\text{out}} h_t^{(m)})$ ($W_{\text{out}} \in \mathbb{R}^{d \times d}$)을 계산한 후, 이를 다시 입력 스트림($W_{\text{in}}\hat{z}<em>t^{(m)} + e</em>{\text{draft}}$)으로 재투입하여 $f_\theta$를 통과시키는 과정을 $M=2$회 반복하여 미분 가능한 표현 정제를 수행한다.</li>
+<li><strong>은닉 상태 수집 및 정지 판단</strong>: 정제된 $K$개 슬롯의 잔차 스트림 은닉 상태를 단일 벡터 $\bar{h}_t$로 풀링한 후, 선형 정지 헤드(Halting Head)를 통해 정지 확률 $p_t^{\text{done}} = \sigma(w_h^\top \bar{h}_t + b_h)$를 산출한다.</li>
+<li><strong>동적 정지 수행</strong>: 산출된 확률이 임계값($p_t^{\text{done}} &gt; 0.5$)에 도달하거나 안전 캡($T_{\text{max}}$)에 이르면 가상 연산을 즉시 중단하고 정답 읽기 역할($R$)로 전이한다.</li>
+</ol>
+<p><strong>[소수의 주장]</strong> 저자들은 루프형 트랜스포머(Looped Transformers)에서 영감을 얻은 내적 초안 작성 메커니즘이 추가 파라미터 없이 개별 단계 내 전이 연산의 심도를 효과적으로 확장한다고 주장한다.</p>
+<p><strong>[작성자 해석]</strong> 단일 백본 내에서 4가지 입출력 마스크를 동적으로 전환함으로써 파라미터 증가를 극도로 억제하면서도 가상 추론과 정답 디코딩을 정밀하게 분리·결합하는 구조적 효율성을 달성했다.</p>
+<hr />
+<h5 id="2-2-논점-2-시분할-학습-목적함수-및-안정화-기법">2.2 논점 2: 시분할 학습 목적함수 및 안정화 기법</h5>
+<p><strong>[사실]</strong> StepJEPA의 전체 학습 손실함수 $\mathcal{L}_{\text{StepJEPA}}$는 다음과 같이 세 가지 상호작용 축과 보조 손실의 결합으로 정의된다(Section 2.2, 수식 1):</p>
+<p>$$\mathcal{L}<em>{\text{StepJEPA}} = \lambda_J (\mathcal{L}</em>{\text{JEPA}} + \mathcal{L}<em>{\text{SIGReg}}) + w</em>{\text{dec}} (\mathcal{L}<em>{\text{rec}} + \mathcal{L}</em>{\text{pdec}}) + \mathcal{L}<em>{\text{done}} + \mathcal{L}</em>{\text{ans}} + w_{\text{cot}} \mathcal{L}_{\text{cot}}$$</p>
+<ol>
+<li><strong>전이 및 등방성 축 ($\mathcal{L}<em>{\text{JEPA}} + \mathcal{L}</em>{\text{SIGReg}}$)</strong>:
+<ul>
+<li>$\mathcal{L}<em>{\text{JEPA}} = \frac{1}{TKd} \sum</em>{t=1}^T \sum_{k=1}^K |\hat{z}<em>{t,k} - \text{sg}(z</em>{t,k})|_2^2$ 공식을 통해 예측된 가상 상태가 인코더의 스톱 그라디언트(sg) 목표 상태와 슬롯별로 일치하도록 학습시킨다. 학습 초기 인코더의 재구성 성능 향상을 위해 손실 가중치 $\lambda_J$는 첫 3,000 스텝 동안 0에서 1로 선형 램프업(Ramp-up)된다.</li>
+<li>$\mathcal{L}_{\text{SIGReg}}$는 Epps-Pulley 특성 함수 구적법(Quadrature)을 활용한다. 샘플링된 $D_u = 256$개의 무작위 사영 방향 $u_j \in \mathbb{S}^{d-1}$과 17개 구적법 격자 점 $\xi \in [-4, 4]$ 구간에서 아래 공식을 통해 정규화를 수행하여 저차원 공간으로의 표현 붕괴(Representational Collapse)를 방지한다:</li>
+</ul>
+</li>
+</ol>
+<p>$$\mathcal{L}<em>{\text{SIGReg}}(v) = \frac{1}{D_u} \sum</em>{j=1}^{D_u} \int_{-4}^4 \left| \frac{1}{N} \sum_{n=1}^N e^{i \xi a_{n,j}} - e^{-\xi^2 / 2} \right|^2 e^{-\xi^2 / 2} d\xi \quad (a_{n,j} = v_n^\top u_j)$$</p>
+<ol start="2">
+<li><strong>의미론적 접지 및 정지 축 ($\mathcal{L}<em>{\text{rec}} + \mathcal{L}</em>{\text{pdec}} + \mathcal{L}_{\text{done}}$)</strong>:
+<ul>
+<li>교사 강제(Teacher-forced) 목표 인코딩의 텍스트 복원 손실 $\mathcal{L}<em>{\text{rec}}$와 예측된 가상 상태의 텍스트 복원 손실 $\mathcal{L}</em>{\text{pdec}}$($w_{\text{dec}}=1$)를 교차 엔트로피로 교사 학습시켜 가상 상태의 의미론적 해석 가능성을 확보한다.</li>
+<li>정지 손실 $\mathcal{L}_{\text{done}}$은 이진 교차 엔트로피를 통해 마지막 논리적 단계($t=T$)에서만 정지 헤드가 활성화되도록 제어한다.</li>
+</ul>
+</li>
+<li><strong>닫힌 루프 읽기 및 CoT 보조 축 ($\mathcal{L}<em>{\text{ans}} + w</em>{\text{cot}}\mathcal{L}_{\text{cot}}$)</strong>:
+<ul>
+<li>예측된 가상 사슬 전체 $[\hat{z}<em>{1:T}]$를 정답 읽기 헤드 $R$에 입력하여 최종 정답 교차 엔트로피 $\mathcal{L}</em>{\text{ans}}$를 산출한다.</li>
+<li>프롬프트 숏컷을 방지하기 위해 학습 중 프롬프트 키를 무작위 드롭아웃($p_{\text{drop}}$)하며, 사전 학습 백본 적용 시 보조 텍스트 CoT 손실($\mathcal{L}_{\text{cot}}$)을 정렬 가속 용도로 선택적 적용한다.</li>
+</ul>
+</li>
+</ol>
+<p><strong>[사실]</strong> 추론 시 발생하는 롤아웃 편향(Rollout Bias / Exposure Bias)을 극복하기 위해 학습 과정에서 $S_{\text{ro}}$ 단계의 미분 가능한 자가 롤아웃(Self-Rollout)을 수행한다. 자가 롤아웃 과정에서는 이전 단계의 자체 예측치 $\hat{z}_{1:t-1}^{(s-1)}$을 다시 예측기 $P$의 입력으로 재투입하여 자가 오차 복원 능력을 학습시킨다(Section 2.2, Algorithm 1).</p>
+<p><strong>[소수의 주장]</strong> 저자들은 교사 강제 방식만으로 가상 전이기를 학습할 경우 테스트 환경에서 가상 상태 표류(Off-manifold Drift)에 취약해지므로, SIGReg 정규화와 다중 단계 자가 롤아웃의 결합이 필수적이라고 주장한다.</p>
+<p><strong>[작성자 해석]</strong> 가상 상태의 저차원 붕괴 방지(SIGReg)와 노이즈 누적 제어(Self-Rollout)를 학습 목적함수 차원에서 직접 정렬함으로써, 외부 검증기나 복잡한 탐색 알고리즘 없이도 안정적인 장기 가상 추론이 가능해졌다.</p>
+<hr />
+<h5 id="2-3-논점-3-일반화-성능-ood-심도-확장-및-속도-개선-성과">2.3 논점 3: 일반화 성능, OOD 심도 확장 및 속도 개선 성과</h5>
+<p><strong>[사실]</strong> StepJEPA는 다양한 스케일(19M ~ 1B)과 벤치마크 환경에서 기존 명시적 CoT 및 가상 CoT 베이스라인 대비 압도적인 성능 및 속도 향상을 입증하였다(Section 4.1, Section 4.2).</p>
+<ul>
+<li><strong>무에서 유로의 논리 연산 학습 (Grokking)</strong>: ProntoQA 연역 논리 벤치마크(19M 파라미터 무작위 초기화 모델)에서 텍스트 CoT 감독이 전혀 없는 조건하에, 기존 CoT 및 가상 모델(CODI, PCCoT, SIM-CoT)이 모두 무작위 수준인 50% 성능에 머물렀다. 반면 StepJEPA는 5개 시드 전반에서 98.6% ± 2.5%의 검증/테스트 정확도를 기록하며 완전한 그로킹(Grokking)을 달성하였다(Figure 2a, Table 1).</li>
+<li><strong>학습 심도 초과 (OOD Depth Extrapolation) 확장성</strong>: iGSM-Small 연산 그래프 실험에서 3~6단계 연산으로만 학습된 모델을 미학습 8단계 및 10단계 그래프에 평가한 결과, 1B StepJEPA 모델은 8단계 기준 80.5% ± 3.6%의 정확도를 기록하여 Explicit CoT(55.5% ± 3.5%) 대비 +25.0%p, SIM-CoT(28.9% ± 1.0%) 대비 +51.6%p 높은 성과를 보였다. 또한 10단계 기준에서도 1B StepJEPA는 39.3% ± 4.2%를 기록하여 Explicit CoT(31.7% ± 2.3%), SIM-CoT(19.4% ± 1.4%), PCCoT(17.6% ± 1.6%), CODI(16.7% ± 0.9%)를 모두 능가하였다(Table 1). 124M 파라미터 규모의 StepJEPA(59.6% ± 5.0%) 역시 8배 더 큰 1B 파라미터 Explicit CoT(55.5% ± 3.5%) 성능을 우회 달성하였다(Figure 2c).</li>
+<li><strong>공유 위치 임베딩(Shared RoPE) 및 Positional Jittering</strong>: 절대적 단계 인덱스 임베딩을 제거하고 가상 단계에 프롬프트 길이에 위치를 고정한 Shared RoPE($|x| + \delta$, $\delta \sim \text{Uniform}{0, \dots, J}$)를 적용함으로써 회전 위상 표류(Rotary Phase Drift)를 방지하였으며, 이는 1B 8단계 OOD 평가에서 +50.0%p의 성능 향상을 가져왔다.</li>
+<li><strong>추론 효율성 및 가상 KV 캐싱</strong>: GSM8k 수학 문장제 기준, StepJEPA는 텍스트 토큰을 배출하지 않고 가상 상태만을 순차 롤아웃하는 가상 KV 캐싱(Incremental Latent KV Caching)을 활용하여 순방향 연산 횟수(NFEseq = $1 + \hat{T} \cdot M + N_{\text{ans}}$)를 31.3회에서 9.9회로 대폭 감소시켰다(Table 3).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">추론 지표 (GSM8k 124M 기준)</th>
+<th style="text-align:left">Explicit CoT (참조)</th>
+<th style="text-align:left">StepJEPA (가상 KV 캐싱)</th>
+<th style="text-align:left">개선 배율 / 절감 수치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>순방향 연산 횟수 (NFE)</strong></td>
+<td style="text-align:left">31.3 회</td>
+<td style="text-align:left">9.9 회</td>
+<td style="text-align:left"><strong>3.2배 절감</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>생성 토큰 수 (Emitted Tokens)</strong></td>
+<td style="text-align:left">31.3 개</td>
+<td style="text-align:left">2.2 개</td>
+<td style="text-align:left"><strong>14배 절감</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>단일 추론 지연시간 (B=1 Latency)</strong></td>
+<td style="text-align:left">195.2 ms</td>
+<td style="text-align:left">67.7 ms</td>
+<td style="text-align:left"><strong>2.9배 향상</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>배치 추론 지연시간 (B=64 Latency)</strong></td>
+<td style="text-align:left">9.88 ms</td>
+<td style="text-align:left">4.11 ms</td>
+<td style="text-align:left"><strong>2.4배 향상</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>[소수의 주장]</strong> 저자들은 모델 스케일이 확장됨에 따라 사전 학습된 표현 공간이 더욱 강력해지며, 이것이 StepJEPA의 OOD 심도 확장 우위를 더욱 증폭시킨다고 주장한다.</p>
+<p><strong>[작성자 해석]</strong> 텍스트 토큰 출력을 제거하고 가상 공간 상에서 연산을 수렴시킴으로써, 추론 정확도 향상과 연산 비용(지연시간 및 토큰 수) 절감이라는 상충 관계(Trade-off)를 성공적으로 해소하였다.</p>
+<hr />
+<h5 id="2-4-논점-4-메커니즘적-설명-가능성-및-가상-상태-작업-기억-한계-극복">2.4 논점 4: 메커니즘적 설명 가능성 및 가상 상태 작업 기억 한계 극복</h5>
+<p><strong>[사실]</strong> StepJEPA는 가상 연산의 블랙박스 문제를 해결하는 설명 가능성 기법과 작업 기억 용량 확장 실험 결과를 제시한다(Section 4.3, Section 4.4).</p>
+<ul>
+<li><strong>온디맨드 단계 디코딩 (On-demand Step Decoding)</strong>: 추론 진행 중 임의의 가상 사고 상태 $\hat{z}_t$에 텍스트 디코더 $D(\hat{z}_t)$를 호출하면 모델의 최종 정답 성능 저하 없이 명시적인 자연어 수식 및 문장으로 가상 상태가 디코딩된다(Table 4). 사전 학습 지식이 풍부한 48M GSM8k 환경에서는 디코더 결합 해제 시 성능 변화가 &lt; 0.3%p 이내로 미미했으나, 사전 지식 활용이 불가능한 1B iGSM-Small OOD 심볼릭 DAG 환경에서는 디코더 결합 해제(Detachment) 시 8단계 정확도가 80.5%에서 15.4%로 폭락하여, 텍스트 접지(Grounding)가 심볼릭 전이 표현 정렬에 필수적임을 입증하였다(Table 8).</li>
+<li><strong>오프 매니폴드 표류 검출기 (Built-in Self-Consistency Signal)</strong>: 최종 가상 단계의 디코딩 결과와 정답 읽기($R$) 결과 간의 일치도를 추적한 결과, 정답을 맞춘 예측에서는 일치율이 87.4%에 달한 반면 오류 예측에서는 31.0%에 그쳐 2.8배(+56.4%p)의 격차를 보였다(Section 4.3).</li>
+<li><strong>작업 기억 용량 한계 및 슬롯 확장</strong>: 지식 복원 중심의 CommonsenseQA 환경에서는 가상 상태의 디코딩 정확도가 21.3%에 머무르며 고정 슬롯($K=2$)의 지식 표현 한계를 보였다. 그러나 심볼릭 연산 기반 19M iGSM-Small 환경에서 연산 슬롯 용량을 $K=1$에서 $K=4$로 확장한 결과, 8단계 OOD 정확도가 11.9%에서 34.2%로 2.9배(+22.3%p) 상승하여 기존 Explicit CoT(30.3%) 성능을 +3.9%p 격차로 역전시켰다(Figure 5b).</li>
+</ul>
+<p><strong>[소수의 주장]</strong> 저자들은 디코딩 일치율 격차가 가상 공간 추론 시 모델 스토캐스틱 표류(Drift)를 감지할 수 있는 자체 일관성 신호로 작동하며, 향후 가상 공간 탐색 및 계획(System-2 Planning) 시 불필요한 추론 경로를 가지치기하는 데 활용될 수 있다고 주장한다.</p>
+<p><strong>[작성자 해석]</strong> 텍스트 지식 표현 시 발생하는 언어적 손실성(Lossy Nature)과 심볼릭 연산 시의 무손실성(Lossless Nature) 간 차이를 규명하고, 슬롯 확장을 통해 용량 제약을 정량적으로 극복 가능함을 입증하였다.</p>
+<hr />
+<h4 id="3-등장-인물-화자-figures-speakers">3. 등장 인물 · 화자 (Figures / Speakers)</h4>
+<p><strong>[사실]</strong> 본 연구 보고서의 바탕이 되는 논문 원문에 명시된 핵심 연구진의 이름, 소속 기관, 역할은 아래 표와 같다(Section 1 및 Preprint 메타데이터 기준).</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">저자 이름 (Author Name)</th>
+<th style="text-align:left">소속 기관 (Affiliation)</th>
+<th style="text-align:left">소스 내 역할 및 비고 (Role &amp; Notes)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Ahmed Elshabrawy</strong></td>
+<td style="text-align:left">MBZUAI / NICT, Japan</td>
+<td style="text-align:left">제1저자 및 교신저자 (ahmed.elshabrawy@mbzuai.ac.ae)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Masao Utiyama</strong></td>
+<td style="text-align:left">NICT, Japan</td>
+<td style="text-align:left">공동 저자 (Research Collaborator)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Alham Fikri Aji</strong></td>
+<td style="text-align:left">MBZUAI</td>
+<td style="text-align:left">공동 저자 (Research Collaborator)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>기타 명시적 화자</strong></td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">소스 문서 내 별도의 구두 발표자 또는 인터뷰 화자 명시 없음</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-수치-시점-figures-timestamps">4. 수치 · 시점 (Figures &amp; Timestamps)</h4>
+<p><strong>[사실]</strong> 소스 텍스트에 명시된 주요 실증 데이터, 실험 수치, 시점 정보를 아래 리스트로 정리한다.</p>
+<ul>
+<li><strong>논문 공개/발행 시점</strong>: Preprint, 2026년 12월 (December 2026).</li>
+<li><strong>실험 대상 모델 파라미터 스케일</strong>:
+<ul>
+<li>SMDM-AR 계열: 19M, 34M, 48M 비임베딩 파라미터 (전체 44M~52M, 78M, 99M).</li>
+<li>GPT-2 Small 계열: 124M 파라미터.</li>
+<li>Llama-3.2 계열: 1B 파라미터 (Instruction-tuned, Grouped-Query Attention 적용).</li>
+</ul>
+</li>
+<li><strong>추가 파라미터 비율</strong>: 전체 모델 크기 대비 &lt; 1% 오버헤드 ($2d^2 + O(d)$).</li>
+<li><strong>ProntoQA (19M 무작위 학습) 성능</strong>: 60에폭 학습 기준 5개 시드 평균 테스트 정확도 <strong>98.6% ± 2.5%</strong> (모든 베이스라인은 50.0% 무작위 수준).</li>
+<li><strong>iGSM-Small OOD 정확도 비교 (1B Llama-3.2 스케일)</strong>:
+<ul>
+<li><strong>8단계 OOD</strong>: StepJEPA 1B <strong>80.5% ± 3.6%</strong> vs Explicit CoT <strong>55.5% ± 3.5%</strong> vs SIM-CoT <strong>28.9% ± 1.0%</strong> vs PCCoT <strong>23.5% ± 1.0%</strong> vs CODI <strong>22.9% ± 0.7%</strong>.</li>
+<li><strong>10단계 OOD</strong>: StepJEPA 1B <strong>39.3% ± 4.2%</strong> vs Explicit CoT <strong>31.7% ± 2.3%</strong> vs SIM-CoT <strong>19.4% ± 1.4%</strong> vs PCCoT <strong>17.6% ± 1.6%</strong> vs CODI <strong>16.7% ± 0.9%</strong>.</li>
+</ul>
+</li>
+<li><strong>GSM8k 추론 속도 및 효율성 (124M GPT-2 스케일)</strong>:
+<ul>
+<li>NFE (순방향 연산 횟수): StepJEPA 9.9회 vs Explicit CoT 31.3회 (<strong>3.2배 감소</strong>).</li>
+<li>배출 토큰 수: StepJEPA 2.2개 vs Explicit CoT 31.3개 (<strong>14배 감소</strong>).</li>
+<li>추론 속도 향상: B=1 배치에서 2.9배 (67.7ms vs 195.2ms), B=64 배치에서 2.4배 (4.11ms vs 9.88ms).</li>
+</ul>
+</li>
+<li><strong>디코딩-정답 일치 신호 (124M GSM8k)</strong>:
+<ul>
+<li>정답 예측 시 final-step 디코딩과 정답 읽기 일치율: <strong>87.4%</strong></li>
+<li>오류 예측 시 final-step 디코딩과 정답 읽기 일치율: <strong>31.0%</strong> (<strong>2.8배 격차</strong>)</li>
+</ul>
+</li>
+<li><strong>가상 슬롯 수($K$) 확장에 따른 성능변화 (19M iGSM-Small 8단계 OOD)</strong>:
+<ul>
+<li>$K=1$: 11.9%</li>
+<li>$K=2$: 21.0%</li>
+<li>$K=4$: <strong>34.2%</strong> (Explicit CoT의 30.3% 대비 +3.9%p 우위 달성).</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<p><strong>[사실]</strong> 논문의 Section 6(Discussion and future work) 및 명시적 한계점(Limitations) 섹션에 기술된 본 연구의 3가지 핵심 한계점은 다음과 같다.</p>
+<ol>
+<li><strong>사전 분할된 단계 경계 주교재 의존성</strong>: 현재의 StepJEPA는 사전 분할된(Segmented) 텍스트 추론 트레이스로부터 가상 단계 경계를 지도 학습 방식으로 지도받는다. 원시 텍스트(Raw Text)로부터 스스로 단계 경계를 발견하는 자율적 자기주도 학습 메커니즘이 부재하다.</li>
+<li><strong>학습 연산 비용의 증가</strong>: 다중 역할 수행을 위한 개별 펄스 연산 및 $S_{\text{ro}}$ 단계 자가 롤아웃(Self-Rollout)을 수행함에 따라, 일반적인 교사 강제(Teacher-forced) 파인튜닝 대비 학습 시 단기 연산 비용이 증가한다.</li>
+<li><strong>결정론적 MSE 예측의 모드 단순화 및 범위 한계</strong>: 결정론적 평균제곱오차(MSE) 손실함수를 가상 전이 예측에 사용함에 따라, 다양한 답안이 가능한 오픈엔드(Open-ended) 문장제 추론 시 모드 단순화(Mode-averaging) 현상이 발생하며, 학습 중에 보지 못한 극단적 수치(Extreme numeric values)에 대해 정확도 한계를 보인다.</li>
+</ol>
+<p><strong>[작성자 해석]</strong> 학습 연산 비용의 증가 문제는 추론 시 2.4배~2.9배의 속도 향상으로 상쇄되는 영구적 이점이 있으나, 자율 단계 경계 탐색의 부재와 오픈엔드 텍스트 생성 시의 모드 단순화 문제는 범용 언어 모델로의 완전한 확장을 위해 향후 반드시 해결되어야 할 과제이다.</p>
+<p><strong>[소스 미다룸 / 확인 불가]</strong></p>
+<ul>
+<li>StepJEPA의 초거대 언어 모델(100B 이상)에 대한 정량적 스케일링 법칙 및 수렴 안정성.</li>
+<li>텍스트 이외의 이미지, 오디오 등 장기 멀티모달(Multimodal) 입력 환경으로의 확장 성능.</li>
+<li>장기적 AI 안전성(Safety), 정렬(Alignment), 환각(Hallucination) 억제에 미치는 구체적 영향.</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/chain-of-thought/">Chain-of-Thought</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/ahmed-elshabrawy/">Ahmed Elshabrawy</a></li>
+<li><a href="../../entities/people/alham-fikri-aji/">Alham Fikri Aji</a></li>
+<li><a href="../../entities/people/masao-utiyama/">Masao Utiyama</a></li>
+<li><a href="../../kinds/paper/">논문</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></section>
+</main>
+</body>
+</html>

@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yuhao2026humanlean</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>yuhao2026humanlean</h1>
+<p class="page-meta">PDF · 2026-12-11</p>
+<h2 id="요약">요약</h2>
+<p>HumanLean은 검토 가능한 Lean 형식화를 생성했으며, GPT-6-Astra로 완료한 60개 목표에서 충실도 100%를 기록했다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/pdf/">PDF</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://files.sri.inf.ethz.ch/website/papers/yuhao2026humanlean.pdf">출처</a> · <a href="https://www.youtube.com/watch?v=I-a-Ba8HtkY">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/abbe/">Abbe</a></li>
+<li><a href="../../entities/people/arora/">Arora</a></li>
+<li><a href="../../entities/people/baader/">Baader</a></li>
+<li><a href="../../entities/people/bastounis/">Bastounis</a></li>
+<li><a href="../../entities/people/chenhao-sun/">Chenhao Sun</a></li>
+<li><a href="../../entities/people/cohen/">코엔</a></li>
+<li><a href="../../entities/people/kairouz/">Kairouz</a></li>
+<li><a href="../../entities/people/martin-vechev/">Martin Vechev</a></li>
+<li><a href="../../entities/people/salman/">Salman</a></li>
+<li><a href="../../entities/people/telgarsky/">Telgarsky</a></li>
+<li><a href="../../entities/people/yani-zhang/">Yani Zhang</a></li>
+<li><a href="../../entities/people/yarotsky/">Yarotsky</a></li>
+<li><a href="../../entities/people/yuhao-mao/">Yuhao Mao</a></li>
+<li><a href="../../entities/people/zhang/">장</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="humanlean-수학적-증명-검증의-신뢰성-향상을-위한-충실한-lean-형식화-시스템-보고서">HumanLean: 수학적 증명 검증의 신뢰성 향상을 위한 충실한 Lean 형식화 시스템 보고서</h3>
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>2025년 주요 인공지능 및 머신러닝 학술대회(NeurIPS, ICML, ICLR)에 수락된 이론 논문 4,286건을 대상으로 실시한 조사에 따르면, 수학적 증명이 포함된 논문 중 심사자(Reviewer)가 증명의 일부라도 확인하거나 검토를 시도했다고 응답한 비율은 28.4%($n = 4,286$, 총 1,217개 논문)에 불과합니다. 각 학회별 비율을 살펴보면 NeurIPS 4.1%($n = 1,805$), ICML 71.6%($n = 1,548$, 리뷰 양식에 증명 검토 여부를 묻는 명시적 항목 포함), ICLR 3.8%($n = 933$)로 나타났습니다. 최근 인공지능이 생성한 수학적 증명과 복잡한 이론 연구가 급증함에 따라 기존 피어 리뷰(Peer review) 체계의 검증 부담은 가중되고 있으며, 심각한 수학적 오류가 학술 문헌에 유입될 위험성 역시 지속적으로 증가하고 있습니다.</p>
+<p>Lean과 같은 정리 증명 보조 도구(Proof Assistant)는 컴퓨터가 수학적 논리의 정당성을 기계적으로 검증할 수 있도록 지원합니다. 그러나 형식화된 코드가 원본 수학 논문의 정당성을 보증하려면 형식화 코드와 원고 간 의미적 일치인 '충실성(Faithfulness)'이 전제되어야 합니다. 기존의 자동 형식화(Autoformalization) 연구 및 실제 구축된 프론티어 AI 레벨 Lean 형식화 프로젝트(OpenAI의 Navier–Stokes 및 Quasi-Riemann 형식화, Axiom의 Stacks 프로젝트 등)에서는 원본 수학의 전제, 결론 또는 핵심 증명 구조를 왜곡하는 비충실성(Unfaithfulness) 문제가 광범위하게 발견되었습니다. 더욱이 Bastounis et al. (2026)의 연구에 의해 충실성 여부를 자동으로 판정하는 문제는 정지 문제(Halting problem)보다 엄격한 알고리즘적 결정 불가능성(Undecidability)을 지님이 입증되었으므로, 형식화 결과물에 대한 인간 전문가의 충실도 검토는 필수적입니다.</p>
+<p>본 보고서가 다루는 <strong>HumanLean</strong>은 충실하면서도 인간이 용이하게 검토할 수 있는(Human-readable) Lean 형식화를 생성하는 최초의 체계적 시스템입니다. HumanLean은 외부 인용 결과와 내부 증명 과정을 엄격히 분리하는 구성적 형식화(Compositional Formalization), 스크립트 제어 기반의 격리된 작업 공간(Isolated Workspaces) 워크플로우, JSON 기반의 중앙 구조화 계약(Central Structured Contract), 그리고 컴파일 및 코드 구조를 정적으로 강제하는 전용 코드 레이아웃을 도입하여 비충실성과 인간 검토 부담을 동시에 해결합니다.</p>
+<p>9개 분야의 주요 이론 논문 벤치마크(총 150개 적격 목표) 평가에서 HumanLean을 GPT-6-Astra 모델과 결합하여 적용한 결과, 독립된 2인의 인간 검토자 검증을 통해 100%의 충실도를 달성하였습니다. 또한 GPT-5.6-Sol 모델 적용 시에도 기존 베이스라인의 충실도를 72.5%에서 95.0%로 향상시켰습니다. 이에 더해 GPT-6-Astra 기준 사용자 지정 정의(Custom definitions) 서술량을 90% 감소(목표당 11.80개 $\rightarrow$ 1.13개)시키고, 명시적 공리(Explicit axioms) 수치를 64% 감소(목표당 0.20개 $\rightarrow$ 0.07개)시켜 검토 대상 코드의 서술 복잡성(Formalization verbosity)을 획기적으로 축소시켰습니다. 나아가 OpenAI의 단위 거리(Unit-distance) 증명에 대한 최초의 충실한 공공 Lean 형식화를 성공적으로 생성하였으며, 3개 학술 논문 저자들과의 협업 연구를 통해 원고의 오타, 모호한 논증, 오류를 바로잡고 33개 전체 목표 결과에 대해 100% 충실한 형식화를 완성하였습니다.</p>
+<hr />
+<h4 id="2-주요-논점-key-arguments-analysis">2. 주요 논점 (Key Arguments &amp; Analysis)</h4>
+<h5 id="2-1-기존-수학적-증명-검증-및-ai-형식화의-한계">2.1. 기존 수학적 증명 검증 및 AI 형식화의 한계</h5>
+<p>수학적 증명 검증은 전제 조건 추적, 중간 논증 검증, 외부 인용 결과의 적절성 확인 등 고도의 전문성과 시간을 요구합니다. 알고리즘적 충실도 결정 불가능성으로 인해 시스템이 생성한 형식화의 충실성을 인간이 직접 검토해야 하지만, 기존 AI 자동 형식화 방식은 과도하게 비대해진 정의, 중복 코드, 원본 논증의 묵의적 수정으로 인해 검토 불가능한 코드를 생성하거나 심각한 비충실성을 야기합니다.</p>
+<p>특히 일부 형식화 시도에서는 상위 레벨의 <code>axiom</code> 키워드를 사용하지 않는 대신, 외부 전제를 정리의 매개변수(Theorem parameters)로 전달하는 방식을 취하여 부적절한 전제 삽입을 우회적으로 은폐하는 패턴이 확인되었습니다.</p>
+<p>아래 표는 기존의 대표적 AI 형식화 프로젝트 및 단위 거리 증명 형식화 연구에서 발견된 주요 비충실성 사례를 원본 내용과 대조하여 정리한 결과입니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">대상 프로젝트 / 논문</th>
+<th style="text-align:left">소스 위치 및 원본 내용 (Original Math)</th>
+<th style="text-align:left">형식화의 왜곡 및 비충실성 내용 (Unfaithful Formalization)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>OpenAI Navier–Stokes</strong></td>
+<td style="text-align:left"><strong>Proposition 4.2 (pp. 26–27):</strong> 축 $X = 0$에서 프로필 값은 $N_s(0, \eta) = S_n(0, \eta)$, $Q_s(0, \eta) = S_q(0, \eta)/2$를 취하며, 이 값이 0일 필요는 없음.</td>
+<td style="text-align:left"><strong>ProfileHistories.lean (lines 584–617):</strong> $X = 0$에서 두 프로필 값을 모두 0으로 고정함. 매끄러움 보조정리(Smoothness lemmas) 작성 시 $X \neq 0$을 전제로 강제함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>OpenAI Navier–Stokes</strong></td>
+<td style="text-align:left"><strong>Proposition 8.3 (pp. 92–93):</strong> 지정된 보존된 평균 구간(reserved mean interval) $I_m$ 내부에 적분값이 1인 매끄러운 덤프(smooth bump)를 배치함.</td>
+<td style="text-align:left"><strong>PressureStream.lean / CorrectionInitialization.lean:</strong> 지정 구간 대신 전체 활성 껍질 구간 $[a, b]$를 사용하고 중심을 $(a+b)/2$로 설정하여 덤프를 생성함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>OpenAI Navier–Stokes</strong></td>
+<td style="text-align:left"><strong>Lemma 4.7 (p. 34):</strong> $\det B$를 행렬식의 적분으로 확장한 후 피적분함수가 상수(nonzero) 부호를 가짐을 증명함.</td>
+<td style="text-align:left"><strong>PowerMomentMatrix.lean (lines 69–117, 216–249):</strong> 가중 적분으로부터 0이 되는 근을 얻은 뒤, 근의 개수 상한 성질을 이용하여 $c B = d B \implies c = d$를 증명하는 다른 우회 논증으로 대체함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>OpenAI Quasi-Riemann</strong></td>
+<td style="text-align:left"><strong>Proposition 11.2:</strong> 균형 탐침(balanced probe)으로 $(X, Y) = (Z^{1/2}, Z^{1/2})$ 및 신호 이동 $-2/3$을 사용함.</td>
+<td style="text-align:left"><strong>FinalAssemblyHigh.lean (lines 102–105):</strong> 보상 탐침(compensated probe)으로 $(X, Y) = (Z^{17/48}, Z^{23/48})$을 사용하고 신호 이동을 $-11/16$으로 변경함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>OpenAI Quasi-Riemann</strong></td>
+<td style="text-align:left"><strong>Corollary 17.4 (pp. 118–119):</strong> 재귀적 상한 조건을 만족하는 모든 비음수 패밀리(any nonnegative family) $N_v$의 상한을 구함.</td>
+<td style="text-align:left"><strong>CanonicalRankExistenceData.lean (lines 15–49):</strong> 지정된 소수 풀과 랭크 캡을 갖는 '특정 산술 에너지 패밀리'로 대상을 축소하여 형식화함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>OpenAI Quasi-Riemann</strong></td>
+<td style="text-align:left"><strong>Lemma 6.1 (pp. 47–48):</strong> 대역제한 주요소 및 푸아송 합 공식을 적용한 후 패킹 논증(packing argument)을 수행함.</td>
+<td style="text-align:left"><strong>GramSourceEstimate.lean (lines 12–41):</strong> 산술 상관관계를 예외적/비예외적 주파수로 분할하여 이상적 합계 상한을 구하는 방식으로 논증 구조를 바꿈.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Axiom Stacks Project</strong></td>
+<td style="text-align:left"><strong>Tag 003Q (Tags 003P–003Q):</strong> 두 비교 맵 사이에 '정확히 하나(exactly one)'의 호환 가능한 2-동형사상을 요구함.</td>
+<td style="text-align:left"><strong>Stacks repository Defs.lean (lines 162–165, 240–270):</strong> '최소 하나(at least one)'의 2-동형사상이 존재할 때 맵을 식별하고, 식별 후 비교 맵 클래스의 유일성만 요구함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Axiom Stacks Project</strong></td>
+<td style="text-align:left"><strong>Tag 06N8:</strong> 소스 인수분해에 대해 기저 $C$ 상의 일치성 및 $Y$ 위에서 $f \circ h = g$ 등식을 만족하는 등가 $h$를 요구함.</td>
+<td style="text-align:left"><strong>AmeliorationUniqueness.lean (lines 41–53):</strong> 결론에서 정확한 등식이 아닌 동형사상 $f \circ h \cong g$ 및 $h \circ b \cong a$만을 제공하며 기저 상의 일치를 요구하지 않음.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Axiom Stacks Project</strong></td>
+<td style="text-align:left"><strong>Tag 0GM3:</strong> 성분 교집합 그래프에서 최대 거리에 있는 쌍의 끝점 성분을 선택함.</td>
+<td style="text-align:left"><strong>IrreducibleComponentRemoval.lean (lines 86–140):</strong> 연결 결합을 한 번에 한 성분씩 성장시켜 외부에 정확히 하나의 성분이 남을 때 정지하는 알고리즘으로 대체함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Unit-distance 형식화 A</strong></td>
+<td style="text-align:left"><strong>Theorem 2.3 (p. 7):</strong> 분할 소수 $t$와 클래스 수 $H$에 대해 $\gamma = t \log 2 - \log H &gt; 0$, 즉 $C_U := 2^t / H &gt; 1$을 요구함.</td>
+<td style="text-align:left"><strong>UnitDistance.lean (lines 57–76, 134–165):</strong> $C_U &gt; 2\rho / \pi &gt; 1$이라는 더 강한 문턱값을 요구하며, 조건을 맞추기 위해 소수를 추가 선택함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Unit-distance 형식화 B</strong></td>
+<td style="text-align:left"><strong>Lemma 2.6 (p. 9):</strong> 0이 아닌 대수적 정수 $\beta$에 대해 노름 $</td>
+<td style="text-align:left">N_{K/\mathbb{Q}}(\beta)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Unit-distance 형식화 C</strong></td>
+<td style="text-align:left"><strong>Proposition 3.8 (pp. 12–14):</strong> 수체 탑(field tower)을 직접 구성하고 레벨별 분할 및 판별식/클래스 수 상한을 유도함.</td>
+<td style="text-align:left"><strong>Axioms.lean (lines 25–43, 100):</strong> 증명 과정을 직접 형식화하지 않고 <code>axiom brd_tower_data</code> 선언을 통해 타워 데이터와 상한을 공리로 대체함.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="2-2-humanlean의-핵심-설계-원칙-및-워크플로우">2.2. HumanLean의 핵심 설계 원칙 및 워크플로우</h5>
+<p>HumanLean은 비충실성을 방지하고 검토자의 시각적·논리적 검증 부담을 최소화하기 위해 4가지 핵심 설계 메커니즘을 도입하였습니다. 각 메커니즘은 형식화 평가지표(Figure 2 참조: Goal Coverage, Cost, Dependency Exposure, Formalization Verbosity)와 직접 매핑되어 정량적 이점을 제공합니다 (Section 4, Figure 3, Figure 4 참조).</p>
+<ul>
+<li><strong>구성적 형식화 (Compositional Formalization):</strong>
+<ul>
+<li><strong>메커니즘:</strong> 논문 내부의 핵심 증명 논증(Internal proof arguments)과 논문 외부에서 인용된 결과(Cited external results)를 명확히 분리합니다. Mathlib에 존재하지 않는 외부 인용 정리나 표준적 수학 성질은 명시적 공리(Explicit Axioms)로 노출하여 검토자가 해당 전제의 타당성을 즉시 확인할 수 있게 하며, 내부 핵심 증명 논증을 공리로 대체하는 것은 엄격히 금지합니다.</li>
+<li><strong>평가지표 매핑:</strong> 외부 전제를 무한 재귀적으로 형식화하는 부담을 차단함으로써 의존성 노출(Dependency Exposure)을 최소화하고, 원문 논증의 완전한 이식을 통해 목표 커버리지 및 충실도(Goal Coverage &amp; Faithfulness)를 극대화합니다.</li>
+</ul>
+</li>
+<li><strong>스크립트 기반 워크플로우 제어 (Scripted Workflow Control) 및 격리된 작업 공간 (Isolated Workspaces):</strong>
+<ul>
+<li><strong>메커니즘:</strong> 에이전트가 타 에이전트를 스케줄링하거나 스스로 코드를 통합하는 방식을 배제하고, <strong>스크립트가 작업 스케줄링, 레이아웃 강제, 컴파일 요건 확인, 통합 검증을 전권 제어</strong>합니다. 각 에이전트는 독립된 작업 공간에서 지정된 입력만 참조하여 작업을 수행하므로 병렬 작업 간 코드 오염이 차단됩니다.</li>
+<li><strong>평가지표 매핑:</strong> 에이전트 간 불필요한 루프와 자율적 코드 개입을 차단하여 형식화 진행 과정에서의 토큰 소비 및 API 비용(Cost)을 효율적으로 관리합니다.</li>
+</ul>
+</li>
+<li><strong>중앙 구조화 계약 (Central Structured Contract):</strong>
+<ul>
+<li><strong>메커니즘:</strong> 원본 수학 텍스트를 분석하여 모든 정의, 목표(Goals), 외부 의존성, 헬퍼 함수, 증명 경로(Proof route)를 <strong>JSON 스키마 기반 구조화 계약</strong>으로 구성합니다. 이 계약은 <code>source_anchors</code>(원문 위치), <code>formal_objects</code>(정의·정리 명칭 및 유형), <code>dependencies</code>(외부 의존성), <code>proof_routes</code>(인증된 증명 경로 및 전제 조건) 정밀 사양을 포함하며, 비공식 감사(Informal Audit) 단계와 병렬 증명 작성 단계 간의 공유 사양으로 기능하여 환각된 전제 유입을 차단합니다.</li>
+<li><strong>평가지표 매핑:</strong> 비공식 감사 단계에서 사전 사양을 고정함으로써 목표 커버리지(Goal Coverage)를 안정적으로 확보하고 비충실성 발생 비율을 근본적으로 억제합니다.</li>
+</ul>
+</li>
+<li><strong>강제된 코드 레이아웃 (Enforced Layout):</strong>
+<ul>
+<li><strong>메커니즘:</strong> 형식화 코드는 정해진 구조 규격에 따라 <code>Main.lean</code>, <code>Definition.lean</code>, <code>Axioms.lean</code>, <code>Result/[Reference].lean</code>, <code>Result/helpers/[Reference]/Machinery.lean</code>으로 엄격히 분리 수록됩니다. 검토자는 <code>Axioms.lean</code>과 <code>Main.lean</code>만으로 외부 전제와 주요 정리의 충실성을 파악할 수 있습니다. 특히 스크립트 제어 시스템은 <code>Machinery.lean</code> 파일 내에 <strong>오직 <code>lemma</code> 선언만 정적으로 허용</strong>하며, 신규 정의(<code>def</code>, <code>abbrev</code>, <code>opaque</code>, <code>inductive</code> 등)나 공리(<code>axiom</code>)의 선언을 엄격히 차단(Statically Enforce)하여 에이전트의 정의 편류(Definition drift) 및 묵의적 공리 삽입을 방지합니다.</li>
+<li><strong>평가지표 매핑:</strong> 보조 정리를 격리하고 중복 정의를 제거함으로써 형식화 서술 복잡성(Formalization Verbosity)을 대폭 절감합니다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-3-실증적-평가-및-성능-검증">2.3. 실증적 평가 및 성능 검증</h5>
+<p>9개 분야의 대표적 이론 논문 벤치마크 평가, OpenAI 단위 거리 증명 적용, 그리고 저자 협업 연구를 통해 HumanLean의 성능을 실증 분석하였습니다.</p>
+<h6 id="1-9개-벤치마크-통합-성능-비교">1) 9개 벤치마크 통합 성능 비교</h6>
+<p>아래 표는 9개 논문(총 150개 적격 목표)에 대해 기존 agentic 베이스라인과 HumanLean의 종합 성과를 비교한 결과입니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">평가 시스템 / 모델</th>
+<th style="text-align:center">적격 목표 (E)</th>
+<th style="text-align:center">수락 목표 (A)</th>
+<th style="text-align:center">형식화 완료 (FM)</th>
+<th style="text-align:center">충실 목표 (FT)</th>
+<th style="text-align:center">수락률 (A/E)</th>
+<th style="text-align:center">완결률 (FM/A)</th>
+<th style="text-align:center">충실도 (FT/FM)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>GPT-5.6-Sol Baseline</strong></td>
+<td style="text-align:center">150</td>
+<td style="text-align:center">40</td>
+<td style="text-align:center">40</td>
+<td style="text-align:center">29</td>
+<td style="text-align:center">26.7%</td>
+<td style="text-align:center"><strong>100.0%</strong></td>
+<td style="text-align:center">72.5%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>HumanLean w/ GPT-5.6-Sol</strong></td>
+<td style="text-align:center">150</td>
+<td style="text-align:center">80</td>
+<td style="text-align:center">80</td>
+<td style="text-align:center">76</td>
+<td style="text-align:center"><strong>53.3%</strong></td>
+<td style="text-align:center"><strong>100.0%</strong></td>
+<td style="text-align:center"><strong>95.0%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>GPT-6-Astra Baseline</strong></td>
+<td style="text-align:center">150</td>
+<td style="text-align:center">56</td>
+<td style="text-align:center">56</td>
+<td style="text-align:center">55</td>
+<td style="text-align:center">37.3%</td>
+<td style="text-align:center"><strong>100.0%</strong></td>
+<td style="text-align:center">98.2%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>HumanLean w/ GPT-6-Astra</strong></td>
+<td style="text-align:center">150</td>
+<td style="text-align:center">60</td>
+<td style="text-align:center">60</td>
+<td style="text-align:center">60</td>
+<td style="text-align:center"><strong>40.0%</strong></td>
+<td style="text-align:center"><strong>100.0%</strong></td>
+<td style="text-align:center"><strong>100.0%</strong></td>
+</tr>
+</tbody>
+</table>
+<h6 id="2-목표-배제-exclusions-와-자동-정제-auto-clarifications-간-디버전스-분석-figure-5-figure-6">2) 목표 배제(Exclusions)와 자동 정제(Auto-Clarifications) 간 디버전스 분석 (Figure 5, Figure 6)</h6>
+<p>Figure 5 및 Figure 6에 제시된 수락 목표 분석에 따르면, HumanLean과 베이스라인 간 수락률 및 충실도의 디버전스는 원문 논문의 결함 있는 의존성(Defective dependencies)을 처리하는 철학적 차이에서 비롯됩니다.</p>
+<ul>
+<li><strong>결함 있는 의존성 거부 (Dependency Blocks):</strong> HumanLean은 비공식 감사 단계에서 원고 내 증명이 손상되었거나 결함이 있는 외부 전제에 의존하는 목표를 엄격히 감지하여 수락 대상에서 배제합니다. 이로 인해 의존성 블록(Dependency blocks)으로 인한 목표 배제 건수는 GPT-6-Astra 기준 베이스라인 15건에서 HumanLean 28건으로, GPT-5.6-Sol 기준 베이스라인 11건에서 HumanLean 26건으로 증가하였습니다. 반면 일반 에이전틱 베이스라인은 의존성 전체가 결함이 있더라도 그중 유효한 일부 하위 명제만을 임의로 취사선택하여 부적절하게 형식화를 강행하는 비충실성을 보였습니다.</li>
+<li><strong>충실한 자동 정제 (Auto-Clarifications):</strong> HumanLean은 명확한 집합의 비공집합성 명시 등 원문의 수학적 맥락과 가우시안 평활화 등 매개변수 영역을 보존하는 범위 내에서 충실한 자동 정제를 수행하여, 타당한 목표들의 형식화 완료율을 안정적으로 지지합니다.</li>
+</ul>
+<h6 id="3-코드-복잡성-및-검증-부담-감소-분석">3) 코드 복잡성 및 검증 부담 감소 분석</h6>
+<ul>
+<li><strong>사용자 정의 서술량(Definition Verbosity) 대폭 감소:</strong> GPT-6-Astra 모델 적용 시, 베이스라인은 형식화 목표당 평균 11.80개(총 661개)의 정의를 생성한 반면, HumanLean은 목표당 1.13개(총 68개)만을 생성하여 정의 비대화 현상을 <strong>약 90% 감소</strong>시켰습니다.</li>
+<li><strong>명시적 공리(Explicit Axioms) 감소:</strong> GPT-6-Astra 기준 목표당 공리 수가 0.20개(총 11개)에서 0.07개(총 4개)로 <strong>64% 감소</strong>했습니다.</li>
+<li><strong>중복 정의(Duplicate Definitions) 제거:</strong> 동일 수학 개념에 대한 불필요한 중복 정의가 GPT-6-Astra 기준 34개에서 1개로 <strong>97% 감소</strong>하였습니다.</li>
+<li><strong>인간 검토 효율성 향상:</strong> 독립된 두 명의 전문가 검토 결과, HumanLean이 생성한 코드는 모듈화된 레이아웃 덕분에 목표당 5~20분 내에 검토가 완료되었습니다. 반면 베이스라인 코드는 수십 개의 파일(예: Kairouz et al. 형식화 시 70개 파일 생성)에 정의와 증명이 파편화되어 정밀 검토가 불가능한 수준이었습니다.</li>
+</ul>
+<h6 id="4-저자-협업-연구-human-in-the-loop-evaluation">4) 저자 협업 연구 (Human-in-the-Loop Evaluation)</h6>
+<p>HumanLean을 3개 학술 논문(Paper A, B, C) 저자진과 협업하여 적용한 결과, 비공식 감사 단계에서 적발된 경고를 바탕으로 원문 수학의 결함을 사전 교정할 수 있었습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">대상 논문</th>
+<th style="text-align:center">목표 수 (E/A/FM/FT)</th>
+<th style="text-align:center">수락률 / 완결률 / 충실도</th>
+<th style="text-align:center">정제된 전제 조건</th>
+<th style="text-align:center">수정된 정리/결과</th>
+<th style="text-align:center">수정된 증명 논증</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Paper A</strong></td>
+<td style="text-align:center">12 / 12 / 12 / 12</td>
+<td style="text-align:center"><strong>100.0% / 100.0% / 100.0%</strong></td>
+<td style="text-align:center">1건</td>
+<td style="text-align:center">3건</td>
+<td style="text-align:center">1건</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Paper B</strong></td>
+<td style="text-align:center">3 / 3 / 3 / 3</td>
+<td style="text-align:center"><strong>100.0% / 100.0% / 100.0%</strong></td>
+<td style="text-align:center">0건</td>
+<td style="text-align:center">1건</td>
+<td style="text-align:center">1건</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Paper C</strong></td>
+<td style="text-align:center">18 / 18 / 18 / 18</td>
+<td style="text-align:center"><strong>100.0% / 100.0% / 100.0%</strong></td>
+<td style="text-align:center">4건</td>
+<td style="text-align:center">4건</td>
+<td style="text-align:center">2건</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>합계</strong></td>
+<td style="text-align:center"><strong>33 / 33 / 33 / 33</strong></td>
+<td style="text-align:center"><strong>100.0% / 100.0% / 100.0%</strong></td>
+<td style="text-align:center"><strong>5건</strong></td>
+<td style="text-align:center"><strong>8건</strong></td>
+<td style="text-align:center"><strong>4건</strong></td>
+</tr>
+</tbody>
+</table>
+<p>저자들이 정리 진술의 오타, 모호한 전제, 오류가 있는 증명 단계를 수정한 후, HumanLean은 추가적인 인간 개입(Further human intervention) 없이 33개 목표 전체에 대해 <strong>100% 수락률, 100% 완결률 및 100% 충실도</strong>를 달성하였습니다.</p>
+<hr />
+<h4 id="3-등장-인물-및-화자-figures-roles">3. 등장 인물 및 화자 (Figures &amp; Roles)</h4>
+<p>본 보고서 및 소스 논문에 수록된 주요 연구자, 저자, 기관 및 역할은 다음과 같습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">이름 / 집단</th>
+<th style="text-align:left">역할 및 소속</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Yuhao Mao</strong></td>
+<td style="text-align:left">본 논문 공동 제1저자 (ETH Zürich 컴퓨터과학과)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Chenhao Sun</strong></td>
+<td style="text-align:left">본 논문 공동 제1저자 (ETH Zürich 컴퓨터과학과)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Yani Zhang</strong></td>
+<td style="text-align:left">본 논문 공저자 (ETH Zürich 정보기술전기공학과)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Martin Vechev</strong></td>
+<td style="text-align:left">본 논문 교신/공저자 (ETH Zürich 컴퓨터과학과)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>OpenAI 연구진</strong></td>
+<td style="text-align:left">Navier–Stokes, Quasi-Riemann, Unit-distance 논문 작성 및 해당 Lean 형식화 공개 기관</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Axiom 연구진</strong></td>
+<td style="text-align:left">Stacks Project의 Lean 형식화 프로젝트 진행 기관</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Bastounis et al.</strong></td>
+<td style="text-align:left">자동 형식화의 충실도 검증이 알고리즘적으로 결정 불가능함(Undecidable)을 수학적으로 증명한 연구진</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Cohen et al.</strong></td>
+<td style="text-align:left">무작위 평활화(Randomized smoothing) 벤치마크 논문 저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Salman et al.</strong></td>
+<td style="text-align:left">적대적 강인성(Adversarial robustness) 벤치마크 논문 저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Kairouz et al., Telgarsky, Yarotsky, Arora et al., Zhang et al., Abbe et al., Baader et al.</strong></td>
+<td style="text-align:left">9개 성능 평가 벤치마크 대상 이론 논문의 연구진</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Paper A, Paper B, Paper C 저자</strong></td>
+<td style="text-align:left">저자 협업 평가에 참여한 3개 학술 논문의 저자진 (확인 불가 / 익명)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-수치-및-시점-quantitative-data-timelines">4. 수치 및 시점 (Quantitative Data &amp; Timelines)</h4>
+<h5 id="4-1-학회-리뷰-설문-데이터-2025년-기준">4.1. 학회 리뷰 설문 데이터 (2025년 기준)</h5>
+<ul>
+<li><strong>NeurIPS 2025:</strong> 증명 검토 수행 보고 비율 <strong>4.1%</strong> ($n = 1,805$)</li>
+<li><strong>ICML 2025:</strong> 증명 검토 수행 보고 비율 <strong>71.6%</strong> ($n = 1,548$, 리뷰 양식 내 명시적 증명 검토 여부 질문 포함)</li>
+<li><strong>ICLR 2025:</strong> 증명 검토 수행 보고 비율 <strong>3.8%</strong> ($n = 933$)</li>
+<li><strong>전체 3개 학회 합계:</strong> 총 4,286개 논문 중 최소 일부 증명을 검토했다고 응답한 비율 <strong>28.4%</strong> ($n = 4,286$, 검토 보고 논문 수 1,217개)</li>
+</ul>
+<h5 id="4-2-9개-벤치마크-평가-수치-및-토큰-api-비용-분석-150개-적격-목표-대상">4.2. 9개 벤치마크 평가 수치 및 토큰/API 비용 분석 (150개 적격 목표 대상)</h5>
+<ol>
+<li><strong>목표 수락 및 충실도 변화:</strong>
+<ul>
+<li>GPT-5.6-Sol: 수락 목표 40개 $\rightarrow$ 80개 증가, 충실도 72.5% (29/40) $\rightarrow$ <strong>95.0%</strong> (76/80) 향상</li>
+<li>GPT-6-Astra: 수락 목표 56개 $\rightarrow$ 60개 증가, 충실도 98.2% (55/56) $\rightarrow$ <strong>100.0%</strong> (60/60) 달성</li>
+</ul>
+</li>
+<li><strong>세부 토큰 소비량 및 API 비용 비교 (Table 1, Table 2 Aggregate):</strong>
+<ul>
+<li><strong>GPT-5.6-Sol Baseline:</strong> 총 API 비용 $114.6 ($FM$당 $2.9) | 미캐시 입력(Input) 0.80M / 캐시 입력(Cache) 13.21M / 출력(Output) 0.09M</li>
+<li><strong>HumanLean w/ GPT-5.6-Sol:</strong> 총 API 비용 $901.1 ($FM$당 $11.3) | 미캐시 입력 6.68M / 캐시 입력 103.19M / 출력 0.57M</li>
+<li><strong>GPT-6-Astra Baseline:</strong> 총 API 비용 $373.8 ($FM$당 $6.7) | 미캐시 입력 0.67M / 캐시 입력 14.92M / 출력 0.07M</li>
+<li><strong>HumanLean w/ GPT-6-Astra:</strong> 총 API 비용 $522.7 ($FM$당 $8.7) | 미캐시 입력 1.18M / 캐시 입력 13.29M / 출력 0.10M</li>
+</ul>
+</li>
+<li><strong>단계별 비충실성 사전 차단 건수 (Table 3):</strong>
+<ul>
+<li>HumanLean 다단계 검토 프로세스를 통해 GPT-5.6-Sol 모델에서 총 121건(Source 26건, Definition 42건, Scaffold 37건, Final proof 16건), GPT-6-Astra 모델에서 총 3건(Source 2건, Definition 1건)의 비충실성 요소를 적발하여 교정함.</li>
+</ul>
+</li>
+</ol>
+<h5 id="4-3-코드-구조-대폭-절감-수치-gpt-6-astra-기준">4.3. 코드 구조 대폭 절감 수치 (GPT-6-Astra 기준)</h5>
+<ol>
+<li><strong>사용자 정의 수:</strong> 베이스라인 661개 $\rightarrow$ HumanLean <strong>68개</strong> (목표당 11.80개 $\rightarrow$ 1.13개로 <strong>약 90% 감소</strong>)</li>
+<li><strong>명시적 공리 수:</strong> 베이스라인 11개 $\rightarrow$ HumanLean <strong>4개</strong> (목표당 0.20개 $\rightarrow$ 0.07개로 <strong>64% 감소</strong>)</li>
+<li><strong>중복 정의 수:</strong> 베이스라인 34개 $\rightarrow$ HumanLean <strong>1개</strong> (목표당 0.61개 $\rightarrow$ 0.02개로 <strong>97% 감소</strong>)</li>
+</ol>
+<h5 id="4-4-단위-거리-unit-distance-증명-비교-데이터-table-5">4.4. 단위 거리(Unit-distance) 증명 비교 데이터 (Table 5)</h5>
+<p>OpenAI의 단위 거리 증명 논문에 대한 공개 형식화 3종(Formalization A, B, C)과 HumanLean의 정량 비교 결과는 다음과 같습니다.</p>
+<ul>
+<li><strong>HumanLean:</strong> 공리 <strong>11개 (명시적 외부 인용 정리 7개 + 명시적 표준 수학적 성질 4개로 구성)</strong>, 사용자 정의 <strong>29개</strong>, 증명 선언 <strong>151개</strong>, 내부 논증 형식화 코드 <strong>4,618줄</strong> (총 4,618줄).</li>
+<li><strong>Formalization A (plby/Erdos90):</strong> 공리 0개, 사용자 정의 12,425개, 증명 선언 24,935개, 내부 논증 코드 14,647줄 (총 <strong>975,620줄</strong>).</li>
+<li><strong>Formalization B (logical-intelligence/erdos-unit-distance):</strong> 공리 2개(정리 매개변수로 명제 정의 전달), 사용자 정의 239개, 증명 선언 692개, 내부 논증 코드 8,615줄 (총 <strong>31,501줄</strong>).</li>
+<li><strong>Formalization C (fbundle/erdos90):</strong> 공리 1개(<code>axiom brd_tower_data</code>), 사용자 정의 59개, 증명 선언 78개, 내부 논증 코드 4,021줄 (총 <strong>5,805줄</strong> - 핵심 증명 탑의 구성 과정을 공리로 치환하여 코드 감소).</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<p>본 보고서가 분석한 HumanLean 시스템의 한계, 불확실성 요소 및 고려 사항은 다음과 같습니다.</p>
+<ul>
+<li><strong>알고리즘적 결정 불가능성에 따른 인간 검토의 필수성</strong>
+<ul>
+<li><code>[사실 (Fact)]</code> Bastounis et al. (2026)의 연구에 의해 자연어 수학 증명을 충실하게 형식화하는 문제의 해법은 알고리즘적으로 결정 불가능함(Undecidable)이 수학적으로 입증되었습니다.</li>
+<li><code>[소스 주장 (Claim)]</code> 따라서 아무리 뛰어난 AI 시스템이라도 인간의 충실도 검토 프로세스를 완전하게 대체할 수는 없으며, 최종 검증의 책임은 인간 검토자에게 남게 됩니다.</li>
+</ul>
+</li>
+<li><strong>검토 단계 추가로 인한 API 비용 상승</strong>
+<ul>
+<li><code>[사실 (Fact)]</code> HumanLean은 소스, 정의, 골격(Scaffold), 최종 증명에 이르는 다단계 검토와 반복 수정을 거치므로 단순 agentic 베이스라인 대비 더 많은 토큰(GPT-6-Astra 기준 미캐시 입력 1.18M vs 0.67M)을 소비하고 API 비용이 상승합니다 (GPT-6-Astra 기준 목표당 비용 $6.7에서 $8.7로 상승, GPT-5.6-Sol 기준 $2.9에서 $11.3으로 상승).</li>
+</ul>
+</li>
+<li><strong>컴파일 성공 및 목표 미수락에 대한 해석적 한계</strong>
+<ul>
+<li><code>[소스 주장 (Claim)]</code> Lean 코드의 컴파일 성공이 원본 수학 논문의 절대적 정당성을 자동 보장하지 않으며, 외부 명시적 공리의 신뢰성을 인간이 정밀 검증해야 합니다.</li>
+<li><code>[소스 주장 (Claim)]</code> 반대로, HumanLean 시스템이 특정 목표의 형식화를 수락하지 않거나(Unaccepted goals) 실패했다고해서 그것이 원본 수학 논문의 결정적 오류를 직접적으로 의미하지는 않습니다.</li>
+<li><code>[작성자 해석 (Interpretation)]</code> 시스템이 제시하는 경고나 미수락 사유는 심사자가 원본 증명을 재검토하도록 돕는 참고 지표로 활용되어야 하며, 피어 리뷰 판정에 절대적 기준으로 맹신되어서는 안 됩니다.</li>
+</ul>
+</li>
+<li><strong>컴퓨팅 자원 접근성 및 미공개 원고의 비밀유지(Confidentiality) 우려</strong>
+<ul>
+<li><code>[소스 주장 (Claim)]</code> 심사 과정에서 Lean 형식화 제출을 의무화할 경우 컴퓨팅 자원이 부족한 연구자에게 불평등한 부담을 안겨줄 수 있습니다.</li>
+<li><code>[소스 주장 (Claim)]</code> 아직 출판되지 않은 미공개 논문 원고를 외부 LLM API 서비스로 전달하여 처리하는 과정에서, 연구자의 사전 동의 및 학술대회의 비밀유지(Confidentiality) 정책을 준수해야 하는 윤리적·절차적 과제가 존재합니다.</li>
+</ul>
+</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>22개 페이지</summary><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/abbe/">Abbe</a></li>
+<li><a href="../../entities/people/arora/">Arora</a></li>
+<li><a href="../../entities/people/baader/">Baader</a></li>
+<li><a href="../../entities/people/bastounis/">Bastounis</a></li>
+<li><a href="../../entities/people/chenhao-sun/">Chenhao Sun</a></li>
+<li><a href="../../entities/people/cohen/">코엔</a></li>
+<li><a href="../../entities/people/kairouz/">Kairouz</a></li>
+<li><a href="../../entities/people/martin-vechev/">Martin Vechev</a></li>
+<li><a href="../../entities/people/salman/">Salman</a></li>
+<li><a href="../../entities/people/telgarsky/">Telgarsky</a></li>
+<li><a href="../../entities/people/yani-zhang/">Yani Zhang</a></li>
+<li><a href="../../entities/people/yarotsky/">Yarotsky</a></li>
+<li><a href="../../entities/people/yuhao-mao/">Yuhao Mao</a></li>
+<li><a href="../../entities/people/zhang/">장</a></li>
+<li><a href="../../kinds/pdf/">PDF</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li></ul></details></section>
+</main>
+</body>
+</html>
