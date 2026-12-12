@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modality Fusion against a purpose-built model</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Modality Fusion against a purpose-built model</h1>
+<p class="page-meta">웹 · 2026-12-12</p>
+<h2 id="요약">요약</h2>
+<p>Ingenix.ai는 세포 섭동 예측에서 Thalamus-9B가 CellGemma 재현치보다 32개 중 29개 분할에서 우세했다고 보고했다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://ingenix.substack.com/p/modality-fusion-against-a-purpose">출처</a> · <a href="https://www.youtube.com/watch?v=7X9L0OZTRt8">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/generalization/">Generalization</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/google-deepmind/">Google DeepMind</a></li>
+<li><a href="../../entities/people/albert-roethel/">Albert Roethel</a></li>
+<li><a href="../../entities/people/joanna-krawczyk/">Joanna Krawczyk</a></li>
+<li><a href="../../entities/people/m-sypetkowski/">M. Sypetkowski</a></li>
+<li><a href="../../entities/people/norman/">Norman</a></li>
+<li><a href="../../entities/people/pawel-czyz/">Pawel Czyz</a></li>
+<li><a href="../../entities/people/rafal-powalski/">Rafal Powalski</a></li>
+<li><a href="../../entities/people/remek-kinas/">Remek Kinas</a></li>
+<li><a href="../../entities/people/replogle/">Replogle</a></li>
+<li><a href="../../entities/people/srivatsan/">Srivatsan</a></li>
+<li><a href="../../entities/people/subramanian/">Subramanian</a></li>
+<li><a href="../../entities/people/tomasz-jetka/">Tomasz Jetka</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="modality-fusion-기반-thalamus-9b-대-cellgemma-평가-해설-보고서">Modality Fusion 기반 Thalamus-9B 대 CellGemma 평가 해설 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 2026년 12월 1일 Google DeepMind가 공개한 세포 섭동(Perturbation) 예측 전용 모델 'CellGemma'와 이에 대응하여 Ingenix.ai가 자사의 'Thalamus-9B' 모델을 동일한 벤치마크 평가 환경에서 비교 분석한 기술 보고서(2026년 12월 10일 게시)를 바탕으로 작성되었습니다.</p>
+<p>세포에 화학물질(약물), 사이토카인, CRISPR 유전자 편집 등의 섭동을 가했을 때 전사체 프로파일 상에서 어떤 유전자의 발현이 유도(upregulation)되거나 억제(downregulation)되는지 예측하는 기능은 가상 세포(Virtual Cell) 시스템 구축의 핵심적인 과제입니다. 모델이 다양한 세포 유형 및 화합물 조건에서 섭동 반응을 정확히 예측할 수 있다면, 실제 실험실 배양 플레이트를 준비하기 전 가상 환경(in silico)에서 대규모 스크리닝 캠페인을 사전 수행할 수 있게 됩니다.</p>
+<p>본 보고서의 분석 내용은 소스 텍스트에 기반하여 <strong>[사실 (Fact)]</strong>, <strong>[주장 (Claim)]</strong>, [분석적 해석 (Interpretation)]으로 명확히 구별하여 제시합니다.</p>
+<ul>
+<li><strong>[사실 (Fact)]</strong>: Google DeepMind는 Gemma 4 E4B 아키텍처를 기반으로 5억 6,400만 개(564M) 이상의 세포 상태를 학습시킨 공개 모델 CellGemma를 2026년 12월 1일 발표했습니다. 해당 모델 발표와 함께 소분자, CRISPR, 사이토카인, 임상 코호트를 아우르는 10개 데이터셋 기반 32개 평가 분할(held-out splits) 벤치마크가 공개되었습니다. Ingenix.ai는 공개되지 않은 세부 파티션을 재구성하여 Thalamus-9B(90억 매개변수) 모델과의 벤치마크 비교 평가를 진행했습니다.</li>
+<li><strong>[주장 (Claim)]</strong>: Google DeepMind는 CellGemma가 자사 연구에서 평가된 모델 중 데이터셋 평균 반응 기준선(Mean Shift baseline)을 32개 모든 분할에서 초과 달성한 유일한 모델이라고 주장했습니다. 이에 대해 Ingenix.ai는 Modality Fusion 아키텍처 기반의 Thalamus-9B가 재현이 확인된 19개 분할 전체(19/19 우세, 출판 논문 수치 대비 18/19 우세)에서 CellGemma 재현치 대비 우위(평균 Pearson Δ 0.555 대 0.403)를 점했으며, 약 240배 적은 연산 비용으로 이를 달성했다고 주장합니다.</li>
+<li><strong>[분석적 해석 (Interpretation)]</strong>: CellGemma가 상위 1,000개 유전자 이름을 텍스트 토큰 형태로 처리하고 수천 단계의 자가회귀(Autoregressive) 생성을 수행하는 것과 달리, Thalamus-9B는 전체 발현 시퀀스를 연속 벡터로 인코딩하고 단일 연속 디코더를 활용하는 Modality Fusion 방식을 취합니다. 이러한 기전적 차이는 연산 효율성의 비약적 상승(추론 속도 240배 향상)을 이끌어낼 뿐만 아니라, 단순 섭동 반응 예측을 넘어 세포 상태와 유전자 발현 프로파일을 자연어로 해석하는 다중 오믹스 생물학적 추론(Thalamus-Reasoning)으로 확장 가능한 범용적 표현 학습 능력을 입증합니다.</li>
+</ul>
+<hr />
+<h4 id="2-주요-논점-key-arguments">2. 주요 논점 (Key Arguments)</h4>
+<h5 id="2-1-19개-재현-확정-분할-confirmed-splits-에서의-성능-비교">2.1. 19개 재현 확정 분할(Confirmed Splits)에서의 성능 비교</h5>
+<p>Google DeepMind가 32개 파티션의 전체 명세를 공개하지 않았기 때문에, Ingenix.ai는 논문의 기술적 설명을 바탕으로 분할을 재구성했습니다. 이 중 CellGemma 자체 Pearson Δ 점수, Mean Shift 기준선, Upper Bound 수치 등 3가지 지표가 논문 출판 수치와 정확히 일치한 19개 확정 분할(Confirmed Splits)을 선별하여 1차 비교를 수행했습니다.</p>
+<p>평가 지표인 <strong>Pearson Δ</strong>는 대조군 대비 예측된 변화량과 실제 측정된 변화량 간의 상관계수로, 1.0에 가까울수록 정밀도가 높음을 의미합니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">영역 (Modality)</th>
+<th style="text-align:center">평가 분할 개수</th>
+<th style="text-align:center">Thalamus-9B (Pearson Δ)</th>
+<th style="text-align:center">CellGemma 재현치 (Pearson Δ)</th>
+<th style="text-align:center">CellGemma 논문 출판치 (Pearson Δ)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>전체 확정 분할 (Confirmed Total)</strong></td>
+<td style="text-align:center"><strong>19개</strong></td>
+<td style="text-align:center"><strong>0.555</strong></td>
+<td style="text-align:center"><strong>0.403</strong></td>
+<td style="text-align:center"><em>0.413</em></td>
+</tr>
+<tr>
+<td style="text-align:left">유전자 섭동 (Genetic)</td>
+<td style="text-align:center">8개</td>
+<td style="text-align:center"><strong>0.633</strong></td>
+<td style="text-align:center">0.530</td>
+<td style="text-align:center"><em>0.502</em></td>
+</tr>
+<tr>
+<td style="text-align:left">사이토카인 섭동 (Cytokine)</td>
+<td style="text-align:center">8개</td>
+<td style="text-align:center"><strong>0.574</strong></td>
+<td style="text-align:center">0.372</td>
+<td style="text-align:center"><em>0.386</em></td>
+</tr>
+<tr>
+<td style="text-align:left">화학물질 섭동 (Chemical SciPlex3)</td>
+<td style="text-align:center">3개</td>
+<td style="text-align:center"><strong>0.297</strong></td>
+<td style="text-align:center">0.148</td>
+<td style="text-align:center"><em>0.247</em></td>
+</tr>
+</tbody>
+</table>
+<h6 id="주요-영역별-구체적-근거-데이터-및-사례">주요 영역별 구체적 근거 데이터 및 사례</h6>
+<ul>
+<li><strong>유전자(Genetic) 영역 (8개 분할)</strong>: Thalamus-9B는 8개 분할 모두에서 CellGemma를 압도했습니다 (평균 0.633 대 0.530, 논문 0.502). 가장 높은 난이도를 가진 <code>VCC 2025</code> 분할에서 Thalamus-9B는 0.336을 기록하여 CellGemma 재현치(0.153) 및 출판치(0.156) 대비 2배 이상의 성과를 거두었습니다. <code>Replogle/Nadig</code> 스크리닝(K562: 0.624 대 0.457, Jurkat: 0.587 대 0.480, HepG2: 0.712 대 0.616) 및 <code>Norman 2019</code> 조합 섭동 분할(두 유전자 모두 관찰된 조건: 0.822, 미관찰 조건: 0.656)에서도 현격한 성능 차이를 보여주었습니다.</li>
+<li><strong>사이토카인(Cytokine) 영역 (8개 분할)</strong>: 두 모델 간격차가 가장 극명하게 벌어진 영역입니다 (평균 0.574 대 0.372, 논문 0.386). <code>Parse 10M</code> 미확인 섭동(unseen perturbation) 조건에서 CellGemma 재현치가 0.121(논문 0.156)에 그친 반면, Thalamus-9B는 0.510에 도달했습니다. 미확인 섭동 및 세포주 복합 조건에서도 <code>Parse 10M</code> 0.581(CellGemma 0.341), <code>Dong PBMC</code> 0.746(CellGemma 0.519)을 기록하여 미학습 사이토카인 반응 예측 능력을 증명했습니다.</li>
+<li><strong>화학물질(Chemical SciPlex3) 영역 (3개 분할)</strong>: 재현이 확정된 SciPlex3 데이터셋의 3개 분할 평균에서 Thalamus-9B는 0.297을 기록하여 CellGemma 재현치(0.148) 대비 2배, 논문 출판치(0.247) 대비 0.050 우수한 성과를 보였습니다 (미확인 약물: 0.271 대 0.142, 미확인 기전: 0.298 대 0.147, 미확인 약물 및 세포: 0.321 대 0.154).</li>
+</ul>
+<h5 id="2-2-미확정-13개-분할-reproduction-gap-및-모델-한계-분석">2.2. 미확정 13개 분할(Reproduction Gap) 및 모델 한계 분석</h5>
+<p>출판 논문의 세부 파티션 목록, 미공개 약물 패널, 전처리 방식 등의 정보 부재로 인해 13개 분할은 동일 분할 재구성(Reproduction Gap) 상태로 평가되었습니다. 동일한 재구성 조건을 적용한 상대 비교에서 Thalamus-9B는 CellGemma 재현치 대비 평균 0.385 대 0.274(+0.111)로 13개 중 10개 분할에서 승리했습니다.</p>
+<h6 id="데이터셋별-격차-원인-및-세부-분석">데이터셋별 격차 원인 및 세부 분석</h6>
+<ol>
+<li><strong>Tahoe-100M 및 EmeraldBay (미확인 세포주, Unseen cell line)</strong>: Thalamus-9B가 CellGemma 재현치에 뒤처진 3개 분할은 모두 '미확인 세포주' 화학 섭동 조건이었습니다. Tahoe-100M 미확인 세포주 분할에서 Thalamus-9B는 0.382를 기록하여 CellGemma 재현치(0.602, 논문 0.734)에 미치지 못했으며, EmeraldBay 미확인 세포주 분할에서도 <strong>0.337 대 0.370</strong>(논문 <em>0.427</em>)으로 열세를 보였습니다. 미확인 맥락(Unseen context) 5개 분할 평균 역시 <strong>0.368 대 0.379</strong>(논문 <em>0.427</em>)로 나타났습니다. 이는 대조군 발현 프로파일을 직접 복사하는 스킵 연결(skip connection) 없이 전전사체를 연속 디코더로 직접 예측하는 Thalamus-9B의 구조상, 학습 시 본 적 없는 새로운 세포주의 대조군 발현량을 재구성하는 오차가 Pearson Δ 점수에 직접적인 감점 요소로 작용한 결과입니다. 한편 CellGemma 재현치가 논문 출판 수치에 미치지 못한 이유는 모델이 추론 도중 생성 루프(generation loops) 현상에 빠졌기 때문입니다.</li>
+<li><strong>LINCS L1000</strong>: 모든 모델의 점수가 낮게 형성을 보였습니다 (Thalamus-9B 미확인 약물 0.146 대 0.096, 미확인 약물/세포 0.150 대 0.100). 논문에서는 강한 반응성을 보이는 화합물 패널을 선별하여 평가했으나 재현 과정에서는 공개된 전체 패널(약한 반응성 약물 다수 포함)을 사용했기 때문입니다. 실제로 강한 반응성 약물로 한정할 경우 CellGemma는 0.62~0.75에 도달하여 논문 수치와 부합했습니다.</li>
+<li><strong>TISCH2 (임상 코호트)</strong>: Thalamus-9B가 CellGemma 재현치 대비 독보적인 성과를 거두었습니다 (연구 내 분할: 0.618 대 0.339, 연구 간 분할: 0.235 대 0.063). 논문의 코호트 전처리 방식이 비공개 상태여서 Ingenix.ai 자체 전처리를 적용한 동일 조건 비교 결과입니다.</li>
+</ol>
+<h5 id="2-3-아키텍처-차이-연산-효율성-및-전체-32개-분할-총괄-비교">2.3. 아키텍처 차이, 연산 효율성 및 전체 32개 분할 총괄 비교</h5>
+<h6 id="구조적-작동-기전-비교">구조적 작동 기전 비교</h6>
+<ul>
+<li><strong>CellGemma</strong>: 입력 세포 상태를 가장 높게 발현된 상위 1,000개 유전자의 텍스트 문장으로 변환합니다. 추론 시 <code>+GENE</code> 또는 <code>-GENE</code> 형식의 유전자 토큰 목록을 토큰 단위 자가회귀(Autoregressive) 방식으로 수천 단계에 걸쳐 일일이 생성하며, 이후 데이터셋 전용 소형 디코더를 거쳐 최종 발현 수치로 정형화합니다. 평가 시 조건당 16개 마이크로 의사배치 샘플링과 3개 시드 적용(총 48회 추론 연산)을 필수로 요구합니다.</li>
+<li><strong>Thalamus-9B (Modality Fusion)</strong>: 전체 전사체 발현 프로파일을 연속 벡터(Vector)로 인코딩하여 언어 모델의 은닉 상태(Hidden size) 공간으로 투영한 후 프롬프트에 배치합니다. 출력 시 단일 공유 연속 디코더(Single shared continuous decoder)를 통해 단 1회의 순방향 연산(One forward pass)만으로 전전사체 발현 프로파일 수치를 정적(Deterministic)으로 직접 출력합니다.</li>
+</ul>
+<h6 id="연산-효율성-및-속도-비교-요약">연산 효율성 및 속도 비교 요약</h6>
+<ul>
+<li><strong>입출력 및 디코딩 방식</strong>: CellGemma는 상위 1,000개 유전자 텍스트 입력 및 수천 단계의 토큰 단위 자가회귀 디코딩을 수행하는 반면, Thalamus-9B는 전체 프로파일 벡터 인코딩 및 단일 디코더 기반 1회 순방향 연산을 수행합니다.</li>
+<li><strong>디코딩 소요 시간 비중</strong>: CellGemma의 독립적 추론 실행 시 전체 벽시계 시간(Wall-clock time)의 91%가 유전자 토큰을 생성하는 자가회귀 디코딩 단계를 이행하는 데 소모됩니다.</li>
+<li><strong>추론 속도 차이</strong>: 단일 생성 샘플 기준 Thalamus-9B가 약 <strong>15배</strong> 빠르며, 각 모델의 표준 평가 프로토콜(CellGemma 48회 추론 연산 대 Thalamus-9B 1회 정적 연산)을 적용한 End-to-End 전체 벤치마크 실행 속도는 Thalamus-9B가 약 <strong>240배</strong> 빠릅니다.</li>
+</ul>
+<h6 id="외부-생물학적-컨텍스트-소거-연구-ablation-study">외부 생물학적 컨텍스트 소거 연구 (Ablation Study)</h6>
+<p>Thalamus-9B 프롬프트에 기본 제공되는 정적 공공 생물학적 컨텍스트(유전자 요약, 상호작용 파트너, 기본 세포주 주석 등)를 모두 제거(Stripping)하더라도, 모델은 <strong>전체 32개 분할 평균 0.465</strong>, <strong>19개 확정 분할 평균 0.528</strong>의 우수한 Pearson Δ 점수를 유지했습니다. 이는 외부 텍스트 설명 없이도 전전사체 벡터 자체의 표현 학습 능력만으로 강건한 섭동 예측이 가능함을 기술적으로 입증합니다.</p>
+<h6 id="전체-32개-분할-종합-점수-및-헤드투헤드-승패">전체 32개 분할 종합 점수 및 헤드투헤드 승패</h6>
+<p>전체 32개 분할 거시 평균(Macro Average) Pearson Δ 점수에서 Thalamus-9B는 <strong>0.486</strong>을 기록하여 CellGemma 재현치(<strong>0.351</strong>) 대비 +0.135 높았으며, CellGemma 논문 출판 대표 수치(0.426)보다 0.060 높은 성과를 냈습니다. Thalamus-9B는 전체 32개 분할 중 <strong>29개 분할에서 승리</strong>했습니다 (유전자 8/8, 사이토카인 8/8, 임상 2/2, 화학물질 미확인 화합물/기전 분할 전체 우세).</p>
+<h5 id="2-4-플래그십-car-t-gpnmb-검증-실증-재현-및-대화형-추론-기능">2.4. 플래그십 CAR-T GPNMB 검증 실증 재현 및 대화형 추론 기능</h5>
+<h6 id="gpnmb-발현-유도-스크리닝-재현">GPNMB 발현 유도 스크리닝 재현</h6>
+<p>CellGemma 기술 보고서는 갑상선암 세포주(B-CPAP, IHH-4, TPC-1)에서 GPNMB 발현을 유도하여 CAR-T 치료 민감성을 향상시키기 위한 가상 스크리닝(~2만 개 CRISPR, ~1만 5천 개 소분자)을 수행하고, 펜실베이니아 대학교(UPenn) 연구진과의 습식 실험(Wet-lab) 검증 결과를 수록했습니다. Ingenix.ai는 학습 데이터에서 평가 대상 요소(GPNMB 유전자, B-CPAP/IHH-4 세포주, 검증 화합물 등)를 완벽히 제거(Scrubbing)한 후 동일 실험을 재현했습니다.</p>
+<ul>
+<li><strong>가상 CRISPRi 스크리닝</strong>: DepMap 24Q4 기준 프로파일 기반 80개 조절 인자 평가 결과, 두 세포주 모두에서 <code>MTOR</code>가 1위(B-CPAP 예측 ΔGPNMB +0.319, IHH-4 +0.341)로 유도되었습니다. B-CPAP 상위 8개 내에 <code>RPTOR</code> 및 <code>RRAGA</code>가 포함되었으며, 이는 TFEB/MITF 전사 인자를 거쳐 GPNMB 발현을 조절하는 리소좀 mTORC1 축(Lysosomal mTORC1 axis)의 메커니즘과 정확히 일치합니다. 뒤이어 BRAF-V600E 변이 갑상선암 경로인 <code>RAF1</code>, <code>MAP2K1</code>, <code>KRAS</code>, <code>MITF</code>가 상위권에 도달했습니다.</li>
+<li><strong>가상 소분자 스크리닝</strong>: SMILES 기반 62개 화합물 평가 결과, 패널 내 4개 MEK1/2 억제제(cobimetinib, trametinib, selumetinib, binimetinib)가 모두 B-CPAP 상위 6위 내에 진입했습니다. UPenn 실험 검증 화합물 5개 비교 시 B-CPAP 환경에서 실제 유효 화합물 3종(NVP-BHG712, Marimastat, DMH-1)이 비유효 화합물 2종(Tesaglitazar, TGX-221)보다 모두 높은 순위를 기록했습니다 (단, CellGemma의 1위 유효 화합물이었던 NVP-BHG712의 절대 순위는 B-CPAP 47위, IHH-4 36위에 머무름).</li>
+</ul>
+<h6 id="norman-미학습-조합-섭동-held-out-combinations-실증-검증">Norman 미학습 조합 섭동(Held-out combinations) 실증 검증</h6>
+<p>학습 과정에서 완전히 배제된 Norman 데이터셋의 조합 유전자 섭동(CRISPRa) 검증에서 Thalamus-9B는 우수한 정밀도를 보였습니다.</p>
+<ul>
+<li><code>BPGM+SAMD1</code> 조합: Pearson Δ <strong>0.790</strong> 달성.</li>
+<li><code>BPGM+ZBTB1</code> 조합: Pearson Δ <strong>0.726</strong> 달성 및 상위 3개 차등 발현 유전자(DEG: <code>HBZ</code>, <code>HBG2</code>, <code>GYPB</code>)의 정밀 복원 성공.</li>
+<li><code>BCL2L11+TGFBR2</code> 조합: Pearson Δ <strong>0.262</strong> 기록.</li>
+</ul>
+<h6 id="자연어-프롬프트를-통한-생물학적-경로-추론-thalamus-reasoning">자연어 프롬프트를 통한 생물학적 경로 추론 (Thalamus-Reasoning)</h6>
+<p>Thalamus-9B는 강화학습(RL) 단계를 거쳐 4가지 추론 과제 정확도가 36.2%에서 39.6%로 향상되었으며, 발현 변화 방향성 정확도가 +7.1%p 증가했습니다.</p>
+<p>B-CPAP 세포주의 측정 프로파일을 입력하고 5개 유전자 섭동(<code>MTOR</code>, <code>KDM1A</code>, <code>RAF1</code>, <code>TP53</code>, <code>CDK4</code>)의 GPNMB 발현 유도 순위를 자연어로 질문했을 때, 모델은 별도의 경로 명칭(mTORC1 등)을 제공받지 않았음에도 아래와 같이 정확한 세포내 신호전달 기전과 샘플의 실제 측정 발현 수치를 인용하여 답변했습니다.</p>
+<ol>
+<li><strong>MTOR (1위)</strong>: mTORC1/2 매개 전사 억제의 직접적 해제를 통해 GPNMB를 증가시킬 가능성이 가장 높음. 입력된 B-CPAP 샘플은 높은 수준의 AKT1(94번째 백분위수), AKT2(91번째 백분위수), EIF4EBP1(95번째 백분위수)을 발현하고 있어 활성화된 mTOR 프로그램과 일치함.</li>
+<li><strong>RAF1 (2위)</strong>: RAF1과 mTOR 신호 전달이 공유 증식 및 전사 프로그램을 공유하므로 강력한 2순위 후보임.</li>
+</ol>
+<hr />
+<h4 id="3-등장-인물-및-화자-people-speakers">3. 등장 인물 및 화자 (People &amp; Speakers)</h4>
+<p>소스 텍스트에서 확인되는 인물, 소속 기관 및 역할 정보는 다음과 같습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">이름</th>
+<th style="text-align:left">소속 / 매체</th>
+<th style="text-align:left">역할 및 확인 가능 정보</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Tomasz Jetka</strong></td>
+<td style="text-align:left">Ingenix.ai (Substack 게스트 저자)</td>
+<td style="text-align:left">수학자, 생물정보학자, 데이터 &amp; AI 사이언티스트 (Ph.D.). 본 분석 보고서의 공동 저자.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Rafal Powalski</strong></td>
+<td style="text-align:left">Ingenix.ai (Substack 게스트 저자)</td>
+<td style="text-align:left">Ingenix.ai 소속 AI 연구원(AI Researcher). 본 분석 보고서 공동 저자 및 LongevityBench 관련 글 저자.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Joanna Krawczyk</strong></td>
+<td style="text-align:left">Ingenix.ai</td>
+<td style="text-align:left">Ingenix Substack의 Virtual Cell Challenge 관련 이전 게시글(2025년 12월 15일) 공동 저자.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Remek Kinas</strong></td>
+<td style="text-align:left">Ingenix.ai</td>
+<td style="text-align:left">이전 게시글 공동 저자 및 Thalamus-Decision 관련 논문 제1저자.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Pawel Czyz</strong></td>
+<td style="text-align:left">Ingenix.ai</td>
+<td style="text-align:left">Ingenix Substack의 임상 데이터 매칭 관련 게시글(2026년 3월 31일) 저자.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Albert Roethel</strong></td>
+<td style="text-align:left">Ingenix.ai</td>
+<td style="text-align:left">Ingenix Substack의 LLM 생물학적 추론 게시글(2026년 3월 2일) 공동 저자.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>M. Sypetkowski</strong></td>
+<td style="text-align:left">Ingenix.ai (추정 매체: arXiv)</td>
+<td style="text-align:left">Thalamus-Reasoning 논문(arXiv 2605.06728) 제1저자.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Google DeepMind / UPenn 연구진</strong></td>
+<td style="text-align:left">Google DeepMind, Google Research, University of Pennsylvania</td>
+<td style="text-align:left">CellGemma 모델 개발, 기술 보고서 작성 및 UPenn 습식 실험(CAR-T GPNMB) 검증 수행자. [개별 연구자 인명 소스 내 미기재 / 확인 불가]</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-수치-및-시점-figures-timeline">4. 수치 및 시점 (Figures &amp; Timeline)</h4>
+<h5 id="4-1-주요-시점-및-일정-timeline">4.1. 주요 시점 및 일정 (Timeline)</h5>
+<ol>
+<li><strong>2017년 (월/일 미지정)</strong>: LINCS L1000 데이터셋 논문 출판 (Subramanian et al., Cell).</li>
+<li><strong>2019년 (월/일 미지정)</strong>: Norman 2019 유전자 조합 섭동 데이터셋 논문 출판 (Norman et al., Science).</li>
+<li><strong>2020년 (월/일 미지정)</strong>: SciPlex 3 화학적 섭동 데이터셋 논문 출판 (Srivatsan et al., Science).</li>
+<li><strong>2022년 (월/일 미지정)</strong>: Replogle Perturb-seq 데이터셋 논문 출판 (Replogle et al., Cell).</li>
+<li><strong>2023년 (월/일 미지정)</strong>: Dong PBMC 및 TISCH2 데이터셋 논문 출판 (Nature Methods / NAR).</li>
+<li><strong>2025년 (월/일 미지정)</strong>: Nadig Perturb-seq, VCC 2025, Parse 10M PBMC 데이터셋 논문 및 자료 발표.</li>
+<li><strong>2025년 12월 15일</strong>: Ingenix Substack에 Virtual Cell Challenge 벤치마크 Part 1 게시글 발행.</li>
+<li><strong>2026년 (월/일 미지정)</strong>: Tahoe-100M 데이터셋 논문 출판 (Cell).</li>
+<li><strong>2026년 3월 2일</strong>: Ingenix Substack에 &quot;Teaching LLMs to Reason About Biology&quot; 게시글 발행.</li>
+<li><strong>2026년 3월 31일</strong>: Ingenix Substack에 &quot;Matching clinical data to experimental models&quot; 게시글 발행.</li>
+<li><strong>2026년 12월 1일</strong>: Google DeepMind가 CellGemma 모델, 기술 보고서, 블로그 포스트 및 Hugging Face 모델 카드 공개.</li>
+<li><strong>2026년 12월 7일</strong>: Ingenix.ai의 Thalamus-9B 결과 보고서 작성 (Virtual CRISPRi GPNMB 스크리닝 수행일).</li>
+<li><strong>2026년 12월 10일</strong>: Tomasz Jetka와 Rafal Powalski가 Thalamus-9B 대 CellGemma 벤치마크 평가 분석 보고서 게시.</li>
+</ol>
+<h5 id="4-2-주요-수치-데이터-quantitative-metrics">4.2. 주요 수치 데이터 (Quantitative Metrics)</h5>
+<ul>
+<li><strong>데이터셋 및 벤치마크 규모</strong>:
+<ul>
+<li>학습 세포 상태 수: <strong>5억 6,400만 개 (564M) 이상</strong> (CellGemma 기준).</li>
+<li>벤치마크 평가 분할: 총 <strong>32개 held-out splits</strong> (10개 공개 섭동 데이터셋 기반).</li>
+<li>재현 확정 분할 수: <strong>19개</strong> (유전자 8개, 사이토카인 8개, SciPlex3 화학물질 3개).</li>
+<li>미확정(Reproduction Gap) 분할 수: <strong>13개</strong> (Tahoe-100M, EmeraldBay, LINCS L1000, TISCH2 등).</li>
+<li>검증 평가 조건 수: 공유 분할 매니페스트 내 <strong>17,843개 조건</strong> (데이터 누출 0건).</li>
+</ul>
+</li>
+<li><strong>모델 규모 및 아키텍처</strong>:
+<ul>
+<li>Thalamus-9B 파라미터: <strong>9B (90억 개)</strong>.</li>
+<li>CellGemma 기반 아키텍처: <strong>Gemma 4 E4B</strong>.</li>
+<li>CellGemma 입력 유전자 수: 상위 <strong>1,000개 유전자</strong>.</li>
+</ul>
+</li>
+<li><strong>성능 평가 지표 (Pearson Δ 평균)</strong>:
+<ul>
+<li><strong>19개 확정 분할</strong>: Thalamus-9B <strong>0.555</strong> 대 CellGemma 재현치 <strong>0.403</strong> (논문 출판치 <em>0.413</em>).
+<ul>
+<li>유전자 분할 (8개): 0.633 대 0.530 (논문 <em>0.502</em>).</li>
+<li>사이토카인 분할 (8개): 0.574 대 0.372 (논문 <em>0.386</em>).</li>
+<li>화학물질 SciPlex3 분할 (3개): 0.297 대 0.148 (논문 <em>0.247</em>).</li>
+</ul>
+</li>
+<li><strong>13개 미확정 분할</strong>: Thalamus-9B <strong>0.385</strong> 대 CellGemma 재현치 <strong>0.274</strong>.</li>
+<li><strong>전체 32개 분할 종합</strong>: Thalamus-9B <strong>0.486</strong> 대 CellGemma 재현치 <strong>0.351</strong> (논문 출판 대표치 <em>0.426</em>). Thalamus-9B <strong>29/32개 분할 우세</strong>.</li>
+<li>외부 생물학적 컨텍스트 소거 시 수치: 32개 전체 분할 평균 <strong>0.465</strong>, 19개 확정 분할 평균 <strong>0.528</strong>.</li>
+<li>전체 32개 분할 Mean Shift 일반 기준선: <strong>0.358</strong>.</li>
+<li>EmeraldBay 미확인 세포주: Thalamus-9B <strong>0.337</strong> 대 CellGemma 재현치 <strong>0.370</strong> (논문 <em>0.427</em>).</li>
+<li>미확인 맥락 5개 분할 평균: Thalamus-9B <strong>0.368</strong> 대 CellGemma 재현치 <strong>0.379</strong> (논문 <em>0.427</em>).</li>
+</ul>
+</li>
+<li><strong>연산 효율성 및 기타 진단 지표</strong>:
+<ul>
+<li>전체 프로토콜 실행 속도 격차: Thalamus-9B가 CellGemma 대비 <strong>약 240배 고속</strong>.</li>
+<li>생성 샘플당 연산 속도 격차: Thalamus-9B가 <strong>약 15배 고속</strong>.</li>
+<li>CellGemma 자가회귀 디코딩 시간 비중: 독립 연산 시간의 <strong>91%</strong>.</li>
+<li>상위 100개 유전자 발현 방향 정확도: 전체 32개 평균 <strong>82.7%</strong>, 19개 확정 평균 <strong>86.5%</strong> (유전자 89.6%, 사이토카인 88.9%).</li>
+<li>강화학습(RL) 적용 시 4가지 과제 추론 정확도 향상: <strong>36.2% -&gt; 39.6%</strong> (방향성 정확도 +7.1%p).</li>
+<li>Norman 미학습 조합 수치: <code>BPGM+SAMD1</code> <strong>0.790</strong>, <code>BPGM+ZBTB1</code> <strong>0.726</strong>, <code>BCL2L11+TGFBR2</code> <strong>0.262</strong>.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<ol>
+<li><strong>13개 분할 재구성으로 인한 출판 논문 수치와의 직접 비교 불가 한계</strong>:
+Google DeepMind가 32개 평가 파티션 중 13개 항목의 정확한 세부 파티션 목록, 약물 패널 선별 기준, 데이터 큐레이션 방식을 공개하지 않았습니다. 따라서 해당 13개 항목은 Ingenix.ai가 논문 설명을 바탕으로 재구성(reconstruction)한 결과이며, 출판 논문 수치와 직접 비교할 수 없고 자체 재현한 CellGemma 모델과의 상대 비교만 유효합니다.</li>
+<li><strong>미학습 데이터셋(Unseen dataset)에 대한 일반화 성능 미검증</strong>:
+Thalamus-9B와 CellGemma 두 모델 모두 동일한 10개 공개 데이터셋을 바탕으로 파인튜닝을 거쳐 평가되었습니다. 따라서 두 모델 중 어느 것도 학습 과정에서 완전히 배제된 전혀 새로운 '미학습 데이터셋(Unseen dataset)'에 대해 얼마나 일반화 성능을 발휘하는지는 본 보고서에서 검증되지 않았습니다.</li>
+<li><strong>미확인 세포주(Unseen cell line) 조건에서의 화학적 섭동 예측 성능 저하</strong>:
+Thalamus-9B는 대조군 발현 프로파일을 직접 복사하는 스킵 연결을 두지 않고 연속 디코더를 통해 전체 발현 프로파일을 직접 생성합니다. 이로 인해 이전에 학습하지 않은 새로운 세포주(Unseen cell line)에 화학적 섭동을 가하는 조건(Tahoe-100M 미확인 세포주 0.382 대 0.602, EmeraldBay 미확인 세포주 0.337 대 0.370, 5개 미확인 맥락 분할 평균 0.368 대 0.379)에서 성능이 저하되는 구조적 한계(트레이드오프)가 확인되었습니다.</li>
+<li><strong>단일 SMILES 입력 시 표적 유전자/단백질 환각(Hallucination) 가능성</strong>:
+대화형 프롬프트 환경에서 모델에 부가적인 화학적/표적 설명 없이 기본 SMILES 구조식(Bare SMILES)만 단독으로 제공할 경우, 모델이 약물 표적(Target)을 임의로 생성하거나 환각(Invent a target)을 일으킬 수 있는 한계가 존재합니다.</li>
+<li><strong>소스에서 구체적 전처리 및 분할 정보가 공개되지 않아 발생한 확인 불가 항목들</strong>:
+<ul>
+<li>Google DeepMind가 공개하지 않은 32개 파티션의 개별 아이템 상세 내역: <strong>[소스 내 없음 / 확인 불가]</strong></li>
+<li>LINCS L1000 논문 평가 시 사용된 자체 강응답 약물 패널 목록: <strong>[소스 내 없음 / 확인 불가]</strong></li>
+<li>TISCH2 임상 코호트 데이터셋에 대한 DeepMind 연구진의 상세 전처리 절차: <strong>[소스 내 없음 / 확인 불가]</strong></li>
+<li>UPenn 습식 실험실에서 실증 검증을 수행한 연구진 개별 명단 및 세부 실험 프로토콜: <strong>[소스 내 없음 / 확인 불가]</strong></li>
+</ul>
+</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>20개 페이지</summary><ul><li><a href="../../concepts/generalization/">Generalization</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/google-deepmind/">Google DeepMind</a></li>
+<li><a href="../../entities/people/albert-roethel/">Albert Roethel</a></li>
+<li><a href="../../entities/people/joanna-krawczyk/">Joanna Krawczyk</a></li>
+<li><a href="../../entities/people/m-sypetkowski/">M. Sypetkowski</a></li>
+<li><a href="../../entities/people/norman/">Norman</a></li>
+<li><a href="../../entities/people/pawel-czyz/">Pawel Czyz</a></li>
+<li><a href="../../entities/people/rafal-powalski/">Rafal Powalski</a></li>
+<li><a href="../../entities/people/remek-kinas/">Remek Kinas</a></li>
+<li><a href="../../entities/people/replogle/">Replogle</a></li>
+<li><a href="../../entities/people/srivatsan/">Srivatsan</a></li>
+<li><a href="../../entities/people/subramanian/">Subramanian</a></li>
+<li><a href="../../entities/people/tomasz-jetka/">Tomasz Jetka</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li></ul></details></section>
+</main>
+</body>
+</html>
