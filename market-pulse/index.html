@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Market Pulse · 한미 시장 레짐·리스크 상황판</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div id="mobile-sticky-bar" class="mobile-sticky-bar" aria-live="polite">
+    <span class="msb-item">US <strong id="msb-us">--</strong></span>
+    <span class="msb-sep">|</span>
+    <span class="msb-item">KR <strong id="msb-kr">--</strong></span>
+    <span class="msb-sep">|</span>
+    <span class="msb-item">Composite <strong id="msb-total">--</strong></span>
+  </div>
+
+  <div class="page-shell">
+    <main id="tier1-root" class="tier1-root" aria-label="Tier 1 Core 시장 상황판">
+      <!-- Top Header -->
+      <header class="top-bar">
+        <div class="brand-group">
+          <h1 class="brand-title">MARKET PULSE</h1>
+          <span id="global-freshness-badge" class="freshness-badge status-neutral">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="global-freshness-text">LOADING</span>
+          </span>
+        </div>
+
+        <div class="axis-timestamps" aria-label="3축 기준일 시차 분리 표기">
+          <span class="axis-pill">
+            <span class="axis-lbl">KR as-of (21:15)</span>
+            <strong id="ts-kr" class="axis-val">--</strong>
+          </span>
+          <span class="axis-pill">
+            <span class="axis-lbl">US as-of (08:25)</span>
+            <strong id="ts-us" class="axis-val">--</strong>
+          </span>
+          <span class="axis-pill">
+            <span class="axis-lbl">KOFIA T-1 (13:30)</span>
+            <strong id="ts-kofia" class="axis-val">--</strong>
+          </span>
+        </div>
+
+        <nav class="outbound-links" aria-label="연관 대시보드">
+          <a href="/macro-terminal/" class="nav-chip">Macro</a>
+          <a href="/radar/" class="nav-chip">Radar</a>
+          <a href="/kospi-ma-prob/" class="nav-chip">MA Prob</a>
+          <a href="/lending-credit/" class="nav-chip">Credit</a>
+        </nav>
+      </header>
+
+      <!-- Degraded Warning Banner (Conditional) -->
+      <div id="degraded-banner" class="degraded-banner" role="alert" hidden>
+        <span class="degraded-tag">DEGRADED DATA</span>
+        <span id="degraded-text">Core 유효 가중치가 75% 미만입니다.</span>
+      </div>
+
+      <!-- Top Strip: Dual Regime Card + 6 Quotes -->
+      <section class="top-strip" aria-label="한미 듀얼 레짐 및 6대 핵심 시세">
+        <article id="dual-regime-card" class="panel dual-regime-card">
+          <div class="regime-card-head">
+            <div class="regime-title-wrap">
+              <span class="panel-kicker">MARKET REGIME (3D Avg)</span>
+              <span id="fast-track-badge" class="shock-badge" hidden>⚡ SHOCK ALERT</span>
+            </div>
+            <span
+              id="ref-weight-pill"
+              class="ref-weight-pill"
+              title="투자 조언이 아닌 레짐 참조 지수(0.20~1.00): 0.20 + 0.80 × (S_Total,3D / 100)"
+            >
+              참조비중 <strong id="ref-weight-val">--</strong>
+            </span>
+          </div>
+
+          <div class="dual-boxes">
+            <div id="regime-box-us" class="regime-subbox">
+              <div class="subbox-top">
+                <span class="subbox-mkt">US REGIME</span>
+                <span id="us-regime-label" class="regime-pill">--</span>
+              </div>
+              <div class="subbox-scores">
+                <strong id="us-score-today" class="subbox-big">--</strong>
+                <span id="us-score-3d" class="subbox-3d">3D --</span>
+              </div>
+            </div>
+
+            <div id="regime-box-kr" class="regime-subbox">
+              <div class="subbox-top">
+                <span class="subbox-mkt">KR REGIME</span>
+                <span id="kr-regime-label" class="regime-pill">--</span>
+              </div>
+              <div class="subbox-scores">
+                <strong id="kr-score-today" class="subbox-big">--</strong>
+                <span id="kr-score-3d" class="subbox-3d">3D --</span>
+                <span id="kr-local-mini" class="subbox-local">고유 --</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="regime-card-foot">
+            <div id="regime-drivers" class="drivers-line">Driver: --</div>
+            <div class="diag-row">
+              <span id="kr-diagnostic-badge" class="diag-badge" hidden></span>
+              <span id="kr-holiday-pill" class="diag-badge diag-cyan" hidden></span>
+              <span class="polarity-hint">(R=위험확대, G=완화)</span>
+            </div>
+          </div>
+        </article>
+
+        <div id="quotes-strip" class="quotes-strip" aria-label="핵심 시세 스파크라인 6종"></div>
+      </section>
+
+      <!-- Lower Main: Composite Score Panel + 4x4 Core Factor Matrix -->
+      <section class="main-grid" aria-label="종합 리스크 스코어 및 4대 축 16개 코어 팩터">
+        <aside class="panel composite-panel" aria-label="Risk Composite 패널">
+          <div class="comp-head">
+            <span class="panel-kicker">RISK COMPOSITE</span>
+            <span class="comp-note">점수=오늘 · 등급=3일 평균</span>
+          </div>
+
+          <div class="comp-hero">
+            <div class="comp-score-row">
+              <strong id="comp-score-today" class="comp-big">--</strong>
+              <div class="comp-meta-col">
+                <span id="comp-regime-badge" class="regime-pill">--</span>
+                <span id="comp-score-3d" class="comp-sub3d">3D Avg --</span>
+              </div>
+            </div>
+            <div class="comp-weight-row">
+              <span>유효 가중치 <strong id="comp-eff-weight">--%</strong></span>
+              <span>참조비중 <strong id="comp-ref-weight">--</strong></span>
+            </div>
+          </div>
+
+          <div class="gauge-wrap" aria-label="0~100 리스크 스코어 게이지">
+            <div class="gauge-track">
+              <div id="gauge-marker-3d" class="gauge-marker-3d" title="3D 평균"></div>
+              <div id="gauge-marker-today" class="gauge-marker-today" title="오늘 점수"></div>
+            </div>
+            <div class="gauge-ticks">
+              <span>0 CRISIS</span>
+              <span>32</span>
+              <span>50</span>
+              <span>68</span>
+              <span>100 CALM</span>
+            </div>
+          </div>
+
+          <div class="subscore-triptych">
+            <div class="tri-cell">
+              <span class="tri-lbl">US (65%)</span>
+              <strong id="tri-us" class="tri-val">--</strong>
+            </div>
+            <div class="tri-cell">
+              <span class="tri-lbl">KR 고유 (35%)</span>
+              <strong id="tri-krl" class="tri-val">--</strong>
+            </div>
+            <div class="tri-cell">
+              <span class="tri-lbl">KR 실효</span>
+              <strong id="tri-kre" class="tri-val">--</strong>
+            </div>
+          </div>
+
+          <div id="comp-distribution" class="dist-row">
+            <span class="dist-pill dist-on"><strong id="cnt-on">0</strong> on</span>
+            <span class="dist-pill dist-neutral"><strong id="cnt-neutral">0</strong> —</span>
+            <span class="dist-pill dist-off"><strong id="cnt-off">0</strong> off</span>
+            <span id="cnt-miss-wrap" class="dist-pill dist-miss" hidden><strong id="cnt-miss">0</strong> miss</span>
+          </div>
+
+          <div class="trend-box">
+            <div class="trend-head">
+              <span>20D Composite 추이</span>
+              <span id="comp-20d-delta" class="trend-delta">--</span>
+            </div>
+            <div id="comp-20d-chart" class="comp-20d-chart"></div>
+          </div>
+
+          <div class="color-legend" aria-label="리스크 영향 색상 범례">
+            <span><i class="lg-dot lg-on"></i>완화</span>
+            <span><i class="lg-dot lg-neut"></i>중립</span>
+            <span><i class="lg-dot lg-strain"></i>주의</span>
+            <span><i class="lg-dot lg-off"></i>위험확대</span>
+            <span><i class="lg-dot lg-cyan"></i>참고/휴장</span>
+          </div>
+        </aside>
+
+        <div id="pillars-matrix" class="pillars-matrix" aria-label="4대 필라 16개 코어 팩터"></div>
+      </section>
+
+      <!-- Collapsed Tier 2 Summary Bar (inside Tier 1 above-the-fold) -->
+      <button
+        type="button"
+        id="tier2-toggle"
+        class="tier2-bar"
+        aria-expanded="false"
+        aria-controls="tier2-bento"
+      >
+        <span class="tier2-bar-title">
+          <span class="tier2-chevron" aria-hidden="true">▾</span>
+          <strong>Tier 2 심화 보조 (5모듈)</strong>
+        </span>
+        <span id="tier2-summary-chips" class="tier2-summary-chips"></span>
+        <span id="tier2-toggle-cta" class="tier2-toggle-cta">펼치기 ▾</span>
+      </button>
+    </main>
+
+    <!-- Tier 2 Expandable 5-Module Bento -->
+    <section id="tier2-bento" class="tier2-bento" aria-label="Tier 2 보조 분석 모듈" hidden>
+      <div class="bento-row bento-row-top">
+        <article id="t2-positioning" class="panel t2-card"></article>
+        <article id="t2-kr-leverage" class="panel t2-card"></article>
+        <article id="t2-kr-export" class="panel t2-card"></article>
+      </div>
+      <div class="bento-row bento-row-bottom">
+        <article id="t2-cross-asset" class="panel t2-card"></article>
+        <article id="t2-macro-events" class="panel t2-card"></article>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>Market Pulse v1.0 · Read-Only Federation · Non-advisory regime telemetry</span>
+      <span id="footer-meta">Schema v1.0</span>
+    </footer>
+  </div>
+
+  <!-- Inspector Slide Drawer / Mobile Bottom Sheet -->
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside
+    id="inspector-drawer"
+    class="inspector-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawer-title"
+    hidden
+  >
+    <div class="drawer-head">
+      <div>
+        <span id="drawer-kicker" class="drawer-kicker">FACTOR INSPECTOR</span>
+        <h2 id="drawer-title" class="drawer-title">--</h2>
+      </div>
+      <button type="button" id="drawer-close" class="drawer-close" aria-label="인스펙터 닫기">×</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+</body>
+</html>
