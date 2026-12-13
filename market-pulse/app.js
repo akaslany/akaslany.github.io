@@ -15,6 +15,20 @@ const RISK_OFF_HINTS = {
 
 const INVERSE_QUOTES = new Set(["US10Y", "USDKRW", "VIX"]);
 
+const NYFED_RMP_SOURCE_URL =
+  "https://www.newyorkfed.org/markets/domestic-market-operations/monetary-policy-implementation/treasury-securities/treasury-securities-operational-details";
+const NYFED_LINK_RE = /^https:\/\/(?:www|markets)\.newyorkfed\.org\//i;
+const VALID_RMP_SIGNALS = new Set([
+  "PIVOT_RESUME",
+  "EXPAND",
+  "HOLD_ACTIVE",
+  "TAPER",
+  "PAUSE",
+  "HOLD_ZERO",
+  "UNAVAILABLE",
+]);
+const VALID_RMP_TONES = new Set(["on", "cyan", "strain", "neutral"]);
+
 const STATE = {
   snapshot: null,
   history: null,
@@ -52,6 +66,7 @@ function normalizeSnapshot(raw) {
   const expSrc = t2Src.kr_export_momentum && typeof t2Src.kr_export_momentum === "object" ? t2Src.kr_export_momentum : {};
   const crossSrc = t2Src.cross_asset && typeof t2Src.cross_asset === "object" ? t2Src.cross_asset : {};
   const macroSrc = t2Src.macro_events_treasury && typeof t2Src.macro_events_treasury === "object" ? t2Src.macro_events_treasury : {};
+  const rmpSrc = t2Src.fed_rmp && typeof t2Src.fed_rmp === "object" ? t2Src.fed_rmp : null;
 
   return {
     schema_version: src.schema_version || "1.0",
@@ -207,6 +222,43 @@ function normalizeSnapshot(raw) {
         treasury_demand: macroSrc.treasury_demand || null,
         macro_long_regime: macroSrc.macro_long_regime || null,
       },
+      fed_rmp: {
+        available: Boolean(rmpSrc),
+        current_period_label: rmpSrc?.current_period_label ? String(rmpSrc.current_period_label) : null,
+        current_period_start: rmpSrc?.current_period_start || null,
+        current_period_end: rmpSrc?.current_period_end || null,
+        current_rmp_bn: numOrNull(rmpSrc?.current_rmp_bn),
+        prev_rmp_bn: numOrNull(rmpSrc?.prev_rmp_bn),
+        delta_bn: numOrNull(rmpSrc?.delta_bn),
+        current_reinvest_bn: numOrNull(rmpSrc?.current_reinvest_bn),
+        trailing_12m_rmp_bn: numOrNull(rmpSrc?.trailing_12m_rmp_bn),
+        trailing_12m_period_count: numOrNull(rmpSrc?.trailing_12m_period_count) ?? 0,
+        trailing_12m_range: rmpSrc?.trailing_12m_range ? String(rmpSrc.trailing_12m_range) : null,
+        rolling_12p_incl_current_bn: numOrNull(rmpSrc?.rolling_12p_incl_current_bn),
+        consecutive_zero_months: numOrNull(rmpSrc?.consecutive_zero_months) ?? 0,
+        zero_streak_active: Boolean(rmpSrc?.zero_streak_active),
+        direction_signal: VALID_RMP_SIGNALS.has(rmpSrc?.direction_signal) ? rmpSrc.direction_signal : "UNAVAILABLE",
+        direction_label_ko: rmpSrc?.direction_label_ko ? String(rmpSrc.direction_label_ko) : "데이터 미수신",
+        status_tone: VALID_RMP_TONES.has(rmpSrc?.status_tone) ? rmpSrc.status_tone : "neutral",
+        pivot_note_ko: rmpSrc?.pivot_note_ko ? String(rmpSrc.pivot_note_ko) : null,
+        recent_periods: Array.isArray(rmpSrc?.recent_periods)
+          ? rmpSrc.recent_periods
+              .filter((p) => p && typeof p === "object" && isFiniteNum(p.rmp_bn))
+              .map((p) => ({
+                period_label: String(p.period_label || "--"),
+                period_start: p.period_start || null,
+                period_end: p.period_end || null,
+                rmp_bn: Number(p.rmp_bn),
+                reinvest_bn: numOrNull(p.reinvest_bn),
+                category: String(p.category || "rmp_zero"),
+              }))
+          : [],
+        as_of: rmpSrc?.as_of || null,
+        fetched_at_kst: rmpSrc?.fetched_at_kst || null,
+        stale: Boolean(rmpSrc?.stale),
+        unavailable_reason: rmpSrc?.unavailable_reason ? String(rmpSrc.unavailable_reason) : null,
+        source: rmpSrc?.source ? String(rmpSrc.source) : "nyfed_treasury_ops",
+      },
     },
   };
 }
@@ -299,6 +351,32 @@ function formatFlowB(val) {
   const n = Math.round(Number(val));
   const sign = n > 0 ? "+" : "";
   return `${sign}${n.toLocaleString("en-US")}B`;
+}
+
+function sanitizeNyFedUrl(rawUrl) {
+  if (typeof rawUrl !== "string") return null;
+  const trimmed = rawUrl.trim();
+  return NYFED_LINK_RE.test(trimmed) ? trimmed : null;
+}
+
+function formatUsdBn(val, { signed = false } = {}) {
+  if (!isFiniteNum(val)) return "N/A";
+  const n = Number(val);
+  const abs = Math.abs(n);
+  if (abs < 1e-6) return "$0";
+  const prefix = signed ? (n > 0 ? "+" : "-") : (n < 0 ? "-" : "");
+  if (Math.abs(abs - Math.round(abs)) < 1e-6) {
+    return `${prefix}$${Math.round(abs)}B`;
+  }
+  const formatted = abs.toFixed(2).replace(/\.?0+$/, "");
+  return `${prefix}$${formatted}B`;
+}
+
+function rmpToneClass(tone) {
+  if (tone === "cyan") return "tone-cyan";
+  if (tone === "on") return "tone-risk-on";
+  if (tone === "strain") return "tone-strain";
+  return "tone-neutral";
 }
 
 function getKstDateIso(nowMs = Date.now()) {
@@ -421,6 +499,174 @@ function renderCompositeTrendSvg(daily) {
       <polygon points="${areaPts}" fill="url(#comp20grad)" />
       <polyline points="${linePts}" fill="none" stroke="${lastColor}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
       <circle cx="${last[0]}" cy="${last[1]}" r="2.7" fill="${lastColor}" stroke="#090d16" stroke-width="1" />
+    </svg>
+  `;
+}
+
+function renderFedRmpBarChartSvg(rmp, { width = 260, height = 124, compact = true } = {}) {
+  const periods = Array.isArray(rmp?.recent_periods) ? rmp.recent_periods : [];
+  if (!periods.length) {
+    return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="NY Fed 월간 RMP 매입 계획 데이터 없음"><title>NY Fed 월간 RMP 매입 계획 데이터 없음</title><text x="14" y="${Math.round(height / 2)}" fill="#94a3b8" font-size="10.5">월간 RMP 계획 데이터 없음</text></svg>`;
+  }
+
+  const firstLbl = periods[0].period_label || "--";
+  const lastLbl = periods[periods.length - 1].period_label || "--";
+  const curAmtStr = formatUsdBn(periods[periods.length - 1].rmp_bn);
+  const ariaLabel = `NY Fed 월간 RMP 매입 계획 ${firstLbl}~${lastLbl} 추이: 최근 ${lastLbl} ${curAmtStr} ${rmp?.direction_label_ko || ""}`.trim();
+
+  const padL = 28;
+  const padR = 8;
+  const padT = 18;
+  const padB = 18;
+  const plotW = width - padL - padR;
+  const plotH = height - padT - padB;
+  const baseY = padT + plotH;
+
+  const vals = periods.map((p) => Math.max(0, Number(p.rmp_bn) || 0));
+  const maxBar = Math.max(...vals, 0);
+  const yMax = Math.max(10, maxBar) * 1.18;
+  const yFor = (val) => baseY - (clamp(val, 0, yMax) / yMax) * plotH;
+
+  const topTickVal = maxBar > 0 ? Math.round(maxBar) : 10;
+  const midTickVal = maxBar > 0 ? Math.round(maxBar / 2) : 5;
+  const topY = yFor(topTickVal);
+  const midY = yFor(midTickVal);
+
+  const n = periods.length;
+  const slotW = plotW / n;
+  const barW = Math.max(4, Math.min(20, slotW * 0.62));
+
+  // Detect contiguous zero-amount runs for highlight bands
+  const zeroRuns = [];
+  let runStart = null;
+  for (let i = 0; i < n; i += 1) {
+    if (vals[i] <= 1e-6) {
+      if (runStart === null) runStart = i;
+    } else if (runStart !== null) {
+      zeroRuns.push({ start: runStart, end: i - 1 });
+      runStart = null;
+    }
+  }
+  if (runStart !== null) {
+    zeroRuns.push({ start: runStart, end: n - 1 });
+  }
+
+  const bandsSvg = zeroRuns
+    .filter((run) => {
+      const runLen = run.end - run.start + 1;
+      return runLen >= 2 || (runLen === 1 && run.end === n - 1 && rmp?.direction_signal === "PAUSE");
+    })
+    .map((run) => {
+      const runLen = run.end - run.start + 1;
+      const x1 = padL + run.start * slotW + 1;
+      const x2 = padL + (run.end + 1) * slotW - 1;
+      const bandW = Math.max(8, x2 - x1);
+      const cx = x1 + bandW / 2;
+      const labelTxt = `${runLen}개월 중단`;
+      return `
+        <rect x="${x1.toFixed(1)}" y="${(padT + 1).toFixed(1)}" width="${bandW.toFixed(1)}" height="${(plotH - 1).toFixed(1)}" rx="3" fill="rgba(245, 158, 11, 0.08)" stroke="rgba(245, 158, 11, 0.38)" stroke-dasharray="3 2" stroke-width="1" />
+        <text x="${cx.toFixed(1)}" y="${(padT + 11).toFixed(1)}" fill="#fde68a" font-size="${compact ? "9" : "9.5"}" font-weight="700" text-anchor="middle">${esc(labelTxt)}</text>
+      `;
+    })
+    .join("");
+
+  let lastFill = "#22d3ee";
+  let lastStroke = "#a5f3fc";
+  let lastLabelFill = "#a5f3fc";
+  if (rmp?.direction_signal === "EXPAND" || rmp?.direction_signal === "HOLD_ACTIVE") {
+    lastFill = "#10b981";
+    lastStroke = "#a7f3d0";
+    lastLabelFill = "#a7f3d0";
+  } else if (rmp?.direction_signal === "TAPER") {
+    lastFill = "#f59e0b";
+    lastStroke = "#fde68a";
+    lastLabelFill = "#fde68a";
+  }
+
+  const barsSvg = periods
+    .map((p, idx) => {
+      const val = vals[idx];
+      const cx = padL + (idx + 0.5) * slotW;
+      const bx = cx - barW / 2;
+      const isLast = idx === n - 1;
+
+      if (val > 1e-6) {
+        const by = yFor(val);
+        const bh = Math.max(2, baseY - by);
+        const fill = isLast ? lastFill : "rgba(56, 189, 248, 0.42)";
+        const stroke = isLast ? lastStroke : "rgba(56, 189, 248, 0.65)";
+        const strokeW = isLast ? "1.2" : "1";
+        const valLabel = isLast
+          ? `<text x="${cx.toFixed(1)}" y="${Math.max(padT - 3, by - 4).toFixed(1)}" fill="${lastLabelFill}" font-size="${compact ? "9.5" : "10"}" font-weight="700" text-anchor="middle">${esc(formatUsdBn(val))}</text>`
+          : "";
+        return `
+          <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" />
+          ${valLabel}
+        `;
+      }
+
+      const zeroStroke = isLast ? "#fde68a" : "rgba(245, 158, 11, 0.72)";
+      const zeroLabel = isLast
+        ? `<text x="${cx.toFixed(1)}" y="${(baseY - 6).toFixed(1)}" fill="#fde68a" font-size="${compact ? "9.5" : "10"}" font-weight="700" text-anchor="middle">$0</text>`
+        : "";
+      return `
+        <line x1="${bx.toFixed(1)}" y1="${(baseY - 1).toFixed(1)}" x2="${(bx + barW).toFixed(1)}" y2="${(baseY - 1).toFixed(1)}" stroke="${zeroStroke}" stroke-width="2" stroke-dasharray="2 1" />
+        ${zeroLabel}
+      `;
+    })
+    .join("");
+
+  // Non-overlapping X-axis tick selection
+  const tickSet = new Set([0, n - 1]);
+  if (compact) {
+    if (n >= 5) {
+      const midIdx = Math.floor((n - 1) * 0.34);
+      if (midIdx >= 2 && midIdx <= n - 3) tickSet.add(midIdx);
+    }
+    const mainZeroRun = zeroRuns.find((run) => run.end - run.start + 1 >= 2);
+    if (mainZeroRun && mainZeroRun.start >= 2 && mainZeroRun.start <= n - 3) {
+      const tooClose = Array.from(tickSet).some((t) => Math.abs(t - mainZeroRun.start) < 2);
+      if (!tooClose) tickSet.add(mainZeroRun.start);
+    }
+  } else {
+    for (let i = 0; i < n; i += 2) {
+      if (n - 1 - i >= 2) tickSet.add(i);
+    }
+    for (const run of zeroRuns) {
+      if (run.end - run.start + 1 >= 2 && run.start > 0 && n - 1 - run.start >= 2) {
+        tickSet.add(run.start);
+      }
+    }
+  }
+
+  const xLabelsSvg = Array.from(tickSet)
+    .sort((a, b) => a - b)
+    .map((idx) => {
+      const cx = padL + (idx + 0.5) * slotW;
+      const isLast = idx === n - 1;
+      const anchor = idx === 0 && n > 6 ? "start" : isLast && n > 6 ? "end" : "middle";
+      const tx = anchor === "start" ? padL : anchor === "end" ? width - padR : cx;
+      return `<text x="${tx.toFixed(1)}" y="${(height - 4).toFixed(1)}" fill="${isLast ? "#f1f5f9" : "#94a3b8"}" font-size="${compact ? "8.5" : "9"}" font-weight="${isLast ? "700" : "500"}" text-anchor="${anchor}">${esc(periods[idx].period_label)}</text>`;
+    })
+    .join("");
+
+  const midLineAndText =
+    midTickVal > 0 && midTickVal < topTickVal && Math.abs(topY - midY) >= 12
+      ? `<line x1="${padL}" y1="${midY.toFixed(1)}" x2="${width - padR}" y2="${midY.toFixed(1)}" stroke="rgba(148,163,184,0.16)" stroke-dasharray="2 2" stroke-width="1" />
+         <text x="${padL - 4}" y="${(midY + 3).toFixed(1)}" fill="#94a3b8" font-size="8.5" text-anchor="end">$${midTickVal}B</text>`
+      : "";
+
+  return `
+    <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(ariaLabel)}">
+      <title>${esc(ariaLabel)}</title>
+      <line x1="${padL}" y1="${topY.toFixed(1)}" x2="${width - padR}" y2="${topY.toFixed(1)}" stroke="rgba(148,163,184,0.16)" stroke-dasharray="2 2" stroke-width="1" />
+      <text x="${padL - 4}" y="${(topY + 3).toFixed(1)}" fill="#94a3b8" font-size="8.5" text-anchor="end">$${topTickVal}B</text>
+      ${midLineAndText}
+      <line x1="${padL}" y1="${baseY.toFixed(1)}" x2="${width - padR}" y2="${baseY.toFixed(1)}" stroke="rgba(148,163,184,0.30)" stroke-width="1" />
+      <text x="${padL - 4}" y="${(baseY + 2).toFixed(1)}" fill="#94a3b8" font-size="8.5" text-anchor="end">$0</text>
+      ${bandsSvg}
+      ${barsSvg}
+      ${xLabelsSvg}
     </svg>
   `;
 }
@@ -923,24 +1169,59 @@ function renderTier2SummaryAndBento(snap, history) {
   const exp = tier2.kr_export_momentum;
   const cross = tier2.cross_asset;
   const macro = tier2.macro_events_treasury;
+  const rmp = tier2.fed_rmp;
   const customsReason = history?.inspector?.customs_status_reason;
+  const rmpError = history?.inspector?.tier2_errors?.fed_rmp;
   const treasuryLayers = history?.inspector?.treasury_layers || {};
   const fmsDetails = history?.inspector?.fms_details || {};
 
   const liveEvents = recomputeKstMacroEvents(macro.events_7d || []);
 
+  // Build 6th Tier 2 summary chip for NY Fed RMP (compact <= 16 chars to preserve Tier 1 single row)
+  const rmpSig = rmp?.direction_signal || "UNAVAILABLE";
+  let rmpChipText = "RMP N/A";
+  let rmpChipCls = "";
+  if (rmpSig === "PIVOT_RESUME") {
+    rmpChipText = `RMP ${formatUsdBn(rmp.current_rmp_bn)} · 재개`;
+    rmpChipCls = "t2-chip-cyan";
+  } else if (rmpSig === "EXPAND") {
+    rmpChipText = `RMP ${formatUsdBn(rmp.current_rmp_bn)} · 확대`;
+    rmpChipCls = "t2-chip-on";
+  } else if (rmpSig === "HOLD_ACTIVE") {
+    rmpChipText = `RMP ${formatUsdBn(rmp.current_rmp_bn)} · 유지`;
+    rmpChipCls = "t2-chip-on";
+  } else if (rmpSig === "TAPER") {
+    rmpChipText = `RMP ${formatUsdBn(rmp.current_rmp_bn)} · 축소`;
+    rmpChipCls = "t2-chip-amber";
+  } else if (rmpSig === "PAUSE") {
+    rmpChipText = "RMP $0 · 중단전환";
+    rmpChipCls = "t2-chip-amber";
+  } else if (rmpSig === "HOLD_ZERO") {
+    rmpChipText = rmp.consecutive_zero_months > 0 ? `RMP $0 · ${rmp.consecutive_zero_months}M중단` : "RMP $0 · 중단";
+  }
+  if (rmp?.stale && rmpSig !== "UNAVAILABLE") {
+    rmpChipCls = "t2-chip-amber";
+  }
+
   // Collapsed 1-line summary chips inside Tier 1
   const chips = [
-    `CTA SPX ${isFiniteNum(pos.cta_spx_pct) ? `p${Math.round(pos.cta_spx_pct)}` : "N/A"}`,
-    `KOFIA ${kofia.leverage_state}${isFiniteNum(kofia.forced_liq_pctl_1y) ? ` (p${Math.round(kofia.forced_liq_pctl_1y)})` : ""}`,
-    `수출 HS8542 ${isFiniteNum(exp.semi_hs8542_yoy_pct) ? formatSigned(exp.semi_hs8542_yoy_pct, "%", 1) : "N/A"}`,
-    `BTC ${isFiniteNum(cross.btc_60d_pct) ? formatSigned(cross.btc_60d_pct, "%", 1) : "N/A"} · WTI $${formatNumber(cross.wti_usd, 1)}`,
-    liveEvents.length
-      ? `${formatDDay(liveEvents[0].d_day)} ${String(liveEvents[0].title || "").slice(0, 18)}`
-      : `Macro ${macro.macro_long_regime || "N/A"}`,
+    { text: `CTA SPX ${isFiniteNum(pos.cta_spx_pct) ? `p${Math.round(pos.cta_spx_pct)}` : "N/A"}`, cls: "" },
+    {
+      text: `KOFIA ${kofia.leverage_state}${isFiniteNum(kofia.forced_liq_pctl_1y) ? ` (p${Math.round(kofia.forced_liq_pctl_1y)})` : ""}`,
+      cls: "",
+    },
+    { text: `수출 HS8542 ${isFiniteNum(exp.semi_hs8542_yoy_pct) ? formatSigned(exp.semi_hs8542_yoy_pct, "%", 1) : "N/A"}`, cls: "" },
+    { text: `BTC ${isFiniteNum(cross.btc_60d_pct) ? formatSigned(cross.btc_60d_pct, "%", 1) : "N/A"} · WTI $${formatNumber(cross.wti_usd, 1)}`, cls: "" },
+    {
+      text: liveEvents.length
+        ? `${formatDDay(liveEvents[0].d_day)} ${String(liveEvents[0].title || "").slice(0, 18)}`
+        : `Macro ${macro.macro_long_regime || "N/A"}`,
+      cls: "",
+    },
+    { text: rmpChipText, cls: rmpChipCls },
   ];
   document.getElementById("tier2-summary-chips").innerHTML = chips
-    .map((txt) => `<span class="t2-chip">${esc(txt)}</span>`)
+    .map((item) => `<span class="t2-chip${item.cls ? ` ${item.cls}` : ""}">${esc(item.text)}</span>`)
     .join("");
 
   // Module 1: Positioning
@@ -1084,6 +1365,82 @@ function renderTier2SummaryAndBento(snap, history) {
   });
   document.getElementById("open-kofia-inspector")?.addEventListener("click", () => openKofiaDrawer());
   document.getElementById("open-customs-inspector")?.addEventListener("click", () => openCustomsDrawer());
+
+  // Module 6: NY Fed Reserve Management Purchases (RMP)
+  const rmpEl = document.getElementById("t2-fed-rmp");
+  if (rmpEl) {
+    const rmpUnavailable = !rmp || rmpSig === "UNAVAILABLE" || !rmp.recent_periods.length;
+    let rmpBadgeCls = "";
+    let rmpBadgeText = "UNAVAILABLE";
+    if (!rmpUnavailable) {
+      if (rmp.stale) {
+        rmpBadgeCls = "diag-amber";
+        rmpBadgeText = `STALE · ${rmp.current_period_label || "--"}`;
+      } else {
+        rmpBadgeText = `${rmp.direction_label_ko} · ${rmp.current_period_label || "--"}`;
+        if (rmp.status_tone === "cyan") rmpBadgeCls = "diag-cyan";
+        else if (rmp.status_tone === "on") rmpBadgeCls = "diag-on";
+        else if (rmp.status_tone === "strain") rmpBadgeCls = "diag-amber";
+      }
+    }
+
+    const rmpToneCls = rmpToneClass(rmp?.status_tone);
+    const deltaStr = isFiniteNum(rmp?.delta_bn) ? formatUsdBn(rmp.delta_bn, { signed: true }) : "N/A";
+    const t12Range = rmp?.trailing_12m_range || "완료 12M";
+    const t12Val = formatUsdBn(rmp?.trailing_12m_rmp_bn);
+    const reinvVal = formatUsdBn(rmp?.current_reinvest_bn);
+    const dirSub =
+      rmp?.consecutive_zero_months > 0
+        ? `${rmp.consecutive_zero_months}M 중단`
+        : rmp?.current_period_start
+          ? shortDate(rmp.current_period_start)
+          : "--";
+
+    rmpEl.innerHTML = `
+      <div class="t2-head">
+        <h3 class="t2-title">[6] 연준 지준관리매입 (NY Fed RMP)</h3>
+        <span class="t2-badge${rmpBadgeCls ? ` ${rmpBadgeCls}` : ""}">${esc(rmpBadgeText)}</span>
+      </div>
+      ${
+        rmpUnavailable
+          ? `<div class="t2-grid">
+               <div class="t2-kv"><span class="t2-k">현재 RMP 계획</span><strong class="t2-v tone-neutral">N/A</strong></div>
+               <div class="t2-kv"><span class="t2-k">직전 1Y 누적</span><strong class="t2-v tone-neutral">N/A</strong></div>
+             </div>
+             <div class="t2-reason-note">${esc(rmp?.unavailable_reason || rmpError || "NY Fed RMP 월간 계획 데이터 미수신 (Graceful Skip · Core 점수 무영향)")}</div>`
+          : `<div class="rmp-body">
+               <div class="rmp-chart-col">
+                 <div class="rmp-chart-wrap">${renderFedRmpBarChartSvg(rmp, { width: 260, height: 124, compact: true })}</div>
+                 <div class="rmp-chart-note">※ 재투자 매입 제외 순수 RMP 월간 계획($B) · Core 점수 비가중</div>
+               </div>
+               <div class="rmp-kpi-grid">
+                 <div class="rmp-kpi">
+                   <span class="t2-k">현재 계획 (${esc(rmp.current_period_label || "--")})</span>
+                   <strong class="t2-v ${rmpToneCls}">${esc(formatUsdBn(rmp.current_rmp_bn))}<span class="rmp-kpi-sub">(${esc(deltaStr)} MoM)</span></strong>
+                 </div>
+                 <div class="rmp-kpi">
+                   <span class="t2-k">직전 1Y 누적 (${esc(t12Range)})</span>
+                   <strong class="t2-v">${esc(t12Val)}<span class="rmp-kpi-sub">(재투자 제외)</span></strong>
+                 </div>
+                 <div class="rmp-kpi">
+                   <span class="t2-k">재투자 참고 (제외)</span>
+                   <strong class="t2-v">${esc(reinvVal)}<span class="rmp-kpi-sub">(별도 집계)</span></strong>
+                 </div>
+                 <div class="rmp-kpi">
+                   <span class="t2-k">방향 전환</span>
+                   <strong class="t2-v ${rmpToneCls}">${esc(rmp.direction_label_ko)}<span class="rmp-kpi-sub">(${esc(dirSub)})</span></strong>
+                 </div>
+               </div>
+             </div>
+             ${rmp.pivot_note_ko ? `<div class="rmp-pivot-note ${rmpToneCls}">${esc(rmp.pivot_note_ko)}</div>` : ""}`
+      }
+      <div class="t2-foot">
+        <button type="button" id="open-fed-rmp-inspector" class="t2-action-btn">NY Fed RMP 인스펙터</button>
+        <a href="${NYFED_RMP_SOURCE_URL}" target="_blank" rel="noopener noreferrer" class="t2-link">NY Fed 원문 ↗</a>
+      </div>
+    `;
+    document.getElementById("open-fed-rmp-inspector")?.addEventListener("click", () => openFedRmpDrawer());
+  }
 }
 
 function getFocusableDrawerElements(drawer) {
@@ -1294,6 +1651,113 @@ function openCustomsDrawer() {
   openDrawer({
     kicker: "TIER 2 INSPECTOR · 관세청 HS 8542",
     title: "한국 실물·반도체 수출 모멘텀",
+    html,
+  });
+}
+
+function openFedRmpDrawer(snap = STATE.snapshot, hist = STATE.history) {
+  const rmp = snap?.tier2?.fed_rmp;
+  if (!rmp) return;
+
+  const histRows = Array.isArray(hist?.inspector?.fed_rmp_history_24m) && hist.inspector.fed_rmp_history_24m.length
+    ? hist.inspector.fed_rmp_history_24m
+    : rmp.recent_periods || [];
+  const rowsDesc = [...histRows].reverse();
+  const rmpErr = hist?.inspector?.tier2_errors?.fed_rmp || rmp.unavailable_reason;
+  const deltaStr = isFiniteNum(rmp.delta_bn) ? formatUsdBn(rmp.delta_bn, { signed: true }) : "N/A";
+  const rollingRange =
+    rmp.recent_periods.length >= 2
+      ? `${rmp.recent_periods[Math.max(0, rmp.recent_periods.length - 12)].period_label}~${rmp.recent_periods[rmp.recent_periods.length - 1].period_label}`
+      : "--";
+
+  const tableRowsHtml = rowsDesc.length
+    ? rowsDesc
+        .map((row) => {
+          const sUrl = sanitizeNyFedUrl(row.schedule_url);
+          const rUrl = sanitizeNyFedUrl(row.results_url);
+          const links = [
+            sUrl ? `<a href="${esc(sUrl)}" target="_blank" rel="noopener noreferrer" class="rmp-table-link">일정</a>` : "",
+            rUrl ? `<a href="${esc(rUrl)}" target="_blank" rel="noopener noreferrer" class="rmp-table-link">결과</a>` : "",
+          ]
+            .filter(Boolean)
+            .join(" · ");
+          const schedWindow =
+            row.period_start && row.period_end
+              ? `${shortDate(row.period_start)}~${shortDate(row.period_end)}`
+              : "--";
+          return `
+            <tr>
+              <td>${esc(row.period_label || "--")}</td>
+              <td>${esc(schedWindow)}</td>
+              <td class="rmp-num">${esc(formatUsdBn(row.rmp_bn))}</td>
+              <td class="rmp-num">${esc(formatUsdBn(row.reinvest_bn))}</td>
+              <td>${esc(row.category || "--")}</td>
+              <td>${links || "--"}</td>
+            </tr>
+          `;
+        })
+        .join("")
+    : `<tr><td colspan="6">수집된 월간 운용 상세 내역 없음</td></tr>`;
+
+  const html = `
+    <div class="drawer-block">
+      <h3>① 원천 · 정책 의미 · PIT 규칙</h3>
+      <div class="drawer-formula">NY Fed Open Market Trading Desk (Treasury Securities Operational Details)</div>
+      <div>재투자 매입(reinvestment purchases)을 제외한 순수 <strong>RMP(Reserve Management Purchases)</strong> 월간 계획입니다. <code>period_start &lt;= as_of_date</code> 엄격 PIT 규칙으로 필터링되며 Tier 1 Core 16 점수 가중치는 0%입니다.</div>
+      <div><a href="${NYFED_RMP_SOURCE_URL}" target="_blank" rel="noopener noreferrer" class="t2-link">NY Fed 공식 운용 상세 원문 ↗</a></div>
+    </div>
+
+    <div class="drawer-block">
+      <h3>② 핵심 지표 및 누적 비교</h3>
+      <div class="drawer-stat-grid">
+        <div class="drawer-stat"><span>현재 계획 (${esc(rmp.current_period_label || "--")})</span><strong class="${rmpToneClass(rmp.status_tone)}">${esc(formatUsdBn(rmp.current_rmp_bn))} (${esc(deltaStr)} MoM)</strong></div>
+        <div class="drawer-stat"><span>방향 전환 / 연속 중단</span><strong>${esc(rmp.direction_label_ko)} (${rmp.consecutive_zero_months}M)</strong></div>
+        <div class="drawer-stat"><span>직전 완료 12기간 누적 (${esc(rmp.trailing_12m_range || "--")})</span><strong>${esc(formatUsdBn(rmp.trailing_12m_rmp_bn))}</strong></div>
+        <div class="drawer-stat"><span>현 기간 포함 12기간 누적 (${esc(rollingRange)})</span><strong>${esc(formatUsdBn(rmp.rolling_12p_incl_current_bn))}</strong></div>
+        <div class="drawer-stat"><span>동기간 재투자 참고 (별도)</span><strong>${esc(formatUsdBn(rmp.current_reinvest_bn))}</strong></div>
+        <div class="drawer-stat"><span>정책 피벗 메모</span><strong>${esc(rmp.pivot_note_ko || "--")}</strong></div>
+      </div>
+    </div>
+
+    <div class="drawer-block">
+      <h3>③ 월간 RMP 계획 확대 차트 (재투자 제외)</h3>
+      <div class="drawer-chart rmp-drawer-chart">${renderFedRmpBarChartSvg(rmp, { width: 380, height: 140, compact: false })}</div>
+    </div>
+
+    <div class="drawer-block">
+      <h3>④ 최근 월간 운용 상세 (${rowsDesc.length}건)</h3>
+      <div class="rmp-table-wrap">
+        <table class="rmp-table">
+          <thead>
+            <tr>
+              <th scope="col">기간</th>
+              <th scope="col">운용일정</th>
+              <th scope="col" class="rmp-num">RMP($B)</th>
+              <th scope="col" class="rmp-num">재투자($B)</th>
+              <th scope="col">구분</th>
+              <th scope="col">링크</th>
+            </tr>
+          </thead>
+          <tbody>${tableRowsHtml}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="drawer-block">
+      <h3>⑤ 기준일 · 캐시 수집 시각 · 진단 메모</h3>
+      <div class="drawer-stat-grid">
+        <div class="drawer-stat"><span>현 기간 기준일 (period_start)</span><strong>${esc(rmp.as_of || "--")}</strong></div>
+        <div class="drawer-stat"><span>캐시 수집 시각 (KST)</span><strong>${esc(formatKstTimestamp(rmp.fetched_at_kst))}</strong></div>
+        <div class="drawer-stat"><span>신선도 상태</span><strong>${rmp.stale ? "STALE" : "FRESH"}</strong></div>
+        <div class="drawer-stat"><span>원천 식별자</span><strong>${esc(rmp.source)}</strong></div>
+      </div>
+      ${rmpErr ? `<div class="t2-reason-note">${esc(rmpErr)}</div>` : ""}
+    </div>
+  `;
+
+  openDrawer({
+    kicker: "TIER 2 INSPECTOR · NY FED RMP",
+    title: "연준 지준관리매입 (NY Fed RMP)",
     html,
   });
 }
