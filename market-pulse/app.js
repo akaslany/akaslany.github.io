@@ -18,7 +18,198 @@ const INVERSE_QUOTES = new Set(["US10Y", "USDKRW", "VIX"]);
 const STATE = {
   snapshot: null,
   history: null,
+  lastFocusedEl: null,
 };
+
+function isFiniteNum(value) {
+  return value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value));
+}
+
+function numOrNull(value) {
+  return isFiniteNum(value) ? Number(value) : null;
+}
+
+function normalizeSnapshot(raw) {
+  const src = raw && typeof raw === "object" ? raw : {};
+  const asOfSrc = src.as_of && typeof src.as_of === "object" ? src.as_of : {};
+  const freshSrc = src.freshness && typeof src.freshness === "object" ? src.freshness : {};
+  const regSrc = src.regime && typeof src.regime === "object" ? src.regime : {};
+  const normSub = (sub, fbLabel = "NEUTRAL") =>
+    sub && typeof sub === "object"
+      ? {
+          score_today: numOrNull(sub.score_today),
+          score_3d: numOrNull(sub.score_3d),
+          label: sub.label || fbLabel,
+          ref_weight: numOrNull(sub.ref_weight),
+        }
+      : null;
+
+  const t2Src = src.tier2 && typeof src.tier2 === "object" ? src.tier2 : {};
+  const posSrc = t2Src.positioning && typeof t2Src.positioning === "object" ? t2Src.positioning : {};
+  const krflSrc = t2Src.kr_flow_leverage && typeof t2Src.kr_flow_leverage === "object" ? t2Src.kr_flow_leverage : {};
+  const krxSrc = krflSrc.krx_flow && typeof krflSrc.krx_flow === "object" ? krflSrc.krx_flow : {};
+  const kofiaSrc = krflSrc.kofia && typeof krflSrc.kofia === "object" ? krflSrc.kofia : {};
+  const expSrc = t2Src.kr_export_momentum && typeof t2Src.kr_export_momentum === "object" ? t2Src.kr_export_momentum : {};
+  const crossSrc = t2Src.cross_asset && typeof t2Src.cross_asset === "object" ? t2Src.cross_asset : {};
+  const macroSrc = t2Src.macro_events_treasury && typeof t2Src.macro_events_treasury === "object" ? t2Src.macro_events_treasury : {};
+
+  return {
+    schema_version: src.schema_version || "1.0",
+    build_id: src.build_id || null,
+    as_of: {
+      generated_at_kst: asOfSrc.generated_at_kst || null,
+      trigger_slot: asOfSrc.trigger_slot || "manual",
+      us_trade_date: asOfSrc.us_trade_date || null,
+      kr_trade_date: asOfSrc.kr_trade_date || null,
+      kofia_trade_date: asOfSrc.kofia_trade_date || null,
+      kofia_available_at_kst: asOfSrc.kofia_available_at_kst || null,
+      customs_ref_month: asOfSrc.customs_ref_month || null,
+      kr_market_status: asOfSrc.kr_market_status || "OPEN",
+      kr_holiday_name: asOfSrc.kr_holiday_name || null,
+      us_updated_at_kst: asOfSrc.us_updated_at_kst || null,
+      kr_updated_at_kst: asOfSrc.kr_updated_at_kst || null,
+      next_expected_refresh_at_kst: asOfSrc.next_expected_refresh_at_kst || null,
+      pipeline_status: asOfSrc.pipeline_status || "OK",
+      preflight_warnings: Array.isArray(asOfSrc.preflight_warnings) ? asOfSrc.preflight_warnings : [],
+    },
+    freshness: {
+      status: freshSrc.status || "FRESH",
+      effective_weight_pct: numOrNull(freshSrc.effective_weight_pct) ?? 0,
+      stale_factors: Array.isArray(freshSrc.stale_factors) ? freshSrc.stale_factors : [],
+      missing_factors: Array.isArray(freshSrc.missing_factors) ? freshSrc.missing_factors : [],
+      calendar_source: freshSrc.calendar_source || "unknown",
+      degraded_reason: freshSrc.degraded_reason || null,
+    },
+    regime: {
+      us: normSub(regSrc.us),
+      kr_local: normSub(regSrc.kr_local),
+      kr_effective: normSub(regSrc.kr_effective) || { score_today: null, score_3d: null, label: "STRAIN" },
+      total: normSub(regSrc.total) || { score_today: null, score_3d: null, label: "STRAIN", ref_weight: null },
+      scoring_scope: regSrc.scoring_scope || "FULL_US_KR",
+      effective_us_share: numOrNull(regSrc.effective_us_share) ?? 0.65,
+      effective_kr_share: numOrNull(regSrc.effective_kr_share) ?? 0.35,
+      fast_track_active: Boolean(regSrc.fast_track_active),
+      fast_track_reasons: Array.isArray(regSrc.fast_track_reasons) ? regSrc.fast_track_reasons : [],
+      kr_diagnostic_badge: regSrc.kr_diagnostic_badge || null,
+    },
+    quotes: Array.isArray(src.quotes)
+      ? src.quotes.map((q) => ({
+          symbol: q?.symbol || "--",
+          label: q?.label || q?.symbol || "--",
+          value: numOrNull(q?.value),
+          change_pct: numOrNull(q?.change_pct),
+          change_bp: numOrNull(q?.change_bp),
+          as_of_date: q?.as_of_date || null,
+          risk_impact: q?.risk_impact || "unknown",
+          series_20d: Array.isArray(q?.series_20d) ? q.series_20d : [],
+        }))
+      : [],
+    core_factors: Array.isArray(src.core_factors)
+      ? src.core_factors.map((f) => ({
+          id: f?.id || "",
+          name: f?.name || f?.id || "--",
+          pillar: f?.pillar || "vol_credit",
+          raw: numOrNull(f?.raw),
+          raw_display: f?.raw_display || null,
+          score_0_100: numOrNull(f?.score_0_100),
+          state: f?.state || "missing",
+          freshness: f?.freshness || "MISSING",
+          stale_bdays: numOrNull(f?.stale_bdays) ?? 0,
+          base_weight: numOrNull(f?.base_weight) ?? 0,
+          effective_weight: numOrNull(f?.effective_weight) ?? 0,
+          coverage_weight: numOrNull(f?.coverage_weight),
+          as_of_date: f?.as_of_date || null,
+          source: f?.source || "",
+          is_fallback: Boolean(f?.is_fallback),
+        }))
+      : [],
+    tier2: {
+      positioning: {
+        cta_spx_pct: numOrNull(posSrc.cta_spx_pct),
+        cta_ust_pct: numOrNull(posSrc.cta_ust_pct),
+        cta_spx_z13: numOrNull(posSrc.cta_spx_z13),
+        fms_cash_pct: numOrNull(posSrc.fms_cash_pct),
+        fms_equities_net: numOrNull(posSrc.fms_equities_net),
+        fms_bonds_net: numOrNull(posSrc.fms_bonds_net),
+        as_of: posSrc.as_of || null,
+        stale: Boolean(posSrc.stale),
+        cta_stale: posSrc.cta_stale ?? null,
+        fms_stale: posSrc.fms_stale ?? null,
+        cta_as_of: posSrc.cta_as_of || null,
+        fms_as_of: posSrc.fms_as_of || null,
+        cta_spx_pct_is_estimated: Boolean(posSrc.cta_spx_pct_is_estimated),
+        cta_spx_pct_method: posSrc.cta_spx_pct_method || null,
+        unavailable_reason: posSrc.unavailable_reason || null,
+      },
+      kr_flow_leverage: {
+        krx_flow: {
+          foreign_5d_krw_b: numOrNull(krxSrc.foreign_5d_krw_b),
+          foreign_20d_krw_b: numOrNull(krxSrc.foreign_20d_krw_b),
+          inst_5d_krw_b: numOrNull(krxSrc.inst_5d_krw_b),
+          inst_20d_krw_b: numOrNull(krxSrc.inst_20d_krw_b),
+          pension_5d_krw_b: numOrNull(krxSrc.pension_5d_krw_b),
+          pension_20d_krw_b: numOrNull(krxSrc.pension_20d_krw_b),
+          kosdaq_ma60_pct: numOrNull(krxSrc.kosdaq_ma60_pct),
+          as_of: krxSrc.as_of || null,
+        },
+        kofia: {
+          bas_dt: kofiaSrc.bas_dt || null,
+          credit_total_krw: numOrNull(kofiaSrc.credit_total_krw),
+          credit_kospi_krw: numOrNull(kofiaSrc.credit_kospi_krw),
+          credit_kosdaq_krw: numOrNull(kofiaSrc.credit_kosdaq_krw),
+          deposit_krw: numOrNull(kofiaSrc.deposit_krw),
+          credit_to_deposit_pct: numOrNull(kofiaSrc.credit_to_deposit_pct),
+          credit_to_deposit_pctl_2y: numOrNull(kofiaSrc.credit_to_deposit_pctl_2y),
+          credit_20d_chg_pct: numOrNull(kofiaSrc.credit_20d_chg_pct),
+          credit_kospi_20d_chg_pct: numOrNull(kofiaSrc.credit_kospi_20d_chg_pct),
+          credit_kosdaq_20d_chg_pct: numOrNull(kofiaSrc.credit_kosdaq_20d_chg_pct),
+          deposit_20d_chg_pct: numOrNull(kofiaSrc.deposit_20d_chg_pct),
+          rp_balance_krw: numOrNull(kofiaSrc.rp_balance_krw),
+          unsettled_krw: numOrNull(kofiaSrc.unsettled_krw),
+          unsettled_20d_chg_pct: numOrNull(kofiaSrc.unsettled_20d_chg_pct),
+          forced_liq_krw: numOrNull(kofiaSrc.forced_liq_krw),
+          forced_liq_ratio_pct: numOrNull(kofiaSrc.forced_liq_ratio_pct),
+          forced_liq_pctl_1y: numOrNull(kofiaSrc.forced_liq_pctl_1y),
+          leverage_state: kofiaSrc.leverage_state || "UNAVAILABLE",
+          contrarian_capitulation_flag: Boolean(kofiaSrc.contrarian_capitulation_flag),
+          stale: Boolean(kofiaSrc.stale),
+          expected_bas_dt: kofiaSrc.expected_bas_dt || null,
+          lag_bdays: numOrNull(kofiaSrc.lag_bdays),
+          sample_count: numOrNull(kofiaSrc.sample_count),
+          insufficient_reason: kofiaSrc.insufficient_reason || null,
+          source: kofiaSrc.source || null,
+        },
+      },
+      kr_export_momentum: {
+        ref_month: expSrc.ref_month || null,
+        release_date: expSrc.release_date || null,
+        total_export_yoy_pct: numOrNull(expSrc.total_export_yoy_pct),
+        total_export_3m_yoy_pct: numOrNull(expSrc.total_export_3m_yoy_pct),
+        semi_hs8542_yoy_pct: numOrNull(expSrc.semi_hs8542_yoy_pct),
+        semi_hs8542_3m_yoy_pct: numOrNull(expSrc.semi_hs8542_3m_yoy_pct),
+        semi_hs8542_weight_yoy_pct: numOrNull(expSrc.semi_hs8542_weight_yoy_pct),
+        semi_share_pct: numOrNull(expSrc.semi_share_pct),
+        momentum_state: expSrc.momentum_state || "UNAVAILABLE",
+        sox_spx_alignment: expSrc.sox_spx_alignment || "UNAVAILABLE",
+        stale: Boolean(expSrc.stale),
+      },
+      cross_asset: {
+        btc_60d_pct: numOrNull(crossSrc.btc_60d_pct),
+        eem_20d_pct: numOrNull(crossSrc.eem_20d_pct),
+        commodity_mom_pct: numOrNull(crossSrc.commodity_mom_pct),
+        wti_usd: numOrNull(crossSrc.wti_usd),
+        gold_usd: numOrNull(crossSrc.gold_usd),
+        as_of: crossSrc.as_of || null,
+      },
+      macro_events_treasury: {
+        events_7d: Array.isArray(macroSrc.events_7d) ? macroSrc.events_7d : [],
+        gdpnow_pct: numOrNull(macroSrc.gdpnow_pct),
+        treasury_demand: macroSrc.treasury_demand || null,
+        macro_long_regime: macroSrc.macro_long_regime || null,
+      },
+    },
+  };
+}
 
 function esc(value) {
   return String(value ?? "")
@@ -49,7 +240,7 @@ function impactColorHex(impact) {
 }
 
 function scoreColorHex(score) {
-  if (score === null || score === undefined || Number.isNaN(Number(score))) return "#64748b";
+  if (!isFiniteNum(score)) return "#64748b";
   const s = Number(score);
   if (s >= 68) return "#10b981";
   if (s >= 50) return "#94a3b8";
@@ -57,8 +248,20 @@ function scoreColorHex(score) {
   return "#ef4444";
 }
 
+function factorStateColorHex(state, score = null) {
+  if (state === "risk-on") return "#10b981";
+  if (state === "neutral") return "#94a3b8";
+  if (state === "risk-off") return "#ef4444";
+  if (state === "missing") return "#64748b";
+  if (!isFiniteNum(score)) return "#64748b";
+  const s = Number(score);
+  if (s >= 62) return "#10b981";
+  if (s <= 38) return "#ef4444";
+  return "#94a3b8";
+}
+
 function formatNumber(val, decimals = 2) {
-  if (val === null || val === undefined || Number.isNaN(Number(val))) return "N/A";
+  if (!isFiniteNum(val)) return "N/A";
   return Number(val).toLocaleString("en-US", {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
@@ -66,7 +269,7 @@ function formatNumber(val, decimals = 2) {
 }
 
 function formatQuoteValue(symbol, val) {
-  if (val === null || val === undefined || Number.isNaN(Number(val))) return "N/A";
+  if (!isFiniteNum(val)) return "N/A";
   const n = Number(val);
   if (symbol === "US10Y") return `${n.toFixed(2)}%`;
   if (symbol === "VIX") return n.toFixed(2);
@@ -75,20 +278,62 @@ function formatQuoteValue(symbol, val) {
 }
 
 function formatSigned(val, suffix = "", decimals = 1) {
-  if (val === null || val === undefined || Number.isNaN(Number(val))) return "N/A";
+  if (!isFiniteNum(val)) return "N/A";
   const n = Number(val);
   const sign = n > 0 ? "+" : "";
   return `${sign}${n.toFixed(decimals)}${suffix}`;
 }
 
 function formatKrwTrillion(won) {
-  if (won === null || won === undefined || Number.isNaN(Number(won))) return "N/A";
+  if (!isFiniteNum(won)) return "N/A";
   return `${(Number(won) / 1e12).toFixed(2)}조`;
 }
 
 function formatKrwBillion(won) {
-  if (won === null || won === undefined || Number.isNaN(Number(won))) return "N/A";
+  if (!isFiniteNum(won)) return "N/A";
   return `${Math.round(Number(won) / 1e8).toLocaleString("en-US")}억`;
+}
+
+function formatFlowB(val) {
+  if (!isFiniteNum(val)) return "N/A";
+  const n = Math.round(Number(val));
+  const sign = n > 0 ? "+" : "";
+  return `${sign}${n.toLocaleString("en-US")}B`;
+}
+
+function getKstDateIso(nowMs = Date.now()) {
+  const kst = new Date(nowMs + 9 * 3600_000);
+  const y = kst.getUTCFullYear();
+  const m = String(kst.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(kst.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function recomputeKstMacroEvents(events, nowMs = Date.now(), windowDays = 7) {
+  const todayIso = getKstDateIso(nowMs);
+  const [ty, tm, td] = todayIso.split("-").map(Number);
+  const todayUtc = Date.UTC(ty, tm - 1, td);
+  const out = [];
+  for (const ev of events || []) {
+    if (!ev || typeof ev !== "object") continue;
+    const evDate = ev.event_date ? String(ev.event_date).slice(0, 10) : null;
+    let dDay = numOrNull(ev.d_day);
+    if (evDate && /^\d{4}-\d{2}-\d{2}$/.test(evDate)) {
+      const [ey, em, ed] = evDate.split("-").map(Number);
+      const evUtc = Date.UTC(ey, em - 1, ed);
+      dDay = Math.round((evUtc - todayUtc) / 86_400_000);
+    }
+    if (dDay === null || dDay < 0 || dDay > windowDays) continue;
+    out.push({ ...ev, d_day: dDay });
+  }
+  out.sort((a, b) => a.d_day - b.d_day || String(a.title || "").localeCompare(String(b.title || "")));
+  return out;
+}
+
+function formatDDay(dDay) {
+  if (!isFiniteNum(dDay)) return "D-?";
+  const n = Math.round(Number(dDay));
+  return n === 0 ? "D-Day" : `D-${n}`;
 }
 
 function shortDate(iso) {
@@ -180,6 +425,51 @@ function renderCompositeTrendSvg(daily) {
   `;
 }
 
+function evaluateClientFreshness(snap, nowMs = Date.now()) {
+  const asOf = snap?.as_of || {};
+  const nextIso = asOf.next_expected_refresh_at_kst;
+  const genIso = asOf.generated_at_kst;
+  const nextMs = nextIso ? Date.parse(nextIso) : NaN;
+  const genMs = genIso ? Date.parse(genIso) : NaN;
+  const graceMs = 4 * 3600_000;
+  if (Number.isFinite(nextMs)) {
+    if (nowMs > nextMs + graceMs) {
+      const lagHours = Math.max(1, Math.round((nowMs - nextMs) / 3600_000));
+      return {
+        expired: true,
+        lagHours,
+        reason: `예상 Core 갱신(${formatKstTimestamp(nextIso)}) +${lagHours}h 경과 — 갱신 중단 의심`,
+      };
+    }
+    return { expired: false, lagHours: 0, reason: null };
+  }
+  if (Number.isFinite(genMs) && nowMs - genMs > 72 * 3600_000) {
+    const lagHours = Math.round((nowMs - genMs) / 3600_000);
+    return {
+      expired: true,
+      lagHours,
+      reason: `스냅샷 생성(${formatKstTimestamp(genIso)}) 이후 ${lagHours}h 경과 — 데이터 만료`,
+    };
+  }
+  return { expired: false, lagHours: 0, reason: null };
+}
+
+function selectMatchingHistory(snap, hist) {
+  const empty = { daily: [], inspector: {}, mismatch: true };
+  if (!hist || typeof hist !== "object") return empty;
+  if (snap?.build_id && hist.build_id && snap.build_id !== hist.build_id) {
+    return empty;
+  }
+  if (snap?.as_of?.generated_at_kst && hist.generated_at_kst && snap.as_of.generated_at_kst !== hist.generated_at_kst) {
+    return empty;
+  }
+  return {
+    daily: Array.isArray(hist.daily) ? hist.daily : [],
+    inspector: hist.inspector && typeof hist.inspector === "object" ? hist.inspector : {},
+    mismatch: false,
+  };
+}
+
 function renderHeader(snap) {
   const { as_of: asOf, freshness } = snap;
   document.getElementById("ts-kr").textContent = asOf.kr_trade_date || "--";
@@ -190,9 +480,14 @@ function renderHeader(snap) {
   const textEl = document.getElementById("global-freshness-text");
   badge.className = "freshness-badge";
 
+  const expiry = evaluateClientFreshness(snap);
   const staleList = freshness.stale_factors || [];
   const missList = freshness.missing_factors || [];
-  if (freshness.status === "FAIL_CLOSED") {
+  if (expiry.expired) {
+    badge.classList.add("status-off");
+    textEl.textContent = `EXPIRED (+${expiry.lagHours}h)`;
+    badge.title = expiry.reason || "Core data expired";
+  } else if (freshness.status === "FAIL_CLOSED") {
     badge.classList.add("status-off");
     textEl.textContent = "FAIL CLOSED";
     badge.title = freshness.degraded_reason || "Core data invalid";
@@ -222,15 +517,20 @@ function renderHeader(snap) {
 
   const degradedBanner = document.getElementById("degraded-banner");
   const degradedText = document.getElementById("degraded-text");
-  if (freshness.status === "DEGRADED_DATA") {
+  if (expiry.expired) {
+    degradedBanner.hidden = false;
+    degradedText.textContent = `갱신 만료 경고: ${expiry.reason}`;
+  } else if (freshness.status === "DEGRADED_DATA") {
     degradedBanner.hidden = false;
     degradedText.textContent = `Core 유효 가중치 ${freshness.effective_weight_pct.toFixed(1)}% (<75%) · ${freshness.degraded_reason || "가중치 자동 재분배 중"}`;
   } else {
     degradedBanner.hidden = true;
   }
 
+  const usUpd = asOf.us_updated_at_kst ? ` · US갱신 ${formatKstTimestamp(asOf.us_updated_at_kst)}` : "";
+  const krUpd = asOf.kr_updated_at_kst ? ` · KR갱신 ${formatKstTimestamp(asOf.kr_updated_at_kst)}` : "";
   document.getElementById("footer-meta").textContent =
-    `Generated ${asOf.generated_at_kst} · Slot ${asOf.trigger_slot} · Calendar ${freshness.calendar_source}`;
+    `Generated ${asOf.generated_at_kst} · Slot ${asOf.trigger_slot}${usUpd}${krUpd} · Calendar ${freshness.calendar_source}`;
 }
 
 function renderMobileSticky(snap) {
@@ -239,19 +539,28 @@ function renderMobileSticky(snap) {
   const krEl = document.getElementById("msb-kr");
   const totEl = document.getElementById("msb-total");
 
-  usEl.textContent = `${regime.us.label} (${regime.us.score_today.toFixed(0)})`;
-  usEl.className = regimeToneClass(regime.us.label);
+  if (regime.us && isFiniteNum(regime.us.score_today)) {
+    usEl.textContent = `${regime.us.label} (${regime.us.score_today.toFixed(0)})`;
+    usEl.className = regimeToneClass(regime.us.label);
+  } else {
+    usEl.textContent = "N/A";
+    usEl.className = "tone-neutral";
+  }
 
-  krEl.textContent = `${regime.kr_effective.label} (${regime.kr_effective.score_today.toFixed(0)})`;
-  krEl.className = regimeToneClass(regime.kr_effective.label);
+  krEl.textContent = isFiniteNum(regime.kr_effective?.score_today)
+    ? `${regime.kr_effective.label} (${regime.kr_effective.score_today.toFixed(0)})`
+    : `${regime.kr_effective?.label || "--"} (N/A)`;
+  krEl.className = regimeToneClass(regime.kr_effective?.label);
 
-  totEl.textContent = `${regime.total.score_today.toFixed(0)} ${regime.total.label}`;
-  totEl.className = regimeToneClass(regime.total.label);
+  totEl.textContent = isFiniteNum(regime.total?.score_today)
+    ? `${regime.total.score_today.toFixed(0)} ${regime.total.label}`
+    : `N/A ${regime.total?.label || "--"}`;
+  totEl.className = regimeToneClass(regime.total?.label);
 }
 
 function renderDualRegime(snap) {
   const { regime, as_of: asOf, core_factors: factors } = snap;
-  document.getElementById("ref-weight-val").textContent = regime.total.ref_weight.toFixed(2);
+  document.getElementById("ref-weight-val").textContent = isFiniteNum(regime.total?.ref_weight) ? regime.total.ref_weight.toFixed(2) : "--";
 
   const shockEl = document.getElementById("fast-track-badge");
   if (regime.fast_track_active) {
@@ -262,27 +571,37 @@ function renderDualRegime(snap) {
   }
 
   const usLbl = document.getElementById("us-regime-label");
-  usLbl.textContent = regime.us.label;
-  usLbl.className = `regime-pill regime-${regime.us.label}`;
   const usToday = document.getElementById("us-score-today");
-  usToday.textContent = regime.us.score_today.toFixed(1);
-  usToday.className = `subbox-big ${regimeToneClass(regime.us.label)}`;
-  document.getElementById("us-score-3d").textContent = `3D ${regime.us.score_3d.toFixed(1)}`;
+  if (regime.us && isFiniteNum(regime.us.score_today)) {
+    usLbl.textContent = regime.us.label;
+    usLbl.className = `regime-pill regime-${regime.us.label}`;
+    usToday.textContent = regime.us.score_today.toFixed(1);
+    usToday.className = `subbox-big ${regimeToneClass(regime.us.label)}`;
+    document.getElementById("us-score-3d").textContent = isFiniteNum(regime.us.score_3d) ? `3D ${regime.us.score_3d.toFixed(1)}` : "3D N/A";
+  } else {
+    usLbl.textContent = "N/A";
+    usLbl.className = "regime-pill";
+    usToday.textContent = "N/A";
+    usToday.className = "subbox-big tone-neutral";
+    document.getElementById("us-score-3d").textContent = "3D N/A";
+  }
 
   const krLbl = document.getElementById("kr-regime-label");
   krLbl.textContent = regime.kr_effective.label;
   krLbl.className = `regime-pill regime-${regime.kr_effective.label}`;
   const krToday = document.getElementById("kr-score-today");
-  krToday.textContent = regime.kr_effective.score_today.toFixed(1);
+  krToday.textContent = isFiniteNum(regime.kr_effective?.score_today) ? regime.kr_effective.score_today.toFixed(1) : "N/A";
   krToday.className = `subbox-big ${regimeToneClass(regime.kr_effective.label)}`;
-  document.getElementById("kr-score-3d").textContent = `3D ${regime.kr_effective.score_3d.toFixed(1)}`;
-  document.getElementById("kr-local-mini").textContent = `고유 ${regime.kr_local.score_today.toFixed(1)}`;
+  document.getElementById("kr-score-3d").textContent = isFiniteNum(regime.kr_effective?.score_3d) ? `3D ${regime.kr_effective.score_3d.toFixed(1)}` : "3D N/A";
+  document.getElementById("kr-local-mini").textContent = regime.kr_local && isFiniteNum(regime.kr_local.score_today)
+    ? `고유 ${regime.kr_local.score_today.toFixed(1)}`
+    : "고유 N/A (US 대체)";
 
   const riskOff = (factors || [])
-    .filter((f) => f.state === "risk-off" && f.score_0_100 !== null)
+    .filter((f) => f.state === "risk-off" && isFiniteNum(f.score_0_100))
     .sort((a, b) => a.score_0_100 - b.score_0_100)
     .slice(0, 3)
-    .map((f) => `${f.name} ${f.score_0_100.toFixed(0)}`);
+    .map((f) => `${f.name} ${Number(f.score_0_100).toFixed(0)}`);
   const driverText = regime.fast_track_active && regime.fast_track_reasons?.length
     ? `Shock: ${regime.fast_track_reasons[0]}`
     : riskOff.length
@@ -397,34 +716,51 @@ function renderQuotes(snap, history) {
 
 function renderComposite(snap, history) {
   const { regime, freshness, core_factors: factors } = snap;
-  const totToday = regime.total.score_today;
-  const tot3d = regime.total.score_3d;
+  const totToday = isFiniteNum(regime.total?.score_today) ? regime.total.score_today : 0;
+  const tot3d = isFiniteNum(regime.total?.score_3d) ? regime.total.score_3d : 0;
 
   const bigEl = document.getElementById("comp-score-today");
-  bigEl.textContent = totToday.toFixed(1);
+  bigEl.textContent = isFiniteNum(regime.total?.score_today) ? regime.total.score_today.toFixed(1) : "N/A";
   bigEl.className = `comp-big ${regimeToneClass(regime.total.label)}`;
 
   const badgeEl = document.getElementById("comp-regime-badge");
   badgeEl.textContent = regime.total.label;
   badgeEl.className = `regime-pill regime-${regime.total.label}`;
 
-  document.getElementById("comp-score-3d").textContent = `3D Avg ${tot3d.toFixed(1)}`;
-  document.getElementById("comp-eff-weight").textContent = `${freshness.effective_weight_pct.toFixed(0)}%`;
-  document.getElementById("comp-ref-weight").textContent = regime.total.ref_weight.toFixed(2);
+  document.getElementById("comp-score-3d").textContent = isFiniteNum(regime.total?.score_3d) ? `3D Avg ${tot3d.toFixed(1)}` : "3D Avg --";
+  document.getElementById("comp-eff-weight").textContent = `${(freshness.effective_weight_pct ?? 0).toFixed(0)}%`;
+  document.getElementById("comp-ref-weight").textContent = isFiniteNum(regime.total?.ref_weight) ? regime.total.ref_weight.toFixed(2) : "--";
 
   document.getElementById("gauge-marker-today").style.left = `${clamp(totToday, 1, 99)}%`;
   document.getElementById("gauge-marker-3d").style.left = `${clamp(tot3d, 1, 99)}%`;
 
+  const triUsLbl = document.getElementById("tri-us-lbl");
+  const triKrlLbl = document.getElementById("tri-krl-lbl");
+  const effUsPct = Math.round((regime.effective_us_share ?? 0.65) * 100);
+  const effKrPct = Math.round((regime.effective_kr_share ?? 0.35) * 100);
+  if (triUsLbl) triUsLbl.textContent = `US (${effUsPct}%)`;
+  if (triKrlLbl) triKrlLbl.textContent = regime.kr_local ? `KR 고유 (${effKrPct}%)` : "KR 고유 (결측)";
+
   const triUs = document.getElementById("tri-us");
-  triUs.textContent = regime.us.score_today.toFixed(1);
-  triUs.className = `tri-val ${regimeToneClass(regime.us.label)}`;
+  if (regime.us && isFiniteNum(regime.us.score_today)) {
+    triUs.textContent = regime.us.score_today.toFixed(1);
+    triUs.className = `tri-val ${regimeToneClass(regime.us.label)}`;
+  } else {
+    triUs.textContent = "N/A";
+    triUs.className = "tri-val tone-neutral";
+  }
 
   const triKrl = document.getElementById("tri-krl");
-  triKrl.textContent = regime.kr_local.score_today.toFixed(1);
-  triKrl.className = `tri-val ${regimeToneClass(regime.kr_local.label)}`;
+  if (regime.kr_local && isFiniteNum(regime.kr_local.score_today)) {
+    triKrl.textContent = regime.kr_local.score_today.toFixed(1);
+    triKrl.className = `tri-val ${regimeToneClass(regime.kr_local.label)}`;
+  } else {
+    triKrl.textContent = "N/A";
+    triKrl.className = "tri-val tone-neutral";
+  }
 
   const triKre = document.getElementById("tri-kre");
-  triKre.textContent = regime.kr_effective.score_today.toFixed(1);
+  triKre.textContent = isFiniteNum(regime.kr_effective?.score_today) ? regime.kr_effective.score_today.toFixed(1) : "N/A";
   triKre.className = `tri-val ${regimeToneClass(regime.kr_effective.label)}`;
 
   const onCnt = factors.filter((f) => f.state === "risk-on").length;
@@ -513,13 +849,16 @@ function renderPillarsMatrix(snap, history) {
           badgeText = "off";
         }
 
-        const rawDisplay = isMissing ? "N/A (제외됨)" : f.raw_display || formatNumber(f.raw, 2);
-        const scoreVal = isMissing ? null : Number(f.score_0_100);
-        const scoreStr = scoreVal !== null ? `${scoreVal.toFixed(0)}점` : "--";
-        const barColor = scoreColorHex(scoreVal);
-        const barWidth = scoreVal !== null ? clamp(scoreVal, 0, 100) : 0;
-
+        const fullRawDisplay = isMissing ? "N/A (제외됨)" : f.raw_display || formatNumber(f.raw, 2);
         const detail = detailsMap[f.id];
+        let rawDisplay = fullRawDisplay;
+        if (!isMissing && detail?.regime_tag && fullRawDisplay.endsWith(` (${detail.regime_tag})`)) {
+          rawDisplay = fullRawDisplay.slice(0, -(` (${detail.regime_tag})`).length);
+        }
+        const scoreVal = isMissing || !isFiniteNum(f.score_0_100) ? null : Number(f.score_0_100);
+        const scoreStr = scoreVal !== null ? `${scoreVal.toFixed(0)}점` : "--";
+        const barColor = factorStateColorHex(f.state, scoreVal);
+        const barWidth = scoreVal !== null ? clamp(scoreVal, 0, 100) : 0;
         const metaRight = isMissing
           ? "가중치 재분배"
           : detail?.regime_tag
@@ -546,7 +885,7 @@ function renderPillarsMatrix(snap, history) {
               <span class="tile-badge ${badgeClass}">${esc(badgeText)}</span>
             </div>
             <div class="tile-mid">
-              <strong class="tile-raw ${rawColorClass}">${esc(rawDisplay)}</strong>
+              <strong class="tile-raw ${rawColorClass}" title="${esc(fullRawDisplay)}">${esc(rawDisplay)}</strong>
               <span class="tile-score">${esc(scoreStr)}</span>
             </div>
             <div class="tile-bar">
@@ -588,14 +927,16 @@ function renderTier2SummaryAndBento(snap, history) {
   const treasuryLayers = history?.inspector?.treasury_layers || {};
   const fmsDetails = history?.inspector?.fms_details || {};
 
+  const liveEvents = recomputeKstMacroEvents(macro.events_7d || []);
+
   // Collapsed 1-line summary chips inside Tier 1
   const chips = [
-    `CTA SPX ${pos.cta_spx_pct !== null ? `p${Math.round(pos.cta_spx_pct)}` : "N/A"}`,
-    `KOFIA ${kofia.leverage_state}${kofia.forced_liq_pctl_1y !== null ? ` (p${Math.round(kofia.forced_liq_pctl_1y)})` : ""}`,
-    `수출 HS8542 ${exp.semi_hs8542_yoy_pct !== null ? formatSigned(exp.semi_hs8542_yoy_pct, "%", 1) : "N/A"}`,
-    `BTC ${cross.btc_60d_pct !== null ? formatSigned(cross.btc_60d_pct, "%", 1) : "N/A"} · WTI $${formatNumber(cross.wti_usd, 1)}`,
-    macro.events_7d?.length
-      ? `D-${macro.events_7d[0].d_day ?? 0} ${macro.events_7d[0].title.slice(0, 18)}`
+    `CTA SPX ${isFiniteNum(pos.cta_spx_pct) ? `p${Math.round(pos.cta_spx_pct)}` : "N/A"}`,
+    `KOFIA ${kofia.leverage_state}${isFiniteNum(kofia.forced_liq_pctl_1y) ? ` (p${Math.round(kofia.forced_liq_pctl_1y)})` : ""}`,
+    `수출 HS8542 ${isFiniteNum(exp.semi_hs8542_yoy_pct) ? formatSigned(exp.semi_hs8542_yoy_pct, "%", 1) : "N/A"}`,
+    `BTC ${isFiniteNum(cross.btc_60d_pct) ? formatSigned(cross.btc_60d_pct, "%", 1) : "N/A"} · WTI $${formatNumber(cross.wti_usd, 1)}`,
+    liveEvents.length
+      ? `${formatDDay(liveEvents[0].d_day)} ${String(liveEvents[0].title || "").slice(0, 18)}`
       : `Macro ${macro.macro_long_regime || "N/A"}`,
   ];
   document.getElementById("tier2-summary-chips").innerHTML = chips
@@ -609,14 +950,14 @@ function renderTier2SummaryAndBento(snap, history) {
       <span class="t2-badge">${pos.stale ? "STALE" : "FRESH"} · ${esc(pos.as_of || "--")}</span>
     </div>
     <div class="t2-grid">
-      <div class="t2-kv"><span class="t2-k">CTA S&amp;P500 pctl</span><strong class="t2-v">${pos.cta_spx_pct !== null ? `p${Math.round(pos.cta_spx_pct)}` : "N/A"}</strong></div>
-      <div class="t2-kv"><span class="t2-k">CTA 미 10년 국채</span><strong class="t2-v">${pos.cta_ust_pct !== null ? `p${Math.round(pos.cta_ust_pct)}` : "N/A"}</strong></div>
-      <div class="t2-kv"><span class="t2-k">FMS 현금비중 / 주식</span><strong class="t2-v">${pos.fms_cash_pct !== null ? `${pos.fms_cash_pct.toFixed(1)}%` : "N/A"} / ${pos.fms_equities_net !== null ? `${formatSigned(pos.fms_equities_net, "%", 0)}` : "N/A"}</strong></div>
-      <div class="t2-kv"><span class="t2-k">CTA SPX z13 / FMS 채권</span><strong class="t2-v">${pos.cta_spx_z13 !== null ? formatSigned(pos.cta_spx_z13, "σ", 2) : "N/A"} / ${pos.fms_bonds_net !== null ? formatSigned(pos.fms_bonds_net, "%", 0) : "N/A"}</strong></div>
+      <div class="t2-kv"><span class="t2-k">CTA S&amp;P500 pctl</span><strong class="t2-v">${isFiniteNum(pos.cta_spx_pct) ? `p${Math.round(pos.cta_spx_pct)}` : "N/A"}</strong></div>
+      <div class="t2-kv"><span class="t2-k">CTA 미 10년 국채</span><strong class="t2-v">${isFiniteNum(pos.cta_ust_pct) ? `p${Math.round(pos.cta_ust_pct)}` : "N/A"}</strong></div>
+      <div class="t2-kv"><span class="t2-k">FMS 현금비중 / 주식</span><strong class="t2-v">${isFiniteNum(pos.fms_cash_pct) ? `${pos.fms_cash_pct.toFixed(1)}%` : "N/A"} / ${isFiniteNum(pos.fms_equities_net) ? `${formatSigned(pos.fms_equities_net, "%", 0)}` : "N/A"}</strong></div>
+      <div class="t2-kv"><span class="t2-k">CTA SPX z13 / FMS 채권</span><strong class="t2-v">${isFiniteNum(pos.cta_spx_z13) ? formatSigned(pos.cta_spx_z13, "σ", 2) : "N/A"} / ${isFiniteNum(pos.fms_bonds_net) ? formatSigned(pos.fms_bonds_net, "%", 0) : "N/A"}</strong></div>
     </div>
     <div class="t2-foot">
       <span>${esc(fmsDetails.edition ? `FMS ${fmsDetails.edition}` : "hotmoney CTA/FMS")}</span>
-      <span>${esc(pos.cta_spx_pct !== null && pos.cta_spx_pct <= 20 ? "극단 언와인드 영역" : "중립·추세 추종")}</span>
+      <span>${esc(isFiniteNum(pos.cta_spx_pct) && pos.cta_spx_pct <= 20 ? "극단 언와인드 영역" : "중립·추세 추종")}</span>
     </div>
   `;
 
@@ -626,19 +967,20 @@ function renderTier2SummaryAndBento(snap, history) {
       ? "diag-rose"
       : kofia.leverage_state === "CAPITULATION_WATCH"
         ? "diag-cyan"
-        : kofia.leverage_state === "LEVERAGE_OVERHEAT"
+        : kofia.leverage_state === "LEVERAGE_OVERHEAT" || kofia.leverage_state === "STALE"
           ? "diag-amber"
           : "";
+  const kofiaLagText = kofia.lag_bdays && kofia.lag_bdays > 0 ? `지연 +${kofia.lag_bdays}B` : "T-1";
   document.getElementById("t2-kr-leverage").innerHTML = `
     <div class="t2-head">
       <h3 class="t2-title">[2] 한국 수급·신용·반대매매</h3>
-      <span class="t2-badge ${kofiaBadgeCls}">${esc(kofia.leverage_state)} · T-1 ${esc(kofia.bas_dt || "--")}</span>
+      <span class="t2-badge ${kofiaBadgeCls}">${esc(kofia.leverage_state)} · ${kofiaLagText} ${esc(kofia.bas_dt || "--")}</span>
     </div>
     <div class="t2-grid">
-      <div class="t2-kv"><span class="t2-k">외인 5D / 기관 5D / 연기금</span><strong class="t2-v">${krx.foreign_5d_krw_b !== null ? `${Math.round(krx.foreign_5d_krw_b).toLocaleString("en-US")}B` : "N/A"} / ${krx.inst_5d_krw_b !== null ? `${Math.round(krx.inst_5d_krw_b).toLocaleString("en-US")}B` : "N/A"}</strong></div>
-      <div class="t2-kv"><span class="t2-k">KOSDAQ &gt;MA60 / 외인 20D</span><strong class="t2-v">${krx.kosdaq_ma60_pct !== null ? `${krx.kosdaq_ma60_pct.toFixed(1)}%` : "N/A"} / ${krx.foreign_20d_krw_b !== null ? `${Math.round(krx.foreign_20d_krw_b).toLocaleString("en-US")}B` : "N/A"}</strong></div>
-      <div class="t2-kv"><span class="t2-k">신용/예탁 (${formatKrwTrillion(kofia.credit_total_krw)}/${formatKrwTrillion(kofia.deposit_krw)})</span><strong class="t2-v">${kofia.credit_to_deposit_pct !== null ? `${kofia.credit_to_deposit_pct.toFixed(2)}%` : "N/A"} (${kofia.credit_to_deposit_pctl_2y !== null ? `p${Math.round(kofia.credit_to_deposit_pctl_2y)}` : "--"})</strong></div>
-      <div class="t2-kv"><span class="t2-k">반대매매 금액 · 비중 (1Y)</span><strong class="t2-v">${formatKrwBillion(kofia.forced_liq_krw)} · ${kofia.forced_liq_ratio_pct !== null ? `${kofia.forced_liq_ratio_pct.toFixed(2)}%` : "N/A"} (${kofia.forced_liq_pctl_1y !== null ? `p${Math.round(kofia.forced_liq_pctl_1y)}` : "--"})</strong></div>
+      <div class="t2-kv"><span class="t2-k">외인 5D / 기관 5D / 연기금 5D</span><strong class="t2-v">${formatFlowB(krx.foreign_5d_krw_b)} / ${formatFlowB(krx.inst_5d_krw_b)} / ${formatFlowB(krx.pension_5d_krw_b)}</strong></div>
+      <div class="t2-kv"><span class="t2-k">KOSDAQ &gt;MA60 / 외인·기관 20D</span><strong class="t2-v">${isFiniteNum(krx.kosdaq_ma60_pct) ? `${krx.kosdaq_ma60_pct.toFixed(1)}%` : "N/A"} / ${formatFlowB(krx.foreign_20d_krw_b)} · ${formatFlowB(krx.inst_20d_krw_b)}</strong></div>
+      <div class="t2-kv"><span class="t2-k">신용/예탁 (${formatKrwTrillion(kofia.credit_total_krw)}/${formatKrwTrillion(kofia.deposit_krw)})</span><strong class="t2-v">${isFiniteNum(kofia.credit_to_deposit_pct) ? `${kofia.credit_to_deposit_pct.toFixed(2)}%` : "N/A"} (${isFiniteNum(kofia.credit_to_deposit_pctl_2y) ? `p${Math.round(kofia.credit_to_deposit_pctl_2y)}` : "--"})</strong></div>
+      <div class="t2-kv"><span class="t2-k">미수금 / 반대매매 · 비중 (1Y)</span><strong class="t2-v">${formatKrwBillion(kofia.unsettled_krw)} / ${formatKrwBillion(kofia.forced_liq_krw)} · ${isFiniteNum(kofia.forced_liq_ratio_pct) ? `${kofia.forced_liq_ratio_pct.toFixed(2)}%` : "N/A"} (${isFiniteNum(kofia.forced_liq_pctl_1y) ? `p${Math.round(kofia.forced_liq_pctl_1y)}` : "--"})</strong></div>
     </div>
     <div class="t2-foot">
       <button type="button" id="open-kofia-inspector" class="t2-action-btn">KOFIA 60D 인스펙터</button>
@@ -692,18 +1034,21 @@ function renderTier2SummaryAndBento(snap, history) {
   `;
 
   // Module 5: Macro Events & Treasury Demand
-  const eventsHtml = (macro.events_7d || []).length
-    ? macro.events_7d
-        .slice(0, 5)
-        .map(
-          (ev) => `
-            <div class="event-item">
-              <span class="d-day-pill">D-${ev.d_day ?? 0}</span>
-              <span>${esc(ev.title)}</span>
-            </div>
-          `
-        )
-        .join("")
+  const renderEventRow = (ev) => `
+    <div class="event-item">
+      <span class="d-day-pill">${esc(formatDDay(ev.d_day))}</span>
+      <span>${esc(ev.title)}</span>
+    </div>
+  `;
+  const primaryEvents = liveEvents.slice(0, 5);
+  const extraEvents = liveEvents.slice(5);
+  const eventsHtml = liveEvents.length
+    ? `${primaryEvents.map(renderEventRow).join("")}${
+        extraEvents.length
+          ? `<div id="macro-events-extra" class="event-list" hidden>${extraEvents.map(renderEventRow).join("")}</div>
+             <button type="button" id="toggle-macro-events" class="t2-action-btn" aria-expanded="false">+${extraEvents.length}건 더보기 (총 ${liveEvents.length}건)</button>`
+          : ""
+      }`
     : `<div class="t2-reason-note">향후 7일 등록된 주요 일정 없음</div>`;
 
   const layerSummary = Object.entries(treasuryLayers)
@@ -718,8 +1063,8 @@ function renderTier2SummaryAndBento(snap, history) {
     </div>
     <div class="event-list">${eventsHtml}</div>
     <div class="t2-grid">
-      <div class="t2-kv"><span class="t2-k">GDPNow 추정치</span><strong class="t2-v">${macro.gdpnow_pct !== null ? `${macro.gdpnow_pct.toFixed(1)}%` : "N/A"}</strong></div>
-      <div class="t2-kv"><span class="t2-k">미 국채 수급 4계층</span><strong class="t2-v">${esc(layerSummary || "중립")}</strong></div>
+      <div class="t2-kv"><span class="t2-k">GDPNow 추정치</span><strong class="t2-v">${isFiniteNum(macro.gdpnow_pct) ? `${macro.gdpnow_pct.toFixed(1)}%` : "N/A"}</strong></div>
+      <div class="t2-kv"><span class="t2-k">미 국채 수급 4계층</span><strong class="t2-v">${esc(layerSummary || macro.treasury_demand || "N/A")}</strong></div>
     </div>
     <div class="t2-foot">
       <a href="/macro-terminal/" class="t2-link">/macro-terminal/ ↗</a>
@@ -728,23 +1073,67 @@ function renderTier2SummaryAndBento(snap, history) {
     </div>
   `;
 
+  document.getElementById("toggle-macro-events")?.addEventListener("click", (evt) => {
+    const extraEl = document.getElementById("macro-events-extra");
+    const btn = evt.currentTarget;
+    if (!extraEl || !btn) return;
+    const nextOpen = extraEl.hidden;
+    extraEl.hidden = !nextOpen;
+    btn.setAttribute("aria-expanded", String(nextOpen));
+    btn.textContent = nextOpen ? "접기" : `+${extraEvents.length}건 더보기 (총 ${liveEvents.length}건)`;
+  });
   document.getElementById("open-kofia-inspector")?.addEventListener("click", () => openKofiaDrawer());
   document.getElementById("open-customs-inspector")?.addEventListener("click", () => openCustomsDrawer());
+}
+
+function getFocusableDrawerElements(drawer) {
+  return Array.from(
+    drawer.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+  ).filter((el) => !el.hidden);
+}
+
+function setBackgroundInert(isInert) {
+  for (const bgId of ["page-shell", "mobile-sticky-bar"]) {
+    const el = document.getElementById(bgId);
+    if (!el) continue;
+    el.inert = Boolean(isInert);
+    if (isInert) {
+      el.setAttribute("aria-hidden", "true");
+    } else {
+      el.removeAttribute("aria-hidden");
+    }
+  }
 }
 
 function openDrawer({ kicker, title, html }) {
   const drawer = document.getElementById("inspector-drawer");
   const backdrop = document.getElementById("drawer-backdrop");
+  if (!STATE.lastFocusedEl && typeof document.activeElement?.focus === "function") {
+    STATE.lastFocusedEl = document.activeElement;
+  }
   document.getElementById("drawer-kicker").textContent = kicker;
   document.getElementById("drawer-title").textContent = title;
   document.getElementById("drawer-body").innerHTML = html;
+  setBackgroundInert(true);
   backdrop.hidden = false;
   drawer.hidden = false;
+  const focusables = getFocusableDrawerElements(drawer);
+  if (focusables.length && typeof focusables[0].focus === "function") {
+    focusables[0].focus();
+  } else if (typeof drawer.focus === "function") {
+    drawer.focus();
+  }
 }
 
 function closeDrawer() {
   document.getElementById("inspector-drawer").hidden = true;
   document.getElementById("drawer-backdrop").hidden = true;
+  setBackgroundInert(false);
+  const prev = STATE.lastFocusedEl;
+  STATE.lastFocusedEl = null;
+  if (prev && prev.isConnected !== false && typeof prev.focus === "function") {
+    prev.focus();
+  }
 }
 
 function openFactorDrawer(factorId) {
@@ -755,7 +1144,10 @@ function openFactorDrawer(factorId) {
   const detail = hist?.inspector?.factor_details?.[factorId] || {};
   const spark = detail.sparkline_60d || [];
   const dates = detail.sparkline_dates_60d || [];
-  const chartColor = scoreColorHex(f.score_0_100);
+  const chartColor = factorStateColorHex(f.state, f.score_0_100);
+  const effectiveDirection = detail.risk_off_direction || (f.id === "kr_vol_dd" ? "lower" : null);
+  const pctlLabel = f.id === "kr_vol_dd" ? "복합 스트레스 백분위 (높을수록 스트레스)" : "롤링 분포 백분위";
+  const zLabel = "위험보정 Z-Score (음수=위험확대) / 태그";
 
   const html = `
     <div class="drawer-block">
@@ -764,7 +1156,7 @@ function openFactorDrawer(factorId) {
       <div>${esc(detail.description || f.name)}</div>
       <div class="drawer-stat-grid">
         <div class="drawer-stat"><span>Primary / Used</span><strong>${esc(f.source || detail.primary_source || "--")}</strong></div>
-        <div class="drawer-stat"><span>Risk-Off 방향</span><strong>${esc(RISK_OFF_HINTS[detail.risk_off_direction] || "--")}</strong></div>
+        <div class="drawer-stat"><span>Risk-Off 방향</span><strong>${esc(RISK_OFF_HINTS[effectiveDirection] || "--")}</strong></div>
       </div>
     </div>
 
@@ -772,17 +1164,17 @@ function openFactorDrawer(factorId) {
       <h3>② 원값 vs 정규화 점수 (0~100)</h3>
       <div class="drawer-stat-grid">
         <div class="drawer-stat"><span>원값 (Raw)</span><strong>${esc(f.raw_display || formatNumber(f.raw, 3))}</strong></div>
-        <div class="drawer-stat"><span>정규화 점수</span><strong style="color:${chartColor};">${f.score_0_100 !== null ? `${f.score_0_100.toFixed(1)} / 100` : "N/A (제외됨)"}</strong></div>
+        <div class="drawer-stat"><span>정규화 점수</span><strong style="color:${chartColor};">${isFiniteNum(f.score_0_100) ? `${f.score_0_100.toFixed(1)} / 100` : "N/A (제외됨)"}</strong></div>
         <div class="drawer-stat"><span>상태 / Freshness</span><strong>${esc(f.state)} · ${esc(f.freshness)} (${f.stale_bdays}d)</strong></div>
-        <div class="drawer-stat"><span>가중치 (기본 → 유효)</span><strong>${(f.base_weight * 100).toFixed(2)}% → ${(f.effective_weight * 100).toFixed(2)}%</strong></div>
+        <div class="drawer-stat"><span>가중치 (기본 → 기여${f.coverage_weight !== null && f.coverage_weight !== undefined ? " / 커버리지" : ""})</span><strong>${(f.base_weight * 100).toFixed(2)}% → ${(f.effective_weight * 100).toFixed(2)}%${f.coverage_weight !== null && f.coverage_weight !== undefined ? ` (${(f.coverage_weight * 100).toFixed(2)}%)` : ""}</strong></div>
       </div>
     </div>
 
     <div class="drawer-block">
-      <h3>③ 1~3년 분포 위치</h3>
+      <h3>③ 분포 위치 &amp; 위험보정 Z-Score</h3>
       <div class="drawer-stat-grid">
-        <div class="drawer-stat"><span>롤링 백분위</span><strong>${detail.percentile !== null && detail.percentile !== undefined ? `p${Number(detail.percentile).toFixed(1)}` : "N/A"}</strong></div>
-        <div class="drawer-stat"><span>Z-Score / 태그</span><strong>${detail.z_score !== null && detail.z_score !== undefined ? formatSigned(detail.z_score, "σ", 2) : "--"}${detail.regime_tag ? ` · ${esc(detail.regime_tag)}` : ""}</strong></div>
+        <div class="drawer-stat"><span>${esc(pctlLabel)}</span><strong>${isFiniteNum(detail.percentile) ? `p${Number(detail.percentile).toFixed(1)}` : "N/A"}</strong></div>
+        <div class="drawer-stat"><span>${esc(zLabel)}</span><strong>${isFiniteNum(detail.z_score) ? formatSigned(detail.z_score, "σ", 2) : "--"}${detail.regime_tag ? ` · ${esc(detail.regime_tag)}` : ""}</strong></div>
       </div>
     </div>
 
@@ -824,12 +1216,14 @@ function openKofiaDrawer() {
     </div>
 
     <div class="drawer-block">
-      <h3>② 신용·예탁·반대매매 상세</h3>
+      <h3>② 신용·예탁·미수·반대매매 상세</h3>
       <div class="drawer-stat-grid">
         <div class="drawer-stat"><span>전체 신용융자 (코스피/코스닥)</span><strong>${formatKrwTrillion(kofia.credit_total_krw)} (${formatKrwTrillion(kofia.credit_kospi_krw)} / ${formatKrwTrillion(kofia.credit_kosdaq_krw)})</strong></div>
-        <div class="drawer-stat"><span>고객예탁금 / 신용 20D 증감</span><strong>${formatKrwTrillion(kofia.deposit_krw)} / ${formatSigned(kofia.credit_20d_chg_pct, "%", 2)}</strong></div>
-        <div class="drawer-stat"><span>신용/예탁 비율 (2Y 백분위)</span><strong>${kofia.credit_to_deposit_pct !== null ? `${kofia.credit_to_deposit_pct.toFixed(2)}%` : "N/A"} (p${kofia.credit_to_deposit_pctl_2y ?? "--"})</strong></div>
-        <div class="drawer-stat"><span>반대매매 금액 · 비중 (1Y)</span><strong>${formatKrwBillion(kofia.forced_liq_krw)} · ${kofia.forced_liq_ratio_pct ?? "--"}% (p${kofia.forced_liq_pctl_1y ?? "--"})</strong></div>
+        <div class="drawer-stat"><span>신용 20D (전체 / 코스피 / 코스닥)</span><strong>${formatSigned(kofia.credit_20d_chg_pct, "%", 2)} / ${formatSigned(kofia.credit_kospi_20d_chg_pct, "%", 2)} / ${formatSigned(kofia.credit_kosdaq_20d_chg_pct, "%", 2)}</strong></div>
+        <div class="drawer-stat"><span>고객예탁금 (20D) / RP잔고</span><strong>${formatKrwTrillion(kofia.deposit_krw)} (${formatSigned(kofia.deposit_20d_chg_pct, "%", 2)}) / ${formatKrwTrillion(kofia.rp_balance_krw)}</strong></div>
+        <div class="drawer-stat"><span>신용/예탁 비율 (2Y 백분위)</span><strong>${isFiniteNum(kofia.credit_to_deposit_pct) ? `${kofia.credit_to_deposit_pct.toFixed(2)}%` : "N/A"} (p${isFiniteNum(kofia.credit_to_deposit_pctl_2y) ? Math.round(kofia.credit_to_deposit_pctl_2y) : "--"})</strong></div>
+        <div class="drawer-stat"><span>위탁매매 미수금 (20D)</span><strong>${formatKrwBillion(kofia.unsettled_krw)} (${formatSigned(kofia.unsettled_20d_chg_pct, "%", 2)})</strong></div>
+        <div class="drawer-stat"><span>반대매매 금액 · 비중 (1Y)</span><strong>${formatKrwBillion(kofia.forced_liq_krw)} · ${isFiniteNum(kofia.forced_liq_ratio_pct) ? `${kofia.forced_liq_ratio_pct.toFixed(2)}%` : "N/A"} (p${isFiniteNum(kofia.forced_liq_pctl_1y) ? Math.round(kofia.forced_liq_pctl_1y) : "--"})</strong></div>
       </div>
     </div>
 
@@ -924,10 +1318,35 @@ function wireInteractions() {
   document.getElementById("drawer-close").addEventListener("click", closeDrawer);
   document.getElementById("drawer-backdrop").addEventListener("click", closeDrawer);
   document.addEventListener("keydown", (evt) => {
-    if (evt.key === "Escape" && !document.getElementById("inspector-drawer").hidden) {
+    const drawer = document.getElementById("inspector-drawer");
+    if (!drawer || drawer.hidden) return;
+    if (evt.key === "Escape") {
+      evt.preventDefault();
       closeDrawer();
+      return;
+    }
+    if (evt.key === "Tab") {
+      const focusables = getFocusableDrawerElements(drawer);
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (evt.shiftKey && (document.activeElement === first || !drawer.contains(document.activeElement))) {
+        evt.preventDefault();
+        last.focus();
+      } else if (!evt.shiftKey && document.activeElement === last) {
+        evt.preventDefault();
+        first.focus();
+      }
     }
   });
+}
+
+function safeRenderSection(name, fn) {
+  try {
+    fn();
+  } catch (err) {
+    console.warn(`Section render failed (${name}):`, err);
+  }
 }
 
 async function init() {
@@ -940,20 +1359,46 @@ async function init() {
     if (!snapRes.ok) {
       throw new Error(`HTTP ${snapRes.status} loading latest.json`);
     }
-    const snap = await snapRes.json();
-    const hist = histRes && histRes.ok ? await histRes.json() : { daily: [], inspector: {} };
+    const rawSnap = await snapRes.json();
+    const snap = normalizeSnapshot(rawSnap);
+    let rawHist = null;
+    if (histRes && histRes.ok) {
+      try {
+        rawHist = await histRes.json();
+      } catch (histErr) {
+        console.warn("history_90d.json parse failed; continuing in degraded mode:", histErr);
+        rawHist = null;
+      }
+    }
+    const hist = selectMatchingHistory(snap, rawHist);
+    if (hist.mismatch) {
+      console.warn("history_90d.json missing or mismatched build_id; skipping historical overlay");
+    }
 
     STATE.snapshot = snap;
     STATE.history = hist;
 
-    renderHeader(snap);
-    renderMobileSticky(snap);
-    renderDualRegime(snap);
-    renderQuotes(snap, hist);
-    renderComposite(snap, hist);
-    renderPillarsMatrix(snap, hist);
-    renderTier2SummaryAndBento(snap, hist);
+    safeRenderSection("header", () => renderHeader(snap));
+    safeRenderSection("mobileSticky", () => renderMobileSticky(snap));
+    safeRenderSection("dualRegime", () => renderDualRegime(snap));
+    safeRenderSection("quotes", () => renderQuotes(snap, hist));
+    safeRenderSection("composite", () => renderComposite(snap, hist));
+    safeRenderSection("pillars", () => renderPillarsMatrix(snap, hist));
+    safeRenderSection("tier2", () => renderTier2SummaryAndBento(snap, hist));
     document.body.dataset.ready = "true";
+
+    setInterval(() => {
+      if (STATE.snapshot) {
+        safeRenderSection("header", () => renderHeader(STATE.snapshot));
+        safeRenderSection("tier2", () => renderTier2SummaryAndBento(STATE.snapshot, STATE.history));
+      }
+    }, 60_000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && STATE.snapshot) {
+        safeRenderSection("header", () => renderHeader(STATE.snapshot));
+        safeRenderSection("tier2", () => renderTier2SummaryAndBento(STATE.snapshot, STATE.history));
+      }
+    });
   } catch (err) {
     console.error("Market Pulse init error:", err);
     const badge = document.getElementById("global-freshness-badge");
@@ -963,4 +1408,6 @@ async function init() {
   }
 }
 
-init();
+if (typeof document !== "undefined" && !globalThis.__MP_NO_AUTO_INIT__) {
+  init();
+}
