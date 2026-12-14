@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SADL: On the Demand-Supply Geometry of Representation Collapse</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>SADL: On the Demand-Supply Geometry of Representation Collapse</h1>
+<p class="page-meta">논문 · 2026-12-14</p>
+<h2 id="요약">요약</h2>
+<p>SADL은 인코더의 공급 능력과 종단점의 수요 불일치를 교정해 JEPA의 표현 붕괴를 방지한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/paper/">논문</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://arxiv.org/pdf/2611.21596">출처</a> · <a href="https://www.youtube.com/watch?v=-KGKvYCIgWk">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/guofeng-zhang/">Guofeng Zhang</a></li>
+<li><a href="../../entities/people/hanru-bai/">Hanru Bai</a></li>
+<li><a href="../../entities/people/hao-zhao/">Hao Zhao</a></li>
+<li><a href="../../entities/people/haoyan-xu/">Haoyan Xu</a></li>
+<li><a href="../../entities/people/junhan-sun/">Junhan Sun</a></li>
+<li><a href="../../entities/people/lei-ye/">Lei Ye</a></li>
+<li><a href="../../entities/people/mingzhe-liu/">Mingzhe Liu</a></li>
+<li><a href="../../entities/people/yanzhao-zhang/">Yanzhao Zhang</a></li>
+<li><a href="../../entities/people/yigui-feng/">Yigui Feng</a></li>
+<li><a href="../../entities/people/ziqi-han/">Ziqi Han</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="sadl-표현-붕괴의-수요-공급-기하학-기반-해설-보고서">SADL: 표현 붕괴의 수요-공급 기하학 기반 해설 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 JEPA(Joint-Embedding Predictive Architectures) 기반 월드 모델 및 자율학습 표현 학습 모델에서 고질적으로 발생하는 <strong>표현 붕괴(Representation Collapse)</strong> 문제를 기하학적 관점에서 분석하고, 이를 근본적으로 해결하기 위해 제안된 <strong>SADL(Supply And Demand Loss)</strong> 프레임워크의 이론적 메커니즘과 실증적 성과를 다룹니다.</p>
+<p>JEPA 기반 아키텍처는 픽셀 수준의 재구성에 의존하지 않고 잠재 공간(latent space) 상에서 미래 표현을 예측함으로써 유용한 표현을 학습합니다. 그러나 소스 논문의 실증 분석에 따르면, 프로젝터 출력 종단점($Z$)에 강력한 정규화 제약(Demand Regularizer)을 가하더라도 인코더 표현($H$) 수준에서의 샘플 간 다양성 보전이 자동으로 담보되지는 않습니다. 초기화 시점부터 인코더 표현 $H$는 모든 입력 샘플이 공유하는 거대한 성분에 의해 지배되며, 프로젝터에 포함된 배치 정규화(Batch Normalization, BN) 레이어가 배치 평균을 차감함에 따라 이 공유 성분 방향이 프로젝터 야코비안($J_P$)의 영공간(null space)에 위치하게 됩니다. 저자들은 이에 따라 다운스트림 태스크 손실 및 종단점 정규화 손실의 그래디언트가 공유 성분 방향을 따라 전면 소멸(vanish)하게 되고, 결과적으로 인코더 수준의 샘플 간 미세한 차이가 지속적으로 수축하여 표현 붕괴에 이른다고 분석합니다.</p>
+<p>이러한 한계를 극복하기 위해 본 논문은 붕괴 현상을 '프로젝터 종단점이 요구하는 수요 능력($q$)'과 '인코더 표현이 유지하고 전송할 수 있는 공급 능력($k$)' 사이의 기하학적 불일치(mismatch) 문제로 재정의하였습니다. 이를 바탕으로 제안된 SADL(Supply And Demand Loss) 프레임워크는 탈착된(detached) 종단점 표현 $Z$로부터 추출한 수요 능력 $q$와, 인코더 $H$의 샘플 변동 자극 및 전송 능력으로 측정된 공급 능력 $k$를 실시간 비교합니다. SADL은 공급 능력이 수요 능력에 미달하는 경우($k &lt; q$)에만 단방향 보조 손실(Supply Regularizer)을 활성화하여 인코더 $H$를 직접 제약하며, 공급 능력이 수요를 충족하면($k \ge q$) 손실을 정확히 0으로 비활성화합니다. 기하학적 분석 관점에서 SADL은 추가적인 보조 네트워크, 학습 파라미터, 혹은 별도의 학습 스케줄링 없이 기존 네트워크 아키텍처에 즉시 결합 가능한 경량 플러그인(plug-in) 모듈이라는 특징을 가집니다.</p>
+<p>SADL 도입을 통한 정량적 성과는 제어 월드 모델과 시각 표현 학습 분야 전체에서 괄목할 만한 개선을 보여줍니다. PushT, Cube, Reacher, TwoRoom 등 4개 로봇 제어 태스크(LeWM, INTACT)의 단일 및 다중 태스크 합동 학습에서 10개 무작위 시드 기준 표현 붕괴율을 기존 50%에서 0%로 완벽하게 차단하였습니다. 단 1 에포크 학습만으로 인코더의 유효 순위(effective rank)는 베이스라인 대비 3.4~6.4배 상승하였고, 잠재 예측 오차(latent prediction error)는 기존의 1/20~1/303 수준으로 급감하였습니다. 나아가 ImageNet-LT, Galaxy10, CIFAR-10, Imagenette 등 4개 이미지 분류 데이터셋에서도 높은 학습 안정성과 더불어 뚜렷한 정확도 및 수렴 속도 향상을 입증하였습니다.</p>
+<hr />
+<h4 id="2-주요-논점-key-issues">2. 주요 논점 (Key Issues)</h4>
+<h5 id="2-1-표현-붕괴의-메커니즘과-원인-분석">2.1. 표현 붕괴의 메커니즘과 원인 분석</h5>
+<p>기존 JEPA 구조에서 종단점 정규화 기법이 적용됨에도 불구하고 인코더 표현 $H$가 정체되거나 붕괴하는 원인은 다음과 같이 논점, 근거, 실증 데이터, 물리적 메커니즘으로 체계화됩니다.</p>
+<ul>
+<li><strong>핵심 논점:</strong> 프로젝터 출력 종단점 $Z$가 정규화 조건을 완전하게 충족하더라도, 인코더 표현 $H$ 차원에서의 샘플 간 다양성(sample variation) 보전 및 프로젝터로의 정보 전송이 보장되지 않습니다.</li>
+<li><strong>근거 1 (초기화 및 학습 초기 상태의 공유 성분 지배):</strong>
+<ul>
+<li>LeWM 및 INTACT 모델의 초기화 시점에서 인코더 표현 $H$의 전체 에너지 중 샘플 간 변동 성분(sample variation energy, $f_H$)이 차지하는 비율은 약 <strong>0.01%</strong> ($0.0001$)에 불과합니다.</li>
+<li>Demand Regularizer만을 적용하여 1 에포크 동안 학습을 진행하더라도 $H$의 샘플 변동 성분 비율은 <strong>3~5%</strong> ($0.033\sim0.046$) 수준에 정체되는 반면, 종단점 $Z$의 샘플 변동 성분 비율($f_Z$)은 이미 30~42%에 도달하여 극심한 차이를 보입니다.</li>
+</ul>
+</li>
+<li><strong>근거 2 (프로젝터 야코비안 영공간과 그래디언트 소멸):</strong>
+<ul>
+<li>프로젝터의 배치 정규화(BN)는 학습 모드에서 입력의 배치 평균을 차감합니다. 따라서 모든 샘플에 동일하게 더해지는 공유 벡터 $c$ ($\Delta H = \mathbf{1}c^\top$)에 대해 프로젝터 변환 결과는 $\Delta Z = 0$이 됩니다.</li>
+<li>수학적으로 $\Delta H = \mathbf{1}c^\top$는 프로젝터 야코비안 $J_P(H)$의 영공간(null space)에 속하게 되며, 야코비안 연산 결과 $J_P(H)[\Delta H] = 0$이 됩니다.</li>
+<li>연쇄 법칙에 의한 인코더 그래디언트 $\nabla_H D(Z) = J_P(H)^\top \nabla_Z D(Z)$에서, 영공간 방향으로의 내적 절대값은 다음과 같이 바운드됩니다.
+$$|\langle \nabla_H D(Z), \Delta H \rangle_F| \le |\nabla_Z D(Z)|_F |J_P(H)[\Delta H]|_F = 0$$</li>
+<li>이로 인해 Demand Regularizer 및 다운스트림 태스크 손실의 그래디언트가 공유 성분 방향을 따라 모두 소멸(vanish)하여 인코더 $H$ 내의 공유 성분을 제어할 수 없게 됩니다.</li>
+</ul>
+</li>
+<li><strong>인코더 내부의 물리적 붕괴 해제 메커니즘:</strong>
+<ul>
+<li>SADL이 활성화되면 영공간을 우회하는 직접적인 인코더 그래디언트가 전달되어, 인코더 최종 LayerNorm의 편향 파라미터 $\beta$에 직접 작용합니다.</li>
+<li>$\beta$는 모든 샘플에 동일하게 더해지는 파라미터이므로, SADL의 그래디언트는 $\beta$를 정밀하게 조정하여 배치 전체에 누적된 공유 평균을 직접 상쇄시킵니다.</li>
+<li>실증적으로 SADL 적용 후 $H$의 배치 평균 놈(norm) $|\mu_H|$가 기존 <strong>13~14.7</strong> 수준에서 약 <strong>1.4</strong> 수준으로 급감하며 공유 성분이 물리적으로 제거됨을 확인하였습니다.</li>
+</ul>
+</li>
+<li><strong>실증 사례 데이터 (Table 1 기반):</strong>
+<ul>
+<li>FlashAttention 백엔드를 사용한 LeWM 및 INTACT 모델에서 Demand Regularizer가 없을 때 10개 랜덤 시드 전체(<strong>10/10</strong>)에서 표현 붕괴가 발생하였습니다.</li>
+<li>종단점 정규화 기법인 SIGReg만 단독 적용한 경우에도 10개 시드 중 5개 시드(<strong>5/10</strong>)에서 표현 붕괴가 발생하여, 종단점 제약만으로는 인코더 표현의 붕괴를 근본적으로 방지할 수 없음이 입증되었습니다.</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-2-sadl-supply-and-demand-loss-프레임워크의-작동-원리">2.2. SADL(Supply And Demand Loss) 프레임워크의 작동 원리</h5>
+<p>SADL은 수요 능력($q$)과 공급 능력($k$)을 기하학적으로 측정하고, 공급 부족 시 단방향 손실을 가하여 인코더 $H$를 직접 교정합니다.</p>
+<pre><code>[인코더 H] ──&gt; 자극 (k_exc) ──┐
+          ──&gt; 전송 (k_tr)  ──┴──&gt; 공급 능력 k = min{k_exc, k_tr} ┐
+                                                                ├─&gt; [k &lt; q 조건 활성화] ──&gt; 보조 손실 S(H, sg(Z))
+[종단점 Z] ──&gt; 정규화 (q_reg) ──┐                               │
+          ──&gt; 자극 (q_exc) ──┴──&gt; 수요 능력 q = √(q_reg * q_exc) ┘
+</code></pre>
+<ol>
+<li><strong>수요 능력 ($q$):</strong>
+<ul>
+<li>프로젝터 출력을 탈착(stop-gradient, $\text{sg}(Z)$) 상태로 설정한 후, Demand Regularizer의 정규화 충족도($q_{\text{reg}}$)와 종단점의 샘플 변동 자극 정도($q_{\text{exc}}$)의 기하평균으로 산출됩니다.</li>
+<li>수식: $q = \sqrt{q_{\text{reg}} \cdot q_{\text{exc}}}$ (일반화 기하평균 $q = q_{\text{reg}}^{1-\alpha} q_{\text{exc}}^\alpha$에서 $\alpha = 0.5$ 기본 적용)</li>
+<li>$q_{\text{reg}}$와 $q_{\text{exc}}$가 모두 높을 때만 높은 수요를 나타내며, 별도의 학습 파라미터나 스케줄러 없이 종단점의 기하학적 상태 변화에 맞추어 적응형(adaptive)으로 추종합니다.</li>
+</ul>
+</li>
+<li><strong>공급 능력 ($k$):</strong>
+<ul>
+<li>인코더 표현 $H$ 내의 샘플 변동 자극 능력($k_{\text{exc}}$)과 인코더 $H$에서 종단점 $Z$로의 선형 정보 전송 능력($k_{\text{tr}}$) 중 더 작은 값(병목 요소)으로 결정됩니다.</li>
+<li>수식: $k = \min{k_{\text{exc}}, k_{\text{tr}}}$</li>
+</ul>
+</li>
+<li><strong>단방향 손실 (One-sided Loss) 및 그래디언트 전달 경로:</strong>
+<ul>
+<li>공급 능력이 수요 능력에 미달하는 조건($k &lt; q$)에서만 보조 손실 $S(H, \text{sg}(Z))$가 활성화되며, $k \ge q$ 조건을 충족하면 손실값과 그래디언트가 정확히 0이 됩니다.</li>
+<li>활성화 시 인코더 파라미터 $\theta$에 전달되는 그래디언트는 $-a J_{E_\theta}^\top \nabla_H k$ 형태를 취합니다.</li>
+<li>여기서 $a = \frac{2\lambda_S}{k+\epsilon} \left[ \log\left(\frac{q+\epsilon}{k+\epsilon}\right) \right]_+$ 는 손실 미분에 의해 결정되는 보정 강도 스칼라(scalar)이며, 수요 보간 계수 $\alpha$와 구분됩니다.</li>
+<li>이 그래디언트는 프로젝터 야코비안 $J_P$를 완전히 우회하여 인코더 $H$에 직접 전달되므로, 영공간에 갇힌 공유 성분을 상쇄하고 스펙트럼의 약한 방향을 효과적으로 확장시킵니다.</li>
+</ul>
+</li>
+</ol>
+<h5 id="2-3-핵심-수식-및-측정-함수-정리">2.3. 핵심 수식 및 측정 함수 정리</h5>
+<p>소스 문서 3절 및 Appendix A에 명시된 3가지 핵심 측정 함수와 최종 통합 손실 함수 수식은 다음과 같습니다.</p>
+<h6 id="1-자극-함수-f_-text-exc">1. 자극 함수 ($F_{\text{exc}}$)</h6>
+<p>비중심 에너지(uncentered energy)로 정규화된 로그-디터미넌트(log-determinant)를 활용하여 공유 성분의 우세 및 스펙트럼 농축 현상을 동시에 감지합니다. (출력 범위: $[0, 1]$)</p>
+<p>$$\begin{aligned}
+F_{\text{exc}}(U) &amp;= \frac{\log \det\left(I + \gamma \frac{\Sigma_U}{e_U}\right)}{m_U \log\left(1 + \gamma \frac{d_U}{m_U}\right)} \
+\text{where } \Sigma_U &amp;= \frac{1}{N} \bar{U}^\top \bar{U}, \quad e_U = \max\left{\frac{|U|_F^2}{N d_U}, \epsilon\right}, \quad m_U = \min(d_U, N - 1)
+\end{aligned}$$</p>
+<ul>
+<li><strong>설명:</strong> $e_U$는 좌표당 비중심 평균 에너지이며, 이를 중심 분산 행렬 $\Sigma_U$의 정규화 분모로 사용함으로써 샘플 평균(공유 성분)이 커질 때 스코어가 급격히 감소하도록 설계되었습니다.</li>
+</ul>
+<h6 id="2-전송-함수-f_-text-tr">2. 전송 함수 ($F_{\text{tr}}$)</h6>
+<p>정규화된 정형 상관 분석(Regularized CCA)을 기반으로 인코더 $H$와 종단점 $Z$ 사이의 선형 연관성 및 정보 전송률을 측정합니다.</p>
+<p>$$\begin{aligned}
+A_H &amp;= \Sigma_H + \rho \tau_H I, \quad A_Z = \Sigma_Z + \rho \tau_Z I, \quad \tau_U = \max\left{\frac{\text{tr}(\Sigma_U)}{d_U}, \epsilon\right} \
+K &amp;= A_H^{-1/2} \Sigma_{HZ} A_Z^{-1/2}, \quad \Sigma_{HZ} = \frac{1}{N} \bar{H}^\top \bar{Z} \
+F_{\text{tr}}(H, Z) &amp;= \frac{\log \det(I + \gamma K^\top K)}{m \log(1 + \gamma)} = \frac{1}{m \log(1 + \gamma)} \sum_{i=1}^{m} \log(1 + \gamma s_i^2)
+\end{aligned}$$</p>
+<ul>
+<li><strong>설명 및 그래디언트 경로:</strong> $s_1 \ge \dots \ge s_m$은 정규화된 정형 상관 행렬 $K$의 단일값(singular values)입니다. $H$ 측의 상대 리지 스케일 $\tau_H = \max{\text{tr}(\Sigma_H)/d_H, \epsilon}$는 단순 스칼라 정류값이 아니라 <strong>자동 미분 경로(automatic-differentiation path)에 유지</strong>됩니다. 이를 통해 $H \to aH$와 같은 단순 스케일 재조정 시 $k_{\text{tr}}$ 스코어가 편법으로 상승하는 현상을 방지하고, 방사상 그래디언트 불변성(radial gradient invariance)을 엄격히 보장합니다.</li>
+</ul>
+<h6 id="3-정규화-readout-함수-f_-text-reg">3. 정규화 Readout 함수 ($F_{\text{reg}}$)</h6>
+<p>Demand Regularizer $D(Z)$의 만족도를 $[0, 1]$ 범위의 스케일로 정규화하여 판독합니다.</p>
+<p>$$F_{\text{reg}}(Z) = \text{clip}\left(1 - \frac{D(Z)}{D(0)}, 0, 1\right)$$</p>
+<ul>
+<li><strong>설명:</strong> $D(0)$는 형태가 일치하는 0(zero) 텐서에서의 정규화 손실값입니다. 이를 통해 서로 다른 스케일을 가진 다양한 Demand Regularizer의 만족도를 통일된 단위로 정밀하게 산출합니다.</li>
+</ul>
+<h6 id="4-최종-통합-손실-함수-equation-10">4. 최종 통합 손실 함수 (Equation 10)</h6>
+<p>$$\begin{aligned}
+L &amp;= L_{\text{task}} + \lambda_D D(Z) + \lambda_S S(H, \text{sg}(Z)) \
+\text{where } S(H, \text{sg}(Z)) &amp;= \left[ \log\left(\frac{q + \epsilon}{k + \epsilon}\right) \right]<em>+^2, \quad [x]</em>+ = \max(x, 0)
+\end{aligned}$$</p>
+<h5 id="2-4-소거-연구-ablation-study-및-구조적-검증">2.4. 소거 연구(Ablation Study) 및 구조적 검증</h5>
+<p>4개 태스크 INTACT 모델(SIGReg 적용)을 기반으로 한 전체 소거 연구 결과(Table 2 기반) 및 적응형 수요($q$) 대 고정 수요 비교 결과(Table 3 기반)는 다음과 같습니다.</p>
+<h6 id="1-sadl-구성-요소-및-타-정규화-기법-비교-소거-연구-table-2">1. SADL 구성 요소 및 타 정규화 기법 비교 소거 연구 (Table 2)</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">소거 구성 요소</th>
+<th style="text-align:left">세부 모듈 및 가중치 범위</th>
+<th style="text-align:center">시드 결과 (N/O/D/C)</th>
+<th style="text-align:center">최고 성공률 (Best SR %)</th>
+<th style="text-align:center">최악 시드 성공률 (Worst SR %)</th>
+<th style="text-align:left">핵심 시사점 및 기하학적 분석</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>공급 항목 (Supply)</strong></td>
+<td style="text-align:left"><strong>SADL ($k = \min{k_{\text{exc}}, k_{\text{tr}}}, \lambda_S=.01$)</strong></td>
+<td style="text-align:center"><strong>3/0/0/0</strong></td>
+<td style="text-align:center"><strong>95.58</strong></td>
+<td style="text-align:center"><strong>95.42</strong></td>
+<td style="text-align:left">자극과 전송을 동시에 고려하여 최상의 안정성 및 성능 달성</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><code>tr-only</code> ($k = k_{\text{tr}}, \lambda_S=.01$)</td>
+<td style="text-align:center">1/0/0/2</td>
+<td style="text-align:center">47.94</td>
+<td style="text-align:center">23.33</td>
+<td style="text-align:left">3개 시드 중 2개 시드에서 표현 붕괴 발생 ($k_{\text{exc}}$ 제어 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>SADL ($\lambda_S \in [0.3, 1.0]$)</strong></td>
+<td style="text-align:center"><strong>6/0/0/0</strong></td>
+<td style="text-align:center"><strong>93.50 (1.0)</strong></td>
+<td style="text-align:center"><strong>92.50 (0.3)</strong></td>
+<td style="text-align:left">큰 가중치에서 전송 병목 $k_{\text{tr}}$을 적절히 선택하여 높은 성능 유지</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><code>exc-only</code> ($\lambda_S \in [0.3, 1.0]$)</td>
+<td style="text-align:center">6/0/0/0</td>
+<td style="text-align:center">93.08 (1.0)</td>
+<td style="text-align:center">91.17 (0.3)</td>
+<td style="text-align:left">$k_{\text{tr}}$ 제어가 되지 않아 SADL 대비 최악 시드 성능 하락</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>게이트/포텐셜</strong></td>
+<td style="text-align:left">양방향 $u^2$ (No gate, $\lambda_S=.01$)</td>
+<td style="text-align:center">3/0/0/0</td>
+<td style="text-align:center">95.64</td>
+<td style="text-align:center">88.42</td>
+<td style="text-align:left">수요 초과 시에도 지속적 제약이 가해져 최악 시드 성능 저하</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">단방향 1차 선형 $[u]_+$ ($\lambda_S=.01$)</td>
+<td style="text-align:center">3/0/0/0</td>
+<td style="text-align:center">95.31</td>
+<td style="text-align:center">94.75</td>
+<td style="text-align:left">2차 제곱 포텐셜 대비 미세하게 낮은 복원력</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><code>S-only</code> (Direct $\nabla D$ 없음, $\lambda_S=.01$)</td>
+<td style="text-align:center">1/0/2/0</td>
+<td style="text-align:center">45.69</td>
+<td style="text-align:center">33.33</td>
+<td style="text-align:left">종단점 정규화 직접 그래디언트 부재 시 제어 성능 급락</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>타 정규화 비교</strong></td>
+<td style="text-align:left"><strong>SADL 베이스라인 ($\lambda_S \in [0.01, 1.0]$)</strong></td>
+<td style="text-align:center"><strong>15/0/0/0</strong></td>
+<td style="text-align:center"><strong>95.42 (0.01)</strong></td>
+<td style="text-align:center"><strong>91.17 (1.0)</strong></td>
+<td style="text-align:left"><strong>2개 차수(orders of magnitude) 가중치 범위에서 완벽한 안정성</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Always-on coding rate ($\lambda \in [0.03, 3.0]$)</td>
+<td style="text-align:center">11/2/1/1</td>
+<td style="text-align:center">95.28 (0.1)</td>
+<td style="text-align:center">25.00 (0.03)</td>
+<td style="text-align:left">작은 가중치에서 붕괴, 큰 가중치에서 과정규화(over-regularized)</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">MCR2 expansion ($\lambda \in [0.03, 10.0]$)</td>
+<td style="text-align:center">18/5/1/0</td>
+<td style="text-align:center">94.75 (0.3)</td>
+<td style="text-align:center">13.33 (0.1)</td>
+<td style="text-align:left">비중심 에너지 미정규화로 공유 성분 분리 불가 (5개 과정규화)</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">VCReg ($\lambda \in [0.01, 1.0]$)</td>
+<td style="text-align:center">15/0/0/0</td>
+<td style="text-align:center">94.75 (0.1)</td>
+<td style="text-align:center">87.42 (0.01)</td>
+<td style="text-align:left">가중치 변화에 따른 성능 변동폭이 SADL보다 큼</td>
+</tr>
+</tbody>
+</table>
+<h6 id="2-적응형-수요-q-대-고정-수요-비교-table-3">2. 적응형 수요($q$) 대 고정 수요 비교 (Table 3)</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">수요 설정 기법 ($q$)</th>
+<th style="text-align:center">Control (SIGReg Ep.1 / Ep.2)</th>
+<th style="text-align:center">Control (VISReg Ep.1 / Ep.2)</th>
+<th style="text-align:center">Imagenette (Ep.800)</th>
+<th style="text-align:center">ImageNet-LT (Best Top-1)</th>
+<th style="text-align:center">CIFAR-10 (Ep.100 Val)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">D-only Baseline</td>
+<td style="text-align:center">- / -</td>
+<td style="text-align:center">- / -</td>
+<td style="text-align:center">90.19 ± 0.26</td>
+<td style="text-align:center">22.51 ± 0.46</td>
+<td style="text-align:center">78.38 ± 0.16</td>
+</tr>
+<tr>
+<td style="text-align:left">고정 $q = 0.3$</td>
+<td style="text-align:center">94.1 ± 0.8 / 95.5 ± 0.8</td>
+<td style="text-align:center">94.4 ± 0.3 / 96.5 ± 0.2</td>
+<td style="text-align:center">90.32 ± 0.03</td>
+<td style="text-align:center">22.20 ± 0.15</td>
+<td style="text-align:center">78.91 ± 0.35</td>
+</tr>
+<tr>
+<td style="text-align:left">고정 $q = 0.5$</td>
+<td style="text-align:center">95.0 ± 0.2 / 96.1 ± 0.2</td>
+<td style="text-align:center">95.3 ± 0.3 / 96.8 ± 0.2</td>
+<td style="text-align:center">90.49 ± 0.23</td>
+<td style="text-align:center">22.60 ± 0.19</td>
+<td style="text-align:center"><strong>79.06 ± 0.26</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">고정 $q = 0.68$</td>
+<td style="text-align:center">94.9 ± 0.2 / 96.3 ± 0.6</td>
+<td style="text-align:center">95.4 ± 0.7 / 97.1 ± 0.2</td>
+<td style="text-align:center">90.61 ± 0.43</td>
+<td style="text-align:center"><strong>23.00 ± 0.06</strong></td>
+<td style="text-align:center">78.77 ± 0.42</td>
+</tr>
+<tr>
+<td style="text-align:left">고정 $q = 0.7$</td>
+<td style="text-align:center">95.4 ± 0.2 / 96.8 ± 0.0</td>
+<td style="text-align:center">95.8 ± 0.7 / 97.1 ± 0.3</td>
+<td style="text-align:center">90.57 ± 0.23</td>
+<td style="text-align:center">22.74 ± 0.09</td>
+<td style="text-align:center">78.90 ± 0.55</td>
+</tr>
+<tr>
+<td style="text-align:left">고정 $q = 0.9$</td>
+<td style="text-align:center">95.1 ± 0.5 / 96.3 ± 0.2</td>
+<td style="text-align:center">95.5 ± 0.4 / 97.1 ± 0.2</td>
+<td style="text-align:center">90.66 ± 0.46</td>
+<td style="text-align:center">22.68 ± 0.08</td>
+<td style="text-align:center">78.75 ± 0.38</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>SADL 적응형 $q$</strong></td>
+<td style="text-align:center"><strong>94.9 ± 0.8 / 96.5 ± 0.2</strong></td>
+<td style="text-align:center"><strong>95.8 ± 0.6 / 97.1 ± 0.6</strong></td>
+<td style="text-align:center"><strong>91.04 ± 0.22</strong></td>
+<td style="text-align:center"><strong>22.92 ± 0.07</strong></td>
+<td style="text-align:center"><strong>78.75 ± 0.47</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>시사점:</strong> 고정 수요 $q$를 사용할 경우 도메인 및 정규화 기법에 따라 최적값이 달라지지만(SIGReg 제어: 0.7, VISReg 제어: 0.9, Imagenette: 0.9, ImageNet-LT: 0.68, CIFAR-10: 0.5), SADL의 적응형 $q$는 별도의 튜닝 없이 모든 도메인에서 각 최적 고정값과 대등하거나 이를 상회하는 최상의 성능을 일관되게 달성합니다.</li>
+</ul>
+<h5 id="2-5-제어-및-이미지-분야-적용-성과-및-붕괴-복구-능력">2.5. 제어 및 이미지 분야 적용 성과 및 붕괴 복구 능력</h5>
+<h6 id="1-로봇-제어-태스크-성과-lewm-intact-table-4">1. 로봇 제어 태스크 성과 (LeWM &amp; INTACT, Table 4)</h6>
+<p>PushT, Cube, Reacher, TwoRoom 태스크에 대한 1 에포크 학습 성과는 다음과 같습니다.</p>
+<ul>
+<li><strong>단일 태스크 제어 (Single-task):</strong>
+<ul>
+<li>성공률(SR): D-only 대비 SADL 적용 시 <strong>20.6%p ~ 36.7%p 상승</strong> (LeWM: 45.25% $\rightarrow$ 72.19%, INTACT: 58.64% $\rightarrow$ 95.33%).</li>
+<li>유효 순위: $\text{erank}_H$는 <strong>3.35배 ~ 3.44배 상승</strong> ($13.30\sim15.33 \rightarrow 45.60\sim51.96$), $\text{erank}_Z$는 <strong>1.57배 ~ 2.02배 상승</strong> ($21.36\sim27.35 \rightarrow 34.59\sim49.88$).</li>
+<li>잠재 예측 오차($L_{\text{pred}}$): 기존 $0.586\sim3.247$에서 $0.011\sim0.021$로 <strong>1/48 ~ 1/155 수준으로 급감</strong>.</li>
+</ul>
+</li>
+<li><strong>다중 태스크 합동 학습 (Joint 4-Task):</strong>
+<ul>
+<li>성공률(SR): D-only 대비 SADL 적용 시 <strong>23.9%p ~ 67.4%p 상승</strong> (INTACT + SIGReg 기준: 28.2% $\rightarrow$ <strong>95.6%</strong>).</li>
+<li>유효 순위: $\text{erank}_H$는 <strong>3.4배 ~ 6.4배 상승</strong> ($8.3\sim15.8 \rightarrow 48.0\sim54.5$), $\text{erank}_Z$는 <strong>1.6배 ~ 5.5배 상승</strong> ($9.7\sim24.4 \rightarrow 37.7\sim54.4$).</li>
+<li>잠재 예측 오차($L_{\text{pred}}$): 기존 $0.526\sim5.300$에서 $0.014\sim0.019$로 <strong>1/20 ~ 1/303 수준으로 감소</strong>.</li>
+</ul>
+</li>
+</ul>
+<h6 id="2-다양한-demand-regularizer-적응성-table-5">2. 다양한 Demand Regularizer 적응성 (Table 5)</h6>
+<p>SADL은 가우시안 타겟 정규화기(SIGReg, VISReg, QQWorld, Energy-Gaussian)와 비가우시안 및 밀도 미지정 정규화기(VIC moments, Sphere, Student-t5, GMM-Ring) 등 8개 정규화 기법 전체에서 INTACT 1 에포크 학습 후 92.33% ~ 95.81%의 제어 성공률을 달성하였습니다.</p>
+<h6 id="3-이미지-분류-일반화-성과-figure-3">3. 이미지 분류 일반화 성과 (Figure 3)</h6>
+<ul>
+<li><strong>ImageNet-LT:</strong> Ep. 20에서 정확도 <strong>9.42% $\rightarrow$ 10.98%</strong> (+1.56%p), Ep. 100에서 <strong>22.02% $\rightarrow$ 22.81%</strong> (+0.79%p)로 향상되었으며, 베이스라인의 표현 붕괴(Ep. 100 기준 0.258%) 현상을 완전 차단함.</li>
+<li><strong>Galaxy10:</strong> Ep. 100에서 정확도 <strong>66.75% $\rightarrow$ 68.96%</strong> (+2.21%p), Ep. 400에서 <strong>76.89% $\rightarrow$ 77.23%</strong> (+0.35%p)로 향상됨.</li>
+</ul>
+<h6 id="4-붕괴-직전-체크포인트-복구-능력-post-collapse-repair-appendix-d-6-table-16">4. 붕괴 직전 체크포인트 복구 능력 (Post-collapse Repair, Appendix D.6 / Table 16)</h6>
+<p>SADL은 표현 붕괴를 사전에 예방할 뿐만 아니라, 이미 샘플 변동성을 크게 상실한 <strong>붕괴 직전(near-collapsed) 체크포인트를 재학습(continuation)할 때 직접 복구</strong>하는 성능을 입증하였습니다.</p>
+<ul>
+<li><strong>INTACT Seed 42 복구:</strong> Ep. 1에서 성공률 <strong>18.9%</strong> (Pro6000D 호스트) 및 <strong>23.1%</strong> (H200 호스트)로 붕괴 직전에 도달한 체크포인트에 SADL ($\lambda_S=0.01$)을 적용하여 재학습한 결과, 각각 <strong>68.3%</strong> (+49.4%p 상승) 및 <strong>69.1%</strong> (+46.0%p 상승)로 완벽하게 복구되었습니다.</li>
+<li><strong>LeWM Seed 21 복구:</strong> Ep. 2에서 성공률 25.3%인 체크포인트가 SADL 적용 재학습 후 <strong>46.9%</strong> (+21.7%p 상승)로 복구되었습니다.</li>
+<li><strong>손실 가중치 $\lambda_S$ 응답 특성:</strong> 손실 가중치 $\lambda_S$를 무조건 크게 설정하는 것이 비례적 이점을 주지 않는 <strong>비단조적(non-monotone) 응답 특성</strong>을 보였습니다. 예를 들어 INTACT Seed 42의 경우 기본 가중치 $\lambda_S=0.01$에서 최상의 복구율(68.3%)을 기록하였으나, $\lambda_S$를 0.03~0.20으로 과도하게 증폭시킬 경우 복구 폭이 27.0%~39.5% 수준으로 약화되었습니다.</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-화자-persons-speakers">3. 등장 인물 · 화자 (Persons / Speakers)</h4>
+<p>논문에 명시된 저자 및 소속 기관 정보는 다음과 같습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">이름</th>
+<th style="text-align:left">소속 기관 (Source 기준)</th>
+<th style="text-align:left">소스 상 역할 / 비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Junhan Sun</strong></td>
+<td style="text-align:left">State Key Laboratory of CAD&amp;CG, Zhejiang University</td>
+<td style="text-align:left">제1저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Yigui Feng</strong></td>
+<td style="text-align:left">RoboParty Lab</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Mingzhe Liu</strong></td>
+<td style="text-align:left">RoboParty Lab</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Haoyan Xu</strong></td>
+<td style="text-align:left">RoboParty Lab</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Lei Ye</strong></td>
+<td style="text-align:left">RoboParty Lab</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Ziqi Han</strong></td>
+<td style="text-align:left">RoboParty Lab</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Hanru Bai</strong></td>
+<td style="text-align:left">Alibaba Group</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Yanzhao Zhang</strong></td>
+<td style="text-align:left">Alibaba Group</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Hao Zhao</strong></td>
+<td style="text-align:left">RoboParty Lab / AIR, Tsinghua University</td>
+<td style="text-align:left">교신저자 (†)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Guofeng Zhang</strong></td>
+<td style="text-align:left">State Key Laboratory of CAD&amp;CG, Zhejiang University / InSpatio</td>
+<td style="text-align:left">교신저자 (†)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>논문 내 화자/발화자</strong></td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">특정 인터뷰/발화자 구조 없음 (&quot;확인 불가&quot;)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-수치-시점-figures-timepoints">4. 수치 · 시점 (Figures &amp; Timepoints)</h4>
+<h5 id="4-1-주요-정량적-수치-metrics-measured-values">4.1. 주요 정량적 수치 (Metrics &amp; Measured Values)</h5>
+<ul>
+<li><strong>초기화 시 $H$의 샘플 변동 에너지 비율 ($f_H$):</strong> 약 <strong>0.01%</strong> ($0.0001$)</li>
+<li><strong>D-only 학습 1 에포크 후 $H$의 샘플 변동 에너지 비율 ($f_H$):</strong> <strong>3% ~ 5%</strong> ($0.033 \sim 0.046$)</li>
+<li><strong>SADL 적용 후 $H$의 샘플 변동 에너지 비율 ($f_H$):</strong> 수백 스텝 내 <strong>80%</strong> 초과, 최종 <strong>98.3% ~ 99.0%</strong> 달성</li>
+<li><strong>배치 평균 놈 ($|\mu_H|$):</strong> 베이스라인 <strong>13 ~ 14.7</strong> $\rightarrow$ SADL 적용 후 <strong>약 1.4</strong>로 급감 (공유 성분 상쇄)</li>
+<li><strong>유효 순위 (Effective Rank, erank):</strong>
+<ul>
+<li><strong>단일 태스크 (Single-task Ep.1):</strong>
+<ul>
+<li>D-only $H$: <strong>13.30 ~ 15.33</strong> $\rightarrow$ SADL 적용 $H$: <strong>45.60 ~ 51.96</strong> (약 3.4배 상승)</li>
+<li>D-only $Z$: <strong>21.36 ~ 27.35</strong> $\rightarrow$ SADL 적용 $Z$: <strong>34.59 ~ 49.88</strong> (약 1.6~1.8배 상승)</li>
+</ul>
+</li>
+<li><strong>다중 태스크 합동 학습 (Joint 4-Task Ep.1):</strong>
+<ul>
+<li>D-only $H$: <strong>8.3 ~ 15.8</strong> $\rightarrow$ SADL 적용 $H$: <strong>48.0 ~ 54.5</strong> (약 3.4~6.4배 상승)</li>
+<li>D-only $Z$: <strong>9.7 ~ 24.4</strong> $\rightarrow$ SADL 적용 $Z$: <strong>37.7 ~ 54.4</strong> (약 1.6~5.5배 상승)</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>오프-디아고날 샘플 평균 코사인 유사도 ($\cos_H, \cos_Z$):</strong>
+<ul>
+<li>D-only $H$: <strong>0.853 ~ 0.994</strong> $\rightarrow$ SADL 적용 $H$: <strong>0.008 ~ 0.016</strong> (샘플 간 독립성 대폭 확보)</li>
+<li>D-only $Z$: <strong>0.214 ~ 0.744</strong> $\rightarrow$ SADL 적용 $Z$: <strong>0.006 ~ 0.010</strong></li>
+</ul>
+</li>
+<li><strong>잠재 예측 오차 ($L_{\text{pred}}$):</strong>
+<ul>
+<li>D-only 베이스라인: <strong>0.526 ~ 5.300</strong> (단일 태스크: 0.586~3.247, 합동 학습: 0.526~5.300)</li>
+<li>SADL 적용 후: <strong>0.011 ~ 0.021</strong> (기존 대비 1/20 ~ 1/303 수준으로 감소)</li>
+</ul>
+</li>
+<li><strong>제어 성공률 (Official SR, 1 에포크 합동 학습 기준):</strong>
+<ul>
+<li>LeWM + SIGReg: D-only <strong>32.0%</strong> $\rightarrow$ +SADL <strong>63.0%</strong> (Flash) / <strong>65.0%</strong> (MATH)</li>
+<li>INTACT + SIGReg: D-only <strong>28.2%</strong> $\rightarrow$ +SADL <strong>95.6%</strong> (Flash) / <strong>94.9%</strong> (MATH)</li>
+<li>8개 Demand Regularizer 적용 INTACT 평균: <strong>92.33% ~ 95.81%</strong></li>
+</ul>
+</li>
+<li><strong>무작위 시드(10개) 기반 표현 붕괴율:</strong> 기존 <strong>50%</strong> (5/10 붕괴) $\rightarrow$ SADL 적용 후 <strong>0%</strong> (0/10 붕괴)</li>
+</ul>
+<h5 id="4-2-학습-시점-및-평가-에포크-timepoints-epochs">4.2. 학습 시점 및 평가 에포크 (Timepoints &amp; Epochs)</h5>
+<ul>
+<li><strong>Ep. 0.25 (1,423 스텝 / 총 5,695 업데이트):</strong> INTACT + SADL 적용 시 성공률 82.6%에 조기 도달하는 시점.</li>
+<li><strong>Ep. 1 (1 에포크):</strong> 본 보고서의 주요 성능 평가 및 정량적 정률 비교 기준 시점.</li>
+<li><strong>Ep. 2 (2 에포크):</strong> 최종 제어 성능 평가 및 시드 상태 판정(N/O/D/C) 기준 시점.</li>
+<li><strong>Ep. 3 (3 에포크):</strong> INTACT 학습 수렴 곡선이 공식 Direct 성공률 96%에 도달하는 시점.</li>
+<li><strong>Ep. 5 / Ep. 10:</strong> 장기 학습 안정성 비교 및 장기 트레이닝 베이스라인 평가 시점.</li>
+<li><strong>이미지 데이터셋 평가 에포크:</strong> Imagenette (800 에포크), ImageNet-LT (100 에포크), CIFAR-10 (100 에포크), Galaxy10 (100 및 400 에포크).</li>
+</ul>
+<h5 id="4-3-확인-불가능한-수치-및-시점">4.3. 확인 불가능한 수치 및 시점</h5>
+<ul>
+<li><strong>실험 실행의 절대적 컴퓨팅 소요 시간(초/분 단위):</strong> 본문 내 &quot;부록 J 참조&quot;로 명시되어 있으나, 제공된 소스 텍스트 범위 내에서는 구체적인 초/분 단위 시간 &quot;확인 불가&quot;.</li>
+<li><strong>외부 데이터셋의 수집 정확한 날짜/시점:</strong> 소스 텍스트 내 &quot;확인 불가&quot;.</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<h5 id="5-1-소스에-명시된-연구의-한계점-stated-limitations">5.1. 소스에 명시된 연구의 한계점 (Stated Limitations)</h5>
+<ol>
+<li><strong>프로젝터 정규화 구조에 대한 분석 범위 제한:</strong>
+<ul>
+<li>3.1절의 야코비안 영공간(null-space) 분석 및 손실 그래디언트 소멸 증명은 <strong>배치 정규화(BatchNorm) 프로젝터</strong>에 특화되어 있습니다. LayerNorm 등 타 정규화 기법을 사용하는 프로젝터에서의 불변성 및 영향은 분석되지 않았습니다.</li>
+</ul>
+</li>
+<li><strong>선형 전송 능력 측정의 한계:</strong>
+<ul>
+<li>전송 함수 $k_{\text{tr}}$은 2차 연관성(second-order association, 정형 상관)만을 측정하므로, 인코더와 프로젝터 사이의 복잡한 비선형 의존성(nonlinear dependence)을 포착하지 못합니다.</li>
+</ul>
+</li>
+<li><strong>모델 스케일의 제한:</strong>
+<ul>
+<li>본 연구의 검증은 소형 아키텍처인 <strong>ViT-Tiny 및 ViT-S</strong>에 한정되어 있으며, 대규모 초거대 모델(Large Scale Models)에서의 검증이 추가로 필요합니다.</li>
+</ul>
+</li>
+<li><strong>베이스라인이 이미 안정적인 소형 데이터셋에서의 이점 제한:</strong>
+<ul>
+<li>CIFAR-10과 같이 베이스라인 자체가 표현 붕괴 없이 이미 정상적으로 잘 작동하는 소형 데이터셋의 경우, SADL로 인한 성과 향상이 무작위 시드 노이즈 범위 내에 머뭅니다.</li>
+</ul>
+</li>
+</ol>
+<h5 id="5-2-확인-불가-및-미다룸-항목-uncertainties-omissions">5.2. 확인 불가 및 미다룸 항목 (Uncertainties &amp; Omissions)</h5>
+<ol>
+<li><strong>시각적 아티팩트 및 어텐션 맵 수치 데이터:</strong>
+<ul>
+<li>Figure 3 및 [SOURCE_IMAGE_1]~[SOURCE_IMAGE_13]에 어텐션 맵 및 3D 기하학 시각화가 포함되어 있으나, 각 픽셀/패치별 구체적인 어텐션 가중치 수치는 소스 텍스트에서 &quot;확인 불가&quot;.</li>
+</ul>
+</li>
+<li><strong>비선형/다중모달 전송 연산자의 구체적 구현 방식:</strong>
+<ul>
+<li>결론(Section 5)에서 향후 과제로 비선형 및 다중모달 전송 연산자로의 확장을 언급하였으나, 구체적인 수식이나 구현 알고리즘은 소스 텍스트에 포함되지 않음 (&quot;확인 불가&quot;).</li>
+</ul>
+</li>
+<li><strong>CNN 및 LLM 아키텍처로의 확장성:</strong>
+<ul>
+<li>ViT 계열 외 CNN 기반 인코더나 텍스트 기반 LLM 아키텍처에서의 SADL 작동 여부 및 성능은 본문에서 다루지 않음 (&quot;확인 불가&quot;).</li>
+</ul>
+</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>16개 페이지</summary><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/guofeng-zhang/">Guofeng Zhang</a></li>
+<li><a href="../../entities/people/hanru-bai/">Hanru Bai</a></li>
+<li><a href="../../entities/people/hao-zhao/">Hao Zhao</a></li>
+<li><a href="../../entities/people/haoyan-xu/">Haoyan Xu</a></li>
+<li><a href="../../entities/people/junhan-sun/">Junhan Sun</a></li>
+<li><a href="../../entities/people/lei-ye/">Lei Ye</a></li>
+<li><a href="../../entities/people/mingzhe-liu/">Mingzhe Liu</a></li>
+<li><a href="../../entities/people/yanzhao-zhang/">Yanzhao Zhang</a></li>
+<li><a href="../../entities/people/yigui-feng/">Yigui Feng</a></li>
+<li><a href="../../entities/people/ziqi-han/">Ziqi Han</a></li>
+<li><a href="../../kinds/paper/">논문</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></details></section>
+</main>
+</body>
+</html>

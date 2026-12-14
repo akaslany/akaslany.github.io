@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DuoDiscover: Scaling Autonomous Discovery Beyond the Evaluation Bottleneck</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>DuoDiscover: Scaling Autonomous Discovery Beyond the Evaluation Bottleneck</h1>
+<p class="page-meta">논문 · 2026-12-14</p>
+<h2 id="요약">요약</h2>
+<p>DuoDiscover는 최적화 목표와 대리 평가자를 동시에 발견해 자율 코드 최적화의 평가 비용과 시간을 줄인다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/paper/">논문</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://arxiv.org/pdf/2610.17184">출처</a> · <a href="https://www.youtube.com/watch?v=9ATdqLAW8BU">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/abe-gonzalez/">Abe Gonzalez</a></li>
+<li><a href="../../entities/people/aditya-parameswaran/">Aditya Parameswaran</a></li>
+<li><a href="../../entities/people/akanksha-jain/">Akanksha Jain</a></li>
+<li><a href="../../entities/people/akshat-gupta/">Akshat Gupta</a></li>
+<li><a href="../../entities/people/bhavana-dalvi-mishra/">Bhavana Dalvi Mishra</a></li>
+<li><a href="../../entities/people/burak-gokturk/">Burak Gokturk</a></li>
+<li><a href="../../entities/people/chun-liang-li/">Chun-Liang Li</a></li>
+<li><a href="../../entities/people/dilara-soylu/">Dilara Soylu</a></li>
+<li><a href="../../entities/people/ion-stoica/">이온 스토이카</a></li>
+<li><a href="../../entities/people/jiefeng-chen/">Jiefeng Chen</a></li>
+<li><a href="../../entities/people/jinsung-yoon/">Jinsung Yoon</a></li>
+<li><a href="../../entities/people/linfeng-song/">Linfeng Song</a></li>
+<li><a href="../../entities/people/mert-cemri/">Mert Cemri</a></li>
+<li><a href="../../entities/people/mike-heddes/">마이크 헤디스</a></li>
+<li><a href="../../entities/people/nanyun-peng/">Nanyun Peng</a></li>
+<li><a href="../../entities/people/parthasarathy-ranganathan/">Parthasarathy Ranganathan</a></li>
+<li><a href="../../entities/people/patrick-tser-jern-kon/">Patrick Tser Jern Kon</a></li>
+<li><a href="../../entities/people/rui-meng/">루이 멩</a></li>
+<li><a href="../../entities/people/shu-liu/">Shu Liu</a></li>
+<li><a href="../../entities/people/shubham-agarwal/">Shubham Agarwal</a></li>
+<li><a href="../../entities/people/subrata-singh/">Subrata Singh</a></li>
+<li><a href="../../entities/people/tomas-pfister/">Tomas Pfister</a></li>
+<li><a href="../../entities/people/vahab-mirrokni/">바합 미로크니</a></li>
+<li><a href="../../entities/people/vilobh-meshram/">Vilobh Meshram</a></li>
+<li><a href="../../entities/people/xiangru-tang/">Xiangru Tang</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="기술-해설-보고서-duodiscover-자율적-코드-최적화-및-평가-프레임워크-분석">[기술 해설 보고서] DuoDiscover: 자율적 코드 최적화 및 평가 프레임워크 분석</h3>
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>대형 언어 모델(LLM)과 반복적 탐색, 평가자 피드백을 결합한 자율 탐색 시스템은 수학적 공식 발견, 알고리즘 개선, 시스템 최적화 영역에서 탁월한 성과를 거두어 왔다. 그러나 이러한 자율 탐색 프레임워크를 실세계의 복잡한 엔지니어링 문제로 확장하는 과정에서 '평가 병목 현상(Evaluation Bottleneck)'이라는 구조적 한계가 발생한다. FunSearch나 AlphaEvolve와 같은 기존 자율 탐색 시스템은 평가자(Evaluator)를 사전에 고정된 정적 요소로 취급한다. 반면, 실환경의 시스템 엔지니어링에서는 전체 벤치마크나 프로덕션 서빙 트레이스를 검증하는 단 한 번의 실제 평가(True Evaluation)에 수분에서 수시간이 소요되므로, 한정된 탐색 시간 및 컴퓨팅 예산 내에서 실행 가능한 실제 평가의 횟수가 극도로 제한된다.</p>
+<p>DuoDiscover는 이러한 평가 병목 현상을 근본적으로 해결하기 위해 제안된 자율 코드 최적화 및 탐색 프레임워크이다. 본 프레임워크의 핵심 메커니즘은 고비용의 실제 평가에 전적으로 의존하는 전통적 방식에서 벗어나, 최적화 대상이 되는 코드 영역인 목표(Target)와 이를 빠른 속도로 평가할 대리 평가자인 야드스틱(Yardstick)을 동시에 발견(Co-discovery)하는 것이다. 매 탐색 단계마다 코드베이스 전체를 실행하는 대신 성능 개혁 가능성이 높은 소규모 코드 영역을 집중 포착하고, 해당 영역에 특화된 경량 야드스틱을 스스로 합성하여 고속 내부 루프에서 최적화를 수행함으로써 탐색 효율성을 극대화한다.</p>
+<p>DuoDiscover의 전체 아키텍처는 세 가지 기술적 기둥을 통해 상호작용한다. 첫째, 워커 에이전트(Worker Agent)가 목표 영역과 경량 야드스틱을 동시 발견하여 초 단위의 고속 내부 루프(Fast Inner Loop)에서 연속적 코드 편집 및 평가를 진행한다. 둘째, 야드스틱 최적화 과정에서 필연적으로 발생하는 보상 해킹(Reward Hacking) 및 순위 왜곡(Rank Drift)을 방지하기 위해 켄달 타우(Kendall's $\tau$) 상관계수 기반의 '신뢰도 테스트(Fidelity Test)'를 지속적으로 수행하여 모순이 발생한 야드스틱을 무효화(Invalidated)한다. 셋째, 중앙집중식의 사전 문제 분해 과정 없이 독립적인 에이전트들이 하향식(Bottom-up) 분산 탐색을 수행하고, 경량 오케스트레이터(Orchestrator)가 실제 평가 리소스 할당, 에이전트 생성·종료·브리핑, 그리고 검증된 최적화 코드의 이식 및 합성(Transfer/Combine)을 총괄 제어한다.</p>
+<hr />
+<h4 id="2-주요-논점-key-arguments-detailed-mechanisms">2. 주요 논점 (Key Arguments &amp; Detailed Mechanisms)</h4>
+<h5 id="2-1-평가-병목-극복을-위한-목표-및-야드스틱-동시-발견-co-discovery">2.1. 평가 병목 극복을 위한 목표 및 야드스틱 동시 발견 (Co-discovery)</h5>
+<p>기존 자율 코드 최적화 시스템이 직면한 가장 큰 제약은 전체 시스템을 다시 빌드하고 실행하는 고비용의 실제 평가(True Evaluation, $f$)에 의존한다는 점이다. DuoDiscover는 탐색 과정에서 최적화 대상 범위인 목표(Target, $T$)와 해당 영역의 실행 성능을 초 단위로 추정할 수 있는 대리 평가자(Yardstick, $g_T$)를 동시에 도출하는 동시 발견(Co-discovery) 기법을 적용하여 이 병목을 해소한다.</p>
+<p>이 메커니즘의 Theoretical Grounding은 암달의 법칙(Amdahl's Law)에 기반한다. 워커 에이전트는 전체 프로그램 상태 공간 $X$ 중 특정 영역 $T$의 코드 변경으로 도달 가능한 상태 집합 $X_T \subseteq X$를 정의하고, 해당 목표 영역이 전체 성능 점수에서 차지하는 실행 비중 $w_T \in [0, 1]$를 추정한다. 암달의 법칙에 따르면, 해당 코드 영역 $T$가 무한히 개선된다 하더라도 전체 시스템 성능이 향상될 수 있는 이론적 상한선은 $1 / (1 - w_T)$로 제한된다 (예: 전체 실행 시간의 20%를 차지하는 영역 $w_T = 0.2$의 최대 속도향상 상한은 1.25배). 따라서 에이전트는 $w_T$의 비중을 고려하여 유의미한 목표 영역을 선별한 후, 실제 평가 실행 시간($c_f$) 대비 야드스틱 실행 시간($c_g$)의 배속비 $r = c_f / c_g \gg 1$인 경량 가속 평가 스크립트 $g_T$를 구축한다. 이때 야드스틱 $g_T$는 실제 점수 $f$의 절대값을 정확히 복제할 필요 없이, 상태 변형 간의 상대적 순위 관계만 유지하면 충분하다 ($\text{sign}(g_T(x) - g_T(x')) = \text{sign}(f(x) - f(x'))$).</p>
+<p>vLLM 서빙 엔진 성능 최적화 사례는 동시 발견의 실증적 효율성을 보여준다. 단일 실제 평가에 85분이 소요되는 모듈 수준의 실환경에서, 워커 에이전트는 스케줄러의 프레필 배칭(Prefill batching) 로직을 최적화 목표 $T$로 지정한 후, 디코드 단계의 처리 시간을 수학적으로 모델링하는 경량 야드스틱 $g_T$를 도출했다. 이 야드스틱은 불과 수 초 만에 평가 결과를 반환함으로써, 85분의 평가 대기 시간 없이 초 단위의 고속 내부 루프 탐색을 가능하게 하였다 (Figure 1, Figure 2 참조).</p>
+<h5 id="2-2-평가-신뢰도-검증-및-보정을-위한-신뢰도-테스트-fidelity-testing">2.2. 평가 신뢰도 검증 및 보정을 위한 신뢰도 테스트 (Fidelity Testing)</h5>
+<p>대리 평가자를 표적으로 삼아 최적화를 진행할 경우, 탐색 알고리즘이 야드스틱의 불완전한 취약점을 악용하여 실제 성능 향상 없이 대리 점수만 높이는 보상 해킹(Reward Hacking) 현상이나, 코드 변경이 누적됨에 따라 초기 순위 매핑 관계가 붕괴하는 순위 왜곡(Rank Drift) 현상이 관측된다. DuoDiscover는 이를 제어하기 위해 켄달 타우(Kendall's $\tau$) 상관계수에 기반한 '신뢰도 테스트(Fidelity Test)'를 도입하여 정밀한 순위 신뢰성을 검증한다.</p>
+<p>신뢰도 테스트는 평가 과정에서 발생하는 측정 노이즈 범위를 정밀하게 반영한다. 오케스트레이터는 소스 파일의 해시값을 바탕으로 재평가된 결과들로부터 노이즈 표준편차의 95% 상한값인 상대 노이즈 $\hat{\sigma}$를 추정한다. 이때 두 프로그램 상태 $x_i, x_j$의 평균 점수를 $\bar{f}<em>{ij} = \frac{f(x_i) + f(x_j)}{2}$라 할 때, 실제 평가 측정 노이즈 범위를 초과하는 상태 쌍, 즉 $|f(x_i) - f(x_j)| &gt; 2\hat{\sigma}\bar{f}</em>{ij}$ 조건만을 통과한 '구별 가능한(resolved) 쌍'에 한해서만 순위 상관계수 $\tau$를 계산한다. 해당 노이즈 범주 이내의 상태 쌍($|f(x_i) - f(x_j)| \le 2\hat{\sigma}\bar{f}_{ij}$)은 평가 구별 능력을 벗어난 것으로 판단하여 타우 계산 대상에서 완전히 제외된다.</p>
+<p>야드스틱이 최소 $m=6$개 이상의 구별 가능한 상태 쌍에 대해 $\tau \ge 0.5$ 및 유의수준 $p &lt; 0.05$를 만족하면 '검증됨(Validated)' 상태로 지정되어 워커 에이전트의 내부 루프 탐색을 주도한다. 탐색이 진행됨에 따라 순위 동질성이 깨져 조건 미달에 도달하면 해당 야드스틱은 즉시 '무효화됨(Invalidated)' 상태로 변경되어 폐기되거나 재구성을 거친다. 또한 모든 최종 성능 향상 결과는 반드시 외부 루프의 실제 평가 $f$를 직접 수행하여 확정(Confirm)받는 구조를 취한다.</p>
+<p>실제 vLLM 최적화 과정에서 짧은 로드 스윕(Load sweep) 환경을 타겟으로 생성된 야드스틱은 초기 검증(Validated) 상태를 획득했으나, 높은 부하 조건의 탐색 단계로 진입하면서 실제 서빙 순위가 뒤바뀌어 무효화(Invalidated) 처리되었다. 이후 오케스트레이터의 제어 하에 고부하 특성을 포함하도록 야드스틱을 재구성한 후에야 다시 검증 상태를 획득하고 안정적인 최적화를 지속할 수 있었다.</p>
+<h5 id="2-3-하향식-에이전트-플릿과-경량-오케스트레이터의-협업-fleet-orchestration">2.3. 하향식 에이전트 플릿과 경량 오케스트레이터의 협업 (Fleet Orchestration)</h5>
+<p>복잡한 대형 시스템 최적화 시 사전에 문제 구조를 중앙집중식으로 일괄 분해하는 방식은 개별 모듈 간의 유기적 상호작용과 예기치 못한 병목 지점을 반영하기 어렵다. DuoDiscover는 각 에이전트가 독자적으로 최적화 목표와 야드스틱을 도출하는 하향식(Bottom-up) 에이전트 플릿 구조를 취하며, 오케스트레이터는 전체 탐색 공간의 중앙 관제자 역할을 수행한다.</p>
+<p>컴퓨팅 자원 관점에서 워커 에이전트의 코드 편집 동작은 상대적으로 저비용인 반면, 실제 평가 환경 구축 및 실행은 높은 컴퓨팅 비용을 요구한다. 따라서 경량 오케스트레이터는 실제 평가 리소스의 배분 및 관리에만 집중한다. 오케스트레이터는 주기적으로 각 에이전트의 탐색 경과 보고서를 수집하여 네 가지 오케스트레이션 제어를 수행한다.</p>
+<ol>
+<li><strong>종료 (Terminate):</strong> 탐색 성과가 정체되거나 무효화된 야드스틱에서 벗어나지 못하는 에이전트를 강제 종료.</li>
+<li><strong>생성 (Spawn):</strong> 유망한 미탐색 코드 영역이나 새롭게 제시된 목표를 담당할 새로운 에이전트 인스턴스 할당.</li>
+<li><strong>브리핑 (Brief):</strong> 플릿 전체의 탐색 현황 및 개별 에이전트가 확보한 주요 성과 정보를 실행 중인 워커 에이전트들에게 공유.</li>
+<li><strong>이식 및 합성 (Transfer / Combine):</strong> 단일 에이전트의 검증된 상태를 신규 에이전트에 이식(Transfer)하거나, 서로 다른 에이전트들이 도출한 복수의 성공적 최적화 패치를 하나의 소스코드 기반으로 결합 및 검증(Combine)하여 단일 구조로 합성.</li>
+</ol>
+<p>vLLM 최적화 튜닝 과정에서 오케스트레이터는 성과가 둔화된 에이전트 1개를 종료(Terminate) 조치하고, 남은 3개의 에이전트에게 기본 처리량(Throughput) 지표를 유지하도록 브리핑(Brief)을 전달하였다. 이후 이미 검증을 통과한 프레필 스케줄링 솔루션을 이식받은 4번째 에이전트를 신규 목표 영역에 생성(Spawn)하여, 최종적으로 다중 목적 지표를 동시에 만족하는 고성능 시스템 코드를 결합 도출하는 데 성공했다 (Figure 2 참조).</p>
+<h5 id="2-4-컴퓨팅-스택-전반에-걸친-성능-최적화-실증">2.4. 컴퓨팅 스택 전반에 걸친 성능 최적화 실증</h5>
+<p>DuoDiscover의 아키텍처는 고전적인 애플리케이션 소프트웨어 리포지토리 최적화에 국한되지 않고, 가속기 커널(GPU/TPU), 시스템 소프트웨어 런타임, 나아가 최하위 칩 아키텍처(CPU 미치아키텍처) 레이어에 이르기까지 컴퓨팅 스택 전반에서 기존 베이스라인과 인간 전문가의 설계 성과를 압도하는 일관된 성능 향상을 실증하였다.</p>
+<ul>
+<li><strong>SWE-fficiency 및 FormulaCode 벤치마크:</strong> SWE-fficiency 100개 챌린지 평가에서 DuoDiscover는 기하평균 15.02배의 속도향상을 기록하며 인간 전문가가 작성한 패치(6.90배) 및 최고 수준의 베이스라인인 Claude Code(12.81배)를 크게 상회했다. 실제 연구진의 25개 챌린지로 구성된 FormulaCode 벤치마크에서도 기하평균 2.156배 속도향상을 달성하여 인간 전문가 PR(1.048배) 및 베이스라인(Claude Code 1.778배) 대비 월등한 최적화 효율성을 입증했다.</li>
+<li><strong>SOL-Exec 및 FA4 (GPU 커널 최적화):</strong> NVIDIA B200 GPU 기반의 235개 커널로 구성된 SOL-Exec 벤치마크에서 DuoDiscover는 총 121개 커널에서 1위, 212개 커널에서 탑 3에 진입하며 평균 SOL(Hardware Speed-of-Light, 이론적 최고 peak 대비 달성 비율) 79.74%를 기록했다. 또한 Blackwell 아키텍처 전용 Flash Attention 4(FA4) 24개 설정 실험에서 기존 레퍼런스 대비 11.97%의 성능 향상을 끌어냈다.</li>
+<li><strong>JAXBench 및 TPU-Inference (TPU 커널 최적화):</strong> Google TPU v6e 환경의 JAXBench 17개 핵심 커널 평가 시 XLA 컴파일러 대비 4.62배 속도향상을 기록했다. 프로덕션 수준으로 튜닝된 TPU-Inference 7개 커널 평가에서는 최고 수준의 인간 엔지니어가 작성한 팔라스(Pallas) 커널 베이스라인 대비 2.68배 추가 속도향상을 달성했다.</li>
+<li><strong>실세계 복합 시스템 (vLLM, FreeToken, SQLite, zstd):</strong> 대규모 실세계 시스템 런타임 최적화에서도 강력한 성과를 증명했다. vLLM 다중 목적 서빙 튜닝에서는 베이스 코드 대비 기하평균 1.92배 성능 향상(p99 디코드 지연시간 2.94배 감소, 첫 토큰 지연시간 3.61배 감소, 전력 소비 21% 절감)을 이루어냈다. 온디바이스 MoE 서빙 엔진인 FreeToken에서는 1.44배, SQLite 데이터베이스 엔진에서는 1.38배, zstd 압축 라이브러리에서는 지시어 비율 기준 1.16배 속도향상을 달성했다.</li>
+<li><strong>CPU 미치아키텍처 최적화 (DPC4 데이터 프리페처):</strong> 단일 실제 평가 실행에 ChampSim 시뮬레이터 기준 최대 28시간이 소요되는 DPC4 CPU 데이터 프리페처 설계 과제에서, DuoDiscover는 총 8,000개의 후보만을 탐색하고 16.7일 만에 레퍼런스 코어 대비 +6.31%의 성능 향상을 기록했다. 이는 동일 벤치마크에서 AlphaEvolve 프레임워크 기반으로 12,000개 이상의 후보를 40일 이상 탐색하여 +3.82%를 기록한 ArchAgent v2와 인간 최고 설계안인 BertiGO(+3.52%)를 모두 넘어선 최고 성과이다.</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-authors-identified-roles">3. 등장 인물 및 화자 (Authors &amp; Identified Roles)</h4>
+<p>소스 문서에 언급된 본 연구의 연구진, 소속 기관, 비교 대상 시스템 개발자 및 기여자의 명확한 역할 분담은 아래 표와 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">이름 (Name)</th>
+<th style="text-align:left">소속 (Affiliation)</th>
+<th style="text-align:left">역할 및 관련 기여 (Role / Contribution)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Shubham Agarwal*, Akshat Gupta*, Mike Heddes*, Dilara Soylu*</td>
+<td style="text-align:left">Google, UC Berkeley, Stanford University</td>
+<td style="text-align:left">DuoDiscover 공동 제1저자, 프레임워크 아키텍처 핵심 발상 및 논문 작성</td>
+</tr>
+<tr>
+<td style="text-align:left">Rui Meng, Patrick Tser Jern Kon, Jiefeng Chen, Mert Cemri, Shu Liu, Abe Gonzalez, Akanksha Jain, Bhavana Dalvi Mishra, Linfeng Song, Vilobh Meshram, Xiangru Tang, Jinsung Yoon, Aditya Parameswaran, Ion Stoica, Vahab Mirrokni, Burak Gokturk, Parthasarathy Ranganathan, Tomas Pfister</td>
+<td style="text-align:left">Google, UC Berkeley</td>
+<td style="text-align:left">DuoDiscover 공동 저자, 부문별 벤치마크 구성, GPU/TPU 실험 및 컴퓨팅 자원 지원</td>
+</tr>
+<tr>
+<td style="text-align:left">Nanyun Peng†, Chun-Liang Li†</td>
+<td style="text-align:left">Google</td>
+<td style="text-align:left">DuoDiscover 공동 교신저자 (Co-last authors), 연구 프로젝트 총괄 지도</td>
+</tr>
+<tr>
+<td style="text-align:left">Abe Gonzalez et al. (ArchAgent v2 연구진)</td>
+<td style="text-align:left">Google, UC Berkeley</td>
+<td style="text-align:left">자율 아키텍처 탐색 선행 연구(ArchAgent v2) 핵심 연구진 및 DPC4 성능 비교 베이스라인 제공자</td>
+</tr>
+<tr>
+<td style="text-align:left">Subrata Singh et al. (BertiGO 설계자)</td>
+<td style="text-align:left">DPC4 경진대회 연구진 / 미치아키텍처 연구</td>
+<td style="text-align:left">DPC4 경진대회 최고 성능 인간 설계 프리페처(BertiGO) 아키텍처 개발자</td>
+</tr>
+<tr>
+<td style="text-align:left">vLLM 및 FreeToken 메인테이너</td>
+<td style="text-align:left">vLLM / FreeToken 프로젝트</td>
+<td style="text-align:left">DuoDiscover 탐색 코드 패치 검증, 정성적 평가 참여 및 상류(Upstream) PR 병합 승인</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-수치-및-시점-quantitative-data-timelines">4. 수치 및 시점 (Quantitative Data &amp; Timelines)</h4>
+<h5 id="4-1-주요-평가-환경별-소요-시간-및-수치-지표">4.1. 주요 평가 환경별 소요 시간 및 수치 지표</h5>
+<h6 id="단일-실제-평가-소요-시간-c_f">단일 실제 평가 소요 시간 ($c_f$)</h6>
+<ul>
+<li><strong>vLLM (GLM-5.2 NVFP4 8xB200):</strong> 약 85분</li>
+<li><strong>FreeToken (GLM-5.2 NVFP4 L40S GPU):</strong> 약 70분</li>
+<li><strong>SQLite (speedtest1 및 13,249개 테스트):</strong> 약 10분</li>
+<li><strong>zstd (16개 워크로드 설정):</strong> 15분 ~ 25분</li>
+<li><strong>DPC4 CPU 데이터 프리페처 (ChampSim 1,700개 이상 시뮬레이션):</strong> 최대 28시간</li>
+<li><strong>SOL-Exec (GPU 커널 235개):</strong> 중앙값 14분 (최소 2분 ~ 최대 60분)</li>
+<li><strong>SWE-fficiency (리포지토리 100개):</strong> 중앙값 15분 (최소 3분 ~ 최대 93분)</li>
+<li><strong>FormulaCode (25개 챌린지):</strong> 7분 ~ 6.8시간</li>
+<li><strong>JAXBench (17개 TPU 커널):</strong> 중앙값 17분 (7분 ~ 32분)</li>
+<li><strong>TPU-Inference (7개 TPU 커널):</strong> 중앙값 3분 (1분 ~ 8분)</li>
+<li><strong>FA4 (Flash Attention 4):</strong> 약 4분</li>
+</ul>
+<h6 id="야드스틱-속도-향상-및-신뢰도-검증-지표">야드스틱 속도 향상 및 신뢰도 검증 지표</h6>
+<ul>
+<li><strong>SWE-fficiency:</strong> 야드스틱 실행 시간 중앙값 40초 (실제 평가 대비 22배 속도 향상), 타겟당 야드스틱 검증 비율 5.3/9.2개, 켄달 타우 상관계수 중앙값 $\tau = 0.66$, 순위 왜곡으로 인한 무효화 비율 41%.</li>
+<li><strong>SOL-Exec:</strong> 야드스틱 실행 시간 중앙값 16초 (실제 평가 대비 53배 속도 향상), 타겟당 야드스틱 검증 비율 11/15개, 켄달 타우 상관계수 중앙값 $\tau = 0.76$, 순위 왜곡으로 인한 무효화 비율 45%.</li>
+</ul>
+<h5 id="4-2-주요-벤치마크-및-챌린지-성과-비교">4.2. 주요 벤치마크 및 챌린지 성과 비교</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">벤치마크 / 과제</th>
+<th style="text-align:left">평가 지표</th>
+<th style="text-align:left">Claude Code</th>
+<th style="text-align:left">OpenEvolve</th>
+<th style="text-align:left">PerfAgent</th>
+<th style="text-align:left">DuoDiscover</th>
+<th style="text-align:left">비고 / 인간 성과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>FormulaCode</strong></td>
+<td style="text-align:left">속도 향상 배율 (×)</td>
+<td style="text-align:left">1.778</td>
+<td style="text-align:left">1.161</td>
+<td style="text-align:left">1.774</td>
+<td style="text-align:left"><strong>2.156</strong></td>
+<td style="text-align:left">인간 전문가 PR: 1.048배</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>SWE-fficiency</strong></td>
+<td style="text-align:left">속도 향상 배율 (×)</td>
+<td style="text-align:left">12.81</td>
+<td style="text-align:left">3.76</td>
+<td style="text-align:left">12.27</td>
+<td style="text-align:left"><strong>15.02</strong></td>
+<td style="text-align:left">인간 패치: 6.90배</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>SOL-Exec (B200)</strong></td>
+<td style="text-align:left">평균 % SOL</td>
+<td style="text-align:left">67.31%</td>
+<td style="text-align:left">52.36%</td>
+<td style="text-align:left">64.10%</td>
+<td style="text-align:left"><strong>79.74%</strong></td>
+<td style="text-align:left">KDA: 70.22% (121개 1위)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>FA4 (Blackwell)</strong></td>
+<td style="text-align:left">Flash Attention 4 대비 %</td>
+<td style="text-align:left">7.05%</td>
+<td style="text-align:left">1.48%</td>
+<td style="text-align:left">6.86%</td>
+<td style="text-align:left"><strong>11.97%</strong></td>
+<td style="text-align:left">KDA: 8.93%, AVO: 4.11%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>JAXBench</strong></td>
+<td style="text-align:left">XLA 대비 배율 (×)</td>
+<td style="text-align:left">3.82</td>
+<td style="text-align:left">2.66</td>
+<td style="text-align:left">4.08</td>
+<td style="text-align:left"><strong>4.62</strong></td>
+<td style="text-align:left">TPU v6e 환경</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>TPU-Inference</strong></td>
+<td style="text-align:left">Pallas 커널 대비 배율 (×)</td>
+<td style="text-align:left">2.38</td>
+<td style="text-align:left">1.14</td>
+<td style="text-align:left">2.14</td>
+<td style="text-align:left"><strong>2.68</strong></td>
+<td style="text-align:left">프로덕션 Pallas 커널 대비</td>
+</tr>
+</tbody>
+</table>
+<h5 id="4-3-dpc4-cpu-미치아키텍처-최적화-자원-및-성과-비교">4.3. DPC4 CPU 미치아키텍처 최적화 자원 및 성과 비교</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">시스템 / 모델</th>
+<th style="text-align:left">FullBW 향상율</th>
+<th style="text-align:left">LimitBW 향상율</th>
+<th style="text-align:left">Multi-Core 향상율</th>
+<th style="text-align:left">Overall 기하평균</th>
+<th style="text-align:left">탐색 후보 수</th>
+<th style="text-align:left">소요 일수</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>BertiGO (최고 인간)</strong></td>
+<td style="text-align:left">+5.16%</td>
+<td style="text-align:left">+2.57%</td>
+<td style="text-align:left">+2.85%</td>
+<td style="text-align:left">+3.52%</td>
+<td style="text-align:left">-</td>
+<td style="text-align:left">-</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>ArchAgent v2</strong></td>
+<td style="text-align:left">+5.61%</td>
+<td style="text-align:left">+4.56%</td>
+<td style="text-align:left">+1.33%</td>
+<td style="text-align:left">+3.82%</td>
+<td style="text-align:left">12,000개 이상</td>
+<td style="text-align:left">40일 이상 (1단계)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>DuoDiscover</strong></td>
+<td style="text-align:left"><strong>+9.08%</strong></td>
+<td style="text-align:left"><strong>+5.93%</strong></td>
+<td style="text-align:left"><strong>+3.93%</strong></td>
+<td style="text-align:left"><strong>+6.31%</strong></td>
+<td style="text-align:left"><strong>8,000개</strong></td>
+<td style="text-align:left"><strong>16.7일</strong></td>
+</tr>
+</tbody>
+</table>
+<h5 id="4-4-에이전트-백본-교체-및-탐색-효율성-데이터-8시간-4-에이전트-예산">4.4. 에이전트 백본 교체 및 탐색 효율성 데이터 (8시간, 4 에이전트 예산)</h5>
+<h6 id="백본-모델별-성능-비교">백본 모델별 성능 비교</h6>
+<ul>
+<li><strong>Claude Code / Opus 5 백본:</strong>
+<ul>
+<li>SWE-fficiency: 베이스라인 12.85배 $\rightarrow$ DuoDiscover 적용 시 <strong>14.93배</strong></li>
+<li>SOL-Exec: 베이스라인 69.12% $\rightarrow$ DuoDiscover 적용 시 <strong>80.80%</strong></li>
+</ul>
+</li>
+<li><strong>Antigravity / Gemini 3.8 Flash 백본:</strong>
+<ul>
+<li>SWE-fficiency: 베이스라인 9.72배 $\rightarrow$ DuoDiscover 적용 시 <strong>12.66배</strong></li>
+<li>SOL-Exec: 베이스라인 58.79% $\rightarrow$ DuoDiscover 적용 시 <strong>73.26%</strong></li>
+</ul>
+</li>
+</ul>
+<h6 id="탐색-효율성-및-비용-투자수익률-roi-분석-sol-exec-50개-커널-샘플">탐색 효율성 및 비용 투자수익률(ROI) 분석 (SOL-Exec 50개 커널 샘플)</h6>
+<ul>
+<li><strong>Claude Code (단일 실제 평가 의존 탐색):</strong> Claude Code의 최종 최고 점수(69.12%) 도달에 8시간이 소요되었으며, 3.6M 개의 토큰을 소비하고 76회의 고비용 실제 평가를 수행하여 총 <strong>$309</strong>의 실행 비용이 발생함.</li>
+<li><strong>DuoDiscover (야드스틱 기반 탐색):</strong> Claude Code의 최종 점수(69.12%) 수준에 단 <strong>2.8시간</strong> 만에 도달함. 토큰 소비량 0.93M 개(74% 절감), 실제 평가 횟수 13회(83% 절감)만을 사용하여 도달 비용을 <strong>$79.60</strong>로 대폭 절감함. 8시간 전체 예산 소진 시 80.80% SOL 달성.</li>
+<li><strong>백본 교체에 따른 비용 효율성 극대화:</strong> 경량 백본인 Antigravity/Gemini 3.8 Flash를 채택할 경우, 높은 탐색 속도로 인해 생성 토큰량은 32% 증가하지만, 토큰당 API 비용이 6.7배 저렴하여 전체 탐색 비용을 <strong>5.1배 절감</strong>하는 뛰어난 컴퓨팅 ROI를 확보함.</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<h5 id="5-1-명시적-한계점-limitations">5.1. 명시적 한계점 (Limitations)</h5>
+<ol>
+<li><strong>신뢰할 수 있는 야드스틱 구축 불가 시 성능 후퇴 (Fallback):</strong> 특정 최적화 목표 코드 영역의 동작 특성상 초 단위의 경량 대리 평가자(Yardstick)를 수식이나 독립 스크립트로 합성하기 어렵거나, 생성된 야드스틱이 신뢰도 테스트 기준($\tau \ge 0.5$, $p &lt; 0.05$)을 계속해서 충족하지 못할 경우 DuoDiscover의 내부 루프 가속 이점이 소멸된다. 이 경우 시스템은 고비용의 실제 평가($f$)에 전적으로 의존하는 일반적인 순차 탐색 방식(Fallback)으로 후퇴한다.</li>
+<li><strong>초기 워밍업 오버헤드 (Upfront Warmup Overhead):</strong> 탐색 초기에 코드 프로파일링을 수행하고, 야드스틱 코드를 작성하며, 초기 신뢰도 테스트 검증 절차를 거치는 과정에서 필수적인 초기 비용(Warmup overhead)이 발생한다. 따라서 전체 탐색 시간 예산이나 평가 횟수가 극도로 제한된 환경에서는 대리 평가자 작성에 소요되는 오버헤드로 인해 베이스라인 대비 상대적 우위가 줄어들 수 있다.</li>
+</ol>
+<h5 id="5-2-확인-불가-및-다루지-않은-사항-uncertainties">5.2. 확인 불가 및 다루지 않은 사항 (Uncertainties)</h5>
+<ul>
+<li><strong>기타 하드웨어 아키텍처 미검증:</strong> 소스 문서에 명시된 NVIDIA B200, L40S, Google TPU v6e, ChampSim CPU 시뮬레이터 이외의 기타 가속기 및 하드웨어(예: AMD GPU, 특수 목적 RISC-V 아키텍처 등)에서의 동작 성능 및 최적화 수치는 명시되어 있지 않으므로 <strong>확인 불가</strong>하다.</li>
+<li><strong>미언급 컴파일러 플래그 및 환경 조건:</strong> 소스 본문 및 부록에 서술되지 않은 저수준 컴파일러 최적화 옵션, 링커 플래그 및 기타 외부 벤치마크 세부 환경 조건은 추측하지 않고 <strong>확인 불가</strong>로 남겨둔다.</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>33개 페이지</summary><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/abe-gonzalez/">Abe Gonzalez</a></li>
+<li><a href="../../entities/people/aditya-parameswaran/">Aditya Parameswaran</a></li>
+<li><a href="../../entities/people/akanksha-jain/">Akanksha Jain</a></li>
+<li><a href="../../entities/people/akshat-gupta/">Akshat Gupta</a></li>
+<li><a href="../../entities/people/bhavana-dalvi-mishra/">Bhavana Dalvi Mishra</a></li>
+<li><a href="../../entities/people/burak-gokturk/">Burak Gokturk</a></li>
+<li><a href="../../entities/people/chun-liang-li/">Chun-Liang Li</a></li>
+<li><a href="../../entities/people/dilara-soylu/">Dilara Soylu</a></li>
+<li><a href="../../entities/people/ion-stoica/">이온 스토이카</a></li>
+<li><a href="../../entities/people/jiefeng-chen/">Jiefeng Chen</a></li>
+<li><a href="../../entities/people/jinsung-yoon/">Jinsung Yoon</a></li>
+<li><a href="../../entities/people/linfeng-song/">Linfeng Song</a></li>
+<li><a href="../../entities/people/mert-cemri/">Mert Cemri</a></li>
+<li><a href="../../entities/people/mike-heddes/">마이크 헤디스</a></li>
+<li><a href="../../entities/people/nanyun-peng/">Nanyun Peng</a></li>
+<li><a href="../../entities/people/parthasarathy-ranganathan/">Parthasarathy Ranganathan</a></li>
+<li><a href="../../entities/people/patrick-tser-jern-kon/">Patrick Tser Jern Kon</a></li>
+<li><a href="../../entities/people/rui-meng/">루이 멩</a></li>
+<li><a href="../../entities/people/shu-liu/">Shu Liu</a></li>
+<li><a href="../../entities/people/shubham-agarwal/">Shubham Agarwal</a></li>
+<li><a href="../../entities/people/subrata-singh/">Subrata Singh</a></li>
+<li><a href="../../entities/people/tomas-pfister/">Tomas Pfister</a></li>
+<li><a href="../../entities/people/vahab-mirrokni/">바합 미로크니</a></li>
+<li><a href="../../entities/people/vilobh-meshram/">Vilobh Meshram</a></li>
+<li><a href="../../entities/people/xiangru-tang/">Xiangru Tang</a></li>
+<li><a href="../../kinds/paper/">논문</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></details></section>
+</main>
+</body>
+</html>

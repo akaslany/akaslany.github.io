@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vision Generators Are Super Compressors | Wenhao Chai</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Vision Generators Are Super Compressors | Wenhao Chai</h1>
+<p class="page-meta">웹 · 2026-12-14</p>
+<h2 id="요약">요약</h2>
+<p>확산 모델 기반 Turbo-DDCM은 기존 코덱 대비 비트를 88~99% 절감하지만 실시간 복원이 어렵다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://wenhaochai.com/blogs/ddcm-video.html">출처</a> · <a href="https://www.youtube.com/watch?v=GTLmcmnjX4Q">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/su-jianlin/">수젠린</a></li>
+<li><a href="../../entities/people/wenhao-chai/">원하오 차이</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="비전-생성-모델-기반-비디오-이미지-극초고압축-기술-ddcm-및-turbo-ddcm-분석-보고서">비전 생성 모델 기반 비디오·이미지 극초고압축 기술(DDCM 및 Turbo-DDCM) 분석 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 인공지능 비전 생성 모델, 특히 확산 모델(Diffusion Model)을 매체 압축기(Super Compressor)로 활용하여 비디오 및 이미지 데이터를 극초고배율로 압축하는 기술인 DDCM(Denoising Diffusion Codebook Models)과 Turbo-DDCM 연구 결과를 종합 분석한 기술 보고서이다. 해당 연구는 확산 모델의 역과정(노이즈 제거 및 시각적 재구성)에서 발생하는 노이즈 선택 메커니즘을 이산화(Discretization)하여 정수 코드북 인덱스 시퀀스로 변환하는 원리를 핵심으로 한다.</p>
+<p>연구진은 먼저 GPIC ladder(d10~d18) 이미지 생성 모델을 통해 확산 모델의 연산 스케일링(FLOPs)과 압축 성능 간의 정량적 관계를 검증하였으며, 이를 바탕으로 스텝당 다중 노이즈 벡터를 합성하는 Turbo-DDCM 기술을 오픈소스 문맥 기반 비디오 생성 모델인 MiniMax H3에 확장 적용하였다. 연구 결과, 텍스트 캡션(Caption)을 비트율에 반영되지 않는 무상 부가 정보(Free side information)로 활용할 경우, 기존의 전통적 비디오 코덱(x264, x265, SVT-AV1) 대비 감각적 시각 품질(LPIPS) 영역에서 88%에서 99%에 달하는 비트를 절감하며, 8초 분량의 1080p 비디오를 단 5 KB 크기의 코드만으로 압축·복원할 수 있음을 입증하였다.</p>
+<p>본 보고서는 주관적 해석이나 편향된 편집을 배제하고, 제공된 소스 텍스트에 명시된 정밀 실험 조건, 정량적 수치, 기존 코덱과의 성능 대조 결과, 연산 비용 및 기술적 한계점 등 구체적인 사실만을 객관적으로 정리하여 기술한다.</p>
+<hr />
+<h4 id="2-주요-논점-key-arguments-evidence">2. 주요 논점 (Key Arguments &amp; Evidence)</h4>
+<h5 id="2-1-확산-모델과-ddcm의-원리-노이즈를-코드북-인덱스로-변환">2.1. 확산 모델과 DDCM의 원리: 노이즈를 코드북 인덱스로 변환</h5>
+<ul>
+<li>
+<p><strong>[주장]</strong>
+확산 모델의 노이즈 제거 과정에 고정된 노이즈 코드북을 도입하여 연속적인 가우시안 노이즈 선택을 이산 정수 인덱스 시퀀스로 변환하면, 모델에 대한 추가적인 재학습(Training) 없이도 비전 매체를 극도로 압축하고 정확하게 재구성할 수 있다.</p>
+</li>
+<li>
+<p><strong>[근거]</strong>
+확산 모델은 깨끗한 이미지에 가우시안 노이즈를 단계적으로 가하는 파괴 과정(건물을 拆/부수는 과정에 비유)과, 노이즈 상태 $x_t$로부터 원본 이미지의 예측값 $\hat{x}_0$를 추정하며 다시 복원하는 역과정(건물을 건립/다시 짓는 과정)으로 작동한다. DDPM과 같은 확률적 샘플러는 매 역과정 스텝마다 새로운 가우시안 노이즈 $\epsilon_t$를 추출하여 최종 생성 결과물의 형태를 결정짓는다.
+DDCM은 역과정 샘플링을 시작하기 전 스텝별로 $K$개의 고정된 가우시안 노이즈 벡터(코드북)를 사전 생성하여 고정한다. 인코딩 시에는 현재 네트워크의 예측값과 원본 이미지 간의 잔차(Residual, $x_0 - \hat{x}_0(x_t)$)와 내적(Inner product) 값이 가장 큰 코드북 벡터를 선택하고 해당 인덱스(스텝당 $\log_2 K$ 비트)를 기록한다. 디코더는 인코더와 동일한 사전 시드(Seed) 기반 코드북과 인덱스 시퀀스를 전송받아 역과정 샘플링을 동일하게 수행함으로써 동일한 출력 결과를 비트 단위까지 완벽하게 재구성한다.</p>
+</li>
+<li>
+<p><strong>[사례/실험]</strong>
+픽셀 공간의 ImageNet 모델 및 Stable Diffusion 2.1을 대상으로 한 실험에서, 스텝당 코드북 크기 $K=64$ 설정만으로도 매 스텝 무작위 연속 노이즈를 새로 추출할 때와 사실상 동일한 FID(Fréchet Inception Distance) 생성 품질을 달성하였다.</p>
+</li>
+<li>
+<p><strong>[구분: 사실/소측 주장/작성자 해석]</strong></p>
+<ul>
+<li>사실: DDPM의 역과정 노이즈 제거 원리, 잔차 내적 기반 코드북 인덱스 선택 메커니즘, 송수신 양단의 시드 공유 및 동일 비트 재구성, 별도 학습 부재.</li>
+<li>소측 주장: $K=64$ 조건에서 연속 노이즈 대비 FID 생성 품질 수준이 거의 유지된다는 점.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-2-turbo-ddcm-스텝당-다중-노이즈-선택을-통한-압축-속도-및-비트-효율-향상">2.2. Turbo-DDCM: 스텝당 다중 노이즈 선택을 통한 압축 속도 및 비트 효율 향상</h5>
+<ul>
+<li>
+<p><strong>[주장]</strong>
+스텝당 복수의 부호화 코드북 벡터를 합성하여 전달하는 Turbo-DDCM 방식을 도입하고, 시각 언어 모델 및 프롬프트 재구성기를 통해 생성된 비디오 캡션을 비트율 계산에서 제외되는 무상 부가 정보로 활용함으로써, 신경망 호출 횟수 감소와 압축 비트율 혁신을 동시에 달성할 수 있다.</p>
+</li>
+<li>
+<p><strong>[근거]</strong>
+기존 DDCM 방식은 스텝당 1개의 인덱스만 전달하므로 $K=16,384$ 설정 시 스텝당 14비트만을 수용하여, 5,116바이트 용량의 코드를 축적하는 데 약 2,900회의 신경망 연산 호출이 필요하다는 성능 저목 현상이 존재한다.
+Turbo-DDCM은 스텝당 $M$개의 코드북 벡터를 선택하고 각각 플러스(+) 또는 마이너스(-) 부호를 부여하여 합산 및 정규화한 합성 벡터를 노이즈로 사용한다. 이 합성 노이즈는 단일 벡터보다 잔차 방향에 훨씬 정밀하게 부합하므로 목표 지점($x_0$)에 도달하는 데 필요한 스텝 수를 획기적으로 줄여준다. 이때 스텝당 전달되는 데이터량은 $\lceil \log_2 C(K, M) \rceil + M$ 비트(선택 조합의 순위 인덱스 비트 + 부호 비트)이다.
+또한, 인코딩 과정에서 시각 언어 모델(VLM)이 비디오 클립의 텍스트 설명을 작성하고 이를 MiniMax의 Prompt rewriter가 MiniMax H3 비디오 생성 모델 입력에 맞게 정제한다. 비디오 플랫폼 등에서 검색 목적으로 사전에 저장하여 관리하는 이 텍스트 캡션을 송수신 양단에 무상 부가 정보(Free side information)로 공유함으로써 비트율(Bitrate) 소비 없이 디코딩 정확도를 대폭 상승시킨다.</p>
+</li>
+<li>
+<p><strong>[사례/실험]</strong>
+$K=16,384$, $M=256$ 조건에서 Turbo-DDCM은 스텝당 2,154비트를 전달한다. 총 20회의 신경망 연산 호출 중 노이즈를 추가하지 않는 마지막 스텝을 제외한 19개 노이즈 스텝에 비트를 기록함으로써, 개별 비디오 클립의 인코딩 코드를 19 × 2,154 = 40,926비트(5,116바이트, 약 5.1 KB)만으로 구성하였다. (※ 18초 데모 영상은 복수의 비디오 클립 대조를 보여주는 전체 상영 시간이며, 5.1 KB는 개별 비디오 클립 재구성 코드의 용량임). 사전 공유된 시드 기반 초기 노이즈 및 코드북은 비트 용량을 차지하지 않는다.</p>
+</li>
+<li>
+<p><strong>[구분: 사실/소측 주장/작성자 해석]</strong></p>
+<ul>
+<li>사실: 기존 DDCM의 높은 신경망 호출 횟수 한계, Turbo-DDCM의 수식 및 비트 계산 체계, $K=16,384$, $M=256$ 조건의 비트량(스텝당 2,154비트, 19스텝 5,116바이트), VLM 및 Prompt rewriter를 거친 캡션의 무상 부가 정보 활용 메커니즘.</li>
+<li>작성자 해석: 18초 데모 영상 전체 용량과 개별 비디오 클립 재구성 코드 용량(5.1 KB) 간의 구분을 명확히 정립하여 오해 요소를 해소함.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-3-비디오-압축-성능-기존-코덱-x264-x265-svt-av1-대비-성능-비교">2.3. 비디오 압축 성능: 기존 코덱(x264, x265, SVT-AV1) 대비 성능 비교</h5>
+<ul>
+<li>
+<p><strong>[주장]</strong>
+MiniMax H3 비디오 생성 모델 기반 Turbo-DDCM은 기존 대표적 비디오 코덱들과 비교해 동일한 감각적 품질(LPIPS)을 달성하는 데 필요한 비트량을 88~99% 절감하며, 픽셀 보전 측면(PSNR)에서도 x264 및 x265 대비 우수한 비트 효율을 나타낸다. 다만, 최저 비트레이트 환경의 SVT-AV1 코덱은 특정 해상도 및 클립에서 Turbo-DDCM보다 높은 PSNR 성능을 유지한다.</p>
+</li>
+<li>
+<p><strong>[근거]</strong>
+Blender 오픈 무비 클립을 대상으로 해상도별(672×384 및 1344×768), 최저 비트레이트 설정 상태의 기존 코덱(x264, x265, SVT-AV1)과 Turbo-DDCM의 LPIPS(감각적 시각 차이 metric) 및 PSNR(최대 신호 대 잡음비 metric)을 대조 측정한 정량 데이터에 기초한다.</p>
+</li>
+<li>
+<p><strong>[사례/실험]</strong></p>
+<ul>
+<li><strong>실험 조건:</strong> Blender 오픈 무비 (<em>Tears of Steel</em>, <em>Sintel</em>, <em>Sprite Fright</em>, <em>Big Buck Bunny</em>) 672×384(73 프레임) 및 1344×768(175 프레임), 24 fps 기준. 기존 코덱은 해상도 축소 없이 최저 비트레이트까지 압축 수행.</li>
+<li><strong>비교 대조표:</strong></li>
+</ul>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">비디오 해상도</th>
+<th style="text-align:left">압축 기술 구분</th>
+<th style="text-align:left">비트레이트 (Bitrate) 범위</th>
+<th style="text-align:left">감각적 품질 (LPIPS) 비트 절감률</th>
+<th style="text-align:left">픽셀 충실도 (PSNR) 성능 및 비트 절감 대조</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>1344×768</strong></td>
+<td style="text-align:left"><strong>Turbo-DDCM</strong></td>
+<td style="text-align:left"><strong>1.7 kbps ~ 15.1 kbps</strong> (전체 1.7 ~ 69.1 kbps)</td>
+<td style="text-align:left">기존 코덱 최저점 대비 <strong>88% ~ 99% 비트 절감</strong></td>
+<td style="text-align:left">x264/x265 최저점 대비 <strong>22% ~ 90% 비트 절감</strong> / SVT-AV1 최저 비트레이트가 <strong>4개 클립 전체에서 PSNR 우세</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">1344×768</td>
+<td style="text-align:left">기존 코덱 (x264, x265, SVT-AV1)</td>
+<td style="text-align:left">42.0 kbps 이상 (최저 비트레이트 하한)</td>
+<td style="text-align:left">비교 기준점 (0%)</td>
+<td style="text-align:left">SVT-AV1 최저 비트레이트의 PSNR이 4개 클립 전체에서 Turbo-DDCM보다 높음</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>672×384</strong></td>
+<td style="text-align:left"><strong>Turbo-DDCM</strong></td>
+<td style="text-align:left"><strong>0.8 kbps ~ 6.3 kbps</strong></td>
+<td style="text-align:left">기존 코덱 최저점 대비 <strong>88% ~ 99% 비트 절감</strong></td>
+<td style="text-align:left">x264/x265 최저점 대비 <strong>22% ~ 90% 비트 절감</strong> / SVT-AV1 최저 비트레이트가 <strong>4개 중 2개 클립에서 PSNR 우세</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">672×384</td>
+<td style="text-align:left">기존 코덱 (x264, x265, SVT-AV1)</td>
+<td style="text-align:left">30.6 kbps 이상 (최저 비트레이트 하한)</td>
+<td style="text-align:left">비교 기준점 (0%)</td>
+<td style="text-align:left">SVT-AV1 최저 비트레이트의 PSNR이 4개 중 2개 클립에서 Turbo-DDCM보다 높음</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>[구분: 사실/소측 주장/작성자 해석]</strong>
+<ul>
+<li>사실: 동일 LPIPS 달성 시 88~99% 비트 절감 수치, x264/x265 대비 PSNR 기준 22~90% 비트 절감 수치, SVT-AV1 최저 비트레이트가 1344×768 전 클립(4/4) 및 672×384 일부 클립(2/4)에서 Turbo-DDCM보다 우수한 PSNR 수치를 기록한 정량 데이터.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-4-이미지-압축-성능-생성-모델-크기-scaling-와-압축-간의-관계">2.4. 이미지 압축 성능: 생성 모델 크기(Scaling)와 압축 간의 관계</h5>
+<ul>
+<li>
+<p><strong>[주장]</strong>
+비디오 모델 확장 이전 수행된 이미지 압축 실험에 따르면, 확산 트랜스포머 생성 모델의 크기(FLOPs 연산량)가 확장될수록 극초고압축 환경에서 이미지 구도, 텍스트 형태 및 인물 얼굴의 복원 정확도가 비례하여 향상된다.</p>
+</li>
+<li>
+<p><strong>[근거]</strong>
+256×256 해상도 환경에서 3.6e18부터 2.3e20 FLOPs 규모로 학습된 GPIC ladder(d10~d18) 픽셀 공간 확산 트랜스포머 모델을 활용해 용량별 압축 복원 능력을 측정한 실험 결과에 기초한다.</p>
+</li>
+<li>
+<p><strong>[사례/실험]</strong></p>
+<ul>
+<li><strong>49 바이트 (0.0060 bpp, DDCM 50회 호출, $K=256$):</strong> 디코더는 캡션에 기재된 물체와 색상을 반영하여 시각적으로 개연성 있는 새 이미지를 생성하지만 원본의 구도(Layout)는 유지하지 못함.</li>
+<li><strong>299 바이트 (0.0365 bpp, 300회 호출, $K=256$):</strong> 원본 이미지의 구도가 유지되기 시작하며, 모델 연산 규모가 클수록(d18 &gt; d10) 세부 텍스트 및 인물 얼굴 특성을 현저히 더 잘 보존함. 반면 동일 용량의 WebP 코덱 결과물은 피사체를 알아볼 수 없을 정도로 뭉개짐(Blur) 현상이 발생함.</li>
+<li><strong>모델 스케일링과 비디오 확장 연결:</strong> 0.05 bpp 이상 조건에서 d18 모델은 d10 모델 대비 PSNR이 1.5 ~ 1.8 dB 높게 측정됨(d16과 d18 성능은 동등). 또한 Turbo-DDCM은 기존 DDCM 대비 300~1,000회 호출이 아닌 단 20~30회 연산 호출만으로 PSNR을 0.1 ~ 3.5 dB 향상시키는 압축 효율성을 보였으며, 이러한 이미지 실험에서의 연산 및 비트 절감 입증이 Turbo-DDCM 기술을 MiniMax H3 비디오 생성 모델로 확대 적용하게 된 기술적 계기가 됨.</li>
+</ul>
+</li>
+<li>
+<p><strong>[구분: 사실/소측 주장/작성자 해석]</strong></p>
+<ul>
+<li>사실: 용량별(49B, 299B) 복원 특성, WebP와의 시각적 품질 비교, d18 대 d10의 PSNR 우세(1.5~1.8 dB), Turbo-DDCM의 연산 호출 횟수 감소 및 PSNR 향상 데이터.</li>
+<li>작성자 해석: 이미지 모델에서의 스케일링 효과 검증이 비디오 확장 적용으로 이어진 기술적 당위성을 문맥상 명확히 연결함.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-5-연산-비용-및-디코딩-시간-한계">2.5. 연산 비용 및 디코딩 시간 한계</h5>
+<ul>
+<li>
+<p><strong>[주장]</strong>
+Turbo-DDCM은 극단적인 압축률을 제공하는 반면, 디코딩 시 고성능 비전 생성 모델의 전향 추론(Forward pass)을 수십 회 반복해야 하므로 실시간 디코딩이 불가능하며 막대한 GPU 연산 자원이 소요된다.</p>
+</li>
+<li>
+<p><strong>[근거]</strong>
+디코딩 동작 시 MiniMax H3 비디오 생성 모델에 대해 $T$번의 순방향 신경망 추론을 실행해야 하며, 인코딩 단에서는 추가적으로 단계별 코드북 점수 측정 연산이 수반된다.</p>
+</li>
+<li>
+<p><strong>[사례/실험]</strong>
+NVIDIA H100 GPU 1대를 단독 사용한 디코딩 소요 시간 정량 측정 결과:</p>
+<ul>
+<li><strong>672×384 해상도 (3.04초 비디오 클립):</strong> 디코딩 소요 시간 <strong>10초 ~ 20초</strong> (실시간 대비 <strong>3.3배 ~ 6.5배 지연</strong>).</li>
+<li><strong>1344×768 해상도 (7.29초 비디오 클립):</strong> 디코딩 소요 시간 <strong>5.3분 ~ 8.0분</strong> (실시간 대비 <strong>44배 ~ 66배 지연</strong>).</li>
+</ul>
+</li>
+<li>
+<p><strong>[구분: 사실/소측 주장/작성자 해석]</strong></p>
+<ul>
+<li>사실: H100 GPU 1대 기준 해상도별 실측 디코딩 소요 시간 및 실시간 대비 연산 지연 배율 데이터.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-화자-persons-roles">3. 등장 인물·화자 (Persons &amp; Roles)</h4>
+<ul>
+<li><strong>차원호 (Wenhao Chai):</strong> 본 분석 대상 블로그 포스트의 저자이자 핵심 연구 수행자. 프린스턴 대학교 소속 (이메일: wenhao.chai@princeton.edu).</li>
+<li><strong>수젠린 (Su Jianlin / 苏剑林):</strong> 확산 모델의 수학적 원리(DDPM의 '拆与建/부수고 다시 짓기' 비유) 및 DDCM 이산 코드북 인코딩 선택 수식의 도출 저자로 인용된 연구자 (블로그: kexue.fm).</li>
+<li><strong>프린스턴 대학교 연구 계산 센터 (Princeton Research Computing / Della 클러스터):</strong> 본 연구의 비디오·이미지 실험 연산 자원(Della GPU 클러스터)을 제공한 기관 (프린스턴 계산 과학 및 연구 계산 연구소 지원).</li>
+<li><strong>블렌더 재단 및 블렌더 스튜디오 (Blender Foundation &amp; Blender Studio):</strong> 실험 벤치마크 평가에 사용된 오픈 무비(<em>Tears of Steel</em>, <em>Sintel</em>, <em>Sprite Fright</em>, <em>Big Buck Bunny</em>, <em>Spring</em>, <em>Cosmos Laundromat</em>)의 저작권자 (Creative Commons Attribution 라이선스 적용).</li>
+<li><strong>MiniMax:</strong> 본 연구의 비디오 압축 벤치마크에 사용된 오픈소스 텍스트 기반 비디오 생성 모델(MiniMax H3) 및 Prompt rewriter 기술 개발사.</li>
+</ul>
+<hr />
+<h4 id="4-수치-시점-key-figures-timeline">4. 수치·시점 (Key Figures &amp; Timeline)</h4>
+<h5 id="4-1-시점-정보">4.1. 시점 정보</h5>
+<ul>
+<li><strong>포스트 발행일:</strong> 2026년 12월 3일.</li>
+</ul>
+<h5 id="4-2-주요-비디오-용량-및-압축-정량-수치">4.2. 주요 비디오 용량 및 압축 정량 수치</h5>
+<ul>
+<li><strong>8초 1080p 비디오 압축:</strong> 5 KB 용량으로 압축 달성 (H.264 대비 용량 약 1,000배 축소).</li>
+<li><strong>18초 데모 비디오 내 개별 클립 (1344×768 해상도):</strong> 기존 H.264 파일 크기 2.9 MB ~ 4.8 MB 대비, 개별 재구성 코드 크기 5.1 KB (5,116 바이트), 파일 용량 절감 비율 563배 ~ 930배.</li>
+</ul>
+<h5 id="4-3-실험-조건-및-하이퍼파라미터-수치">4.3. 실험 조건 및 하이퍼파라미터 수치</h5>
+<ul>
+<li><strong>비디오 벤치마크 사양:</strong>
+<ul>
+<li>672×384 해상도 (73 프레임, 24 fps)</li>
+<li>1344×768 해상도 (175 프레임, 24 fps)</li>
+</ul>
+</li>
+<li><strong>노이즈 및 코드북 설정:</strong>
+<ul>
+<li>코드북 벡터 수 $K = 16,384$</li>
+<li>스텝당 선택 벡터 수 $M = 256$</li>
+<li>스텝당 전달 비트량: 2,154 비트 ($\lceil \log_2 C(16384, 256) \rceil + 256$)</li>
+<li>신경망 연산 호출: 총 20회 (노이즈를 추가하는 전반 19개 스텝에서만 비트 기록, 19 × 2,154 = 40,926 비트 = 5,116 바이트).</li>
+</ul>
+</li>
+</ul>
+<h5 id="4-4-비트레이트-및-디코딩-연산-수치">4.4. 비트레이트 및 디코딩 연산 수치</h5>
+<ul>
+<li><strong>비트레이트 범위 비교:</strong>
+<ul>
+<li>1344×768: Turbo-DDCM (1.7 ~ 69.1 kbps) vs 기존 코덱 하한선 (42.0 kbps 이상)</li>
+<li>672×384: Turbo-DDCM (0.8 ~ 6.3 kbps) vs 기존 코덱 하한선 (30.6 kbps 이상)</li>
+</ul>
+</li>
+<li><strong>H100 GPU 1대 기준 디코딩 시간 수치:</strong>
+<ul>
+<li>672×384 (3.04초 비디오): 10 ~ 20초 소요 (실시간 대비 3.3 ~ 6.5배 지연)</li>
+<li>1344×768 (7.29초 비디오): 5.3분 ~ 8.0분 소요 (실시간 대비 44 ~ 66배 지연)</li>
+</ul>
+</li>
+</ul>
+<h5 id="4-5-이미지-압축-실험-정량-수치">4.5. 이미지 압축 실험 정량 수치</h5>
+<ul>
+<li><strong>해상도 및 모델 연산량 (GPIC ladder d10~d18):</strong> 256×256 해상도, 3.6e18 ~ 2.3e20 FLOPs 범위.</li>
+<li><strong>압축 비트율 용량 수치:</strong>
+<ul>
+<li>49 바이트 (0.0060 bpp, DDCM 50회 호출, $K=256$)</li>
+<li>299 바이트 (0.0365 bpp, 300회 호출, $K=256$)</li>
+</ul>
+</li>
+<li><strong>PSNR 복원 성능 지표:</strong> 0.05 bpp 이상 조건에서 d18 모델이 d10 모델 대비 1.5 ~ 1.8 dB 높음. Turbo-DDCM 방식은 DDCM 대비 20~30회 호출만으로 PSNR 0.1 ~ 3.5 dB 우수.</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<h5 id="5-1-기술적-한계점-기존-코덱-대비-비교">5.1. 기술적 한계점 (기존 코덱 대비 비교)</h5>
+<ol>
+<li><strong>실시간 디코딩 불가:</strong>
+x264, x265, SVT-AV1 등 전통적 코덱이 일반 소비자 하드웨어에서 실시간 디코딩을 지원하는 것과 달리, Turbo-DDCM은 초고성능 GPU(H100) 환경에서도 실시간 대비 수배에서 수십 배 지연되어 오프라인 디코딩이 강제된다.</li>
+<li><strong>픽셀 단위 완전 일치(Pixel-exact fidelity) 불가능:</strong>
+생성 모델의 확률적 재구성 특성상 원본과의 픽셀 단위 일치는 불가능하며, 시각적 개연성(Plausibility)에 의존한 재구성을 수행한다.</li>
+<li><strong>특정 조건에서 SVT-AV1 대비 열세인 PSNR 지표:</strong>
+SVT-AV1 코덱은 최저 비트레이트 설정 시 672×384 해상도 4개 클립 중 2개, 1344×768 해상도 4개 클립 전체에서 Turbo-DDCM보다 뛰어난 PSNR(픽셀 충실도)을 유지한다. 따라서 시각적 품질보다 픽셀 정밀 보전이 필수적인 분야에서는 기존 코덱보다 열세이다.</li>
+</ol>
+<h5 id="5-2-적용-가능한-좁은-범위-조건-narrow-regime">5.2. 적용 가능한 좁은 범위 조건 (Narrow Regime)</h5>
+<p>Turbo-DDCM 기술은 기존 범용 코덱을 전면 대체할 수 없으며, 오직 다음 4가지 조건이 동시에 충족되는 극히 제한된 환경(Narrow Regime)에서만 유효성을 가진다.</p>
+<ol>
+<li>대역폭(Bandwidth)이 극도로 제한되어 기존 최신 코덱의 최저 비트레이트로도 전송이 불가능한 경우.</li>
+<li>검색 등 타 목적을 위해 비디오 텍스트 캡션(Caption)이 DB에 이미 저장되어 무료 부가 정보로 수신 양단에 제공 가능한 경우.</li>
+<li>수용 가능한 오프라인 GPU 디코딩 환경이 구축되어 있는 경우.</li>
+<li>픽셀 단위 일치성보다 시각적 개연성과 형태 보전이 더 중요한 장면인 경우.</li>
+</ol>
+<h5 id="5-3-소스-텍스트-미다룸에-따른-확인-불가-요소-information-absence">5.3. 소스 텍스트 미다룸에 따른 확인 불가 요소 (Information Absence)</h5>
+<ul>
+<li><strong>일반 소비자 디바이스 연산 가능 여부:</strong> 스마트폰, 모바일 단말기, PC 모니터 등 일반 사용자 디바이스에서의 디코딩 실행 가능 여부 및 연산 소요 시간은 소스 텍스트에 언급되지 않음 (확인 불가).</li>
+<li><strong>실시간 스트리밍 적용 가능 여부:</strong> 디코딩 연산 지연 및 전송 구조상 실시간 스트리밍 서비스로의 적용 가능 여부는 소스 텍스트에 다루어지지 않음 (확인 불가).</li>
+<li><strong>사전 캡션 부재 시 추가 연산/비트 비용:</strong> 비디오 데이터베이스에 캡션이 사전에 존재하지 않을 경우, 캡션 추출에 드는 연산 비용 및 캡션 텍스트 데이터를 비트레이트에 포함할 경우의 전체 압축 효율 변화는 소스 텍스트에서 다루지 않음 (확인 불가).</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/su-jianlin/">수젠린</a></li>
+<li><a href="../../entities/people/wenhao-chai/">원하오 차이</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></section>
+</main>
+</body>
+</html>
