@@ -7,9 +7,17 @@ set -euo pipefail
 trap 'rc=$?; echo "국채 수급 주간호 발행 실패 (exit $rc, line $LINENO). 위 로그를 확인하세요." >&2; exit $rc' ERR
 
 REPO="/home/kjkim/dev/akaslany.github.io"
+LOCK="/home/kjkim/.cache/akaslany-github-pages.lock"
 PY=/usr/bin/python3
 DRY_RUN=0
 [[ "${1:-}" == "--dry-run" ]] && DRY_RUN=1
+
+td_landing=$(mktemp)
+td_post=$(mktemp)
+cleanup() {
+  rm -f "$td_landing" "$td_post"
+}
+trap cleanup EXIT
 
 cd "$REPO"
 
@@ -32,6 +40,10 @@ PY
 
 if [[ $DRY_RUN -eq 0 ]]; then
   echo "== 3/4 커밋·푸시" >&2
+  mkdir -p "$(dirname "$LOCK")"
+  exec 9>"$LOCK"
+  flock -w 600 9
+  git pull --rebase --autostash -q origin HEAD
   git add -A _posts assets/data/treasury-demand treasury-demand.md _config.yml ops/treasury-demand
   if git diff --cached --quiet; then
     echo "(변경 없음 — 커밋 생략)" >&2
@@ -39,6 +51,8 @@ if [[ $DRY_RUN -eq 0 ]]; then
     git commit -q -m "Publish US Treasury demand report ${DATE_KST}"
     git push -q origin HEAD
   fi
+  flock -u 9
+  exec 9>&-
 fi
 
 echo "== 4/4 공개 확인" >&2
@@ -47,14 +61,16 @@ LANDING="${BASE}/treasury-demand/"
 POST_URL="${BASE}${PERMALINK}"
 status_landing=000
 status_post=000
-for _ in $(seq 1 10); do
-  sleep 18
-  status_landing=$(curl -sS -o /tmp/td-landing.html -w '%{http_code}' "$LANDING" || echo 000)
-  status_post=$(curl -sS -o /tmp/td-post.html -w '%{http_code}' "$POST_URL" || echo 000)
-  [[ "$status_landing" == "200" && "$status_post" == "200" ]] && break
+svg_count=0
+linked=0
+for _ in $(seq 1 24); do
+  sleep 15
+  status_landing=$(curl -sS -o "$td_landing" -w '%{http_code}' "$LANDING" || echo 000)
+  status_post=$(curl -sS -o "$td_post" -w '%{http_code}' "$POST_URL" || echo 000)
+  svg_count=$(grep -c '<svg' "$td_post" 2>/dev/null || true)
+  linked=$(grep -c "$PERMALINK" "$td_landing" 2>/dev/null || true)
+  [[ "$status_landing" == "200" && "$status_post" == "200" && "${svg_count:-0}" -ge 2 && "${linked:-0}" -ge 1 ]] && break
 done
-svg_count=$(grep -c '<svg' /tmp/td-post.html 2>/dev/null || true)
-linked=$(grep -c "$PERMALINK" /tmp/td-landing.html 2>/dev/null || true)
 
 "$PY" - "$DATE_KST" "$POST_URL" "$LANDING" "$status_landing" "$status_post" "$svg_count" "$linked" <<'PY'
 import json, sys
