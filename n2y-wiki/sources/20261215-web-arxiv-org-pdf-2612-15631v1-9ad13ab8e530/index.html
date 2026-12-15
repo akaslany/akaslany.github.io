@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qwen-SVG: Unified Vision-Language-Audio Generation via Pure Code Representation</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Qwen-SVG: Unified Vision-Language-Audio Generation via Pure Code Representation</h1>
+<p class="page-meta">논문 · 2026-12-15</p>
+<h2 id="요약">요약</h2>
+<p>Qwen-SVG는 실행 가능한 코드로 언어·이미지·비디오·오디오의 9가지 생성 과제를 통합한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/paper/">논문</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://arxiv.org/pdf/2612.15631v1">출처</a> · <a href="https://www.youtube.com/watch?v=QuG2vPB-BME">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/large-language-model/">Large Language Model</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/doraemon/">도라에몽</a></li>
+<li><a href="../../entities/people/jerry/">제리</a></li>
+<li><a href="../../entities/people/lisa/">리사</a></li>
+<li><a href="../../entities/people/morty-smith/">모티 스미스</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="qwen-svg-순수-코드-표현-기반-통합-비전-언어-오디오-생성-기술-해설-보고서">Qwen-SVG: 순수 코드 표현 기반 통합 비전-언어-오디오 생성 기술 해설 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p><strong>[사실]</strong> 기존의 멀티모달 인공지능 모델들은 비전(이미지 및 비디오)과 오디오 신호를 픽셀 그리드 및 음파 진폭이라는 암묵적 신호 형태에서 압축된 잠재 표현(latent representation)으로 변환한 뒤, 이를 언어 모델과 정렬시키는 방식을 주로 채택해 왔습니다. 그러나 언어만이 단어 및 구절 수준에서 명시적 의미론(explicit semantics)을 지니는 반면, 비전과 오디오의 잠재 표현은 해석 가능성이 부족한 암묵적 의미론(implicit semantics)에 머무릅니다. <strong>[소스 주장]</strong> 이러한 표현 방식 간의 의미적 갭(semantic gap)으로 인해 모달리티 간 정렬 학습 시 막대한 계산 비용이 발생한다는 점이 기존 기술의 근본적인 한계로 지적됩니다.</p>
+<p><strong>[사실]</strong> 2026년 12월 Qwen-Image Team이 발표한 Qwen-SVG 기술은 실행 가능한 순수 코드(executable code)를 공통 표현 플랫폼으로 제시함으로써 이러한 의미적 갭을 근본적으로 해소하고자 합니다. <strong>[소스 주장]</strong> Qwen-SVG는 비전, 언어, 오디오 신호를 단일 코드 생성 문제로 통합 설계한 시스템입니다. 본 시스템에서는 언어를 <strong>CodeLanguage</strong>, 정적 이미지를 <strong>CodeImage</strong>, 동적 비디오를 <strong>CodeVideo</strong>, 그리고 음성·음향·음악을 포함한 오디오를 <strong>CodeAudio</strong>라는 순수 코드로 정의하여 단일 대규모 언어 모델 기반의 프레임워크 내에서 다중 모달리티를 통합 처리합니다.</p>
+<p><strong>[사실]</strong> Qwen-SVG는 텍스트 입력 조건 기반 생성부터 이미지/비디오 조건부 다중 모달리티 동시 생성에 이르기까지 총 9가지의 통합 생성 과제(Task)를 지원합니다. 본 연구 결과의 공식 홈페이지 및 코드 저장소는 <code>https://github.com/QwenLM/Qwen-SVG</code>에 공개되어 있습니다.</p>
+<hr />
+<h4 id="2-주요-논점-key-arguments-technical-elements">2. 주요 논점 (Key Arguments &amp; Technical Elements)</h4>
+<h5 id="2-1-논점-1-명시적-의미론-explicit-semantics-기반의-순수-코드-통합-표현-체계">2.1. 논점 1: 명시적 의미론(Explicit Semantics) 기반의 순수 코드 통합 표현 체계</h5>
+<p><strong>[소스 주장]</strong> 자연어는 자체적으로 명시적 의미 구조를 가지지만, 비전(픽셀 그리드)과 오디오(파형 진폭)는 임의의 신호 값일 뿐 구조적 의미가 내재되어 있지 않습니다. Qwen-SVG는 실행 가능한 코드를 공통 표현체로 사용하여 각 신호 요소의 생성 위치와 제어 파라미터를 명시적으로 노출시킴으로써 해석 가능성과 편집 가능성을 극대화합니다.</p>
+<p><strong>[사실]</strong> Qwen-SVG가 정의하는 각 모달리티별 코드 표현 메커니즘은 다음과 같습니다.</p>
+<ul>
+<li><strong>CodeLanguage</strong>: 표준 유니코드 텍스트 조판(Typography)을 위한 <code>&lt;text&gt;</code> 태그와 서예 및 예술적 글꼴 외곽선 표현을 위한 굵기/경로 중심의 <code>&lt;path&gt;</code> 태그를 활용합니다.</li>
+<li><strong>CodeImage</strong>: SVG의 벡터 경로(<code>&lt;path&gt;</code>) 및 그라디언트 fill (<code>&lt;linearGradient&gt;</code>)을 사용하여 객체의 공간적 형태, 재질, 조명, 그림자를 표현합니다.</li>
+<li><strong>CodeVideo</strong>: 시간 축에 따른 객체의 이동, 회전, 변형을 제어하기 위해 CSS 키프레임(<code>@keyframes</code>) 및 <code>&lt;animateTransform&gt;</code> 요소를 도입합니다.</li>
+<li><strong>CodeAudio</strong>: 변형 이산 코사인 변환(MDCT) 기반의 C-DCT(Code-oriented Discrete Cosine Transform) 기술을 적용하여 프레임별 양자화된 코사인 계수, 게인 오프셋, 밴드 에너지를 커스텀 HTML <code>&lt;audio&gt;</code> 태그 구조 안에 인코딩합니다.</li>
+</ul>
+<p><strong>[작성자 해석]</strong> 이러한 통합 접근법은 별도의 복잡한 모달리티별 아키텍처나 모달리티 전용 디코더 네트워크 없이 텍스트 기반 대규모 언어 모델의 단일 자동거기(Autoregressive) 코드 생성 과정만으로 멀티모달 출력을 직접 유도할 수 있음을 의미합니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">모달리티 (Modality)</th>
+<th style="text-align:left">코드 표현 방식 (Code Representation)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Language</strong></td>
+<td style="text-align:left"><code>CodeLanguage</code> (표준 조판용 <code>&lt;text&gt;</code> 및 서예 외곽선용 <code>&lt;path&gt;</code>)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Vision (Image)</strong></td>
+<td style="text-align:left"><code>CodeImage</code> (객체 경로 <code>&lt;path&gt;</code>, 라인/선 형태, <code>&lt;linearGradient&gt;</code>)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Vision (Video)</strong></td>
+<td style="text-align:left"><code>CodeVideo</code> (CSS <code>@keyframes</code>, <code>&lt;animateTransform&gt;</code>, 위치/회전 피벗 제어)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Audio</strong></td>
+<td style="text-align:left"><code>CodeAudio</code> (C-DCT 기반 커스텀 HTML <code>&lt;audio&gt;</code>, <code>&lt;cosine&gt;</code>, <code>&lt;band&gt;</code> 태그)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="2-2-논점-2-모달리티별-세부-구현-방식-및-기술적-특성">2.2. 논점 2: 모달리티별 세부 구현 방식 및 기술적 특성</h5>
+<h6 id="비전-영역-codeimage-codevideo">비전 영역 (CodeImage &amp; CodeVideo)</h6>
+<ul>
+<li><strong>[사실] 정적 표현 (CodeImage)</strong>: 라일락 꽃다발과 찻잔 장면(Figure 3) 구조에서, 라일락 꽃잎의 깊이감은 밝은 보라에서 어두운 보라로 변화하는 <code>&lt;linearGradient id=&quot;r-petal&quot;&gt;</code>(#ece0ff ~ #68429d)로 표현되며, 찻잔 내 앰버 톤의 음료는 <code>fill=&quot;url(#r-tea)&quot;</code>로 지정됩니다. 유리 받침은 반투명 효과를 내기 위해 stroke 설정과 함께 stop-opacity가 <code>0.65</code> 및 <code>0.08</code>로 정의된 <code>&lt;linearGradient id=&quot;r-glass&quot;&gt;</code>를 합성합니다.</li>
+<li><strong>[사실] 동적 표현 (CodeVideo)</strong>: 제리(Jerry) 캐릭터의 동작(Figure 4) 구현 시, 1.50초에서 1.92초 사이에 머리 그룹이 지정된 피벗(Pivot)을 기준으로 <code>-12</code>도 회전을 유지하는 CSS 키프레임 제어가 이루어집니다. 0.375초 시점에서는 <code>steps(1,end)</code> 스텝 키프레임을 통해 팔 부품의 경로(Arm path)를 변경하여 손가락이 뺨에 닿는 자세를 순식간에 교체 표현합니다.</li>
+</ul>
+<h6 id="언어-영역-codelanguage">언어 영역 (CodeLanguage)</h6>
+<ul>
+<li><strong>[사실] 텍스트 조판 (Typography)</strong>: 한자 한시 예시(Figure 5a)에서는 <code>FandolKai</code> 폰트를 지정하고, 동일한 x 좌표(<code>192</code>) 및 문자인간 간격(<code>letter-spacing=&quot;4&quot;</code>) 아래에서 각 행별 y 좌표와 색상 fill 값(<code>#087f8c</code>, <code>#b46d38</code>, <code>#865db0</code>, <code>#3a75ba</code>)을 다르게 부여하여 편집 가능한 유니코드 서식을 완성합니다.</li>
+<li><strong>[사실] 서예 드로잉 (Calligraphy)</strong>: 서예 서체(Figure 5b)는 <code>M</code>(시작점 이동), <code>Q</code>(2차 베지에 곡선 제어점), <code>Z</code>(경로 닫기) 명령어로 이루어진 닫힌 벡터 <code>&lt;path&gt;</code> 형태로 먹선의 궤적과 윤곽을 세밀하게 기술합니다.</li>
+</ul>
+<h6 id="오디오-영역-codeaudio-및-베지에-코사인-구조적-대칭성">오디오 영역 (CodeAudio) 및 베지에-코사인 구조적 대칭성</h6>
+<ul>
+<li><strong>[사실] 신호 분해 메커니즘</strong>: C-DCT는 중첩 윈도우(Hop size $N$, Window size $2N$) 기반의 MDCT를 사용하여 파형을 주파수 빈 계수로 분해합니다.</li>
+<li><strong>[사실] 태그 구조 및 게인 제어 스팬</strong>: <code>&lt;audio&gt;</code> 태그 내에 타임스탬프 <code>at</code>, 게인 설정 <code>gainOffsetDb</code>, 유효 계수 위치 <code>bins</code>를 갖는 <code>&lt;cosine&gt;</code> 태그와 메인 계수가 0인 주파수 대역의 배경 에너지를 제어하는 <code>&lt;band&gt;</code> 태그를 기술합니다. 메인 컴포넌트 프레임들은 16개 프레임 단위 스팬(span)으로 그룹화되며, 각 프레임의 <code>gainOffsetDb</code>가 그룹 기본 게인(<code>base gainDb</code>)에 더해져 최종 데시벨 게인 $g_m$이 계산됩니다.</li>
+<li><strong>[사실] 복원 수학식 및 디코딩</strong>: 오디오 재생 시 pure JavaScript 렌더러가 태그 내의 양자화된 코사인 계수($q_{m,k} \in {-9, \dots, 9}$)와 게인($g_m$)을 바탕으로 복원 가중치 $\hat{a}<em>{m,k}$를 다음과 같이 계산합니다.
+$$\hat{a}</em>{m,k} = \text{sgn}(q_{m,k}) \cdot 10^{g_m / 20} \cdot \left(\frac{|q_{m,k}|}{9}\right)^2$$
+이후 역변환 및 중첩 합산 합성(Overlap-add synthesis)을 수행하며 파형 한계 초과 시 피크 리미팅(Peak limiting)으로 스케일을 조정합니다.</li>
+<li><strong>[소스 주장 / 작성자 해석] CodeImage와 CodeAudio 간 기저 함수 대칭성</strong>: CodeImage가 공간 궤적 $\mathbf{C}(u)$를 제어점 $P_i$와  Bernstein 다항식 기저 $B_{i,d}(u)$의 가중합으로 표현하듯, CodeAudio는 시간-주파수 파형 $\hat{x}<em>m^{\text{main}}[n]$을 윈도우 코사인 기저 $\psi</em>{m,k}[n]$와 복원된 계수 가중치 $\hat{a}<em>{m,k}$의 가중합으로 합성합니다.
+$$\mathbf{C}(u) = \sum</em>{i=0}^d B_{i,d}(u) P_i \quad \Longleftrightarrow \quad \hat{x}<em>m^{\text{main}}[n] = \sum</em>{k \in K_m} \psi_{m,k}[n] \hat{a}_{m,k} \quad \text{--- (1)}$$
+베지에 곡선에서 제어점 하나를 이동하면 곡선의 중앙 위치가 국소적으로 변형되는 것과 마찬가지로, CodeAudio에서 특정 주파수 빈의 양자화된 코사인 계수를 변경하면 해당 오디오 프레임 내의 특정 진동 주파수 진폭이 직접 조율됩니다. 이는 비전 공간 제어와 오디오 파형 제어가 명시적 의미론이라는 공통 수학적 구조 위에 설계되었음을 증명합니다.</li>
+</ul>
+<hr />
+<h5 id="2-3-논점-3-다중-모달리티-생성-과제-multimodal-generation-tasks">2.3. 논점 3: 다중 모달리티 생성 과제 (Multimodal Generation Tasks)</h5>
+<p><strong>[사실]</strong> Qwen-SVG는 입력 조건과 출력 모달리티 조합에 따라 총 9가지 다중 모달리티 생성 과제를 단일 코드 생성 문제로 통합 처리합니다.</p>
+<ol>
+<li><strong>NaturalLanguage → CodeLanguage</strong>: 자연어 지시문으로부터 편집 가능한 텍스트 조판 또는 서예 외곽선 코드 생성.</li>
+<li><strong>NaturalLanguage → CodeImage</strong>: 자연어 묘사로부터 벡터 이미지(SVG) 코드 생성 (예: 나무 그릇에 담긴 오렌지 모둠).</li>
+<li><strong>NaturalLanguage + PixelImage → CodeImage</strong>: 자연어 지시문 및 비트맵(Pixel) 이미지를 입력받아 정밀한 벡터 이미지(SVG) 코드로 변환 (예: 기타 사진을 SVG 패스로 변환).</li>
+<li><strong>NaturalLanguage → CodeVideo</strong>: 텍스트 묘사로부터 애니메이션(CSS/SVG) 비디오 코드 생성 (예: 도로 위 차량 및 스쿠터의 이동).</li>
+<li><strong>NaturalLanguage + PixelImage → CodeVideo</strong>: 정적 이미지를 입력받아 자연어 지시에 따라 동작하는 비디오 코드 생성 (예: 수선화/항구의 배 정지 이미지를 이동 애니메이션으로 전환).</li>
+<li><strong>NaturalLanguage + PixelVideo → CodeVideo</strong>: 입력 비디오를 해석하여 뼈대 및 요소를 세밀한 SVG 애니메이션 코드로 재구성 (예: 나비 날갯짓 비디오 변환).</li>
+<li><strong>NaturalLanguage → CodeAudio</strong>: 텍스트 묘사 및 대사로부터 음성/오디오 코드 생성 (예: Morty Smith의 고음 및 절박한 톤을 가진 음성 합성).</li>
+<li><strong>NaturalLanguage → CodeVideo + CodeAudio</strong>: 텍스트 입력만으로 비디오 애니메이션과 동기화된 오디오 코드를 동시에 생성 (예: 도라에몽이 찻잔을 들며 &quot;咦 茶里有柠檬味&quot; 대사와 찻잔 부딪히는 소리 출력).</li>
+<li><strong>NaturalLanguage + PixelImage → CodeVideo + CodeAudio</strong>: 정적 이미지와 지시문으로부터 비디오 동작 및 동기화된 오디오 코드를 동시 출력 (예: 심슨 가족의 리사가 책을 상자 안으로 내리며 상자 부딪히는 소리 출력).</li>
+</ol>
+<hr />
+<h4 id="3-등장-인물-및-화자-figures-speakers">3. 등장 인물 및 화자 (Figures &amp; Speakers)</h4>
+<p><strong>[사실]</strong> 소스 Context에 기술된 연구진, 화자, 픽션 캐릭터 정보는 다음과 같습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">이름/캐릭터명</th>
+<th style="text-align:left">출전/소속</th>
+<th style="text-align:left">역할 및 수행 동작</th>
+<th style="text-align:left">확인 여부</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Qwen-Image Team</strong></td>
+<td style="text-align:left">Qwen-SVG 연구팀</td>
+<td style="text-align:left">논문 저자 및 기술 개발 주체</td>
+<td style="text-align:left">[확인 완료]</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Morty Smith (모티 스미스)</strong></td>
+<td style="text-align:left">Rick and Morty</td>
+<td style="text-align:left">날카롭고 갈라진 톤으로 &quot;I want to hold you!...&quot; 등의 대사를 읊는 오디오 합성 대상 화자</td>
+<td style="text-align:left">[확인 완료]</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Lisa (리사)</strong></td>
+<td style="text-align:left">The Simpsons</td>
+<td style="text-align:left">책을 아래 상자 속으로 내리며 둔탁한 소리를 발생시키는 장면의 입력 캐릭터</td>
+<td style="text-align:left">[확인 완료]</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Doraemon (도라에몽)</strong></td>
+<td style="text-align:left">Doraemon</td>
+<td style="text-align:left">찻잔을 들고 &quot;咦 茶里有柠檬味&quot; 대사와 찻잔 부딪히는 오디오를 발생시키는 캐릭터</td>
+<td style="text-align:left">[확인 완료]</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Jerry (제리)</strong></td>
+<td style="text-align:left">Tom and Jerry 등</td>
+<td style="text-align:left">볼에 손을 대는 회전 애니메이션 및 스텝 키프레임 포즈 변환을 보여주는 쥐 캐릭터</td>
+<td style="text-align:left">[확인 완료]</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>기타 성우 및 렌더링 제작진</strong></td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left"><strong>[확인 불가]</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-주요-수치-및-시점-metrics-timestamps">4. 주요 수치 및 시점 (Metrics &amp; Timestamps)</h4>
+<p><strong>[사실]</strong> 본 보고서의 기반이 되는 논문 소스에 포함된 정확한 수치, 시간, 규격 데이터는 아래와 같습니다.</p>
+<h5 id="시점-시간-수치">시점/시간 수치</h5>
+<ul>
+<li><strong>발행 시점</strong>: 2026년 12월 (December 2026).</li>
+<li><strong>Figure 2 찻잔 장면 (전체 길이 4.4초)</strong>:
+<ul>
+<li><code>1.067초 ~ 2.633초</code>: 영문 자막(&quot;Huh, the tea tastes like lemon.&quot;) 화면 노출 구간 (<code>opacity: 1</code>).</li>
+<li><code>0.83초</code>: 얼굴 수염 위치 상승(21 SVG 유닛 이동) 및 눈 감김 렌더링 시점.</li>
+<li><code>3.50초</code>: 입을 벌리는 프레임 렌더링 시점.</li>
+<li><code>3.296초</code>: <code>&lt;cosine&gt;</code> 코드 추출 샘플의 프레임 시점 (<code>at=&quot;3.296s&quot;</code>).</li>
+</ul>
+</li>
+<li><strong>Figure 4 제리(Jerry) 동작 애니메이션 시점</strong>:
+<ul>
+<li><code>0.00초</code>, <code>0.40초</code>, <code>1.60초</code>: 주요 렌더링 프레임 캡처 시점.</li>
+<li><code>0.375초</code>: 팔 부품 변경을 위한 <code>steps(1,end)</code> 스텝 키프레임 전환 시점.</li>
+<li><code>1.50초 ~ 1.92초</code>: 머리 그룹이 피벗 기준으로 <code>-12</code>도 회전을 유지(Hold)하는 구간.</li>
+</ul>
+</li>
+</ul>
+<h5 id="기술-사양-및-측정-수치">기술 사양 및 측정 수치</h5>
+<ul>
+<li><strong>이미지 해상도 (소스 내 픽셀 해상도)</strong>:
+<ul>
+<li><code>SOURCE_IMAGE_1</code>: 800w $\times$ 411h</li>
+<li><code>SOURCE_IMAGE_2</code>: 521w $\times$ 343h</li>
+<li><code>SOURCE_IMAGE_3</code>: 800w $\times$ 264h</li>
+<li><code>SOURCE_IMAGE_4</code>: 800w $\times$ 534h</li>
+<li><code>SOURCE_IMAGE_5</code>, <code>SOURCE_IMAGE_6</code>: 687w $\times$ 458h</li>
+<li><code>SOURCE_IMAGE_7</code>, <code>SOURCE_IMAGE_8</code>, <code>SOURCE_IMAGE_11</code>: 784w $\times$ 524h</li>
+<li><code>SOURCE_IMAGE_9</code>, <code>SOURCE_IMAGE_10</code>: 559w $\times$ 493h</li>
+</ul>
+</li>
+<li><strong>오디오 파라미터 및 샘플 규격</strong>:
+<ul>
+<li>인코딩 프로필 명칭: <code>mdct-r16000-h512-q9-legacybg</code></li>
+<li>오디오 샘플레이트(rate): <code>16000</code> Hz</li>
+<li>생성된 오디오 샘플 수(samples): Morty Smith 음성 (<code>117440</code>), Doraemon 장면 (<code>70400</code>), Lisa 장면 (<code>68736</code>)</li>
+<li>게인 오프셋(<code>gainOffsetDb</code>): <code>-3</code> dB, <code>-10</code> dB, <code>12</code> dB</li>
+<li>양자화된 계수 범위($q_{m,k}$): <code>{-9, ..., 9}</code> (q9 프로필 정수 범위)</li>
+<li>게인 제어 스팬: 16개 프레임 단위로 그룹화되어 그룹 기본 게인(<code>base gainDb</code>)과 합산 결합.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<p>본 보고서 작성에 사용된 소스 데이터 범위 내에서 확인되지 않은 기술적 한계 및 불확실 요소는 다음과 같습니다.</p>
+<ul>
+<li><strong>모델 파라미터 및 학습 규모 정보 부재</strong>: Qwen-SVG의 베이스가 되는 신경망 구조의 파라미터 수(Parameter size) 및 학습에 사용된 전체 데이터셋의 규모에 대한 구체적인 수치는 제시되지 않았습니다. <strong>[확인 불가]</strong></li>
+<li><strong>정량적 벤치마크 평가 점수 결여</strong>: 본문 절풍(Excerpt) 기준, 9가지 생성 과제에 대한 기존 Baseline 모델 대비 정량적 평가 점수(Benchmark Scores, FID, FAD 등)는 포함되어 있지 않습니다. <strong>[없음/확인 불가]</strong></li>
+<li><strong>타 프로그래밍 환경 호환성 및 실시간 지연 시간</strong>: 오디오 신호 합성이 JavaScript 렌더러 기반으로 작성되어 오프라인 웹 환경 외 타 프로그래밍 언어(C++, Python 등)에서의 실시간 렌더링 지연 시간(Latency) 데이터가 부재합니다. <strong>[확인 불가]</strong></li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/large-language-model/">Large Language Model</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/doraemon/">도라에몽</a></li>
+<li><a href="../../entities/people/jerry/">제리</a></li>
+<li><a href="../../entities/people/lisa/">리사</a></li>
+<li><a href="../../entities/people/morty-smith/">모티 스미스</a></li>
+<li><a href="../../kinds/paper/">논문</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></section>
+</main>
+</body>
+</html>

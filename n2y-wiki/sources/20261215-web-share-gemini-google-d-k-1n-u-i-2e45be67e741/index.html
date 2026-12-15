@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공유 문서 LdOEkH1nPuXi</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>공유 문서 LdOEkH1nPuXi</h1>
+<p class="page-meta">AI 대화 공유 · 2026-12-15</p>
+<h2 id="요약">요약</h2>
+<p>SADL은 JEPA 인코더의 표현 붕괴를 억제했으나 수요·공급 설계의 독자적 기여와 확장성은 불확실하다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/ai-share/">AI 대화 공유</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://share.gemini.google/LdOEkH1nPuXi">출처</a> · <a href="https://www.youtube.com/watch?v=HM11j7wIzWU">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="해설-보고서-sadl-논문-분석-표현-붕괴의-기하학적-원인과-수요-공급-정규화-손실의-다각도-평가">[해설 보고서] SADL 논문 분석: 표현 붕괴의 기하학적 원인과 수요-공급 정규화 손실의 다각도 평가</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 저장대학교(Zhejiang Univ), RoboParty Lab, 알리바바(Alibaba), 칭화대학교(Tsinghua Univ) 연구진이 2026년 11월 발표한 논문 《SADL: On the Demand-Supply Geometry of Representation Collapse》(arXiv:2611.21596v1)에 대한 심층 기술 해설 및 다각도 분석을 제공한다.</p>
+<p>Joint-Embedding Predictive Architecture(JEPA) 기반의 월드 모델 및 자기지도학습(SSL) 환경에서는 출력단(엔드포인트)에 강력한 정규화 기법을 적용함에도 불구하고, 인코더 내부의 표현(Representation)이 한 점이나 소수 차원으로 뭉쳐버리는 '표현 붕괴(Representation Collapse)' 현상이 지속적으로 발생해 왔다. 본 논문은 이러한 인코더 내부 붕괴의 근본 원인을 기하학적·수학적 및 실험적으로 규명하고, 이를 근본적으로 해결하기 위한 초경량 손실 함수인 SADL(Supply And Demand Loss)을 제안한다.</p>
+<p>SADL의 핵심 목적은 최종 출력단이 요구하는 표현력(수요, Demand)과 인코더가 전달하는 표현력(공급, Supply)을 정량 비교하여, 공급이 수요에 미치지 못할 때 프로젝터를 우회하여 인코더 표현을 직접 교정함으로써 정규화 성능의 한계를 극복하고 학습 안정성과 표현 다양성을 보장하는 데 있다.</p>
+<hr />
+<h4 id="2-주요-논점-key-points-technical-arguments">2. 주요 논점 (Key Points &amp; Technical Arguments)</h4>
+<h5 id="2-1-핵심-문제-프로젝터-정규화의-한계와-인코더-내부-붕괴-원인">2.1. 핵심 문제: 프로젝터 정규화의 한계와 인코더 내부 붕괴 원인</h5>
+<p>JEPA 계열 모델은 입력 이미지 $X$를 인코더 $E_\theta$에 통과시켜 인코더 표현 $H$를 생성한 뒤, BatchNorm(BN)이 포함된 MLP 프로젝터 $P_\phi$를 거쳐 최종 출력 $Z$를 얻는 구조($X \rightarrow E_\theta \rightarrow H \rightarrow P_\phi \rightarrow Z$)를 갖는다. 소스에서는 이 구조를 <strong>&quot;맹물 농장과 마트 진열대&quot;</strong> 비유로 설명한다. 인코더 $H$는 과일즙 농장(공급자), BatchNorm이 포함된 프로젝터 $P_\phi$는 가공 공장, 최종 출력 $Z$에 걸리는 정규화기 $\mathcal{D}(Z)$는 마트 품질 검사관(수요자)에 해당한다.</p>
+<p>논문(섹션 1)에 명시된 표현 붕괴의 2가지 핵심 원인은 다음과 같다:</p>
+<ol>
+<li><strong>원인 1: BatchNorm의 영공간(Null Space) 함정</strong>
+<ul>
+<li><strong>[사실]</strong> 학습 초기화 시점에서 인코더 출력 $H$의 에너지를 분석한 결과, 모든 입력 샘플이 공유하는 배치 평균 성분($\mu_H$, '맹물')이 전체의 99.99%를 차지하며, 샘플 간 차이 성분('과일 원액')은 0.01%에 불과하다. 기존 정규화기 $\mathcal{D}(Z)$로 1에포크를 학습해도 $H$의 샘플 차이 에너지 비율은 3~5% 수준에 머문다.</li>
+<li><strong>[소스의 주장 및 수학적 원인]</strong> 프로젝터 내부의 BatchNorm은 입력 $H$에서 배치 평균을 제거한다. 이로 인해 $H$의 모든 샘플에 동일한 상수 벡터 $c$를 더하더라도 프로젝터 출력 $Z$는 변하지 않는다. 수학적으로 이 공유 성분 방향은 프로젝터 야코비안 $J_P(H)$의 영공간(Null Space)에 위치하게 되며, 역전파 기울기 공식 $\nabla_H \mathcal{D}(Z) = J_P(H)^\top \nabla_Z \mathcal{D}(Z)$에 따라 정규화 손실과 태스크 손실 모두 $H$의 공유 성분을 줄이기 위한 기울기를 전달하지 못한다. 실제 계측된 공유 방향의 기울기 에너지는 $10^{-10}\text{--}10^{-9}$ 수준으로, 비공유(샘플 고유) 방향의 기울기 에너지(42~65%) 대비 사실상 0에 가깝다. 이와 동시에 학습 진행 중 ViT의 마지막 LayerNorm 편향 $\beta$가 커지면서 공유 평균을 상쇄하는 내부 동작이 발생한다. 가공 공장(BN)이 맹물을 알아서 걸러내고 소량의 원액을 증폭하여 마트 진열대($Z$)를 꾸미므로, 검사관($\mathcal{D}(Z)$)은 농장($H$)의 썩은 상태를 인지하지 못하고 피드백을 주지 못하는 현상이 발생한다.</li>
+</ul>
+</li>
+<li><strong>원인 2: 소수 방향 쏠림과 연쇄 붕괴</strong>
+<ul>
+<li><strong>[사실 및 원인]</strong> 남은 미미한 샘플 차이마저 태스크 손실에 의해 몇 안 되는 특정 차원 방향으로 쏠리게 된다(유효 랭크 $\text{erank}(H) \approx 15$).</li>
+<li><strong>[소스의 주장]</strong> $H$ 수준에서 이미 손실된 정보는 프로젝터가 복구할 수 없다. 차원 쏠림이 발생한 상태에서는 FlashAttention 역전파 시 나타나는 미세한 수치 오차($1.49 \times 10^{-8}$ 수준의 섭동)와 같은 극소량의 자극만으로도 표현 전체가 연쇄적으로 완전 무너지는 현상이 유발된다.</li>
+</ul>
+</li>
+</ol>
+<h5 id="2-2-제안-방법-sadl-supply-and-demand-loss-의-작동-원리">2.2. 제안 방법: SADL(Supply And Demand Loss)의 작동 원리</h5>
+<p>SADL은 출력 $Z$가 요구하는 수요(Demand, $q$)와 인코더 $H$가 공급하는 용량(Supply, $k$)을 비교하여, 공급이 수요보다 부족한 경우($k &lt; q$) 프로젝터를 우회하여 인코더 $H$를 직접 교정한다.</p>
+<p>SADL은 모두 $[0, 1]$ 범위를 갖는 3가지 핵심 측정 함수로 구성된다:</p>
+<ol>
+<li><strong>Excitation (다양성/여기, $F_{\text{exc}}(U)$):</strong>
+$$F_{\text{exc}}(U) = \frac{\log\det(I + \gamma \Sigma_U / e_U)}{m_U \log(1 + \gamma d_U / m_U)}$$
+공분산 $\Sigma_U$를 중심화된 분산 대신 비중심화 전체 에너지 $e_U = \max{|U|_F^2 / (N d_U), \epsilon}$로 나눈다. 배치 평균(공유 성분)이 거대해지면 분모 $e_U$가 커져 점수가 급격히 하락하고, 반대로 샘플 차이가 소수 차원에만 쏠려도 $\log\det$의 수학적 성질에 의해 점수가 떨어진다. 즉, 비중심화 에너지를 통해 '배치 평균 쏠림(맹물)'과 '소수 차원 쏠림(차원 붕괴)'이라는 두 가지 붕괴 메커니즘을 단일 수식으로 동시에 억제한다. 미분 시 전체 피처 에너지를 보존하면서 상대적으로 약한 고유값 방향을 우선 복원하는 스펙트럼 평준화(Proposition 1) 원리가 보장된다.</li>
+<li><strong>Transmission (전달력, $F_{\text{tr}}(H, Z)$):</strong>
+$$F_{\text{tr}}(H, Z) = \frac{\log\det(I + \gamma K^\top K)}{m \log(1 + \gamma)}$$
+정규화된 정준 상관 분석(Regularized CCA) 기반 백색화 교차 공분산 $K = A_H^{-1/2} \Sigma_{HZ} A_Z^{-1/2}$를 활용하여 인코더 $H$의 변화가 프로젝터 출력 $Z$로 전달되는 비율을 측정한다. Ridge 정규화 항의 스케일 $\tau_H$에 미분 경로를 유지하여 $H$의 크기만 비정상적으로 키우는 스케일 해킹(scale hacking)을 원천 차단한다.</li>
+<li><strong>Regularizer Readout (정규화기 충족도, $F_{\text{reg}}(Z)$):</strong>
+$$F_{\text{reg}}(Z) = \text{clip}\left(1 - \frac{\mathcal{D}(Z)}{\mathcal{D}(0)}, 0, 1\right)$$
+임의의 정규화기 $\mathcal{D}(Z)$에 대해 영행렬 입력 시 손실값 $\mathcal{D}(0)$으로 나누어 스케일을 0~1 점수 범위로 통일한다.</li>
+</ol>
+<p><strong>수요-공급 결합 및 목적함수:</strong></p>
+<ul>
+<li><strong>수요 용량 (Demand Capacity):</strong> $q = \sqrt{q_{\text{reg}} q_{\text{exc}}}$ (단, $q_{\text{reg}} = F_{\text{reg}}(\text{sg}(Z))$, $q_{\text{exc}} = F_{\text{exc}}(\text{sg}(Z))$). 기하평균을 사용하여 별도 튜닝 없이 학습 상태에 자동 적응한다.</li>
+<li><strong>공급 용량 (Supply Capacity):</strong> $k = \min{k_{\text{exc}}, k_{\text{tr}}}$ (단, $k_{\text{exc}} = F_{\text{exc}}(H)$, $k_{\text{tr}} = F_{\text{tr}}(H, \text{sg}(Z))$). 다양성과 전달력 중 병목 구간을 선택한다.</li>
+<li><strong>단방향 공급 손실 및 전체 목적함수:</strong>
+$$\mathcal{S}(H, \text{sg}(Z)) = \left[\log\frac{q + \epsilon}{k + \epsilon}\right]<em>+^2, \quad \mathcal{L} = \mathcal{L}</em>{\text{task}} + \lambda_D \mathcal{D}(Z) + \lambda_S \mathcal{S}(H, \text{sg}(Z))$$</li>
+</ul>
+<p>$Z$ 및 $q$에 Stop-Gradient($\text{sg}$)를 적용하여 수요 수치를 편법으로 낮추는 현상을 방지하고 인코더 $H$만을 교정하도록 강제한다. 단방향 게이트 $[\cdot]_+$를 적용하여 공급이 수요 이상일 때($k \ge q$) 손실을 0으로 만들어 과도한 정규화를 방지한다. 추가 파라미터는 0개이며, 연산 시간 증가율은 0.5~2% 수준이다.</p>
+<h5 id="2-3-주요-실험-결과-및-성능-검증">2.3. 주요 실험 결과 및 성능 검증</h5>
+<p>논문 3절에 명시된 기존 베이스라인(D-only)과 SADL 적용 후의 성능 비교 데이터는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">평가 항목</th>
+<th style="text-align:left">기존 베이스라인 (D-only)</th>
+<th style="text-align:left">+SADL 적용 후</th>
+<th style="text-align:left">핵심 변화</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>붕괴율</strong> (LeWM, Flash+SIGReg, 10시드)</td>
+<td style="text-align:left">50% 붕괴 (5/10), 50% 성능 저하</td>
+<td style="text-align:left">0% 붕괴 (10/10 정상)</td>
+<td style="text-align:left">표현 붕괴 완전 차단</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>샘플 차이 에너지 비율</strong> ($f_H$, 1에포크 시점)</td>
+<td style="text-align:left">3.3 ~ 4.6%</td>
+<td style="text-align:left">98.3 ~ 99.0%</td>
+<td style="text-align:left">공유 성분 압도 현상 해소</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>인코더 유효 랭크</strong> ($\text{erank}(H)$, 1에포크 시점)</td>
+<td style="text-align:left">8.3 ~ 15.8</td>
+<td style="text-align:left">48.0 ~ 54.5</td>
+<td style="text-align:left">3.4 ~ 6.4배 증가</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>잠재 예측 오차</strong> ($\mathcal{L}_{\text{pred}}$, 1에포크 시점)</td>
+<td style="text-align:left">0.267 ~ 5.300</td>
+<td style="text-align:left">0.014 ~ 0.019</td>
+<td style="text-align:left">1/20 ~ 1/303 수준으로 급감</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>INTACT 4태스크 공동 제어 성공률</strong> (1에포크 시점)</td>
+<td style="text-align:left">28.2 ~ 54.4%</td>
+<td style="text-align:left">95.4 ~ 95.6%</td>
+<td style="text-align:left">1에포크 만에 D-only 10에포크(91.6~94.2%) 추월</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>LeWM 4태스크 공동 제어 성공률</strong> (1에포크 시점)</td>
+<td style="text-align:left">32.9 ~ 47.7%</td>
+<td style="text-align:left">63.0 ~ 71.6%</td>
+<td style="text-align:left">+23.9 ~ +38.7%p 대폭 상승</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>정규화기 범용성</strong> (8종 + 글자 모양 4종)</td>
+<td style="text-align:left">D-only LeWM: 23.8~47.7%</td>
+<td style="text-align:left">INTACT 92.3~95.8% / LeWM 62.8~75.3%</td>
+<td style="text-align:left">가우시안·구면·링·&quot;JEPA&quot; 글리프 호환</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>이미지 분류 최종 정확도</strong> (4개 데이터셋)</td>
+<td style="text-align:left">기준치</td>
+<td style="text-align:left">+0.03 ~ +0.79%p</td>
+<td style="text-align:left">초기 수렴 가속(최대 +8.91%p), 최종 이득 소폭</td>
+</tr>
+</tbody>
+</table>
+<p>실험은 4개 로봇 제어 태스크(PushT, Cube, Reacher, TwoRoom) 및 다양한 목표 정규화 분포(가우시안, 구면, 링, &quot;JEPA&quot; 알파벳 글리프) 환경에서 검증되었다.</p>
+<h5 id="2-4-소스상의-긍정적-평가-연구-공헌점">2.4. 소스상의 긍정적 평가 (연구 공헌점)</h5>
+<p>소스 4절에서 제시된 본 논문의 학술적 공헌 및 우수한 점은 4가지로 요약된다:</p>
+<ol>
+<li><strong>교과서 수준의 현상 진단과 인과 추적:</strong> 초기화 시점의 에너지 편중($f_H \approx 0.01%$) 규명, BN 야코비안 영공간 수학적 증명 및 실제 기울기 에너지 계측(공유 방향 $10^{-10}\text{--}10^{-9}$ vs 비공유 방향 42~65%), ViT 마지막 LayerNorm의 bias $\beta$가 커지면서 공유 평균을 상쇄하는 내부 동작 확인, 그리고 MATH와 FlashAttention 간 1스텝 비트 단위 교차 검증을 통한 역전파 오차($1.49 \times 10^{-8}$) 추적 과정을 완벽히 수행함.</li>
+<li><strong>정교한 수학적 설계와 불변성 보장:</strong> $F_{\text{exc}}$ 내 비중심화 에너지 분모 설계를 통해 미분 시 전체 피처 에너지를 보존하면서 약한 고유값 방향을 우선 복원하는 스펙트럼 평준화(Proposition 1)를 수학적으로 증명함.</li>
+<li><strong>압도적인 하이퍼파라미터 강건성과 범용성:</strong> 가중치 $\lambda_S$를 0.01에서 1.0까지 100배 변경해도 15개 시드 전원이 수렴하고 최악의 시드에서도 91.17%의 성공률을 방어함(경쟁 기법인 MCR²이나 상시 작동 coding rate가 양 끝단 가중치에서 13~28%로 성능이 완전 무너지는 것과 명확히 대조됨). 가우시안 외에도 구면, 링, &quot;JEPA&quot; 글리프 등 다양한 분포를 플러그인 형태로 안정 학습시킴.</li>
+<li><strong>학술적 정직성과 높은 투명성:</strong> 부록을 통해 붕괴된 체크포인트 복구 시의 실패 사례(Table 16), 과거 구현상 실수(Appendix B) 공개, CIFAR-10에서의 제한적 효과 인정 등 한계점을 사실대로 기술함. 기존 LeJEPA의 점근적 가우시안 최적성 이론을 전면 부정하기보다 '유한한 학습 예산(Finite learning budget)에서의 도달 가능성' 관점으로 성숙하게 재정립함.</li>
+</ol>
+<h5 id="2-5-작성자-비판적-해석-및-의문점-논문의-6대-핵심-쟁점-분석">2.5. [작성자 비판적 해석 및 의문점] 논문의 6대 핵심 쟁점 분석</h5>
+<p><strong>[작성자 비판적 해석]</strong> 본 서브섹션은 소스 5절의 비판적 분석에 기반하여 논문 본문 및 부록 검증을 통해 추출된 6가지 기술적 의심 지점을 정리한 작성자 해석 항목이다.</p>
+<h6 id="1-transmission-k_-text-tr-미작동-문제">1) Transmission($k_{\text{tr}}$) 미작동 문제</h6>
+<p>초록 및 주요 메커니즘 설명에서 공급 용량을 Excitation($k_{\text{exc}}$)과 Transmission($k_{\text{tr}}$)의 최솟값으로 정의한다고 강조하였으나, 기본 설정($\lambda_S = 0.01$) 하에 수행된 25,396개 기록 전체(100%)에서 $k_{\text{exc}}$만 병목으로 선택되었고 $k_{\text{tr}}$은 단 한 번도 선택되지 않았다(0%). 따라서 대표 메인 성과 표들은 수학적으로 exc-only 손실 함수만을 적용한 결과이다. $k_{\text{tr}}$이 켜지도록 $\lambda_S$를 0.3~1.0으로 높이면 성과가 오히려 저하(93.50%)되거나, 선택 비율이 0% $\rightarrow$ 100%로 변해도 성공률 변동이 미미(95.67%~95.81%)하여 연산 복잡도를 수반하는 $k_{\text{tr}}$ 도입의 실용적 명분이 부족하다.</p>
+<h6 id="2-손실-게이트-100-상시-활성화-현상">2) 손실 게이트 100% 상시 활성화 현상</h6>
+<p>&quot;공급이 수요를 충족하면 단방향 게이트 $[\cdot]<em>+$에 의해 손실이 꺼진다&quot;는 논문의 주장과 달리, 5에포크 시점의 모든 스냅샷(24/24)에서 게이트 활성화 비율($p</em>{\text{act}}$)은 100.0%였다. 수요 $q$가 지속적으로 상승하여 $k_{\text{exc}}$가 이를 따라잡지 못함에 따라 게이트는 꺼지지 않았다. 하이퍼파라미터 강건성의 진정한 원인은 게이트 차단 효과가 아니라, 로그 제곱 손실의 기울기 계수 수식 $a = \frac{2\lambda_S}{k+\epsilon}\log\frac{q+\epsilon}{k+\epsilon}$에 의해 $k$가 증가함에 따라 기울기가 자연스럽게 감쇠(self-damping)되었기 때문이다.</p>
+<h6 id="3-단순-베이스라인-누락-및-vcreg-direct-적용의-선전">3) 단순 베이스라인 누락 및 VCReg direct 적용의 선전</h6>
+<p>붕괴의 근본 원인이 BN의 영공간과 배치 평균 상쇄 문제라면, 프로젝터에서 BN을 제거하거나 LayerNorm/RMSNorm으로 교체하는 단순 실험이나 인코더 출력의 배치 평균을 0으로 만드는 단순 평균 페널티($|\mu_H|_2^2$)와의 비교가 선행되었어야 하나 누락되었다. 또한 기존 정규화기인 VCReg를 인코더 $H$에 직접 걸어준 베이스라인(VCReg on H)이 15개 시드 전원 수렴 및 94.75% 성공률을 기록하여, SADL(95.42%)과 단 0.67%p 차이에 불과했다. 이는 성능 향상의 대부분이 '수요-공급 기하학' 구조보다는 '인코더 $H$ 직접 정규화' 자체에서 발생함을 시사한다.</p>
+<h6 id="4-초반-가속-편중-및-이미지-분야-성능-한계">4) 초반 가속 편중 및 이미지 분야 성능 한계</h6>
+<p>학습이 진행됨에 따라 기존 방식(D-only)과의 성능 격차가 급격히 줄어들거나 역전되는 구간이 존재한다(PushT 태스크 5·10에포크에서 D-only 점수가 SADL보다 높음). 이미지 분류 실험에서의 최종 성능 이득은 +0.03~+0.79%p로 미미하며, 기본 SADL 대신 'Image-mean' 변형을 사용하였다. 이는 멀티뷰 SSL에서는 동일 이미지의 증강 뷰들이 가까워져야(불변성 유지) 하는데, SADL을 그대로 적용하면 동일 이미지의 증강 뷰들까지 서로 밀어내는 정면 충돌이 발생하기 때문이다.</p>
+<h6 id="5-수학적-경계-조건-취약성">5) 수학적 경계 조건 취약성</h6>
+<p>$F_{\text{reg}}(Z)$가 $\mathcal{D}(0)$ 기준 분모를 사용하는 구조상, 학습 중 분포 왜곡으로 $\mathcal{D}(Z) \ge \mathcal{D}(0)$이 될 경우 $q_{\text{reg}} = 0$이 되어 수요 $q$가 0으로 떨어지며 SADL 교정 기능이 완전히 셧다운되는 역설이 발생한다. 또한 $H$가 완전히 상수가 된 완전 붕괴 상태에서는 기울기가 0이 되어 스스로 탈출하지 못하는 교착 상태(Deadlock)에 빠지며, 붕괴 사후 복구 시 비단조적인 불안정성을 보인다.</p>
+<h6 id="6-벤치마크-범위-및-연산-오버헤드-한계">6) 벤치마크 범위 및 연산 오버헤드 한계</h6>
+<p>실증 범위가 소형 모델(ViT-Tiny/Small) 및 4개 시뮬레이션 환경에 국한되어 있으며, CLEAR-LeWM 평가 중 held-out 에피소드가 아닌 조건이 포함되어 있다. 또한 단일 태스크 및 장기 학습 비교 시 D-only에는 MATH 백엔드를, +SADL에는 Flash 백엔드를 혼용하여 비교한 구간이 존재한다. 공분산 분해 복잡도가 $O(d^3)$에 비례하므로 ViT-Large/Huge($d \ge 1024$) 이상 대형 파운데이션 모델로 확장 시 연산 및 메모리 병목과 미니배치 제약($N &lt; d$)이 발생할 수 있다.</p>
+<hr />
+<h4 id="3-등장-인물-화자-persons-speakers">3. 등장 인물 · 화자 (Persons &amp; Speakers)</h4>
+<ul>
+<li><strong>연구진 / 저자 (Authors):</strong>
+<ul>
+<li>소속 기관: 저장대학교(Zhejiang Univ), RoboParty Lab, 알리바바(Alibaba), 칭화대학교(Tsinghua Univ).</li>
+<li>역할: JEPA 표현 붕괴 원인 분석 및 SADL 손실 함수 제안, 논문 작성.</li>
+<li>개별 저자 실명: 소스 텍스트상 <strong>확인 불가</strong>.</li>
+</ul>
+</li>
+<li><strong>논문 분석관 / 해설자 (Analyst / Speaker):</strong>
+<ul>
+<li>역할: 소스 5절 및 종합 결론을 작성한 기술 비평가. 논문의 성과 정리와 더불어 부록 검증을 통한 6대 비판적 해석 및 쟁점 제시.</li>
+<li>개인 성명 및 상세 정보: 소스 텍스트상 <strong>확인 불가</strong>.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="4-수치-시점-numbers-timestamps">4. 수치 · 시점 (Numbers &amp; Timestamps)</h4>
+<h5 id="주요-수치-데이터">주요 수치 데이터</h5>
+<ul>
+<li><strong>초기화 시 피처 에너지 비율:</strong> 공유 성분($\mu_H$) 99.99% vs 샘플 간 차이 성분 0.01%</li>
+<li><strong>1에포크 학습 후 샘플 차이 에너지 비율 ($f_H$):</strong> 기존 D-only 3.3 ~ 4.6% vs SADL 98.3 ~ 99.0%</li>
+<li><strong>기울기 에너지 계측:</strong> 공유 방향 $10^{-10}\text{--}10^{-9}$ (사실상 0) vs 비공유(샘플 고유) 방향 42~65%</li>
+<li><strong>FlashAttention 역전파 미세 오차:</strong> $1.49 \times 10^{-8}$</li>
+<li><strong>인코더 유효 랭크 ($\text{erank}(H)$):</strong> 기존 8.3 ~ 15.8 $\rightarrow$ SADL 적용 후 48.0 ~ 54.5 (1에포크 시점)</li>
+<li><strong>잠재 예측 오차 ($\mathcal{L}_{\text{pred}}$):</strong> 기존 0.267 ~ 5.300 $\rightarrow$ SADL 적용 후 0.014 ~ 0.019 (1에포크 시점)</li>
+<li><strong>INTACT 4태스크 공동 제어 성공률 (1에포크 시점):</strong> 기존 28.2 ~ 54.4% $\rightarrow$ SADL 적용 후 95.4 ~ 95.6%</li>
+<li><strong>LeWM 붕괴율 (10시드):</strong> 기존 D-only 50% 붕괴 (5/10) $\rightarrow$ SADL 적용 후 0% 붕괴 (0/10)</li>
+<li><strong>SADL 연산 오버헤드:</strong> 추가 학습 파라미터 0개, 스텝당 연산 시간 증가율 0.5 ~ 2%</li>
+<li><strong>Transmission ($k_{\text{tr}}$) 선택 비율:</strong> 메인 실험 25,396개 기록 중 0회 선택 (0%)</li>
+<li><strong>5에포크 시점 게이트 활성 비율 ($p_{\text{act}}$):</strong> 24개 스냅샷 전체 100.0% (24/24)</li>
+<li><strong>VCReg on H 최고 제어 성공률:</strong> 94.75% (SADL 95.42%와 0.67%p 차이)</li>
+<li><strong>하이퍼파라미터 강건성:</strong> SADL 최악 시드 91.17% 방어 vs MCR² 및 상시 작동 coding rate 끝단 가중치 붕괴율 13~28%</li>
+</ul>
+<h5 id="주요-시점-정보">주요 시점 정보</h5>
+<ul>
+<li><strong>논문 발표 시점:</strong> 2026년 11월 (<code>arXiv:2611.21596v1</code>)</li>
+<li><strong>INTACT 직전 연구 발표 시점:</strong> 2026년 7월 (본 논문 제1저자 및 교신저자 발표)</li>
+<li><strong>실험 측정 에포크 시점:</strong> 1에포크, 2에포크, 5에포크, 10에포크</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<ol>
+<li><strong>프로젝터 구조 변경 실험의 부재:</strong> 프로젝터 내부에서 BatchNorm을 완전히 제거하거나 LayerNorm 또는 RMSNorm으로 교체했을 때 표현 붕괴가 억제되는지에 대한 실증적 비교 분석이 수행되지 않음(논문 한계점에 미분석 사실만 명시됨).</li>
+<li><strong>개별 저자 정보 미기재:</strong> 소스 context상 논문 연구진의 개별 성명 및 구체적 역할 분담은 확인 불가함.</li>
+<li><strong>대형 파운데이션 모델 검증 부재:</strong> 모든 실험이 ViT-Tiny(192차원) 및 ViT-Small(384차원) 범위에서 진행되었으며, ViT-Large/Huge($d \ge 1024$)나 프로젝터 출력 차원이 4096 이상인 고차원 환경에서의 $O(d^3)$ 연산 오버헤드 및 미니배치 제약($N &lt; d$) 현상이 실증되지 않음.</li>
+<li><strong>붕괴 사후 복구의 비단조성:</strong> 이미 표현 붕괴가 진행된 체크포인트를 SADL 손실 함수를 통해 사후 복구하려 할 때, 난수 시드 및 가중치 $\lambda_S$ 설정에 따라 복구에 실패하거나 성능이 비단조적으로 요동치는 불확실성이 존재함.</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../kinds/ai-share/">AI 대화 공유</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></section>
+</main>
+</body>
+</html>

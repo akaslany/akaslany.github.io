@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用 GPT-6.3 | OpenAI API</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>使用 GPT-6.3 | OpenAI API</h1>
+<p class="page-meta">웹 · 2026-12-15</p>
+<h2 id="요약">요약</h2>
+<p>GPT-6.3 Astra의 지속적 추론·오디오·비디오 이해 기능과 API 마이그레이션 및 프롬프트 최적화 지침</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://developers.openai.com/zh-Hans/api/docs/guides/latest-model?model=gpt-6.3-astra">출처</a> · <a href="https://www.youtube.com/watch?v=BaHijed3MUc">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/context-window/">Context Window</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/openai/">OpenAI</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="gpt-6-3-astra-api-가이드-및-주요-기능-해설-보고서">GPT-6.3 Astra API 가이드 및 주요 기능 해설 보고서</h3>
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 OpenAI API 공식 기술 문서인 &quot;使用 GPT-6.3 | OpenAI API&quot; 원문의 전체 내용을 바탕으로 작성된 API 기능 해설 및 기술 분석 보고서입니다. 본 보고서가 다루는 핵심 범위는 OpenAI의 최신 플래그십 모델인 GPT-6.3 Astra의 주요 용도, API 구성 요소, 핵심 업데이트 사항(지속적 추론, 오디오 이해, 비디오 이해), 마이그레이션 절차 및 프롬프트 최적화 모범 사례입니다.</p>
+<p>문서에 명시된 [기술적 사실]에 따르면, GPT-6.3 Astra는 프로그래밍, 비주얼 디자인, 전문 작업(Professional Work) 처리에 특화된 최상위 플래그십 모델입니다. 또한 [소스의 주장]에 따르면, OpenAI 측은 이 모델이 사용자와의 불필요한 대화 주고받음(Turn-taking) 횟수를 획기적으로 줄이면서도 훨씬 더 복잡한 과제를 자율적으로 해결하는 것을 핵심 목표로 설계하였다고 설명합니다.</p>
+<p>기술적 사안에 관한 [기술적 사실]로서, GPT-6.3 Astra에는 지속적 추론(Persistent Reasoning), 원격 오디오 직접 이해(Audio Understanding), 비디오 파일 자율 분석(Video Understanding)이라는 3가지 핵심 신규 기능이 추가되었습니다. 이와 더불어 기존 GPT-6.2 Astra 모델 이용자를 위한 API 파라미터 변경 지침과 서비스 계층(Service tier) 조정 규칙이 상세히 기재되어 있습니다.</p>
+<p>[작성자 해석]에 따르면, 이러한 기능적 확장과 파라미터 개편은 개발자가 단순 텍스트 처리를 넘어 단일 모델 내에서 다중 모달(Multimodal) 데이터와 장시간 추론 과업을 안정적으로 처리할 수 있도록 API 아키텍처가 발전했음을 보여줍니다. 본 보고서는 소스 문서 내의 순수 사실(Fact)과 주장(Claim), 해석(Interpretation)을 명확한 구문으로 구분하여 작성하였으며, 원문 확인이 필요한 고유명사(예: GPT-6.3 Astra, OpenAI API 등)를 제외하고는 한글 표기 원칙을 엄격히 준수하였습니다.</p>
+<hr />
+<h4 id="2-주요-논점-key-arguments-technical-details">2. 주요 논점 (Key Arguments &amp; Technical Details)</h4>
+<h5 id="2-1-gpt-6-3-astra-신규-기능-및-기술적-특징">2.1. GPT-6.3 Astra 신규 기능 및 기술적 특징</h5>
+<p>소스 문서의 &quot;신규 기능(新功能)&quot; 절에서는 GPT-6.3 Astra 모델 출시에 맞춰 API에 새로 탑재된 3가지 핵심 기능의 논점과 근거, 상세 기술 사양을 제시하고 있습니다.</p>
+<ul>
+<li><strong>지속적 추론 (Persistent Reasoning):</strong> 지속 모드(Continuous mode) 환경에서 Astra 모델은 추론 강도(Reasoning effort)를 &quot;max&quot;로 설정했을 때보다 더 많은 시간을 단일 과업 수행에 할애할 수 있습니다. 모델 스스로 초기 가설을 재검토하고, 이전 시도에서 얻은 경험적 데이터를 바탕으로 다음 시도를 개선하는 자율 피드백 루프를 형성합니다. 소스 문서에 따르면 이 기능은 프로그래밍, 과학 연구, 게임 개발 등 복잡한 난제를 해결하기 위해 최장 24시간 동안 지속 작업을 수행할 수 있습니다.</li>
+<li><strong>오디오 이해 (Audio Understanding):</strong> 오디오 데이터를 텍스트로 변환(전사)하는 중간 과정 없이 원시 오디오 형태 그대로 직접 이해하고 처리하는 원격 오디오 직접 이해 기능입니다. 텍스트 전사 방식으로는 손실되기 쉬웠던 화자의 미세한 어조 변화나 배경 음향 효과까지 정밀하게 인식할 수 있습니다.</li>
+<li><strong>비디오 이해 (Video Understanding):</strong> 비디오 파일을 직접 읽고 분석하는 능력을 갖추었습니다. 모델은 비디오 내 서로 다른 구간의 특성에 맞춰 프레임 레이트(Frame rate)를 자율적으로 선택하여 프레임을 추출합니다. 또한 처리 속도를 향상시키고 토큰 비용을 줄이기 위해 다중 비디오 프레임에 대한 연합 인코딩(Joint Encoding) 기술을 적용함으로써 총 토큰 사용량을 효율적으로 절감합니다.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">기능명</th>
+<th style="text-align:left">소스상 근거</th>
+<th style="text-align:left">상세 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>지속적 추론 (Persistent Reasoning)</strong></td>
+<td style="text-align:left">소스 문서 &quot;신규 기능&quot; 1항</td>
+<td style="text-align:left">추론 강도 max 설정 시의 시간 한계를 초과하여 작업 수행. 가설 재검토 및 이전 시도 경험 기반 자율 개선. 프로그래밍, 과학, 게임 난제 해결을 위해 최장 24시간 연속 작업 지원.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>오디오 이해 (Audio Understanding)</strong></td>
+<td style="text-align:left">소스 문서 &quot;신규 기능&quot; 2항</td>
+<td style="text-align:left">텍스트 변환(전사) 과정이 없는 원격 오디오 직접 처리. 기존 텍스트 전사로 포착할 수 없었던 화자의 어조 변화 및 배경음 인식.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>비디오 이해 (Video Understanding)</strong></td>
+<td style="text-align:left">소스 문서 &quot;신규 기능&quot; 3항</td>
+<td style="text-align:left">비디오 파일 직접 읽기 및 분석. 구간별 프레임 레이트 자율 선택. 다중 프레임 연합 인코딩(Joint Encoding)을 통한 처리 속도 향상 및 토큰 비용 절감.</td>
+</tr>
+</tbody>
+</table>
+<h5 id="2-2-gpt-6-2-astra에서의-마이그레이션-절차-및-제한-사항">2.2. GPT-6.2 Astra에서의 마이그레이션 절차 및 제한 사항</h5>
+<p>소스 문서의 &quot;GPT-6.2 Astra에서 마이그레이션(从 GPT-6.2 Astra 迁移)&quot; 절에 기재된 마이그레이션 단계별 지침 및 파라미터 변경 절차는 다음과 같습니다.</p>
+<ol>
+<li><strong>Codex 프로젝트 마이그레이션 스크립트 실행:</strong> Codex 환경에서 OpenAI Docs 기술을 활용하여 기존 프로젝트를 마이그레이션하는 스크립트 명령어를 실행합니다.
+<code>$openai-docs 将此项目迁移到 gpt-6.3-astra</code></li>
+<li><strong>API 파라미터 지정 변경:</strong> Responses API 또는 Agents API를 사용하는 코드베이스에서 모델 지정 파라미터인 <code>model</code>의 값을 <code>gpt-6.2-astra</code>에서 <code>gpt-6.3-astra</code>로 변경합니다. 이 외의 주요 API 설정, 도구 연동, 추론 강도(<code>reasoning_effort</code>) 파라미터는 기존 설정을 그대로 유지할 수 있습니다.</li>
+<li><strong>지원되지 않는 모드 대응 (Pro 모드 및 초고속 모드 미지원):</strong> GPT-6.3 Astra는 Pro 모드(Pro mode)와 초고속 모드(Ultrafast mode)를 지원하지 않으므로 기존 요청 파라미터를 다음과 같이 반드시 수정해야 합니다.
+<ul>
+<li><strong>Pro 모드 제거:</strong> <code>reasoning</code> 객체 내 <code>mode</code> 파라미터가 <code>&quot;pro&quot;</code>로 지정되어 있다면 해당 <code>mode</code> 키를 완전히 삭제합니다. Responses API는 파라미터 제거 시 기본적으로 표준 모드(Standard mode)로 작동합니다.</li>
+<li><strong>Responses API에서의 초고속 모드 변경:</strong> <code>service_tier</code> 파라미터가 <code>&quot;ultrafast&quot;</code>로 설정되어 있는 경우, 이를 <code>&quot;fast&quot;</code>로 변경하여 빠른 모드(Fast mode)를 적용하거나 파라미터를 생략하여 프로젝트 기본 서비스 계층을 사용하도록 설정합니다.</li>
+<li><strong>Agents API에서의 초고속 모드 변경 및 기술적 원인:</strong> 상태 유지형(Stateful) 아키텍처 기반인 에이전트 및 세션 구조 특성상, 기존 설정에 <code>&quot;ultrafast&quot;</code>가 지정되어 있을 때 모델 업데이트 요청에서 <code>service_tier</code> 지정을 생략하면 기존의 <code>&quot;ultrafast&quot;</code> 설정값이 그대로 잔존하게 됩니다. GPT-6.3 Astra는 <code>&quot;ultrafast&quot;</code> 모드를 지원하지 않으므로 이 경우 업데이트 요청이 실패합니다. 따라서 모델 변경과 동일한 API 요청 내에서 서비스 계층을 명시적으로 함께 변경해야 합니다.
+<ul>
+<li><strong>저장된 에이전트(<code>saved agent</code>) 수정:</strong> 동일 요청 내에서 <code>model</code>을 <code>gpt-6.3-astra</code>로 설정함과 동시에 <code>service_tier</code>를 <code>&quot;fast&quot;</code> 또는 <code>&quot;auto&quot;</code>로 설정합니다. 이 변경 사항은 이후 생성되는 신규 세션부터 적용됩니다.</li>
+<li><strong>기존 세션(<code>existing session</code>) 수정:</strong> 동일 요청 내에서 <code>agent.model</code>을 <code>gpt-6.3-astra</code>로 설정함과 동시에 <code>agent.service_tier</code>를 <code>&quot;fast&quot;</code> 또는 <code>null</code>로 설정합니다. <code>null</code>을 지정할 경우 서비스 계층이 자동 선택 상태로 복원됩니다.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>대표 입력값 기반 평가 수행:</strong> 마이그레이션 적용 후 Promptfoo 등의 검증 도구를 활용하여 대표성을 지닌 입력 세트로 신규 모델의 동작과 성과를 검증하는 평가 과정을 거치는 것이 권장됩니다.</li>
+</ol>
+<h5 id="2-3-프롬프트-작성-최적화-지침-best-practices">2.3. 프롬프트 작성 최적화 지침 (Best Practices)</h5>
+<p>소스 문서의 &quot;프롬프트 작성 모범 사례(提示词编写最佳实践)&quot; 절에서는 기존 프롬프트를 유지하면서 출력 형식, 코딩 스타일, 프론트엔드 디자인에 대한 불필요하게 획일적이거나 일반적인 지침을 단계적으로 제거할 것을 권장합니다. 애플리케이션 실행에 반드시 필요한 출력 규격과 고유 디자인 요구사항만 남기고, 모델이 자율적으로 최선의 결과를 도출하도록 유도해야 합니다.</p>
+<p>다음은 소스 문서에 수록된 5가지 모범 사례 지침과 각 지침별 시스템 프롬프트(System Prompt) 번역 텍스트 블록입니다.</p>
+<ul>
+<li>
+<p><strong>독립적 판단 (Independent Judgment):</strong> 사용자의 피드백이나 지적에 대해 모델이 무조건 동조하지 않고 자신의 추론과 근거를 재검토하여 객관적이고 독립적인 판단을 내릴 수 있도록 지시합니다.</p>
+<p>[시스템 프롬프트 예시]
+사용자가 모델(당신)의 결과물에 대해 의문을 제기할 때, 피드백 자체가 타당한지 객관적으로 평가하십시오. 당신의 추론이 여전히 성립한다면 이유를 명확히 밝히고 판단을 유지하십시오. 불확실하다면 추가 조사를 진행하고, 자신이 틀렸다면 구체적인 오류를 인정하고 정정하십시오.</p>
+</li>
+<li>
+<p><strong>과업 완수 (Task Completion):</strong> 자율적으로 실행되는 작업 중 장애가 발생하더라도 작업을 중단하지 않고 범위 내에서 대체 방안을 찾아 목표를 끝까지 완수하도록 허용합니다.</p>
+<p>[시스템 프롬프트 예시]
+선택한 방법으로 인해 장애가 발생하여 작업을 중단하거나 일시 정지해야 하는 경우, 사용자 지침, 적용 정책, 혹은 실제 기술적 의존성 자체가 중단을 요구하는 상황이 아니라면 작업 범위 내에서 다른 대체 방법을 적용하여 계속 작업을 진행하십시오.</p>
+</li>
+<li>
+<p><strong>진행 상황 업데이트 (Progress Updates):</strong> 장시간 실행되는 과업 시 정기적인 진행 상황 보고 주기와 포함될 내용을 구체적으로 지시합니다.</p>
+<p>[시스템 프롬프트 예시]
+작업을 수행하는 동안 대략 60초 간격으로 간결한 진행 상황 설명을 전송하십시오. 현재 단계를 완료한 후 적절한 시점에 업데이트를 보내고 작업을 이어 나가십시오.</p>
+</li>
+<li>
+<p><strong>타인을 위한 작성 (Writing for Others):</strong> 내부 참고용 노트를 외부 수신용 메시지로 정제할 때, 수신 대상과 목적에 부합하는 정보만 선별하도록 지시합니다.</p>
+<p>[시스템 프롬프트 예시]
+내용 작성에 도움이 되는 배경 정보와 실제 수신자에게 전달해야 할 정보를 구분하십시오. 무관한 배경, 내부 논의 과정, 그리고 상식적으로 판단할 때 사용자가 해당 수신자(청중)와 공유할 의도가 없는 정보는 생략하십시오.</p>
+</li>
+<li>
+<p><strong>코드로 애니메이션 생성 (Generating Animations with Code):</strong> WebGL이나 Blender 등의 프로그래밍 코드로 애니메이션을 구축할 때 물리 법칙과 해부학적 정확성, 구성을 엄격히 따르도록 요구합니다.</p>
+<p>[시스템 프롬프트 예시]
+WebGL, Blender 등의 소프트웨어를 사용하여 코드로 고품질 2D 및 3D 애니메이션을 생성할 때, 운동이 실제 물리 법칙에 부합하도록 하고 정확한 해부학적 구조와 장면 구성을 준수하십시오. ImageGen으로 생성된 이미지를 단순히 평면적으로 2차원 비틀기나 변형 처리하는 방식을 지양하십시오.</p>
+</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-figures-speakers">3. 등장 인물 및 화자 (Figures &amp; Speakers)</h4>
+<p>소스 문서 &quot;使用 GPT-6.3 | OpenAI API&quot;의 전체 내용을 정밀 검토한 결과, 특정 개발자, 발표자, 연구원의 이름이나 특정 인물 간의 역할 관계는 기술되어 있지 않습니다.</p>
+<p>따라서 본 항목의 내용은 &quot;확인 불가&quot;입니다.</p>
+<hr />
+<h4 id="4-수치-및-시점-figures-timeframes">4. 수치 및 시점 (Figures &amp; Timeframes)</h4>
+<p>소스 문서 원문에 명시적으로 언급된 수치 데이터 및 시점 정보는 다음과 같습니다. 소스 문서에 기술되지 않은 기타 모델 출시일이나 작성 기준일 등은 확인이 불가능합니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">항목</th>
+<th style="text-align:left">상세 수치 및 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>컨텍스트 윈도우 크기 (Context Window)</strong></td>
+<td style="text-align:left">1.05M 토큰 (Token)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>최대 출력량 (Max Output)</strong></td>
+<td style="text-align:left">128K 토큰 (Token)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>입력 가격 (Input Price)</strong></td>
+<td style="text-align:left">$8 / 1M 토큰 (Token)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>출력 가격 (Output Price)</strong></td>
+<td style="text-align:left">$40 / 1M 토큰 (Token)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>지속적 추론 최대 작업 시간</strong></td>
+<td style="text-align:left">최장 24시간</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>진행 상황 업데이트 주기 예시</strong></td>
+<td style="text-align:left">대략 60초 간격</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>모델 출시일 및 작성 기준 시점</strong></td>
+<td style="text-align:left"><strong>확인 불가</strong> (소스 내 미기재)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<p>소스 문서 검토를 통해 확인된 정보 상의 기술적 한계 및 불확실성은 다음과 같습니다.</p>
+<ul>
+<li><strong>Pro 모드 및 초고속 모드 미지원에 따른 제약:</strong> GPT-6.3 Astra 모델은 Pro 모드(Pro mode)와 초고속 모드(Ultrafast mode)를 지원하지 않습니다. 기존 시스템에서 <code>mode: &quot;pro&quot;</code> 또는 <code>service_tier: &quot;ultrafast&quot;</code> 파라미터를 그대로 보존한 채 요청을 전송할 경우 API 호출이 실패하므로 파라미터를 변경하거나 제거해야만 하는 기술적 제약이 존재합니다.</li>
+<li><strong>특정 인물, 작성자 및 발표 시점 정보 부재:</strong> 문서 내에 특정 인물, 작성자, 발표 주체에 관한 정보가 포함되어 있지 않으며 해당 정보는 <strong>확인 불가</strong> 처리됩니다.</li>
+<li><strong>외부 참조 문서 및 링크의 상세 내용 미포함:</strong> 소스 문서 상단에 언급된 통합 문서 인덱스 파일(<code>llms.txt</code>) 및 개별 가이드 문서 링크들의 상세 본문 내용은 본 소스 텍스트에 포함되어 있지 않으므로 검증이 불가능합니다.</li>
+<li><strong>소스 문서 자체의 작성 기준일 및 업데이트 날짜 미기재:</strong> 소스 문서의 최초 작성 날짜나 개정 시점이 명시되어 있지 않아 해당 정보의 작성 기준 시점은 <strong>확인 불가</strong>합니다.</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/context-window/">Context Window</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/openai/">OpenAI</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></section>
+</main>
+</body>
+</html>
