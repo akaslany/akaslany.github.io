@@ -12,6 +12,7 @@ permalink: /todays-report/
 
 오늘 GitHub Pages에 게시된 보고서입니다.
 
+- **07:30 KST** — [미국 유동성·자금시장 인텔리전스 v2 — 2026-12-17](/liquidity/2026-12-17/)
 - **07:14 KST** — [글로벌 경제 및 리스크 브리핑 — 2026-12-17](/2026/12/17/global-economic-risk-briefing/)
 - **06:09 KST** — [AI Daily Intel — 2026-12-16](/ai-intel/2026-12-16/)
 - **02:02 KST** — [한국은행 보도자료 브리핑 — 2026-12-16](/bok-briefing/2026-12-16/)
