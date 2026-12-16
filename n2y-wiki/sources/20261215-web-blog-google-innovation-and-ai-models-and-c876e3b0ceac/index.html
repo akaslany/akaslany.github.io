@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemini Decision 2: A frontier decision model</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Gemini Decision 2: A frontier decision model</h1>
+<p class="page-meta">웹 · 2026-12-15</p>
+<h2 id="요약">요약</h2>
+<p>구글 딥마인드의 Gemini Decision 2가 제공하는 단일 단계 확률 판정 방식과 비용·성능·실무 적용 사례 분석</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2">출처</a> · <a href="https://www.youtube.com/watch?v=Fq6fECX75Ik">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/thinking-tokens/">thinking tokens</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/artificial-analysis/">Artificial Analysis</a></li>
+<li><a href="../../entities/people/anant-nawalgaria/">아난트 나왈가리아</a></li>
+<li><a href="../../entities/people/anton-beckerman/">안톤 베커만</a></li>
+<li><a href="../../entities/people/bea-alessio/">베아 알레시오</a></li>
+<li><a href="../../entities/people/evan-otero/">에반 오테로</a></li>
+<li><a href="../../entities/people/felix-yu/">펠릭스 유</a></li>
+<li><a href="../../entities/people/frank-guan/">프랭크 관</a></li>
+<li><a href="../../entities/people/nicole-segaran/">니콜 세가란</a></li>
+<li><a href="../../entities/people/parisa-haghani/">파리사 하가니</a></li>
+<li><a href="../../entities/people/sarah-mccarthy/">사라 맥카시</a></li>
+<li><a href="../../entities/people/seth-odoom/">세스 오둠</a></li>
+<li><a href="../../entities/people/sundar-pichai/">순다르 피차이</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/product-business/">제품·사업</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="gemini-decision-2-기술-해설-및-소스-분석-보고서">Gemini Decision 2 기술 해설 및 소스 분석 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p><strong>[사실]</strong> 본 보고서는 2026년 12월 15일 구글 딥마인드(Google DeepMind)의 수석 과학자 펠릭스 유(Felix Yu)와 프로덕트 매니저 사라 맥카시(Sarah McCarthy)가 공식 발표한 프론티어 의사결정 모델인 'Gemini Decision 2'에 대한 기술적 분석 문서입니다. 이 모델은 Google AI Studio의 Gemini Decisions API를 통해 즉시 제공되며, 구글 클라우드의 Gemini for business 플랫폼에서도 퍼블릭 프리뷰 형태로 제공됩니다. <strong>[소스 위치: 서문 / 본문 서두]</strong></p>
+<p><strong>[소스의 주장]</strong> Gemini Decision 2는 기존 생성형 AI 모델과 작동 방식에서 근본적인 차이가 있습니다. 단어를 한 자씩 순차적으로 생성해 나가는 단어 단위 생성 방식 대신, 입력 데이터(텍스트, 이미지, 오디오, 비디오, PDF)와 고정된 질문을 전달받아 단 일 단계(one step)로 질문별 옵션의 확률 점수(probability scores)를 밀리초(ms) 단위로 직접 반환합니다. 이를 통해 사용자는 단일 공유 입력에 대해 수백 개의 질문을 출력 토큰 비용 없이 동시에 평가할 수 있습니다. <strong>[소스 위치: 본문 2단락]</strong></p>
+<p><strong>[작성자의 해석]</strong> 구글이 단어 생성 형태의 생성 모델과 구분되는 '의사결정 전용 모델'을 고도화하여 출시한 것은, 대규모 서비스 환경에서 생성형 LLM이 갖는 고비용·고지연 문제를 해결하고 분류·평가·트리아지·루팅 등의 판정 작업을 저비용·고속으로 처리하기 위한 아키텍처 전환을 의미합니다. 출시 이후 한 달 만에 300억 건 이상의 의사결정이 해당 API를 통해 처리되었다는 수치는 대규모 프로덕션 환경에서의 빠른 채택을 보여줍니다. <strong>[소스 위치: 본문 2단락]</strong></p>
+<hr />
+<h4 id="2-주요-논점-key-points-arguments">2. 주요 논점 (Key Points &amp; Arguments)</h4>
+<h5 id="2-1-의사결정-모델-decision-model-의-작동-메커니즘과-비용-구조">2.1 의사결정 모델(Decision Model)의 작동 메커니즘과 비용 구조</h5>
+<p><strong>[소스 위치: How teams at Google / Start building today]</strong></p>
+<ul>
+<li>
+<p><strong>원스텝 확률 반환 메커니즘</strong></p>
+<ul>
+<li><strong>논점</strong>: 기존 생성형 LLM의 텍스트 생성 단계를 생략하고 단일 순방향 패스(single forward pass)로 직접 점수를 산출합니다. <strong>[사실]</strong></li>
+<li><strong>근거</strong>: 입력 데이터가 텍스트, 이미지, 오디오, 비디오, PDF 등 다중 모달(Multimodal) 형태이더라도 고정된 질문 항목에 맞춰 각 선택지의 확률(probability scores)과 신뢰도(confidence)만을 직접 계산하여 응답합니다. <strong>[사실]</strong></li>
+<li><strong>사례</strong>: 오디오 데이터를 다룰 때 별도의 음성-텍스트 변환(STT) 파이프라인을 거치지 않고 오디오 신호 자체에서 직접 부서 분류나 품질 점수를 산출합니다. <strong>[소스의 주장]</strong></li>
+</ul>
+</li>
+<li>
+<p><strong>경제적 이점 및 청구 구조</strong></p>
+<ul>
+<li><strong>논점</strong>: 대규모 쿼리 처리 시 획기적인 비용 절감이 가능합니다. <strong>[소스의 주장]</strong></li>
+<li><strong>근거</strong>: 입력 토큰 가격은 1백만 토큰당 $0.10(Gemini Decision 1과 동일)이며, 출력 토큰 비용은 $0입니다. 또한 가변적인 생각 토큰(thinking token) 청구가 존재하지 않습니다. <strong>[사실]</strong></li>
+<li><strong>구조</strong>: 단일 요청 내에서 공유 입력 데이터(Shared input)에 대해 수십~수백 개의 질문을 평가하더라도 입력 데이터 비용은 단 1회만 청구됩니다. <strong>[사실]</strong></li>
+<li><strong>기술적 선후 관계 분석</strong>: 이러한 일괄 입력 청구 및 출력/생각 토큰 비용 제로($0) 구조는 입력 데이터를 복수 질문에 재사용할 때 발생하던 토큰 생성 오버헤드를 아키텍처 수준에서 완전히 제거함으로써, 대규모 프로덕션 시스템에서 다중 프롬프트 연쇄 호출 대비 파이프라인 비용을 구조적으로 대폭 절감하게 만듭니다. <strong>[작성자의 해석]</strong></li>
+</ul>
+</li>
+</ul>
+<h5 id="2-2-성능-향상-및-실무-개선-영역-5대-핵심-영역">2.2 성능 향상 및 실무 개선 영역 (5대 핵심 영역)</h5>
+<p><strong>[사실]</strong> Gemini Decision 2는 벤치마크 평가인 Artificial Analysis Decision Index에서 79점을 기록하여 공동 1위에 달성(13점 상승)하였으며, 엔드투엔드 API 지연 시간(Latency)을 120-170 ms 수준으로 단축했습니다. <strong>[소스 위치: Faster and more accurate]</strong></p>
+<p><strong>[소스의 주장]</strong> 실무 적용에서 가장 큰 진전을 보인 5가지 핵심 영역과 기존 LLM 호출 방식 대비 차별화된 이점은 다음과 같습니다:</p>
+<ol>
+<li><strong>장문 맥락 문서 및 트랜스크립트 평가</strong>
+<ul>
+<li><strong>근거 및 차별점</strong>: 최대 256K 토큰의 장문 맥락을 지원합니다. 수백 페이지 계약서나 다중 대화 이력에 대해 텍스트 요약을 개별 생성하는 기존 LLM과 달리, 단일 API 요청으로 수십 개의 규정 준수(compliance) 및 루브릭 검사를 한 번에 수행하여 속도와 비용 효율을 극대화합니다.</li>
+</ul>
+</li>
+<li><strong>이미지 및 비디오 판단</strong>
+<ul>
+<li><strong>근거 및 차별점</strong>: 강인한 시각적 접지(visual grounding) 및 비디오 이해 능력이 향상되었습니다. 비디오 프레임을 텍스트로 변환해 묘사하는 기존 방식과 달리, 에이전트가 클릭 동작 전 화면 상태(screen state)를 직접 검증하고 비디오 프레임 수준의 결함/상태를 단일 단계로 판정합니다.</li>
+</ul>
+</li>
+<li><strong>복잡한 지식 집약적 작업</strong>
+<ul>
+<li><strong>근거 및 차별점</strong>: AA-Omniscience-Decision 및 MMLU-Pro 벤치마크에서 높은 점수를 기록하였습니다. 기존 생성형 모델의 단계별 추론 텍스트 출력 과정 없이 전문 엔지니어링 쿼리의 라우팅 및 기술 콘텐츠 채점을 고속으로 완료합니다.</li>
+</ul>
+</li>
+<li><strong>에이전트 루팅 및 도구 선택</strong>
+<ul>
+<li><strong>근거 및 차별점</strong>: 향상된 도구 사용(tool-use) 판단력을 제공합니다. 복잡한 프롬프트 생성 호출을 거치지 않고, 외부 도구 호출 시점이나 더 빠른 Gemini 모델 혹은 깊은 추론 모델로의 에스컬레이션 여부를 단일 의사결정 판단으로 즉시 결정합니다.</li>
+</ul>
+</li>
+<li><strong>맥락 내 순위 매기기 및 검색</strong>
+<ul>
+<li><strong>근거 및 차별점</strong>: 단일 요청 내 순위 매기기(ranking) 정확도가 향상되었습니다. 기존 RAG(검색 증강 생성) 파이프라인에서 복수의 LLM 생성 호출로 재순위화를 수행하던 방식과 달리, 단 한 번의 API 호출로 후보 문서나 상품 목록을 통합 재순위화(rerank)합니다.</li>
+</ul>
+</li>
+</ol>
+<h5 id="2-3-api-질문-유형-및-데모-구현-사례">2.3 API 질문 유형 및 데모 구현 사례</h5>
+<p><strong>[소스 위치: API 코드 예시 / 데모 비디오 섹션]</strong></p>
+<ul>
+<li>
+<p><strong>API 질문 지원 유형 및 반환 데이터 구조</strong> <strong>[사실]</strong></p>
+<ol>
+<li><code>noul</code>: 예/아니오(Yes/No) 형태의 흑백 논리 질문. 연산 결과로 0과 1 사이의 확률값(float)인 <code>noul</code> 속성을 반환합니다.</li>
+<li><code>choice</code>: 다중 선택(Multiple-choice) 분류 질문. 지정된 <code>criteria</code> 딕셔너리 항목 중 최적의 선택지 키(string)인 <code>choice</code> 속성을 반환합니다.</li>
+<li><code>score</code>: 루브릭(Rubric) 기준 기반의 연속성 점수 산출 질문. 지정된 루브릭 항목에 따른 점수값인 <code>score</code>(float)와 판정 결과에 대한 신뢰도인 <code>confidence</code>(float) 속성을 함께 반환합니다.</li>
+</ol>
+</li>
+<li>
+<p><strong>Python SDK (<code>google.genai</code>) 코드 구현 구조</strong> <strong>[사실]</strong></p>
+</li>
+</ul>
+<pre><code class="language-python">from google import genai
+
+client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})
+
+result = client.decisions.create(
+    model=&quot;gemini-decision-2&quot;,
+    input=[
+        {
+            &quot;type&quot;: &quot;video&quot;,
+            &quot;uri&quot;: &quot;https://storage.googleapis.com/generativeai-downloads/videos/ForBiggerBlazes.mp4&quot;,
+            &quot;mime_type&quot;: &quot;video/mp4&quot;,
+            &quot;resolution&quot;: &quot;low&quot;,
+        },
+    ],
+    questions={
+        &quot;has_fire&quot;: {
+            &quot;type&quot;: &quot;noul&quot;,
+            &quot;instructions&quot;: &quot;Does the video show fire or flames?&quot;,
+        },
+        &quot;format&quot;: {
+            &quot;type&quot;: &quot;choice&quot;,
+            &quot;instructions&quot;: &quot;Classify the video format.&quot;,
+            &quot;criteria&quot;: {
+                &quot;advertisement&quot;: &quot;Product ad or commercial.&quot;,
+                &quot;tutorial&quot;: &quot;How-to guide or walkthrough.&quot;,
+                &quot;news&quot;: &quot;News report or interview.&quot;,
+            },
+        },
+        &quot;action_intensity&quot;: {
+            &quot;type&quot;: &quot;score&quot;,
+            &quot;instructions&quot;: &quot;Rate the visual action intensity of the clip.&quot;,
+            &quot;criteria&quot;: [
+                &quot;Calm scene with minimal motion.&quot;,
+                &quot;Moderate movement or cuts.&quot;,
+                &quot;Fast-paced action with dramatic effects.&quot;,
+            ],
+        },
+    },
+)
+
+print(&quot;has_fire:&quot;, round(result.answers[&quot;has_fire&quot;].noul, 2))
+print(&quot;format:&quot;, result.answers[&quot;format&quot;].choice)
+intensity = result.answers[&quot;action_intensity&quot;]
+print(f&quot;intensity={intensity.score:.2f} confidence={intensity.confidence:.2f}&quot;)
+</code></pre>
+<ul>
+<li><strong>주요 데모 구현 사례</strong> <strong>[사실]</strong></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">데모 명칭</th>
+<th style="text-align:left">주요 기능 및 수행 작업</th>
+<th style="text-align:left">처리 성능 및 결과 수치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>100 PDF 계약서 감사</strong>&lt;br&gt;(100 PDF Contract Audit)</td>
+<td style="text-align:left">100개 PDF 계약서를 스캔하여 서명 여부를 식별하고 누락된 벤더 서명을 강조 표시</td>
+<td style="text-align:left">1초 미만에 100개 PDF 스캔 완료,&lt;br&gt;97개 서명완료 / 3개 미서명 식별</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>콜 루터</strong>&lt;br&gt;(Call Router)</td>
+<td style="text-align:left">고객 지원 오디오를 Billing, IT, Shipping, Sales 부서로 직접 분류</td>
+<td style="text-align:left">별도의 음성-텍스트 변환(STT) 단계 없이&lt;br&gt;단일 순방향 패스로 직접 라우팅</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>고속도로 빨간색 차량 카운터</strong>&lt;br&gt;(Highway Red Car Counter)</td>
+<td style="text-align:left">비디오 내 빨간색 차량 존재 여부를 10개 병렬 예/아니오 체크로 평가</td>
+<td style="text-align:left">9.7초 동안 2,330개 의사결정 평가,&lt;br&gt;10/10 통과 차량 감지 및 검증</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>다중 모달 의사결정 트리아지</strong>&lt;br&gt;(Multimodal Decision Triage)</td>
+<td style="text-align:left">4가지 다중 모달 시나리오를 병렬 평가하여 하위 도구 호출을 트리거</td>
+<td style="text-align:left">예/아니오, 4-옵션 선택, 루브릭 점수 산출을&lt;br&gt;병렬로 동시 수행</td>
+</tr>
+</tbody>
+</table>
+<h5 id="2-4-내부-적용-및-생태계-도입-현황">2.4 내부 적용 및 생태계 도입 현황</h5>
+<ul>
+<li>
+<p><strong>구글 내부 제품 적용 사례</strong> <strong>[사실]</strong></p>
+<ul>
+<li><strong>유튜브(YouTube) 추천 시스템</strong>: 기존 분류기를 대체하여 콘텐츠 품질 신호를 대규모로 평가. 정밀하게 조정된 확률값을 통해 생성형 호출 대비 고속·고정밀 품질 신호 획득. <strong>[소스 위치: How teams at Google...]</strong></li>
+<li><strong>구글 쇼핑(Google Shopping)</strong>: 검색/리트리벌 팀이 배송비가 높거나 총액이 비싼 제안 대신 신뢰할 수 있고 경쟁력 있는 가격의 제안을 선정하는 데 활용. 10개 이상의 품질 선호 조건을 <code>&quot;Is this offer good for buyers?&quot;</code>(이 제안이 구매자에게 유용한가?)라는 단 하나의 의사결정 질문으로 통합 처리. <strong>[소스 위치: How teams at Google...]</strong></li>
+</ul>
+</li>
+<li>
+<p><strong>초기 도입 기업(Early Access Program; EAP)의 실무 적용 패턴</strong> <strong>[사실]</strong></p>
+<ul>
+<li><strong>장문·혼합 문서의 정기 검사 및 자동 분류</strong>: 채팅 스레드, 이메일, 스마트폰 사진, 다중 페이지 PDF 전반에서 정책 및 트리아지 검사를 병렬로 한 번에 실행. 신뢰도 높은 점수를 활용해 명확한 불일치 건을 자동으로 처리함으로써 수동 후속 검토 작업을 축소. <strong>[소스 위치: How early adopters...]</strong></li>
+<li><strong>오디오 통화 직접 심사</strong>: 운영 팀이 고객 지원 통화 녹음 파일에서 사전 음성-텍스트 변환(STT) 시스템 없이 직접 품질 검사, 규정 준수 플래그 설정, 통화 라우팅을 단일 단계로 처리. <strong>[소스 위치: How early adopters...]</strong></li>
+<li><strong>시각 검사 및 결함 심도 등급화</strong>: 엔지니어링 팀이 이미지와 비디오를 직접 점검하여 문제의 심각도(severity)를 등급화하고 오탐(false alarm) 발생을 절감. <strong>[소스 위치: How early adopters...]</strong></li>
+</ul>
+</li>
+<li>
+<p><strong>외부 생태계 및 제3자 지원 프레임워크</strong> <strong>[사실]</strong></p>
+<ul>
+<li>Gemini Decision 2는 <code>google-genai</code> 공식 SDK 외에도 다음 8개 외부 제3자 프레임워크와의 연동을 공식 지원합니다:
+<ol>
+<li>OpenRouter</li>
+<li>LangChain</li>
+<li>Vercel</li>
+<li>LiteLLM</li>
+<li>Pydantic AI</li>
+<li>Pipecat</li>
+<li>LiveKit</li>
+<li>OpenCode
+<strong>[소스 위치: Start building today]</strong></li>
+</ol>
+</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-people-speakers">3. 등장 인물 및 화자 (People &amp; Speakers)</h4>
+<p><strong>[사실]</strong> 본 소스 context에 언급된 인물, 소속, 역할 및 언급 맥락은 다음과 같습니다. 소스에서 직책이나 소속을 명확히 확인할 수 없는 인물은 '확인 불가'로 기재하였습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">인물 이름</th>
+<th style="text-align:left">소속 조직</th>
+<th style="text-align:left">역할 / 직책</th>
+<th style="text-align:left">소스 내 언급 맥락</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">펠릭스 유 (Felix Yu)</td>
+<td style="text-align:left">Google DeepMind</td>
+<td style="text-align:left">수석 과학자 (Principal Scientist)</td>
+<td style="text-align:left">Gemini Decision 2 발표 아티클 공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left">사라 맥카시 (Sarah McCarthy)</td>
+<td style="text-align:left">Google DeepMind</td>
+<td style="text-align:left">프로덕트 매니저 (Product Manager)</td>
+<td style="text-align:left">Gemini Decision 2 발표 아티클 공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left">순다르 피차이 (Sundar Pichai)</td>
+<td style="text-align:left">구글 (Google)</td>
+<td style="text-align:left">최고경영자 (CEO)</td>
+<td style="text-align:left">관련 기사(Bringing the Gemini agent to businesses everywhere) 화자</td>
+</tr>
+<tr>
+<td style="text-align:left">파리사 하가니 (Parisa Haghani)</td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">관련 기사(Accurate, robust transcription...) 공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left">안톤 베커만 (Anton Beckerman)</td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">관련 기사(Accurate, robust transcription...) 공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left">세스 오둠 (Seth Odoom)</td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">관련 기사(Try your Google AI Ultra plan...) 공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left">에반 오테로 (Evan Otero)</td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">관련 기사(Try your Google AI Ultra plan...) 공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left">비아 알레스시오 (Bea Alessio)</td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">관련 기사(Nano Banana 3...) 공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left">니콜 세가란 (Nicole Segaran)</td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">관련 기사(Nano Banana 3...) 공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left">아난트 나왈가리아 (Anant Nawalgaria)</td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">관련 기사(Join Google and Kaggle's...) 공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left">프랭크 관 (Frank Guan)</td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">관련 기사(Join Google and Kaggle's...) 공동 저자</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-수치-및-시점-metrics-data-timestamps">4. 수치 및 시점 (Metrics, Data &amp; Timestamps)</h4>
+<p><strong>[사실]</strong> 소스 본문에 기술된 명확한 수치, 시점, 비용, 성능 지표 데이터는 다음과 같습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">수치 / 데이터</th>
+<th style="text-align:left">의미 및 소스 내 맥락</th>
+<th style="text-align:left">소스 위치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>발표 일자</strong></td>
+<td style="text-align:left">2026년 12월 15일</td>
+<td style="text-align:left">Gemini Decision 2 공식 출시 발표일</td>
+<td style="text-align:left">본문 상단 헤더</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>벤치마크 점수</strong></td>
+<td style="text-align:left">79점 (13점 상승)</td>
+<td style="text-align:left">Artificial Analysis Decision Index 공동 1위 최고 점수 달성</td>
+<td style="text-align:left">Faster and more accurate</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>처리 지연 시간</strong></td>
+<td style="text-align:left">120 - 170 ms</td>
+<td style="text-align:left">엔드투엔드 API 지연 시간(End-to-End Latency)</td>
+<td style="text-align:left">Faster and more accurate</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>입력 비용</strong></td>
+<td style="text-align:left">1백만 토큰당 $0.10</td>
+<td style="text-align:left">Gemini Decision 1과 동일한 입력 토큰 가격</td>
+<td style="text-align:left">서두 / Start building today</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>출력 비용</strong></td>
+<td style="text-align:left">$0</td>
+<td style="text-align:left">출력 토큰에 대해 부과되는 비용</td>
+<td style="text-align:left">서두 / Start building today</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>누적 처리량</strong></td>
+<td style="text-align:left">300억 건 이상 (30 billion+)</td>
+<td style="text-align:left">지난달 API 출시 이후 처리된 누적 의사결정 수</td>
+<td style="text-align:left">본문 2단락</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>최대 컨텍스트</strong></td>
+<td style="text-align:left">256K 토큰</td>
+<td style="text-align:left">단일 요청당 처리 가능한 최대 컨텍스트 길이</td>
+<td style="text-align:left">What improves in practice #1</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>PDF 감사 속도</strong></td>
+<td style="text-align:left">1초 미만 (under 1 second)</td>
+<td style="text-align:left">100개 PDF 계약서 스캔 및 97/3 미서명 식별 시간</td>
+<td style="text-align:left">데모 (100 PDF Contract Audit)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>차량 카운팅 데이터</strong></td>
+<td style="text-align:left">9.7초 동안 2,330개 의사결정</td>
+<td style="text-align:left">10개 병렬 체크로 빨간색 차량 10/10 감지 평가</td>
+<td style="text-align:left">데모 (Highway Red Car Counter)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<p>본 보고서는 소스 context에 기재된 내용만을 기반으로 작성되었으며, 소스에서 기술되지 않았거나 검증할 수 없는 한계 요소는 다음과 같습니다:</p>
+<ol>
+<li>
+<p><strong>모델 아키텍처 및 파라미터 수 미공개</strong></p>
+<ul>
+<li>Gemini Decision 2의 구체적인 내부 파라미터 규모(Parameter count), 신경망 아키텍처, 학습 데이터셋 구성에 대한 세부 사항은 기술되어 있지 않습니다 (<strong>확인 불가</strong>).</li>
+</ul>
+</li>
+<li>
+<p><strong>생성형 AI의 실험성 주석 존재</strong></p>
+<ul>
+<li>본문 하단 주석에 &quot;Generative AI is experimental(생성형 AI는 실험적임)&quot;이라는 한계 명시 문구가 포함되어 있어, 프로덕션 적용 시 예외적 오류가 발생할 가능성이 전제되어 있습니다. <strong>[소스 위치: 본문 서두 주석]</strong></li>
+</ul>
+</li>
+<li>
+<p><strong>Artificial Analysis Decision Index 평가 기준의 상세 미묘</strong></p>
+<ul>
+<li>79점이라는 벤치마크 점수 및 공동 1위 달성(13점 상승) 사실만 제시될 뿐, 해당 인덱스의 구체적인 평가 산정 방식이나 비교 대상 타사 모델 전체 목록은 서술되어 있지 않습니다 (<strong>확인 불가</strong>).</li>
+</ul>
+</li>
+<li>
+<p><strong>지역별 가격 및 세금 적용 정보 부재</strong></p>
+<ul>
+<li>1백만 입력 토큰당 $0.10 비용 외에 환율, 국가별/지역별 세금(VAT 등)이나 기업용 할인 구조에 대한 안내는 포함되어 있지 않습니다 (<strong>소스 다루지 않음</strong>).</li>
+</ul>
+</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>21개 페이지</summary><ul><li><a href="../../concepts/thinking-tokens/">thinking tokens</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/artificial-analysis/">Artificial Analysis</a></li>
+<li><a href="../../entities/people/anant-nawalgaria/">아난트 나왈가리아</a></li>
+<li><a href="../../entities/people/anton-beckerman/">안톤 베커만</a></li>
+<li><a href="../../entities/people/bea-alessio/">베아 알레시오</a></li>
+<li><a href="../../entities/people/evan-otero/">에반 오테로</a></li>
+<li><a href="../../entities/people/felix-yu/">펠릭스 유</a></li>
+<li><a href="../../entities/people/frank-guan/">프랭크 관</a></li>
+<li><a href="../../entities/people/nicole-segaran/">니콜 세가란</a></li>
+<li><a href="../../entities/people/parisa-haghani/">파리사 하가니</a></li>
+<li><a href="../../entities/people/sarah-mccarthy/">사라 맥카시</a></li>
+<li><a href="../../entities/people/seth-odoom/">세스 오둠</a></li>
+<li><a href="../../entities/people/sundar-pichai/">순다르 피차이</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/product-business/">제품·사업</a></li></ul></details></section>
+</main>
+</body>
+</html>

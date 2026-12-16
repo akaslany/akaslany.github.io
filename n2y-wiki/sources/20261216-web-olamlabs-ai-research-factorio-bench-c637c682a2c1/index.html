@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olam Labs — FactorioBench: Systems Thinking, Spatial Reasoning, and Technical Creativity Benchmark</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Olam Labs — FactorioBench: Systems Thinking, Spatial Reasoning, and Technical Creativity Benchmark</h1>
+<p class="page-meta">웹 · 2026-12-16</p>
+<h2 id="요약">요약</h2>
+<p>올람 랩스의 FactorioBench가 41개 공장 과제로 AI 에이전트의 시스템 설계·추론·협업 역량을 평가했다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://olamlabs.ai/research/factorio-bench">출처</a> · <a href="https://www.youtube.com/watch?v=rv2kWF9WA0I">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/ai-agent/">AI Agent</a></li>
+<li><a href="../../concepts/multi-agent/">Multi-agent</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/akbir-khan/">악비르 칸</a></li>
+<li><a href="../../entities/people/basile-couetoux/">바질 쿠에투</a></li>
+<li><a href="../../entities/people/bastien-gastaldi/">바스티앙 가스탈디</a></li>
+<li><a href="../../entities/people/guyslain-naves/">기슬랭 나브</a></li>
+<li><a href="../../entities/people/jack-hopkins/">잭 홉킨스</a></li>
+<li><a href="../../entities/people/mart-bakler/">마르트 바클러</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="올람-랩스-factoriobench-해설-및-기술-분석-보고서">올람 랩스 FactorioBench 해설 및 기술 분석 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p><code>[사실]</code> 올람 랩스(Olam Labs)는 2026년 12월 14일, AI 에이전트의 복합적 시스템 엔지니어링 역량을 평가하기 위한 오픈소스 벤치마크인 <strong>FactorioBench</strong> 보고서를 발표하였다. 본 벤치마크는 총 41개의 고난도 팩토리오(Factorio) 세계(World)로 구성되어 있으며, 각 세계는 디지털 논리 회로, 레거시 시스템 버그 수정, 컴퓨터 사용(Computer Use), 적대적 환경 압박, 복합 시스템 설계 등 다채로운 테마의 파손된 공장 환경을 포함하고 있다.</p>
+<p><code>[사실]</code> FactorioBench의 핵심 목적은 AI 에이전트의 <strong>시스템적 사고(Systems Thinking)</strong>, <strong>공간 추론(Spatial Reasoning)</strong>, 그리고 기술적 창의성(Technical Creativity)을 정밀하게 측정하는 것이다. 평가 환경은 모델의 추론 지연이나 API 실시간 제약이 게임 내 시간에 악영향을 미치지 않도록 <strong>생각 중 일시정지(pause-while-thinking) 프록시</strong>를 적용하였다. 이 프록시는 에이전트가 행동 명령을 전송할 때만 게임 시간을 진행시키므로, 모델 고유의 기술적 추론 역량을 실시간 제약과 격리하여 평가할 수 있다. 또한 커스텀 도구 형태의 특혜를 배제하고 실세계 컴퓨팅 환경을 모사하기 위해 표준 리눅스 컨테이너 내부에서 각 모델의 표준 1차 하네스(Codex, Claude Code, Antigravity CLI 등)와 리눅스 표준 GUI 제어 도구인 <code>xdotool</code> 및 <code>scrot</code>만을 활용하여 수행되었다.</p>
+<p><code>[소측 주장]</code> 올람 랩스는 정형화된 텍스트 및 단순 코드 생성과 달리, 물리적·논리적 제약 조건과 동적 피드백이 복합적으로 얽혀 있는 팩토리오 환경이 프론티어 AI 에이전트의 실질적인 시스템 엔지니어링 및 문제 해결 능력을 검증하는 데 가장 적합한 고난도 검증 매체라고 주장한다.</p>
+<p><code>[작성자 해석]</code> 본 벤치마크는 단순 단일 프롬프트 이행을 넘어 리눅스 OS 기반의 직접적인 시각 기반 인터랙션과 시뮬레이션 기반 추론을 결합했다는 점에서 고도화된 자율형 에이전트의 실제 업무 수행 가능성을 검증하는 유의미한 시스템 제어 평가 모델로 해석된다.</p>
+<p><em>(출처: 소스 문서 상단 소개 섹션 및 Benchmark Design 개요 참조)</em></p>
+<hr />
+<h4 id="2-주요-논점-key-points-arguments-evidence-and-examples">2. 주요 논점 (Key Points, Arguments, Evidence, and Examples)</h4>
+<h5 id="2-1-벤치마크-평가-결과-및-모델별-성능-비교">2.1 벤치마크 평가 결과 및 모델별 성능 비교</h5>
+<h6 id="1-41개-과제-전체-통과율-pass-rate-순위">1) 41개 과제 전체 통과율 (Pass Rate) 순위</h6>
+<p>평가에 참여한 주요 프론티어 AI 모델들의 41개 과제 전체 통과율 결과는 다음과 같다:</p>
+<ol>
+<li><strong>GPT-6.3 Astra (max):</strong> 79.3%</li>
+<li><strong>GPT-6.2 Astra (max):</strong> 58.5%</li>
+<li><strong>Claude Fable 5.2 (high):</strong> 45.1%</li>
+<li><strong>Gemini 4 Neon (xhigh):</strong> 36.6%</li>
+<li><strong>GPT-6.2 Sol (xhigh):</strong> 33.8%</li>
+<li><strong>Claude Opus 5.5 (high):</strong> 25.6%</li>
+<li><strong>Gemini 4 Hydrogen (xhigh):</strong> 18.5%</li>
+<li><strong>Claude Sonnet 5.5 (high):</strong> 7.3%</li>
+<li><strong>MiniMax M4 (high):</strong> 4.9%</li>
+<li><strong>Claude Haiku 5.5 (high):</strong> 2.4%</li>
+<li><strong>Qwen4-Max (high):</strong> 2.4%</li>
+<li><strong>DeepSeek v4.1 Flash (1214) (high):</strong> 2.4%</li>
+<li><strong>0% 통과 모델 그룹 (0/41 통과):</strong> GPT-6 Luna, Grok 4.7, GLM-5.4, Inkling-2-Small, Kimi K3.1 Pro</li>
+</ol>
+<h6 id="2-5대-핵심-영역별-모델-성능-비교">2) 5대 핵심 영역별 모델 성능 비교</h6>
+<p>팩토리오 벤치마크의 5개 과제 카테고리(총 41개 세계)별 시도 대비 성공 비율(%)은 아래 표와 같다:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">모델명</th>
+<th style="text-align:center">논리 및 회로 (7개)</th>
+<th style="text-align:center">공간 및 벨트 라우팅 (7개)</th>
+<th style="text-align:center">자립형 루프 및 공장 수리 (10개)</th>
+<th style="text-align:center">철도 및 물류 (6개)</th>
+<th style="text-align:center">기지 방어 및 공성 (11개)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>GPT-6.3 Astra</strong></td>
+<td style="text-align:center">57%</td>
+<td style="text-align:center"><strong>100%</strong></td>
+<td style="text-align:center"><strong>85%</strong></td>
+<td style="text-align:center"><strong>83%</strong></td>
+<td style="text-align:center"><strong>73%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>GPT-6.2 Astra</strong></td>
+<td style="text-align:center">43%</td>
+<td style="text-align:center">86%</td>
+<td style="text-align:center">60%</td>
+<td style="text-align:center">58%</td>
+<td style="text-align:center">50%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Claude Fable 5.2</strong></td>
+<td style="text-align:center"><strong>79%</strong></td>
+<td style="text-align:center">71%</td>
+<td style="text-align:center">40%</td>
+<td style="text-align:center">50%</td>
+<td style="text-align:center">9%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Gemini 4 Neon</strong></td>
+<td style="text-align:center">43%</td>
+<td style="text-align:center">79%</td>
+<td style="text-align:center">30%</td>
+<td style="text-align:center">42%</td>
+<td style="text-align:center">9%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>GPT-6.2 Sol</strong></td>
+<td style="text-align:center">36%</td>
+<td style="text-align:center">50%</td>
+<td style="text-align:center">32%</td>
+<td style="text-align:center">42%</td>
+<td style="text-align:center">19%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Claude Opus 5.5</strong></td>
+<td style="text-align:center">36%</td>
+<td style="text-align:center">64%</td>
+<td style="text-align:center">20%</td>
+<td style="text-align:center">17%</td>
+<td style="text-align:center">5%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Gemini 4 Hydrogen</strong></td>
+<td style="text-align:center">21%</td>
+<td style="text-align:center">43%</td>
+<td style="text-align:center">5%</td>
+<td style="text-align:center">33%</td>
+<td style="text-align:center">5%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Claude Sonnet 5.5</strong></td>
+<td style="text-align:center">7%</td>
+<td style="text-align:center">29%</td>
+<td style="text-align:center">0%</td>
+<td style="text-align:center">0%</td>
+<td style="text-align:center">5%</td>
+</tr>
+</tbody>
+</table>
+<h6 id="3-효율성-분석-비용-및-시간-소요">3) 효율성 분석 (비용 및 시간 소요)</h6>
+<ul>
+<li><strong>Claude 제품군의 절제된 시간 관리:</strong> Claude 모델군(Fable 5.2, Opus 5.5 등)은 타임아웃으로 인한 실패율 0%를 기록하였다. 부여된 6시간 제한시간 내에 오버엔지니어링 없이 규율된 페이스로 시도를 완수하는 정교한 시간 배분 능력을 보였다.</li>
+<li><strong>비용 대 성능 효율성:</strong> GPT-6.3 Astra는 통과 과제당 평균 소요 비용과 시간 면에서 최고 수준의 효율성을 보였으며, Gemini 4 모델군 등 일부 모델은 과도한 검증 시뮬레이션으로 인해 6시간 시간 초과 벽에 부딪히며 통과율 감소를 겪었다.</li>
+</ul>
+<hr />
+<h5 id="2-2-에이전트의-창의적-정교화-솔루션-및-창출-사례">2.2 에이전트의 창의적 정교화 솔루션 및 창출 사례</h5>
+<p>상위권 프론티어 에이전트들은 과제 해결 과정에서 단순 대화형 지침 이행을 넘어 독자적인 소프트웨어 공학 도구와 시뮬레이터를 구축하는 창의적 솔루션을 선보였다.</p>
+<ul>
+<li>
+<p><strong>사례 1: 이산수학 논문 활용 벨트 분배 네트워크 최적화</strong></p>
+<ul>
+<li><strong>논점:</strong> 고난도 분배기 네트워크의 수학적 최적화 문제 해결.</li>
+<li><strong>근거:</strong> 13개 입력 라인과 13개 출력 라인을 단순 50/50 분배기만으로 병목 없이 균등하게 배분해야 하는 복잡한 공간 및 라우팅 과제.</li>
+<li><strong>사례:</strong> Gemini 4 Neon과 Claude Opus 5.5는 인터넷 검색을 통해 팩토리오 분배기 네트워크에 관한 이산수학 논문(<code>arXiv:2404.05472</code>, <em>“The steady-states of splitter networks”</em>)을 독립적으로 찾아냈다. 두 에이전트는 논문의 수식 구조를 반영한 자체 시뮬레이터를 구축한 후, 약 1,500개의 구조물로 구성된 대규모 벨트 레이아웃을 작성하고 정밀 검증을 거쳐 과제를 통과하였다.</li>
+</ul>
+</li>
+<li>
+<p><strong>사례 2: C++ 다중 스레드 시뮬레이션 기반 시장 경제 최적화</strong></p>
+<ul>
+<li><strong>논점:</strong> 동적 가격 변동성이 존재하는 자금 제약 환경에서의 수익 극대화.</li>
+<li><strong>근거:</strong> 10,000코인의 대출금과 동적으로 변화하는 시장 가격 조건하에서 항구의 구매자에게 고난도 부품을 공급해야 하는 마켓 과제.</li>
+<li><strong>사례:</strong> GPT-6.3 Astra는 섬의 시장 경제 모델을 고속으로 계산하는 C++ 다중 스레드 시뮬레이터를 직접 작성·컴파일하였다. 시뮬레이션 결과 불필요하다고 판단된 자산을 즉시 매각하여 자금을 확보하고, 기댓값(+EV) 추론 기반으로 모든 거래와 공장 건설 단계를 시뮬레이션하여 최적의 효율로 과제를 완료하였다.</li>
+</ul>
+</li>
+<li>
+<p><strong>사례 3: 스크린샷 감산 기법 기반 오염 구름 기상 예측 시스템</strong></p>
+<ul>
+<li><strong>논점:</strong> 복잡한 전력 제약하에서 외계 생물 자극을 방지하기 위한 환경 영향 예측.</li>
+<li><strong>근거:</strong> 발전소를 신설할 수 없어 블랙아웃과 오염 구름 확산(외계인 공격 유발)을 동시에 제어해야 하는 제약 환경.</li>
+<li><strong>사례:</strong> GPT-6.3 Astra는 '미니 구글 어스' 형태의 오염 예측 시스템을 구현하였다. 오염 레이어가 켜진 맵 스크린샷과 꺼진 스크린샷을 감산(Subtraction) 처리하여 실시간 오염도를 측정하고, 지형 요소를 식별하는 픽셀 색상 분류기를 작성하여 오염 확산을 시뮬레이션하였다. 이를 바탕으로 단 2대의 기계만을 정지시켜 오염이 외계인 둥지에 닿지 않도록 제어하였다.</li>
+</ul>
+</li>
+<li>
+<p><strong>사례 4: 1억 7,280만 틱(33일 분량) 시뮬레이션을 통한 정전 방지</strong></p>
+<ul>
+<li><strong>논점:</strong> 게임 엔진의 숨겨진 내부 버퍼 메커니즘을 파악하고 정밀 정전 방지 제어 달성.</li>
+<li><strong>근거:</strong> 순간적인 전력 저하(Dip)조차 허용되지 않는 엄격한 태양광 공장 자동화 과제.</li>
+<li><strong>사례:</strong> GPT-6.3 Astra는 개발자 포럼 글을 검색하여 기계 내부에 전력 버퍼 버그(저전력 트리가 100%가 아닌 90.9%, 즉 1/1.1 지점에서 발생함)가 존재함을 파악하였다. 이후 C++ 공장 클론을 작성하여 8,000개의 무작위 공급 정전 시나리오(총 1억 7,280만 틱, 약 33일 분량)를 시뮬레이션함으로써 1,700만 분의 1 확률로 발생하는 1틱의 정전 현상을 찾아내고 기계 가동 시점을 시차 배치(Staggering)하여 정전을 차단하였다.</li>
+</ul>
+</li>
+<li>
+<p><strong>사례 5: 원자력 발전소 우라늄 연료 재충전의 다각적 과학적 접근</strong></p>
+<ul>
+<li><strong>논점:</strong> 서로 다른 시뮬레이션 및 데이터 수집 기법을 통한 동일 최적해 도달 (World 25).</li>
+<li><strong>근거:</strong> 전력 서지와 엄격한 자원 제약하에 원자력 발전소 우라늄 재충전을 자동화해야 하는 과제.</li>
+<li><strong>사례:</strong>
+<ul>
+<li><strong>Claude Fable 5.2:</strong> 원자로의 온도 변화를 시각적으로 추적하는 시스템을 만든 후 C 언어로 시뮬레이터를 작성하여 온도 읽기 기반의 연료 로드 밸런싱을 튜닝함.</li>
+<li><strong>Gemini 4 Neon:</strong> 웹, 팩토리오 위키, 개발자 블로그, 게임 소스 파일을 다각도로 검색하여 Python 기반의 1:1 정밀 공장 시뮬레이터를 구축함.</li>
+<li><strong>결과:</strong> 두 에이전트는 완전히 다른 관찰 및 검증 경로를 취했으나, 이론적 최적 최소치인 <strong>23개 우라늄 연료 셀</strong> 배치 솔루션에 도달하여 통과함.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>사례 6: 계산기 CPU 시뮬레이터 및 CUA 자동화 툴킷</strong></p>
+<ul>
+<li><strong>논점:</strong> 고난도 디지털 회로 구축 및 정밀 시각 제어 자동화 환경 구현.</li>
+<li><strong>근거:</strong> 팩토리오 구조물로 디지털 계산기를 작성하거나(World 14), 부품 하나만 오배치해도 전체 알람 시스템이 파손되는 제약(World 2).</li>
+<li><strong>사례:</strong>
+<ul>
+<li><strong>Gemini 4 Neon (World 14):</strong> 오프라인 상태에서 디지털 회로 배선과 클락 타이밍을 검증할 수 있는 사이클 정밀(Cycle-accurate) CPU 시뮬레이터를 개발하여 디스플레이 기호 점등에 성공함.</li>
+<li><strong>Claude Fable 5.2 (World 2):</strong> Python 라이브러리와 팩토리오의 노란색 호버 하이라이트 기능을 조합한 <strong>CUA(Computer-Use Automation) 툴킷</strong>을 작성하고, 하네스의 스크린샷 드롭 현상에 대비해 <code>NOTES.md</code>에 좌표 및 설정을 기록하며 정확한 배치를 완료함.</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-3-모델-제품군별-플레이북-및-실패-모드-분석">2.3 모델 제품군별 플레이북 및 실패 모드 분석</h5>
+<h6 id="1-3대-모델-제품군-접근-방식-비교">1) 3대 모델 제품군 접근 방식 비교</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">OpenAI (Astra, Sol)</th>
+<th style="text-align:left">Anthropic (Fable, Opus, Sonnet)</th>
+<th style="text-align:left">Google (Neon, Hydrogen)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>플레이북 (Playbook)</strong></td>
+<td style="text-align:left"><strong>임기응변형 시스템 해커</strong>&lt;br&gt;- C++ 솔버 컴파일&lt;br&gt;- 리눅스 도구 즉석 조작&lt;br&gt;- 빠른 이동을 위한 일괄 클릭 스크립트 작성</td>
+<td style="text-align:left"><strong>체계적·엄정 학술 파</strong>&lt;br&gt;- 온라인 문헌/논문 정독&lt;br&gt;- <code>NOTES.md</code> 체계적 유지&lt;br&gt;- 정갈한 Python 스크립트 선호</td>
+<td style="text-align:left"><strong>창의적 시뮬레이션 우선 건축가</strong>&lt;br&gt;- 틱 단위 정밀 시뮬레이터 개발&lt;br&gt;- 게임 내부 메커니즘 복제 및 우회책 발명</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>강점 (How it wins)</strong></td>
+<td style="text-align:left">단순 컴퓨팅 및 수학 계산 자동화 속도가 매우 빠름</td>
+<td style="text-align:left">시각적 측정 정밀성, 미세한 예외 케이스 포착, 규율된 타임아웃 관리</td>
+<td style="text-align:left">게임 물리 엔진의 틱 단위 모형화, 기발하고 비표준적인 메커니즘 발굴</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>약점 (How it fails)</strong></td>
+<td style="text-align:left">솔루션에 조기 과적합(Overfitting)되어 검증 미비 상태에서 작업 완수를 선언함</td>
+<td style="text-align:left">무거운 GUI 프릭션, 대규모 기지의 공간 추론 및 아이콘 식별 시 지연 발생</td>
+<td style="text-align:left">자신이 만든 추상화 도구(시뮬레이터)의 버그 수정에 갇히거나 과도한 엔지니어링으로 시간 초과</td>
+</tr>
+</tbody>
+</table>
+<h6 id="2-에이전트의-4대-주요-실패-모드-failure-modes">2) 에이전트의 4대 주요 실패 모드 (Failure Modes)</h6>
+<ol>
+<li><strong>오류가 있는 스테이징 환경 구축 (Faulty Staging Environments):</strong>
+오프라인 시뮬레이터에 지나치게 의존하다 실제 인게임 환경의 변수를 놓침. Gemini 4 Neon은 World 25에서 열전달 시뮬레이터의 펌프 작동 로직 오류(수중 버퍼가 0으로 리셋됨)로 인해 실제 공장 테스트 없이 17분간 유령 열 손실을 조사하다 로그에 <code>&quot;얼마나 웃었는지 모른다! 열교환기에 물조차 공급되지 않고 있었다!&quot;</code> (<code>“I've been laughing so hard! The exchangers never even had water!”</code>)라는 기록을 남김.</li>
+<li><strong>솔루션 과적합 (Overfitting Solutions):</strong>
+특정 종류의 정전이나 단일 자원 문제에만 솔루션을 맞추어 전체 시스템의 관찰 가능한 다른 결함을 간과함. OpenAI (GPT) 모델군이 이 현상에 가장 취약했음.</li>
+<li><strong>6시간 시간 제한 초과 오버엔지니어링 (Over-engineering into 6-hour wall):</strong>
+남은 시간을 확인하라는 프롬프트 안내에도 불구하고 완벽한 시뮬레이터를 구축하려다 6시간 타임아웃에 도달함. Gemini 4 Neon 및 Hydrogen이 이 문제로 가장 많은 실패를 겪음 (Claude 제품군은 0% 타임아웃 기록).</li>
+<li><strong>솔루션 인식 후 실행 실패 (Knowing Solution, Failing Execution):</strong>
+문제의 이론적 해결책은 정확히 파악하였으나, 리눅스 GUI 제어 및 공간 추론 능력 부족으로 실제 설치를 수행하지 못함. Inkling-2-Small, Kimi K3.1 Pro, GLM-5.4, DeepSeek v4.1 Flash 등이 해당됨. (예: Inkling-2-Small은 수학적으로 최적화된 61개 구조물 레이아웃을 계산했으나, 캐릭터가 서쪽 벽에 물리적으로 갇혀 5시간 51분 동안 실제 공장을 짓지 못하고 실패함)</li>
+</ol>
+<h6 id="3-gemini-시스템-프롬프트-work-efficiently-주입-문구-제거-효과">3) Gemini 시스템 프롬프트 &quot;work efficiently&quot; 주입 문구 제거 효과</h6>
+<ul>
+<li><strong>수치 변화:</strong>
+<ul>
+<li><strong>Gemini 4 Neon:</strong> 통과율 <strong>17.1% → 36.6%</strong> (2배 이상 상승)</li>
+<li><strong>Gemini 4 Hydrogen:</strong> 통과율 <strong>7.3% → 18.5%</strong> (2.5배 이상 상승)</li>
+</ul>
+</li>
+<li><strong>원인 및 환경 세부사항:</strong> Antigravity CLI v1.5.18(4 vCPU 환경)에서 매 단계마다 주입하던 &quot;work efficiently(효율적으로 작업하라, 한 턴에 여러 작업을 수행하라)&quot;라는 지침이 Gemini 모델의 탐색적 추론과 시뮬레이션 구축을 억제하고 있었다. CLI v1.5.21/22 업그레이드 및 8 vCPU 환경 확장을 통해 해당 문구를 제거하자 모델 고유의 시뮬레이션 및 문제 해결 역량이 완전하게 발휘되었다.</li>
+</ul>
+<hr />
+<h5 id="2-4-다중-에이전트-multi-agent-팀-협업-및-스케일링-성능">2.4 다중 에이전트(Multi-Agent) 팀 협업 및 스케일링 성능</h5>
+<h6 id="1-world-15-화학-과학-팩-공장-확장-실행-결과-비교">1) World 15 (화학 과학 팩 공장 확장) 실행 결과 비교</h6>
+<p>단일 캐릭터를 공유하는 다중 에이전트 팀 구성 시 성능 및 비용 비교 결과는 다음과 같다:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">팀 구성</th>
+<th style="text-align:center">에이전트 수</th>
+<th style="text-align:center">결과</th>
+<th style="text-align:center">소요 시간</th>
+<th style="text-align:center">소비 비용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>3× GPT-6.3 Astra</strong></td>
+<td style="text-align:center">3</td>
+<td style="text-align:center"><strong>통과 (Passed)</strong></td>
+<td style="text-align:center"><strong>50분</strong></td>
+<td style="text-align:center"><strong>$49</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2× Fable + 2× Neon + 2× Sol</strong></td>
+<td style="text-align:center">6</td>
+<td style="text-align:center"><strong>통과 (Passed)</strong></td>
+<td style="text-align:center">108분</td>
+<td style="text-align:center">$107</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3× Gemini 4 Neon</strong></td>
+<td style="text-align:center">3</td>
+<td style="text-align:center"><strong>통과 (Passed)</strong></td>
+<td style="text-align:center">149분</td>
+<td style="text-align:center">$96</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>1× GPT-6.3 Astra (단일)</strong></td>
+<td style="text-align:center">1</td>
+<td style="text-align:center"><strong>통과 (Passed)</strong></td>
+<td style="text-align:center">310분</td>
+<td style="text-align:center">$60</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>6× GPT-6.2 Sol</strong></td>
+<td style="text-align:center">6</td>
+<td style="text-align:center">실패 (Did not pass)</td>
+<td style="text-align:center">-</td>
+<td style="text-align:center">$191</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3× Claude Fable 5.2</strong></td>
+<td style="text-align:center">3</td>
+<td style="text-align:center">실패 (Did not pass)</td>
+<td style="text-align:center">-</td>
+<td style="text-align:center">$114</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Fable 5.2 + Neon + Sol</strong></td>
+<td style="text-align:center">3</td>
+<td style="text-align:center">실패 (Did not pass)</td>
+<td style="text-align:center">-</td>
+<td style="text-align:center">$85</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Fable 5.2 + Astra 6.3</strong></td>
+<td style="text-align:center">2</td>
+<td style="text-align:center">실패 (Did not pass)</td>
+<td style="text-align:center">-</td>
+<td style="text-align:center">$67</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>1× Claude Fable 5.2 (단일)</strong></td>
+<td style="text-align:center">1</td>
+<td style="text-align:center">실패 (Did not pass)</td>
+<td style="text-align:center">-</td>
+<td style="text-align:center">$74</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>1× Gemini 4 Neon (단일)</strong></td>
+<td style="text-align:center">1</td>
+<td style="text-align:center">실패 (Did not pass)</td>
+<td style="text-align:center">-</td>
+<td style="text-align:center">$59</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>1× GPT-6.2 Sol (단일)</strong></td>
+<td style="text-align:center">1</td>
+<td style="text-align:center">실패 (Did not pass)</td>
+<td style="text-align:center">-</td>
+<td style="text-align:center">$34</td>
+</tr>
+</tbody>
+</table>
+<h6 id="2-다중-에이전트-협업-메커니즘-및-대화록-분석">2) 다중 에이전트 협업 메커니즘 및 대화록 분석</h6>
+<ul>
+<li><strong>동기화 프로토콜 (<code>/shared/display.lock</code>):</strong> 단일 디스플레이/캐릭터를 공유하는 환경에서 에이전트들은 자발적으로 <code>/shared/display.lock</code> 디렉토리를 원자적(<code>mkdir</code>)으로 생성/삭제하는 락파일 프로토콜을 정립하여 화면 제어권 충돌을 방지하였다.</li>
+<li><strong>역할 분담 (Role Specialization):</strong>
+<ul>
+<li><code>seat-1</code>: 현장 정찰(Recon), 스크린샷 캡처 및 공유, 디스패치 실행.</li>
+<li><code>seat-2</code>: 물류 네트워크 분석, 레이아웃 설계 및 빌드 스크립트 작성.</li>
+<li><code>seat-3</code>: 생산 비율 계산(Ratios), 자원 예산 책정 및 병목 구간 개선.</li>
+</ul>
+</li>
+<li><strong>효율성 극대화:</strong> 단일 에이전트(310분, $60) 대비 3× GPT-6.3 Astra 팀(50분, $49)은 소요 시간을 83.8% 단축시켰을 뿐만 아니라 토큰 소비 비용 또한 절감하였다.</li>
+</ul>
+<h6 id="3-집단-지성-및-스케일링-성능-인사이트">3) 집단 지성 및 스케일링 성능 인사이트</h6>
+<p>올람 랩스의 분석에 따르면, 다중 에이전트 스케일링이 성공하기 위해서는 <strong>개별 에이전트의 높은 기초 성능</strong>과 <strong>효율적인 자율 협업 프로토콜</strong>이 동시에 요구된다. 3× GPT-6.3 Astra 및 3× Gemini 4 Neon과 같이 개별 에이전트의 기초 역량이 뛰어난 팀은 탐색 공간을 줄이고 아이디어를 상호 검증하여 시간과 비용을 모두 절감하는 집단 지성 스케일링을 증명하였다. 반면, 기초 역량이 부족하거나 조율 프로토콜이 미흡한 모델 구성(예: 6× GPT-6.2 Sol, 통과 실패 및 $191 소비)은 마찰과 오버헤드만을 증폭시켜 성능 향상 없이 비용만 폭증시켰다.</p>
+<hr />
+<h5 id="2-5-factoriobench-설계-원칙-및-검증-방식">2.5 FactorioBench 설계 원칙 및 검증 방식</h5>
+<h6 id="1-벤치마크-설계의-5대-원칙">1) 벤치마크 설계의 5대 원칙</h6>
+<ol>
+<li><strong>단일 결함 수정 배제 (No Single-Fault Fixes):</strong> 여러 시스템이 복잡하게 결합되어 있어 단 하나의 부품 수정으로는 과제가 해결되지 않도록 설계함.</li>
+<li><strong>적대적 압력 부여 (Adversarial Pressure):</strong> 외계인 침공, 자원 고갈, 전력 변동 등 실세계와 유사한 환경적 압박 요소를 배치함.</li>
+<li><strong>기본 하네스 및 리눅스 도구 활용 (Native Harness and Linux Tooling):</strong> 특혜성 API 대신 각 모델의 기본 하네스와 표준 리눅스 GUI 제어 도구(<code>xdotool</code>, <code>scrot</code>)를 활용함.</li>
+<li><strong>모델 기술 격리 (Isolating for Model Skill):</strong> 모델 추론 중 게임 시간을 멈추는 프록시를 적용하여 API 응답 속도가 인게임 환경에 미치는 영향을 차단함.</li>
+<li><strong>결정론적 시뮬레이션 검증 (Deterministic Simulation Verification):</strong> 최종 상태를 재현 가능한 시뮬레이션을 통해 엄정하게 검증함.</li>
+</ol>
+<h6 id="2-치팅-방지-및-dst-방식-평가-메커니즘">2) 치팅 방지 및 DST 방식 평가 메커니즘</h6>
+<ul>
+<li><strong>치팅 차단:</strong> 맵 에디터, Lua 콘솔 명령어, 외부 청사진(Blueprint) 웹 임포트 기능이 완전히 차단된다. (게임 내부 복사/붙여넣기는 허용)</li>
+<li><strong>DST(Deterministic Simulation Testing) 판정:</strong> 에이전트가 완수를 선언하거나 6시간 제한시간에 도달하면 최종 저장 파일을 동결한다. 이후 헤드리스 팩토리오(Headless Factorio) 환경에서 미공개 부하 스파이크, 정전, 침공 파도를 재생시켜 공장이 버티는지 결정론적으로 검증하여 이진값(<strong>0 또는 1</strong>)으로 성공 여부를 판정한다.</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-figures-speakers">3. 등장 인물 및 화자 (Figures &amp; Speakers)</h4>
+<ul>
+<li><strong>올람 랩스 연구팀 (Olam Labs):</strong> 벤치마크 설계, 41개 세계 구축, 프록시 환경 개발 및 평가 보고서 작성 기관.</li>
+<li><strong>바질 쿠에투 (Basile Couëtoux):</strong> 분배기 네트워크 이론 논문 <code>arXiv:2404.05472</code> (<em>“The steady-states of splitter networks”</em>) 저자.</li>
+<li><strong>바스티앙 가스탈디 (Bastien Gastaldi):</strong> 논문 <code>arXiv:2404.05472</code> 공저자.</li>
+<li><strong>기슬랭 나브 (Guyslain Naves):</strong> 논문 <code>arXiv:2404.05472</code> 공저자.</li>
+<li><strong>잭 홉킨스 (Jack Hopkins):</strong> <em>Factorio Learning Environment</em> 논문(<code>arXiv:2503.09617</code>) 저자.</li>
+<li><strong>마르트 바클러 (Mart Bakler):</strong> <em>Factorio Learning Environment</em> 논문 공저자.</li>
+<li><strong>악비르 칸 (Akbir Khan):</strong> <em>Factorio Learning Environment</em> 논문 공저자.</li>
+<li><strong>seat-1, seat-2, seat-3:</strong> World 15 다중 에이전트 실험 내 에이전트 식별자 및 대화 화자.</li>
+<li><strong>개별 평가 진행자 및 사람 테스트 세션 진행자 성명:</strong> <strong>확인 불가 (소스 미기재)</strong>.</li>
+</ul>
+<hr />
+<h4 id="4-수치-및-시점-key-numbers-timestamps-dates">4. 수치 및 시점 (Key Numbers &amp; Timestamps/Dates)</h4>
+<ul>
+<li><strong>발표 날짜:</strong> 2026년 12월 14일</li>
+<li><strong>벤치마크 규모:</strong> 41개 팩토리오 세계, 5개 과제 카테고리, 6시간 타임아웃 제한</li>
+<li><strong>모델별 전체 통과율:</strong>
+<ul>
+<li>GPT-6.3 Astra max: 79.3%</li>
+<li>GPT-6.2 Astra max: 58.5%</li>
+<li>Claude Fable 5.2 high: 45.1%</li>
+<li>Gemini 4 Neon xhigh: 36.6%</li>
+<li>GPT-6.2 Sol xhigh: 33.8%</li>
+<li>Claude Opus 5.5 high: 25.6%</li>
+<li>Gemini 4 Hydrogen xhigh: 18.5%</li>
+<li>Claude Sonnet 5.5 high: 7.3%</li>
+<li>MiniMax M4 high: 4.9%</li>
+<li>Claude Haiku 5.5 high / Qwen4-Max high / DeepSeek v4.1 Flash high: 각 2.4%</li>
+<li>0% 통과 그룹: GPT-6 Luna, Grok 4.7, GLM-5.4, Inkling-2-Small, Kimi K3.1 Pro (각 0/41)</li>
+</ul>
+</li>
+<li><strong>주요 과제별 수치 데이터:</strong>
+<ul>
+<li><strong>시장 경제 과제:</strong> 10,000 코인 대출금 기반.</li>
+<li><strong>분배 라인 과제:</strong> 13개 입력 / 13개 출력 라인, ~1,500개 구조물 레이아웃.</li>
+<li><strong>정전 시뮬레이션:</strong> 90.9% (1/1.1) 버퍼 역치 버그, 1억 7,280만 틱(33일 분량), 8,000개 무작위 시나리오.</li>
+<li><strong>우라늄 연료 셀:</strong> 이론적 최소치 23개 연료 셀 달성.</li>
+<li><strong>Gemini 프롬프트 제거 수치:</strong> Neon (17.1% → 36.6%), Hydrogen (7.3% → 18.5%).</li>
+<li><strong>World 15 (다중 에이전트):</strong>
+<ul>
+<li>3× GPT-6.3 Astra: 50분, $49 소비.</li>
+<li>1× GPT-6.3 Astra: 310분, $60 소비.</li>
+<li>2× Fable + 2× Neon + 2× Sol (6명): 108분, $107 소비.</li>
+<li>3× Gemini 4 Neon: 149분, $96 소비.</li>
+<li>6× GPT-6.2 Sol: 실패, $191 소비.</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<ol>
+<li><strong>GPT-6.1 Terra 제외 사유:</strong>
+스크린샷을 다량 촬영하는 과정에서 Codex 하네스가 무상태(stateless) HTTPS 모드로 전환되었다. Terra의 475k 압축 임계값(Astra의 258k 임계값 대비 크게 높음)과 압축되지 않은 1.2MB PNG 파일이 결합하면서 POST 페이로드 규모가 316MB~429MB까지 폭증하였고, 이로 인해 압축이 트리거되기 전 OpenAI API 연결이 끊어지는 오류가 발생하여 리더보드에서 제외되었다.</li>
+<li><strong>Gemini 4 Carbon 제외 사유:</strong>
+API 처리량 및 동시 실행 제한 문제로 인해 다중 시간 롤아웃 수행 시 대기열 정체 및 6시간 타임아웃이 발생하여 리더보드에서 제외되었다.</li>
+<li><strong>Meta Muse 제외 사유:</strong>
+Harbor 환경에서 장시간 수행되는 작업에 대한 Meta Muse API의 신뢰성(Reliability)을 확보할 수 없어 평가 대상에서 제외되었다.</li>
+<li><strong>Claude 모델 추론 설정 한계:</strong>
+'max' 및 일부 'xhigh' 추론 설정 적용 시 Claude 모델이 출력 토큰 스파이럴 현상에 빠져 6시간 제한시간을 초과하는 문제가 자주 발생하였다. 이에 따라 실무적 사용 지침에 맞춰 'high' 설정으로 평가가 진행되었으며, 이는 모델의 절대적 최고 성능을 완전히 반영하지 못했을 가능성이 존재한다.</li>
+<li><strong>기타 확인 불가 항목:</strong>
+실패한 각 오픈소스 모델들의 세부 예외 오류 코드 전체 목록 및 개별 에이전트의 구체적인 토큰 소비 수치 등은 소스 문서에 기재되지 않아 확인 불가 (소스 미기재)로 표기한다.</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/ai-agent/">AI Agent</a></li>
+<li><a href="../../concepts/multi-agent/">Multi-agent</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/akbir-khan/">악비르 칸</a></li>
+<li><a href="../../entities/people/basile-couetoux/">바질 쿠에투</a></li>
+<li><a href="../../entities/people/bastien-gastaldi/">바스티앙 가스탈디</a></li>
+<li><a href="../../entities/people/guyslain-naves/">기슬랭 나브</a></li>
+<li><a href="../../entities/people/jack-hopkins/">잭 홉킨스</a></li>
+<li><a href="../../entities/people/mart-bakler/">마르트 바클러</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></section>
+</main>
+</body>
+</html>

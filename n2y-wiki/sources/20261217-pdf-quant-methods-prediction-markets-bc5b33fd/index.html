@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Use Quant Methods to Win on Prediction Markets</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>How to Use Quant Methods to Win on Prediction Markets</h1>
+<p class="page-meta">PDF · 2026-12-17</p>
+<h2 id="요약">요약</h2>
+<p>예측시장의 로그오즈 기반 가격 분석, 확률 보정, 차익거래, 시장 조성과 포지션 위험 관리 기법을 설명한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/pdf/">PDF</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.youtube.com/watch?v=6lL_PyRhLCg">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/kalshi/">Kalshi</a></li>
+<li><a href="../../entities/orgs/polymarket/">Polymarket</a></li>
+<li><a href="../../entities/people/avellaneda/">Avellaneda</a></li>
+<li><a href="../../entities/people/baron/">Baron</a></li>
+<li><a href="../../entities/people/becker/">Becker</a></li>
+<li><a href="../../entities/people/breeden/">Breeden</a></li>
+<li><a href="../../entities/people/diercks/">Diercks</a></li>
+<li><a href="../../entities/people/glosten/">Glosten</a></li>
+<li><a href="../../entities/people/j-l-kelly-jr/">켈리</a></li>
+<li><a href="../../entities/people/katz/">Katz</a></li>
+<li><a href="../../entities/people/kyle/">Kyle</a></li>
+<li><a href="../../entities/people/litzenberger/">Litzenberger</a></li>
+<li><a href="../../entities/people/milgrom/">Milgrom</a></li>
+<li><a href="../../entities/people/robin-hanson/">로빈 한손</a></li>
+<li><a href="../../entities/people/saguillo/">Saguillo</a></li>
+<li><a href="../../entities/people/san/">San</a></li>
+<li><a href="../../entities/people/shin/">Shin</a></li>
+<li><a href="../../entities/people/snowberg/">Snowberg</a></li>
+<li><a href="../../entities/people/stoikov/">Stoikov</a></li>
+<li><a href="../../entities/people/strumbelj/">Štrumbelj</a></li>
+<li><a href="../../entities/people/taleb/">Taleb</a></li>
+<li><a href="../../entities/people/tsang/">Tsang</a></li>
+<li><a href="../../entities/people/wolfers/">Wolfers</a></li>
+<li><a href="../../entities/people/wright/">Wright</a></li>
+<li><a href="../../entities/people/yang/">양</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/capital-markets/">자본시장</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="예측시장-퀀트-분석-및-정량적-거래-기법-교육-보고서">예측시장 퀀트 분석 및 정량적 거래 기법 교육 보고서</h3>
+<hr />
+<h5 id="1-예측시장-가격의-수량화-원리와-로그오즈-log-odds">1. 예측시장 가격의 수량화 원리와 로그오즈(Log Odds)</h5>
+<h6 id="가격-비선형성과-로그오즈-변환-수리-구조">가격 비선형성과 로그오즈 변환 수리 구조</h6>
+<p>예측시장에서 센트(¢) 단위의 단순 가격 변화는 그 내부에 포함된 정보량의 비선형성(Non-linearity)을 가립니다. 예를 들어 50¢에서 51¢로의 1¢ 가격 이동은 시장에 유입된 정보 측면에서 매우 미미한 수준입니다. 반면 98¢에서 99¢로의 1¢ 이동은 50¢에서 67¢로 이동할 때 필요한 수준과 맞먹는 막대한 양의 새로운 증거를 필요로 합니다. 이러한 센트 단위 가격의 착시를 보정하고 정량화하기 위해 가격 $p$를 로그오즈(Log Odds, $L$)로 전환하여 분석해야 합니다.</p>
+<p>로그오즈 $L$과 가격 $p$ 간의 상호 변환 수식은 다음과 같습니다.</p>
+<p>$$L = \ln\left(\frac{p}{1 - p}\right), \quad p = \frac{1}{1 + e^{-L}}$$</p>
+<p>우도비(Likelihood Ratio, $LR$)를 지닌 새로운 증거가 시장에 유입될 때, 기존 가격대와 관계없이 로그오즈 $L$은 정확히 $\ln(LR)$만큼 변동합니다. 즉, 동일한 정보 가치를 지닌 증거의 유입은 센트 단위의 동일한 이동이 아니라 로그오즈 상에서의 동일한 단계를 의미합니다.</p>
+<ul>
+<li><strong>50¢ $\rightarrow$ 51¢ 이동:</strong> 로그오즈 변화량 $\Delta L = 0.04$, 필요한 우도비 $LR = 1.04$</li>
+<li><strong>50¢ $\rightarrow$ 60¢ 이동:</strong> 로그오즈 변화량 $\Delta L = 0.41$, 필요한 우도비 $LR = 1.50$</li>
+<li><strong>90¢ $\rightarrow$ 95¢ 이동:</strong> 로그오즈 변화량 $\Delta L = 0.75$, 필요한 우도비 $LR = 2.11$</li>
+<li><strong>98¢ $\rightarrow$ 99¢ 이동:</strong> 로그오즈 변화량 $\Delta L = 0.70$, 필요한 우도비 $LR = 2.02$</li>
+<li><strong>95¢ $\rightarrow$ 99¢ 이동:</strong> 로그오즈 변화량 $\Delta L = 1.65$, 필요한 우도비 $LR = 5.21$</li>
+</ul>
+<h6 id="수리적-증명-및-필요-증거의-비교">수리적 증명 및 필요 증거의 비교</h6>
+<p>가격 98¢($L = \ln(0.98/0.02) \approx 3.8918$)에서 99¢($L = \ln(0.99/0.01) \approx 4.5951$)로의 이동은 $\Delta L = 0.7033$을 기록하며, 요구되는 우도비는 $LR = e^{0.7033} \approx 2.02$입니다. 반면 50¢($L = \ln(0.50/0.50) = 0$)에서 67¢($L = \ln(0.67/0.33) \approx 0.7082$)로의 이동은 $\Delta L = 0.7082$, 요구 우도비 $LR = e^{0.7082} \approx 2.03$입니다. 수리적으로 두 구간은 거의 동일한 크기의 증거($LR \approx 2.0$)를 요구합니다. 즉, 98¢에서 단 1¢를 올리는 것은 50¢ 중립 상태에서 가격을 17¢나 폭등시키는 것과 동일한 양의 정보 입증을 요구합니다.</p>
+<h6 id="실전-전제-조건-및-극단적-가격대의-한계">실전 전제 조건 및 극단적 가격대의 한계</h6>
+<p>이 기법을 거래 엔진에 적용하기 전, 입력 가격을 반드시 1¢ 및 99¢로 클리핑(Clipping) 처리해야 합니다. 가격이 0 또는 1에 극단적으로 가까워지면 로그오즈 $L$은 각각 $-\infty$ 및 $+\infty$로 발산하여 정량 모델의 수치적 오버플로우(Numerical Overflow)를 유발합니다. 또한 경계선 근처에서는 0.1¢ 수준의 미세한 호가 오차라 할지라도 로그오즈 상에서 거대한 폭의 왜곡을 생성하여 분석 모델을 붕괴시킵니다.</p>
+<blockquote>
+<p><strong>데이터 성격 구분 (Data Attribution):</strong>
+본 절의 가격대별 $\Delta L$ 및 우도비($LR$) 수치는 수식에 의해 산출된 계산된 예시(Computed Example)입니다.</p>
+</blockquote>
+<hr />
+<h5 id="2-마진-제거-및-확률-보정-기법-margin-removal-calibration">2. 마진 제거 및 확률 보정 기법 (Margin Removal &amp; Calibration)</h5>
+<h6 id="마진-구조와-단순-분할-방식의-한계">마진 구조와 단순 분할 방식의 한계</h6>
+<p>모든 결과의 호가 합이 100%를 초과할 때(Overround 발생 시), 각 결과의 가격을 단순히 전체 합으로 나누는 방식은 마진을 모든 결과에 균등하게 배분한다는 치명적 한계를 가집니다. 경마나 스포츠 북메이커뿐만 아니라 예측시장의 호가창 스프레드에서도 시장 조성자(Market Maker)들은 내부 정보에 기반한 유동성 공격(Informed Money)에 의해 가장 큰 손실을 입기 쉬운 저가 결과(Longshot, 롱샷)에 마진을 집중시켜 스스로를 보호합니다.</p>
+<p>오더북 시장에서는 단순 북메이커 고정 마진과 달리 매수/매도 스프레드가 동적으로 형성되므로, 실전 매매에 적용하기 전 오더북 종결 데이터(Closed order-book data)상에서 Shin 기법과 단순 분할 기법을 비교 백테스팅하는 과정이 필수적입니다.</p>
+<h6 id="shin-기법-및-모델-결합-blending">Shin 기법 및 모델 결합 (Blending)</h6>
+<p>Shin 기법은 시장 거래 대금 중 정보 주도 집단의 비율을 나타내는 파라미터 $z$를 도입하여 공정 확률 $p_i$를 도출합니다. 각 결과 $i$의 내포 가격(Ask)을 $\pi_i$, 총합을 $\beta = \sum \pi_i$라 할 때, 수식은 다음과 같습니다.</p>
+<p>$$p_i = \frac{\sqrt{z^2 + 4(1 - z) \pi_i^2 / \beta} - z}{2(1 - z)} \quad \left(\text{단, } \sum p_i = 1이 되도록 z 결정\right)$$</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">결과</th>
+<th style="text-align:left">매수 호가 ($\pi_i$)</th>
+<th style="text-align:left">단순 분할 ($\pi_i / \beta$)</th>
+<th style="text-align:left">Shin 공정 확률 ($p_i$)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">A</td>
+<td style="text-align:left">0.62</td>
+<td style="text-align:left">0.585</td>
+<td style="text-align:left">0.599</td>
+</tr>
+<tr>
+<td style="text-align:left">B</td>
+<td style="text-align:left">0.27</td>
+<td style="text-align:left">0.255</td>
+<td style="text-align:left">0.256</td>
+</tr>
+<tr>
+<td style="text-align:left">C</td>
+<td style="text-align:left">0.10</td>
+<td style="text-align:left">0.094</td>
+<td style="text-align:left">0.090</td>
+</tr>
+<tr>
+<td style="text-align:left">D</td>
+<td style="text-align:left">0.04</td>
+<td style="text-align:left">0.038</td>
+<td style="text-align:left">0.032</td>
+</tr>
+<tr>
+<td style="text-align:left">E</td>
+<td style="text-align:left">0.03</td>
+<td style="text-align:left">0.028</td>
+<td style="text-align:left"><strong>0.022</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>합계</strong></td>
+<td style="text-align:left"><strong>1.06 ($\beta$)</strong></td>
+<td style="text-align:left"><strong>1.000</strong></td>
+<td style="text-align:left"><strong>1.000</strong></td>
+</tr>
+</tbody>
+</table>
+<p><em>Shin 예시 계산치 ($z = 0.016$ 설정 시)</em></p>
+<p>Shin 기법을 적용하면 우승 후보(Favorite)의 확률은 소폭 상승하는 반면, 저가 결과의 확률은 대폭 하락합니다. 저가 결과 E의 원가격이 2.8%일 때 Shin 기법을 적용하면 공정 확률은 2.2%로 감소하여 상대적으로 21%의 확률 하락을 보입니다.</p>
+<p>분석가는 이렇게 도출된 시장 확률과 자체 보유 모델의 예측치를 로그오즈 단위에서 결합(Blending)해야 합니다.</p>
+<p>$$L_{\text{final}} = w \cdot L_{\text{model}} + (1 - w) \cdot L_{\text{market}}$$</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">모델 가중치 ($w$)</th>
+<th style="text-align:left">로그오즈 결합 확률 ($L_{\text{final}}$)</th>
+<th style="text-align:left">단순 산술 평균</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">0.2</td>
+<td style="text-align:left">58.2%</td>
+<td style="text-align:left">58.0%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>0.3</strong></td>
+<td style="text-align:left"><strong>59.7%</strong></td>
+<td style="text-align:left"><strong>59.5%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">0.5</td>
+<td style="text-align:left">62.8%</td>
+<td style="text-align:left">62.5%</td>
+</tr>
+</tbody>
+</table>
+<p><em>시장이 55%, 자체 모델이 70%를 제시할 때의 결합 예시</em></p>
+<p>시장이 55%, 자체 모델이 70%를 제시하고 모델 가중치 $w=0.3$을 적용할 때, 로그오즈 결합 후 최종 확정 확률은 59.7%가 됩니다. 자체 모델과의 원시 우위(Raw edge, 15%p) 중 실제 거래 가능한 유효 우위(Honest edge)는 약 4.7%p(59.7% - 55%)로 크게 축소됩니다. 모델 가중치 $w$는 기후 예측에서 시장을 압도하는 모델이라도 정치 영역에서는 시장에 패배할 수 있으므로 카테고리별 과거 이력 회귀분석을 통해 개별 산출해야 합니다.</p>
+<h6 id="집단-예측-극대화-extremizing">집단 예측 극대화 (Extremizing)</h6>
+<p>독립적인 여러 예측자나 모델의 결과값을 단순 평균 내면, 각 예측자가 정보의 일부만을 관찰하여 50% 부근에 머무르려는 성향 때문에 최종 평균치 역시 지나치게 보수적인 편향(50% 편향)을 띱니다. 이를 보정하기 위해 극대화 수식을 적용합니다.</p>
+<p>$$t(p) = \frac{p^a}{p^a + (1 - p)^a} \quad (a &gt; 1)$$</p>
+<p>이 수식은 로그오즈에 파라미터 $a$를 곱하는 것과 수리적으로 동일합니다. 단, 예측 정보원들이 동일한 뉴스나 데이터를 공유하는 비독립적 관계일 경우 극대화 기법은 실패하므로 파라미터 $a$를 1에 가깝게 유지해야 합니다.</p>
+<blockquote>
+<p><strong>데이터 성격 구분 (Data Attribution):</strong></p>
+<ul>
+<li><strong>실측 데이터 (Empirical Data):</strong>
+<ul>
+<li><strong>Štrumbelj (2014) 연구:</strong> 48,126개 경기, 14개 배팅 시장 대상 검증 결과, 412개 케이스 중 217개에서 Shin 모델이 단순 분할 방식(103개)보다 우수한 정밀도를 기록함.</li>
+<li><strong>Polymarket 정밀도 데이터:</strong> 시장 가격의 평균 Brier 스코어는 0.0615이며, 정산 1개월 전 최다 득표 결과의 예측 정확도는 90.5%에 달함 (2026년 12월 기준).</li>
+<li><strong>Baron et al. (2014) 연구:</strong> 1,973명 예측가, 86개 질문 대상 분석 결과. 전문가 집단 평균 최적 $a=2.43$ (Brier 스코어 $0.187 \rightarrow 0.148$ 개선), 전문가 중앙값 최적 $a=1.78$ (Brier $0.176 \rightarrow 0.160$); 비전문가 집단 평균 최적 $a=3.08$ (Brier $0.196 \rightarrow 0.139$ 개선), 비전문가 중앙값 최적 $a=2.34$ (Brier $0.184 \rightarrow 0.153$).</li>
+</ul>
+</li>
+<li><strong>저자 예시 (Author Example):</strong>
+<ul>
+<li>Shin 적용 예시 표 ($z=0.016$ 설정 시 결과 E의 2.8% $\rightarrow$ 2.2% 하락 계산치).</li>
+<li>로그오즈 결합 예시 표 (시장 55%, 모델 70%, $w=0.3$ 적용 시 59.7% 도출 및 유효 우위 15%p $\rightarrow$ 4.7%p 감소 계산치).</li>
+</ul>
+</li>
+</ul>
+</blockquote>
+<hr />
+<h5 id="3-옵션-이론-기반-가격-분석-및-불확실성-법칙">3. 옵션 이론 기반 가격 분석 및 불확실성 법칙</h5>
+<h6 id="디지털-옵션-해석-및-내재-변동성-implied-volatility">디지털 옵션 해석 및 내재 변동성 (Implied Volatility)</h6>
+<p>특정 비트코인(BTC) 행사가격 $K$ 이상 정산을 다루는 예측시장 계약은 정산 시 $1 또는 $0을 지급하는 디지털 옵션(Digital Option)과 본질적으로 동일합니다. 옵션 공식을 역산하면 시장 가격에 반영된 내재 변동성을 추출할 수 있습니다.</p>
+<p>$$P(\text{YES}) = N(d_2), \quad d_2 \approx \frac{\ln(S / K)}{\sigma \sqrt{\tau}}$$</p>
+<p>$$\sigma_{\text{implied}} = \frac{\ln(S / K)}{\sqrt{\tau} \cdot N^{-1}(P)}$$</p>
+<p>여기서 $S$는 기초자산 현물 가격, $K$는 행사가격, $\tau$는 만기까지의 잔여시간, $N^{-1}$은 표준정규누적분포의 역함수입니다. 내재 변동성이 75%인 반면 직접 측정한 역사적 변동성이 45%라면, 시장의 YES 계약은 수치상 약 7.5¢ 저평가된 것으로 해석할 수 있습니다.</p>
+<blockquote>
+<p><strong>운용상 수수료 경고:</strong> Polymarket의 5분 및 15분 단위 단기 BTC 시장은 일반 시장보다 높은 Taker 수수료율($r=0.05$)이 적용됩니다. 고수수료 환경에서는 내재 변동성 차이로 인한 아비트라지 여유 폭이 수수료에 의해 상쇄되므로 즉각적인 차익 거래 진입을 자제해야 합니다. 또한 정산 기준이 스팟 가격이 아닌 특정 시간 창의 평균 가격(Average Price)인 경우 스팟 변동성이 아닌 평균 변동성(Asian Option 특성)을 적용해야 합니다.</p>
+</blockquote>
+<h6 id="만기-효과-time-decay-gamma-및-운영자-경고">만기 효과 (Time Decay &amp; Gamma) 및 운영자 경고</h6>
+<p>만기 직전 행사가격 근접 구간에서는 가격이 기초자산의 미세한 변동에도 폭발적으로 반응하는 바이올런트 감마(Violent Gamma) 현상이 나타납니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">만기 남은 시간</th>
+<th style="text-align:left">BTC 0.1% 변동 시 가격 변화 폭 (행사가격 부근, 연 변동성 50% 기준)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">15분 전</td>
+<td style="text-align:left">15¢</td>
+</tr>
+<tr>
+<td style="text-align:left">10분 전</td>
+<td style="text-align:left">18¢</td>
+</tr>
+<tr>
+<td style="text-align:left">5분 전</td>
+<td style="text-align:left">26¢</td>
+</tr>
+<tr>
+<td style="text-align:left">2분 전</td>
+<td style="text-align:left">41¢</td>
+</tr>
+<tr>
+<td style="text-align:left">1분 전</td>
+<td style="text-align:left"><strong>58¢</strong></td>
+</tr>
+</tbody>
+</table>
+<p>만기 2분 전 행사가격 부근에서는 0.1%의 가격 변동에 반응하여 센트 가격이 41¢ 움직입니다.</p>
+<blockquote>
+<p><strong>퀀트 트레이더 전술 경고:</strong> 만기 임착 시점(2분 이내) 행사가격 근방에서는 자동화된 Taker 전략의 실행을 엄격히 금지합니다. 100~150ms 수준의 네트워크 지연 시간과 1틱의 호가 스프레드만으로도 정량 모델이 보유한 모든 거래 우위가 즉시 소멸하며 기대수익률은 음(-)으로 전환됩니다.</p>
+</blockquote>
+<h6 id="불확실성과-가격-집중-법칙">불확실성과 가격 집중 법칙</h6>
+<p>Taleb (2018)의 논리에 따르면 예측 가격은 바이너리 옵션의 가격이므로, 결과의 불확실성($s$)이 커질수록 공정 가격은 50%로 수렴해야 합니다.</p>
+<p>$$P(\text{win}) = N\left(\frac{m - 0.5}{s}\right)$$</p>
+<p>여기서 $m$은 예상 득표율, $s$는 정산일 최종 득표율의 불확실성 스케일입니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">예상 득표율 ($m$)</th>
+<th style="text-align:left">$s = 1%$</th>
+<th style="text-align:left">$s = 3%$</th>
+<th style="text-align:left">$s = 10%$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">51%</td>
+<td style="text-align:left">84%</td>
+<td style="text-align:left">63%</td>
+<td style="text-align:left">54%</td>
+</tr>
+<tr>
+<td style="text-align:left">52%</td>
+<td style="text-align:left">98%</td>
+<td style="text-align:left"><strong>75%</strong></td>
+<td style="text-align:left">58%</td>
+</tr>
+<tr>
+<td style="text-align:left">55%</td>
+<td style="text-align:left">100%</td>
+<td style="text-align:left">95%</td>
+<td style="text-align:left">69%</td>
+</tr>
+</tbody>
+</table>
+<p>동일한 52%의 리드라도 불확실성 $s=1%$일 때 공정 가격은 98¢에 달하지만, 불확실성이 극심하여 $s=10%$가 되면 공정 가격은 58¢로 급락합니다. 따라서 이벤트 정산까지 수개월이 남았음에도 90¢ 이상에 거래되는 계약은 비현실적으로 낮은 불확실성을 가정한 것이므로 매도 관점의 검토가 필요합니다.</p>
+<h6 id="행사가격-사다리-ladder-of-strikes-와-분포-복원">행사가격 사다리 (Ladder of Strikes)와 분포 복원</h6>
+<p>Breeden &amp; Litzenberger 이론에 따라 연속된 행사가격들의 가격 차이를 계산하면 구간별 확률 분포(Bin Probability)를 복원하고 기댓값을 도출할 수 있습니다.</p>
+<p>$$P(\text{above } K_i) = c_i, \quad P(K_i \text{ to } K_{i+1}) = c_i - c_{i+1}$$</p>
+<p>$$\text{기댓값 (Mean)} \approx \sum (\text{구간 중간값} \times \text{구간 확률})$$</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">행사가격 ($K$)</th>
+<th style="text-align:left">YES 가격 ($c_i$)</th>
+<th style="text-align:left">구간 (Bin)</th>
+<th style="text-align:left">구간 확률</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">90k</td>
+<td style="text-align:left">0.92</td>
+<td style="text-align:left">90k 미만</td>
+<td style="text-align:left">0.08</td>
+</tr>
+<tr>
+<td style="text-align:left">95k</td>
+<td style="text-align:left">0.75</td>
+<td style="text-align:left">90k ~ 95k</td>
+<td style="text-align:left">0.17</td>
+</tr>
+<tr>
+<td style="text-align:left">100k</td>
+<td style="text-align:left">0.48</td>
+<td style="text-align:left">95k ~ 100k</td>
+<td style="text-align:left"><strong>0.27</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">105k</td>
+<td style="text-align:left">0.22</td>
+<td style="text-align:left">100k ~ 105k</td>
+<td style="text-align:left">0.26</td>
+</tr>
+<tr>
+<td style="text-align:left">110k</td>
+<td style="text-align:left">0.08</td>
+<td style="text-align:left">105k ~ 110k</td>
+<td style="text-align:left">0.14</td>
+</tr>
+<tr>
+<td style="text-align:left">—</td>
+<td style="text-align:left">—</td>
+<td style="text-align:left">110k 초과</td>
+<td style="text-align:left">0.08</td>
+</tr>
+</tbody>
+</table>
+<p><em>BTC 행사가격 사다리 분포 복원 예시 (기댓값 $\approx 99.75\text{k}$)</em></p>
+<p>복원된 기댓값 계산 방식은 다음과 같습니다:
+$$\text{Mean} \approx (87.5 \times 0.08) + (92.5 \times 0.17) + (97.5 \times 0.27) + (102.5 \times 0.26) + (107.5 \times 0.14) + (112.5 \times 0.08) = 99.75\text{k}$$</p>
+<p>이 분포를 옵션 시장이나 자체 모델과 비교하여 괴리가 가장 큰 특정 구간(Bin)을 찾아 거래를 집행합니다. 행사가격 사다리를 구축할 때는 중간가(Mid-price)가 아닌 매수/매도 호가를 기준으로 작성해야 하며, 행사가격 상승에 따라 가격이 순차적으로 하락하지 않고 음수 확률이 발생하면 이는 모델의 오류가 아닌 무위험 아비트라지 기회입니다.</p>
+<blockquote>
+<p><strong>데이터 성격 구분 (Data Attribution):</strong></p>
+<ul>
+<li><strong>실측 데이터 (Empirical Data):</strong>
+<ul>
+<li><strong>Taleb (2018) 미시경제 이론:</strong> 불확실성 스케일에 따른 바이너리 옵션 가격 수렴 논리.</li>
+<li><strong>미 연준 연구 (Diercks, Katz, Wright 2026):</strong> Kalshi의 CPI 및 미 연준 금리 예측 시장 행사가격 사다리 데이터를 활용해 풀 예측 분포 도출.</li>
+<li><strong>Polymarket 실측 데이터:</strong> 정산 3개월 전 90¢ 이상에 형성된 압도적 우승 후보 계약은 실제 공정 가치 대비 약 5.5¢ 과다평가됨.</li>
+</ul>
+</li>
+<li><strong>저자 예시 (Author Example):</strong>
+<ul>
+<li>만기 임계 시간별 가격 변동 폭 표 계산치 (연 변동성 50% 가정).</li>
+<li>불확실성 스케일($s=1%, 3%, 10%$) 및 예상 득표율별 승리 확률 계산 표.</li>
+<li>BTC 행사가격 사다리(90k~110k) 구간 확률 및 기댓값(99.75k) 도출 계산 표.</li>
+</ul>
+</li>
+</ul>
+</blockquote>
+<hr />
+<h5 id="4-연계-시장의-논리-구조-및-아비트라지-arbitrage">4. 연계 시장의 논리 구조 및 아비트라지 (Arbitrage)</h5>
+<h6 id="논리적-제약-조건-명제">논리적 제약 조건 명제</h6>
+<p>논리적으로 상호 연계된 시장들은 거래 수수료 및 정산 위험을 차감하기 전 절대 손실이 발생하지 않는 다음과 같은 가격 제약 조건 명제들을 준수해야 합니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">연계 구조</th>
+<th style="text-align:left">가격 제약 조건 명제</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>함의 관계 (A implies B)</strong></td>
+<td style="text-align:left">$P(A) \le P(B)$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>행사가격 사다리 ($K_1 &lt; K_2$)</strong></td>
+<td style="text-align:left">$P(\text{above } K_1) \ge P(\text{above } K_2)$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>결승 승리 vs 결승 진출</strong></td>
+<td style="text-align:left">$P(\text{wins final}) \le P(\text{reaches final})$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>동시 발생 결합 확률 (A and B)</strong></td>
+<td style="text-align:left">$\max(0, P(A) + P(B) - 1) \le P(\text{A and B}) \le \min(P(A), P(B))$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>상호 배타적 전체 집합 (One of n)</strong></td>
+<td style="text-align:left">$\sum P_i = 1$</td>
+</tr>
+</tbody>
+</table>
+<p><em>예시 시나리오:</em> 정당 X YES(37¢) 매수 + 후보 X NO(60¢) 매수 = 총 97¢ 지출.</p>
+<ul>
+<li>후보 X 승리 $\rightarrow$ 정당 X 자동 승리 $\rightarrow$ 정당 X YES 계약이 $1 지급.</li>
+<li>후보 X 패배 $\rightarrow$ 후보 X NO 계약이 $1 지급.</li>
+<li>결과와 무관하게 최소 $1 수령 확정. 수수료 차감 전 3¢ 무위험 수익(Locked Profit) 발생.</li>
+</ul>
+<p>퀀트 운용팀은 언어 모델(NLP) 기반의 텍스트 유사도 알고리즘을 활용해 상호 논리적 연관성을 지닌 이종 시장들을 자동 탐지하고 연계 갭을 매매합니다. 단, 두 시장의 세부 정산 규정(출처, 정산 시각, 예외 조항)이 다를 경우 논리적 연계가 법적 정산 연계로 이어지지 않으므로 사전 조항 검증이 필수적입니다.</p>
+<h6 id="더치북-dutch-book-아비트라지">더치북 (Dutch Book) 아비트라지</h6>
+<p>단일 결과 집합 시장에서 매수 호가(Asks)의 합이 $1 미만이면 전체 결과를 매수하고, 매도 호가(Bids)의 합이 $1를 초과하면 전체 결과를 매도하여 무위험 수익을 확정 짓습니다.</p>
+<p>$$\text{Profit}_{\text{buy}} = 1 - \sum \text{ask}_i - \sum \text{fee}<em>i, \quad \text{Profit}</em>{\text{sell}} = \sum \text{bid}_i - 1 - \sum \text{fee}_i$$</p>
+<ul>
+<li><strong>아비트라지 실패 및 리스크 요인:</strong>
+<ol>
+<li><strong>수수료(Fees):</strong> 수수료 없는 환경에서의 3¢ 갭은 확정 수익이나, 0.05 수수료율 환경에서는 손실로 전환됨.</li>
+<li><strong>불완전 체결 위험 (Leg Risk):</strong> 다중 계약 주문 집행 중 일부 레그(Leg)만 체결되고 다른 쪽 호가가 이탈하는 비동기 체결 위험.</li>
+<li><strong>'Other' 항목의 규칙 변경 위험:</strong> 신규 결과가 추후 추가될 수 있는 다중 결과 시장에서 미지정 'Other' 계약의 포함 범위가 변경되는 위험.</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p><strong>데이터 성격 구분 (Data Attribution):</strong></p>
+<ul>
+<li><strong>실측 데이터 (Empirical Data):</strong>
+<ul>
+<li><strong>Saguillo et al. (2025) AFT 2025 연구:</strong> 2024년 4월~2025년 4월 Polymarket 데이터 분석 결과, 더치북 아비트라지로 창출된 총 수익은 <strong>$39.6M</strong>, 최고 수익 단일 계정은 $2.0M 달성. 매수 아비트라지 수익 $5.9M, 매도 아비트라지 수익 $4.7M. 분석 대상 다중 결과 시장 1,578개 중 662개에서 1회 이상의 더치북 아비트라지 기회 발생.</li>
+</ul>
+</li>
+<li><strong>저자 예시 (Author Example):</strong>
+<ul>
+<li>정당 X YES(37¢) 및 후보 X NO(60¢) 동시 매수를 통한 수수료 차감 전 3¢ 무위험 수익 확정 구조 예시.</li>
+</ul>
+</li>
+</ul>
+</blockquote>
+<hr />
+<h5 id="5-수수료-구조-역선택-및-시장-조성-market-making">5. 수수료 구조, 역선택 및 시장 조성(Market Making)</h5>
+<h6 id="수수료-포물선-fee-parabola-구조">수수료 포물선 (Fee Parabola) 구조</h6>
+<p>Polymarket의 Taker 수수료는 가격 $p$에 대한 포물선 함수로 작동하며, Maker 수수료는 0%입니다.</p>
+<p>$$\text{Fee} = C \times r \times p \times (1 - p)$$</p>
+<p>$$\text{투자금 대비 수수료 비율} = r \times (1 - p)$$</p>
+<p>여기서 $C$는 계약 수, $r$은 카테고리별 수수료율, $p$는 계약 가격입니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">가격 ($p$)</th>
+<th style="text-align:left">계약당 수수료 ($r=0.05$ 기준)</th>
+<th style="text-align:left">투자금 대비 수수료 차감 비율</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">5¢</td>
+<td style="text-align:left">0.24¢</td>
+<td style="text-align:left"><strong>4.75%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">25¢</td>
+<td style="text-align:left">0.94¢</td>
+<td style="text-align:left">3.75%</td>
+</tr>
+<tr>
+<td style="text-align:left">50¢</td>
+<td style="text-align:left">1.25¢</td>
+<td style="text-align:left">2.50%</td>
+</tr>
+<tr>
+<td style="text-align:left">75¢</td>
+<td style="text-align:left">0.94¢</td>
+<td style="text-align:left">1.25%</td>
+</tr>
+<tr>
+<td style="text-align:left">95¢</td>
+<td style="text-align:left">0.24¢</td>
+<td style="text-align:left">0.25%</td>
+</tr>
+</tbody>
+</table>
+<p>절댓값 기준 수수료 금액은 50¢에서 최대가 되지만, <strong>투자금 대비 수수료 손실 비율은 저가 계약일수록 극심해집니다.</strong> 5¢ 계약 매수 시 투자금의 4.75%가 즉시 차감됩니다.</p>
+<ul>
+<li><strong>Polymarket 카테고리별 수수료율 ($r$):</strong>
+<ul>
+<li><strong>$r = 0.05$:</strong> 단기 암호화폐(BTC 5분/15분), 스포츠, 금융, 테크, 선거, 콤보 시장.</li>
+<li><strong>$r = 0.01$:</strong> 일반 암호화폐, 기타 정치, 경제, 문화, 기후, 멘션 시장.</li>
+<li><strong>$r = 0.00$:</strong> 지정학(Geopolitics) 시장.</li>
+</ul>
+</li>
+<li><strong>Kalshi 수수료 구조:</strong> Kalshi 역시 가격 범위의 중앙(50¢ 부근)에서 가장 높은 수수료를 부과하므로 거래 전 공식 수수료표 확인이 필수적입니다.</li>
+</ul>
+<h6 id="maker-vs-taker-수익성-및-롱샷-편향-longshot-bias">Maker vs Taker 수익성 및 롱샷 편향 (Longshot Bias)</h6>
+<ul>
+<li><strong>수익률 반전 현상:</strong> Kalshi 거래 분석 결과, Taker의 평균 수익률은 -1.12%인 반면, Maker는 +1.12%의 양(+)의 수익률을 기록했습니다. 카테고리별 Maker와 Taker 간의 수익률 격차(단위: %p)는 금융(0.17), 정치(1.02), 스포츠(2.23), 기후(2.57), 암호화폐(2.69), 엔터테인먼트(4.79), 미디어(7.28), 세계적 사건(7.32) 순으로 감정적 카테고리일수록 격차가 벌어집니다. 2024년 대선 이후 분기 거래량이 $30M에서 $820M로 급증하고 전문 Maker가 유입되면서 시장 수익 구조의 완전한 반전이 완성되었습니다.</li>
+<li><strong>롱샷 편향의 플랫폼별 차이:</strong> Kalshi에서는 20¢ 미만 저가 계약에서 YES 매수자가 역편향 손실(1¢ YES 구매 시 수익률 -41%, 1¢ NO 구매 시 +23%)을 입는 전형적 롱샷 편향이 관측됩니다. 반면 Polymarket의 10¢ 미만 계약은 공정 가치(0.5¢ 이내 오차)에 가깝게 거래되며, 오히려 만기가 수개월 남은 90¢ 이상의 우승 후보 계약이 과다평가(3개월 전 5.5¢, 1주 전 1.2¢ 과다평가)되는 반대 현상이 나타납니다.</li>
+</ul>
+<h6 id="역선택-adverse-selection-과-정보-유입">역선택(Adverse Selection)과 정보 유입</h6>
+<p>Glosten &amp; Milgrom 모델에 따르면 정보 주도 거래자의 비율 $\mu$가 존재할 때, 시장 조성자는 호가 창을 확대해야 합니다.</p>
+<p>$$\text{Ask} = \frac{p(1 + \mu)}{p(1 + \mu) + (1 - p)(1 - \mu)}, \quad \text{Bid} = \frac{p(1 - \mu)}{p(1 - \mu) + (1 - p)(1 + \mu)}$$</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">가격 ($p$)</th>
+<th style="text-align:left">$\mu = 5%$ 스프레드</th>
+<th style="text-align:left">$\mu = 10%$ 스프레드</th>
+<th style="text-align:left">$\mu = 20%$ 스프레드</th>
+<th style="text-align:left">$\mu = 40%$ 스프레드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>50¢</strong></td>
+<td style="text-align:left">5.0¢</td>
+<td style="text-align:left">10.0¢</td>
+<td style="text-align:left"><strong>20.0¢</strong></td>
+<td style="text-align:left">40.0¢</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>80¢</strong></td>
+<td style="text-align:left">3.2¢</td>
+<td style="text-align:left">6.4¢</td>
+<td style="text-align:left"><strong>13.0¢</strong></td>
+<td style="text-align:left">27.2¢</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>95¢</strong></td>
+<td style="text-align:left">1.0¢</td>
+<td style="text-align:left">1.9¢</td>
+<td style="text-align:left"><strong>3.9¢</strong></td>
+<td style="text-align:left">8.7¢</td>
+</tr>
+</tbody>
+</table>
+<p>정보 주도 거래자 비율 $\mu$가 증가하면 적정 스프레드는 급격히 확대됩니다. 극단적 가격대(80¢, 95¢)로 갈수록 역선택이 전체 확률에 미치는 영향력이 줄어들어 절대 스프레드 폭은 축소됩니다. 토론회나 경기가 시작되어 정보 유입량($\mu$)이 급증할 때 호가를 취소하거나 넓히지 않는 Maker는 정보 주도 거래자에게 즉시 역선택(Pick-off) 손실을 입게 됩니다. 주문 흐름 달러당 가격 변동성은 Kyle's lambda로 측정합니다.</p>
+<h6 id="시장-조성자-최적-호가-전략">시장 조성자 최적 호가 전략</h6>
+<p>Avellaneda &amp; Stoikov 모델은 보유 재고 $q$에 따라 호가 중심가를 이동(Skew)시키고 최적 스프레드 $\delta$를 설정합니다.</p>
+<p>$$\text{유전 가격 (Reservation Price) } r = s - q \cdot \gamma \cdot \sigma^2 \cdot (T - t)$$</p>
+<p>$$\text{최적 총 스프레드 } \delta = \gamma \sigma^2 (T - t) + \frac{2}{\gamma} \ln\left(1 + \frac{\gamma}{k}\right)$$</p>
+<ul>
+<li>$s$: 현재 시장 중간가 (Mid-price)</li>
+<li>$q$: 시장 조성자의 순 재고 수량 (Net inventory)</li>
+<li>$\gamma$: 위험 회피 계수 (Risk aversion coefficient)</li>
+<li>$\sigma^2$: 가격 변동성 (Volatility)</li>
+<li>$T - t$: 만기까지의 잔여시간 (Time to expiry)</li>
+<li>$k$: 주문 체결 강도 및 유입 속도 파라미터 (Order arrival intensity)</li>
+</ul>
+<p>Polymarket은 시장 조성자에게 다음 이차점수(Quadratic Score) 리워드를 지급합니다.</p>
+<p>$$S(v, s) = \left(\frac{v - s}{v}\right)^2 \cdot b$$</p>
+<p>여기서 $v$는 최대 인정 스프레드, $s$는 조정 중간가로부터의 거리입니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">중간가로부터의 거리 ($v=3\phi$ 기준)</th>
+<th style="text-align:left">리워드 점수 비율</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">0¢</td>
+<td style="text-align:left">100% (1.00)</td>
+</tr>
+<tr>
+<td style="text-align:left">0.5¢</td>
+<td style="text-align:left">69% (0.69)</td>
+</tr>
+<tr>
+<td style="text-align:left">1¢</td>
+<td style="text-align:left"><strong>44% (0.44)</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">2¢</td>
+<td style="text-align:left">11% (0.11)</td>
+</tr>
+<tr>
+<td style="text-align:left">3¢</td>
+<td style="text-align:left">0% (0.00)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Polymarket 리워드 필수 규정:</strong></p>
+<ol>
+<li>단방향 호가(One-sided quote) 제출 시 리워드 점수의 <strong>1/3만 인정</strong>됩니다.</li>
+<li>가격이 10¢ 미만이거나 90¢를 초과하는 구간에서는 <strong>양방향 호가(Two-sided quote)만 리워드 지급 대상</strong>으로 인정됩니다.</li>
+</ol>
+</blockquote>
+<blockquote>
+<p><strong>데이터 성격 구분 (Data Attribution):</strong></p>
+<ul>
+<li><strong>실측 데이터 (Empirical Data):</strong>
+<ul>
+<li><strong>Becker (2026) Kalshi 분석:</strong> 7,210만 건 거래 분석. Taker -1.12% vs Maker +1.12% 수익률. 카테고리별 격차 및 2024년 대선 이후 전문 Maker 유입에 따른 수익성 반전 실측. Kalshi YES/NO 매수 수익률(-1.02% vs +0.83%).</li>
+<li><strong>San (2026) Polymarket 분석:</strong> 61,518개 시장 기반 롱샷 및 우승 후보 과다평가 패턴 실측.</li>
+<li><strong>Snowberg &amp; Wolfers (2010):</strong> 경마 시장 100:1 이상 롱샷의 -61% 수익률 실측.</li>
+<li><strong>Tsang &amp; Yang (2026):</strong> 2024년 대선 토론 반응 분석 (단순 수급 압력과 정보성 충격의 가격 회귀 양상 구별).</li>
+</ul>
+</li>
+<li><strong>저자 예시 (Author Example):</strong>
+<ul>
+<li>가격대별 Taker 수수료율 및 지분 대비 차감 비율 계산 표.</li>
+<li>Glosten &amp; Milgrom $\mu$ 값 변화($5% \sim 40%$) 및 가격대별($50\phi, 80\phi, 95\phi$) 스프레드 계산 표.</li>
+<li>Avellaneda &amp; Stoikov 변수 정의 및 공식 설명.</li>
+<li>Polymarket 이차점수($v=3\phi$ 기준) 거리별 점수 비율 계산 표.</li>
+</ul>
+</li>
+</ul>
+</blockquote>
+<hr />
+<h5 id="6-시장-충격과-가격-오버액션-overreaction">6. 시장 충격과 가격 오버액션(Overreaction)</h5>
+<h6 id="lmsr-기반-시장-충격-및-최대-손실">LMSR 기반 시장 충격 및 최대 손실</h6>
+<p>Robin Hanson의 LMSR(Logarithmic Market Scoring Rule) 모델은 대량 주문 유입 시 가격 변동이 센트가 아닌 <strong>로그오즈 단위에 선형 비례</strong>함을 보여줍니다.</p>
+<p>$$C(q) = b \cdot \ln \sum e^{q_i / b}, \quad p_i = \frac{e^{q_i / b}}{\sum e^{q_j / b}}$$</p>
+<p>$$\text{Binary 시장을 } p_0 \text{에서 } p_1 \text{로 이동시키는 데 필요한 수량} = b \cdot \left[ L(p_1) - L(p_0) \right]$$</p>
+<p>$$\text{마켓 메이커의 최대 이론 손실 (Max Loss)} = b \cdot \ln n$$</p>
+<p>여기서 $b$는 유동성 파라미터, $n$은 시장의 결과 수입니다. 바이너리 시장($n=2$)에서 $b=100$일 때, 마켓 메이커의 최대 손실은 $100 \cdot \ln 2 = $69.31$로 제한됩니다. 50% 가격을 62.2%로 올리는 데 50주($28.09)가 소요되며, 90%까지 올리기 위해서는 220주가 필요합니다.</p>
+<h6 id="ornstein-uhlenbeck-ou-과정을-통한-평균-회귀-분석">Ornstein-Uhlenbeck (OU) 과정을 통한 평균 회귀 분석</h6>
+<p>노이즈성 주문에 의한 가격 오버액션은 평균 회귀 특성을 지니며, 로그오즈 오차 수치를 OU 과정으로 모델링합니다.</p>
+<p>$$dx = \theta (\mu - x) dt + \sigma dW$$</p>
+<p>$$x(t) = a + b \cdot x(t-1) \text{ 회귀 귀속 시 } \theta = -\ln b, \quad \text{Half-life} = \frac{\ln 2}{\theta}$$</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">시급 $b$ 파라미터</th>
+<th style="text-align:left">회귀 속도 ($\theta$)</th>
+<th style="text-align:left">반감기 (Half-life)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">0.95</td>
+<td style="text-align:left">0.05</td>
+<td style="text-align:left"><strong>13.5시간</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">0.90</td>
+<td style="text-align:left">0.11</td>
+<td style="text-align:left"><strong>6.6시간</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">0.80</td>
+<td style="text-align:left">0.22</td>
+<td style="text-align:left"><strong>3.1시간</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">0.50</td>
+<td style="text-align:left">0.69</td>
+<td style="text-align:left"><strong>1.0시간</strong></td>
+</tr>
+</tbody>
+</table>
+<p>실측 데이터에 따르면 주간 변동 폭의 약 15%~23%(유동성이 얇은 시장일수록 23%)는 정산 시점까지 반전(Reversal)됩니다. 특히 인물의 특정 발언 여부를 묻는 시장에서 단일 대형 주문으로 발생한 3.1¢ 가격 급등은 1주일 후 완전히 소멸하는 경향을 보입니다. 단, 진정한 정보 유입에 의한 변동을 오버액션으로 오인하여 반대 포지션을 취하지 않도록 주의해야 합니다.</p>
+<blockquote>
+<p><strong>데이터 성격 구분 (Data Attribution):</strong></p>
+<ul>
+<li><strong>실측 데이터 (Empirical Data):</strong>
+<ul>
+<li><strong>San (2026) Polymarket 분석:</strong> 61,518개 시장(2023.10~2026.10) 실측 결과, 1주일 간 가격 변동분의 15%~23%가 정산 전 반전됨. 발언 관련 시장의 3.1¢ 단일 대형 주문 변동의 1주일 후 완전 회귀 실측 데이터.</li>
+</ul>
+</li>
+<li><strong>저자 예시 (Author Example):</strong>
+<ul>
+<li>LMSR 파라미터 $b=100$ 일 때 포지션 진입 비용 및 마켓 메이커 최대 손실액($$69.31$) 계산치.</li>
+<li>OU 과정 파라미터 $b$ 및 $\theta$ 값에 따른 반감기시간 복원 계산 표.</li>
+</ul>
+</li>
+</ul>
+</blockquote>
+<hr />
+<h5 id="7-포지션-크기-결정-및-상호연관성-리스크-관리">7. 포지션 크기 결정 및 상호연관성 리스크 관리</h5>
+<h6 id="켈리-기준과-kl-다이버전스-kl-divergence">켈리 기준과 KL 다이버전스 (KL Divergence)</h6>
+<p>켈리 베팅 비율($f^*$)을 통한 기댓값 로그 성장률($G$)은 단순 센트 단위의 우위(Edge)가 아닌, 분석가의 확률 예측치 $p$와 시장 가격 $c$ 간의 쿨백-라이블러 다이버전스($KL(p \parallel c)$)와 수리적으로 동일합니다.</p>
+<p>$$f^* = \frac{p - c}{1 - c}$$</p>
+<p>$$G = p \ln\left(\frac{p}{c}\right) + (1 - p) \ln\left(\frac{1 - p}{1 - c}\right) = KL(p \parallel c)$$</p>
+<p>$$\text{자산 2배 증식에 필요한 베팅 횟수} \approx \frac{\ln 2}{G}$$</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">자체 예측 ($p$)</th>
+<th style="text-align:left">시장 가격 ($c$)</th>
+<th style="text-align:left">켈리 권장 비중 ($f^*$)</th>
+<th style="text-align:left">베팅당 로그 성장률 ($G$)</th>
+<th style="text-align:left">2배 증식 필요 베팅 수</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">0.48</td>
+<td style="text-align:left">0.40</td>
+<td style="text-align:left">13.3%</td>
+<td style="text-align:left">0.0131</td>
+<td style="text-align:left">53회</td>
+</tr>
+<tr>
+<td style="text-align:left">0.60</td>
+<td style="text-align:left">0.50</td>
+<td style="text-align:left">20.0%</td>
+<td style="text-align:left">0.0201</td>
+<td style="text-align:left">34회</td>
+</tr>
+<tr>
+<td style="text-align:left">0.55</td>
+<td style="text-align:left">0.50</td>
+<td style="text-align:left">10.0%</td>
+<td style="text-align:left">0.0050</td>
+<td style="text-align:left">138회</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>0.97</strong></td>
+<td style="text-align:left"><strong>0.95</strong></td>
+<td style="text-align:left"><strong>40.0%</strong></td>
+<td style="text-align:left"><strong>0.0049</strong></td>
+<td style="text-align:left"><strong>142회</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>0.10</strong></td>
+<td style="text-align:left"><strong>0.05</strong></td>
+<td style="text-align:left"><strong>5.3%</strong></td>
+<td style="text-align:left"><strong>0.0207</strong></td>
+<td style="text-align:left"><strong>34회</strong></td>
+</tr>
+</tbody>
+</table>
+<p>위 표의 마지막 두 행을 대조해 보면 정량적 포지션 사이징의 핵심 원리가 드러납니다.</p>
+<ul>
+<li><strong>0.97 vs 0.95 시나리오:</strong> 단순 우위는 2¢로 작지만, 켈리 공식은 자산의 40.0%라는 파멸적인 비중을 요구합니다. 그러나 베팅당 성장은 0.0049에 불과하여 자산 2배 증식에 142회의 베팅이 필요합니다.</li>
+<li><strong>0.10 vs 0.05 시나리오:</strong> 단순 우위는 5¢ 수준이나, 켈리 권장 비중은 5.3%로 안전하며 베팅당 성장은 0.0207로 고가격대 시나리오보다 <strong>4배 이상 빠르게 자산을 증식</strong>시킵니다 (2배 증식에 34회 필요).</li>
+</ul>
+<p>포지션 크기는 센트 차이가 아닌 정보량(KL 성장의 크기)에 의해 결정되어야 합니다. 또한 자산의 극심한 변동성을 방지하기 위해 켈리 산출치의 $1/4 \sim 1/2$ 수준(Half Kelly 이하)을 집행하는 것이 절대 원칙입니다.</p>
+<h6 id="상호연관된-베팅-correlated-bets-과-꼬리-리스크">상호연관된 베팅 (Correlated Bets)과 꼬리 리스크</h6>
+<p>동일한 대선 결과나 특정 암호화폐 변동에 연동된 10개의 베팅은 독립적이지 않습니다. Gaussian Copula 모델을 통해 공통 충격 파라미터 $\rho$를 적용하여 리스크를 시뮬레이션해야 합니다.</p>
+<p>$$\text{개별 계약 승리 조건: } \sqrt{\rho} \cdot M + \sqrt{1 - \rho} \cdot \varepsilon &lt; N^{-1}(p)$$</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">상관계수 ($\rho$)</th>
+<th style="text-align:left">평균 수익률</th>
+<th style="text-align:left">하위 5% 최악 손실</th>
+<th style="text-align:left">자산 30% 이상 손실 확률</th>
+<th style="text-align:left"><strong>10개 베팅 전액 손실 확률</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>0 (독립)</strong></td>
+<td style="text-align:left">+5.0%</td>
+<td style="text-align:left">-20%</td>
+<td style="text-align:left">2.7%</td>
+<td style="text-align:left"><strong>0.04%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>0.3 (약한 상관)</strong></td>
+<td style="text-align:left">+5.0%</td>
+<td style="text-align:left">-40%</td>
+<td style="text-align:left">15.0%</td>
+<td style="text-align:left"><strong>2.4%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>0.6 (강한 상관)</strong></td>
+<td style="text-align:left">+5.1%</td>
+<td style="text-align:left">-50%</td>
+<td style="text-align:left"><strong>25.3%</strong></td>
+<td style="text-align:left"><strong>9.9%</strong></td>
+</tr>
+</tbody>
+</table>
+<p><em>10개 베팅, 베팅당 자산 5% 집행, 가격 50¢, 공정 확률 55% 기준 (20만 회 시뮬레이션)</em></p>
+<p>상관계수가 증가해도 평균 수익률은 차이가 없으나 파산 리스크(Tail Risk)가 폭발합니다. 상관계수 0.6 환경에서는 10개 포지션이 동시에 패배하여 자산 전체를 날릴 확률이 0.04%에서 9.9%로 247배 증가합니다. 리스크 한도는 개별 계약이 아닌 '동시에 손실을 유발할 수 있는 연계 카테고리 그룹' 단위로 설정해야 합니다.</p>
+<blockquote>
+<p><strong>데이터 성격 구분 (Data Attribution):</strong>
+본 7절의 모든 수치(켈리/KL 성장률 비교표 및 Gaussian Copula 기반 10개 베팅/20만 회 시뮬레이션 결과)는 수식에 기반하여 생성된 저자 산출 예시(Illustrative Simulation)입니다.</p>
+</blockquote>
+<hr />
+<h5 id="8-종합-요약-및-핵심-실행-수칙">8. 종합 요약 및 핵심 실행 수칙</h5>
+<h6 id="7대-핵심-실행-수칙-summary-rule">7대 핵심 실행 수칙 (SUMMARY RULE)</h6>
+<ol>
+<li><strong>로그오즈(Log Odds)로 가격 측정:</strong> 모든 가격 변동을 센트가 아닌 로그오즈로 측정하라. 0이나 100 근처의 마지막 몇 센트는 시장에서 가장 비싼 정보이다.</li>
+<li><strong>Shin 기법을 통한 마진 제거:</strong> 저가 결과(Longshot)가 저렴하다고 판단하기 전 Shin 기법으로 마진을 제거하라. 마진의 대부분은 가장 저렴한 결과에 집중되어 있다.</li>
+<li><strong>연계 시장의 논리 제약 검증:</strong> 상호 함의 관계에 있는 연계 시장의 지도를 작성하라. 가격이 논리 구조를 위반할 때 양쪽 정산 규칙을 검증한 후 갭을 거래하라.</li>
+<li><strong>수수료 포물선 존중:</strong> Taker로 진입할 경우 우위(Edge)가 수수료 $r \cdot p(1 - p)$와 스프레드의 절반을 합친 값보다 클 때만 거래하라. Maker의 수수료는 0이다.</li>
+<li><strong>시장 조성자(Maker) 형태의 호가 제출:</strong> 감정적인 카테고리에서는 주문을 직접 타격(Hit)하는 Taker가 아닌 호가를 제출하는 Maker가 되어라. 뉴스 유입 및 정산 직전에는 호가를 넓히거나 취소하라.</li>
+<li><strong>정보량(KL 다이버전스) 기반 사이징:</strong> 단순 센트 우위가 아닌 KL 다이버전스 성장률에 따라 거래 순위를 매겨라. 켈리 산출 비율의 $1/4 \sim 1/2$ 수준만 베팅하고 절대 1배수를 초과하지 마라.</li>
+<li><strong>종결 시장(Closed Markets) 데이터를 통한 사전 검증:</strong> 자신의 분석 모델을 즉시 시장에 적용하지 말고, 마진을 제거하고 결합(Blending)한 후 이미 종결된 과거 데이터에 사전 검증(Backtest)을 완료하라.</li>
+</ol>
+<hr />
+<h5 id="교육적-한계-고지">[교육적 한계 고지]</h5>
+<p>본 보고서는 예측시장의 구조적 특성을 분석하고 수리적·통계적 접근법을 공유하기 위해 작성된 교육용 도구 모음(Toolbox)입니다. 본 보고서에 포함된 수식, 전략 및 분석 결과는 단기적·장기적 수익을 보장하지 않으며, 투자나 배팅을 직접적으로 권유하는 금융 조언(Financial Advice)이 아닙니다. 모든 거래는 수수료, 체결 지연, 정산 규칙의 불확실성 등 위험 요소를 내포하고 있으므로 철저한 개인 검증이 선행되어야 합니다.</p>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>31개 페이지</summary><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/kalshi/">Kalshi</a></li>
+<li><a href="../../entities/orgs/polymarket/">Polymarket</a></li>
+<li><a href="../../entities/people/avellaneda/">Avellaneda</a></li>
+<li><a href="../../entities/people/baron/">Baron</a></li>
+<li><a href="../../entities/people/becker/">Becker</a></li>
+<li><a href="../../entities/people/breeden/">Breeden</a></li>
+<li><a href="../../entities/people/diercks/">Diercks</a></li>
+<li><a href="../../entities/people/glosten/">Glosten</a></li>
+<li><a href="../../entities/people/j-l-kelly-jr/">켈리</a></li>
+<li><a href="../../entities/people/katz/">Katz</a></li>
+<li><a href="../../entities/people/kyle/">Kyle</a></li>
+<li><a href="../../entities/people/litzenberger/">Litzenberger</a></li>
+<li><a href="../../entities/people/milgrom/">Milgrom</a></li>
+<li><a href="../../entities/people/robin-hanson/">로빈 한손</a></li>
+<li><a href="../../entities/people/saguillo/">Saguillo</a></li>
+<li><a href="../../entities/people/san/">San</a></li>
+<li><a href="../../entities/people/shin/">Shin</a></li>
+<li><a href="../../entities/people/snowberg/">Snowberg</a></li>
+<li><a href="../../entities/people/stoikov/">Stoikov</a></li>
+<li><a href="../../entities/people/strumbelj/">Štrumbelj</a></li>
+<li><a href="../../entities/people/taleb/">Taleb</a></li>
+<li><a href="../../entities/people/tsang/">Tsang</a></li>
+<li><a href="../../entities/people/wolfers/">Wolfers</a></li>
+<li><a href="../../entities/people/wright/">Wright</a></li>
+<li><a href="../../entities/people/yang/">양</a></li>
+<li><a href="../../kinds/pdf/">PDF</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/capital-markets/">자본시장</a></li></ul></details></section>
+</main>
+</body>
+</html>

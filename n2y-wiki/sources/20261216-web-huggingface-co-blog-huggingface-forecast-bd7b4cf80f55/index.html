@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forecasting weather with 🤗 Transformers</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Forecasting weather with 🤗 Transformers</h1>
+<p class="page-meta">웹 · 2026-12-16</p>
+<h2 id="요약">요약</h2>
+<p>WeatherNext 2의 앙상블 기상 예측 구조와 LoRA 기반 파고 예측 확장 성과 및 한계</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://huggingface.co/blog/huggingface/forecasting-weather-with-transformers">출처</a> · <a href="https://www.youtube.com/watch?v=HqdSKzxs6AI">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/lora/">LoRA</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/alet-f/">Alet, F.</a></li>
+<li><a href="../../entities/people/emma-scharfmann/">엠마 샤프만</a></li>
+<li><a href="../../entities/people/h-hersbach/">H. Hersbach</a></li>
+<li><a href="../../entities/people/i-price/">I. Price</a></li>
+<li><a href="../../entities/people/kashif-rasul/">카시프 라술</a></li>
+<li><a href="../../entities/people/t-r-andersson/">T.R. Andersson</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="weathernext-2-기반-인공지능-기상-예측-기술-해설-보고서">WeatherNext 2 기반 인공지능 기상 예측 기술 해설 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 허깅페이스(Hugging Face)의 <code>Transformers</code> 라이브러리에 최초로 탑재된 기상 예측 인공지능 모델인 <code>WeatherNext 2</code>의 기술적 아키텍처, 실행 프로세스, 파인튜닝 방법론 및 성능 평가 결과를 종합 분석한 기술 보고서입니다. 본 서술은 소스 문맥의 머리말과 'Why AI weather models matter' 절 등에 기반하여 작성되었습니다.</p>
+<p>구글 딥마인드(Google DeepMind)가 개발한 <code>WeatherNext 2</code>는 전 지구를 0.25° 해상도로 커버하며, 단일 확정론적 예측에 그치지 않고 대기의 다양한 미래 상태를 확률적으로 제시하는 앙상블(Ensemble) 예측 모델입니다. 오픈소스 커뮤니티는 구글 딥마인드가 공개한 원본 JAX 가중치를 PyTorch 프레임워크 기반으로 변환하여 허깅페이스 허브(Hub)에 공개하였으며, 이를 통해 일반 개발자와 연구자도 복잡한 시스템 구축 없이 <code>Transformers</code> 라이브러리를 통해 기상 예측 모델을 손쉽게 활용할 수 있는 생태계가 조성되었습니다.</p>
+<p>기존 기상 예측은 복잡한 대기 물리 방정식을 시간에 따라 계산하는 수치 예보 방식을 사용해 왔으나, 이는 극심한 슈퍼컴퓨팅 자원이 소요되어 소수의 국립 기상청 중심으로만 운용 가능한 한계가 있었습니다. 반면 <code>WeatherNext 2</code>를 포함한 인공지능 기상 모델은 수십 년간 축적된 재분석(Reanalysis) 데이터를 학습하여, GPU 환경에서 수초에서 수분 내에 고성능 예측 결과를 산출합니다. 이는 극단 기상 현상 추적, 지역 고해상도 예측, 해양 파고 예측 등 기상 데이터의 민간 및 산업적 응용 가능성을 획기적으로 확장하는 계기를 마련했습니다.</p>
+<hr />
+<h4 id="2-주요-논점-key-discussion-points">2. 주요 논점 (Key Discussion Points)</h4>
+<h5 id="2-1-인공지능-기상-모델의-필요성과-전통적-방식과의-비교">2.1. 인공지능 기상 모델의 필요성과 전통적 방식과의 비교</h5>
+<ul>
+<li><strong>[사실]</strong>: 전통적 기상 예측은 대기 물리 방정식을 시간에 따라 진화시키는 방식을 사용하며 대형 슈퍼컴퓨터 자원이 필요합니다. 인공지능 기상 모델은 관측값과 물리 모델이 결합된 재분석 데이터를 학습하며, 초기화 상태 데이터를 받아 GPU 기반으로 수초~수분 이내에 예측을 수행합니다.</li>
+<li><strong>[소스의 주장]</strong>: 인공지능 모델은 물리 기반 모델과 동등한 수준의 예측 성능에 도달했으며, 운용 비용이 낮고 실행이 용이하여 농업, 정부 경보, 신재생 에너지 가격 산정 등 다양한 산업적 요구에 맞춰 예측 모델을 커스텀 확장하기에 적합합니다.</li>
+<li><strong>[작성자 해석]</strong>: 슈퍼컴퓨터에 의존하던 전통적 예보 방식의 한계를 인공지능 기상 모델이 보완함으로써 기상 예보의 민주화 및 특정 산업 맞춤형 확장(예: 해양 파고, 고해상도 지역 예보)이 촉진되고 있습니다.</li>
+</ul>
+<h6 id="전통적-물리-모델-vs-ai-기상-모델-비교">전통적 물리 모델 vs AI 기상 모델 비교</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">전통적 물리 기반 모델</th>
+<th style="text-align:left">AI 기상 모델 (<code>WeatherNext 2</code> 등)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>연산 방식</strong></td>
+<td style="text-align:left">대기 물리 방정식의 시간 발전 계산</td>
+<td style="text-align:left">수십 년간의 재분석(Reanalysis) 데이터 기반 패턴 학습</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>필요 하드웨어</strong></td>
+<td style="text-align:left">대형 슈퍼컴퓨터 (Supercomputer)</td>
+<td style="text-align:left">단일 또는 다중 GPU (Mini 모델의 경우 CPU 실행도 가능)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>소요 시간</strong></td>
+<td style="text-align:left">고비용·장시간 소요</td>
+<td style="text-align:left">GPU 상에서 수초 ~ 수분 이내 완료</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>앙상블 및 응용</strong></td>
+<td style="text-align:left">리소스 제약으로 앙상블 생성 비용이 매우 높음</td>
+<td style="text-align:left">노이즈 주입을 통한 다중 앙상블 생성이 용이하고 파인튜닝 가속화</td>
+</tr>
+</tbody>
+</table>
+<h6 id="주요-적용-사례">주요 적용 사례</h6>
+<ol>
+<li><strong>극단 기상 예측</strong>: 태풍 및 사이클론의 경로, 풍속, 중심 기압을 추적하는 <code>WeatherNext Cyclones</code> 모델.</li>
+<li><strong>지역 고해상도 예측</strong>: 특정 지역 해상도를 최대 100m 수준까지 정밀화하는 Allen Institute for AI의 <code>Vernier</code> 모델.</li>
+<li><strong>신규 기상 변수 확장</strong>: 기존 대기 변수 외에 해양 파고(<code>significant_wave_height</code>)와 같은 하위 수문·해양 변수 예측.</li>
+</ol>
+<hr />
+<h5 id="2-2-transformers-환경에서의-weathernext-2-실행-및-앙상블-예측-구조">2.2. Transformers 환경에서의 WeatherNext 2 실행 및 앙상블 예측 구조</h5>
+<ul>
+<li><strong>[사실]</strong>:
+<ul>
+<li><code>weathernext-community/weathernext2-mini</code> 체크포인트는 1° 해상도로 작동하며 단일 GPU 또는 CPU에서 실행 가능합니다.</li>
+<li>데이터 초기화에는 <code>earth2studio</code> 라이브러리를 사용하며, 6시간 간격을 두는 2개의 입력을 요구합니다. 구글 클라우드 스토리지(GCS) 샘플 데이터로부터 2024년 10월 6일 18:00 UTC 및 2024년 10월 7일 00:00 UTC 시점의 ECMWF 1° HRES 분석 데이터를 로드합니다.</li>
+<li>동적 태양 위치 및 시간 관련 입력값은 <code>processor.compute_forcings(timestamps)</code> 함수를 거쳐 상태 데이터 텐서로 통합 생성됩니다.</li>
+<li><code>model.generate()</code> 호출 시 <code>num_members</code>로 앙상블 멤버 수를 지정하고, <code>num_steps</code>로 6시간 단위 예측 단계를 설정합니다.</li>
+<li>연산 환경 및 메모리 관리를 위해 <code>batch_size</code> 파라미터를 조절하며, 높은 값은 추론 처리량을 높이고 낮추면 GPU VRAM 메모리 소요량을 절감합니다.</li>
+<li>모델 내부에 32차원 임의 노이즈 벡터(Random noise vector)가 주입되어 실행 시마다 물리적으로 타당한 서로 다른 미래 상태(앙상블 멤버)를 생성합니다.</li>
+</ul>
+</li>
+<li><strong>[소스의 주장]</strong>: 앙상블 멤버 간의 표준편차인 앙상블 편차(Spread)는 예측 모델의 불확실성과 불일치 정도를 측정하는 유용한 지표입니다.</li>
+<li><strong>[작성자 해석]</strong>: 입력 데이터 전처리 과정에서 6시간 간격의 2개 프레임과 태양 강제력(Forcing) 변수를 동적으로 연산하여 투입하고, 32차원 노이즈 벡터를 조건화함으로써 바람이 강하게 불거나 기상 변동성이 극심한 지역에서 예보의 불확실성을 정량적으로 추정할 수 있습니다.</li>
+</ul>
+<hr />
+<h5 id="2-3-허리케인-밀턴-hurricane-milton-사례-분석과-임계값-초과-확률-예측">2.3. 허리케인 밀턴(Hurricane Milton) 사례 분석과 임계값 초과 확률 예측</h5>
+<ul>
+<li><strong>[사실]</strong>:
+<ul>
+<li>2024년 10월 7일 멕시코만에서 세력이 강해지던 허리케인 밀턴(Hurricane Milton) 데이터를 기반으로 32개 앙상블 멤버를 24시간 동안 정방향 실행(4단계, 6시간 단위)하여 풍속 임계값 초과 확률을 분석했습니다.</li>
+<li>주요 풍속 임계값 기준은 34kt(강풍, Gale force), 50kt(폭풍, Storm force), 64kt(허리케인, Hurricane force)입니다. (단위 변환: $1\text{ m/s} = 1 / 0.514444\text{ kt}$)</li>
+<li>1° 해상도의 <code>WeatherNext 2 Mini</code> 모델 분석 결과, 많은 멤버가 34kt 및 50kt 초과를 예측했으나 64kt(허리케인급) 초과를 예측한 멤버는 0개(0%)였습니다.</li>
+<li>구글 딥마인드는 태풍 추적 전용 고해상도 모델인 0.25° 해상도의 <code>WeatherNext Cyclones</code>를 별도로 학습시켜 배포하였으며, 이는 태풍의 위치, 최대 풍속, 중심 기압, 풍속 반경을 직접 예측합니다.</li>
+</ul>
+</li>
+<li><strong>[소스의 주장]</strong>: 1° 해상도(약 110km 격자) 모델은 격자 크기의 한계로 인해 강풍 지역의 풍속을 주위의 약한 바람과 섞어 평활화(Blurring)하는 경향이 있어 극단적인 허리케인 강도를 저평가합니다.</li>
+<li><strong>[작성자 해석]</strong>: 광역 대기 순환 파악에는 저해상도 Mini 모델이 유용하지만, 태풍 중심부의 미세한 강풍대 및 극단 기상 추적을 위해서는 0.25° 고해상도 전용 아키텍처(<code>WeatherNext Cyclones</code>) 적용이 필수적입니다.</li>
+</ul>
+<hr />
+<h5 id="2-4-peft-및-lora를-활용한-파인튜닝-fine-tuning-및-해양-파고-예측-확장">2.4. PEFT 및 LoRA를 활용한 파인튜닝(Fine-tuning) 및 해양 파고 예측 확장</h5>
+<ul>
+<li><strong>[사실]</strong>:
+<ul>
+<li>기존 대기 변수 모델에 신규 변수인 유의파고(<code>significant_wave_height</code>)를 추가하기 위해 PEFT(Parameter-Efficient Fine-Tuning) 및 LoRA(Low-Rank Adaptation) 기법을 사용합니다.</li>
+<li><strong>4단계 파인튜닝 절차</strong>:
+<ol>
+<li><strong>변수 정의 및 정규화 설정</strong>: <code>sea_surface_temperature</code> 다음 순서로 <code>significant_wave_height</code> 변수를 입력/출력 목록에 수동 삽입합니다. 정규화 통계값은 평균 2.25, 표준편차 1.12, 6시간 변화량 표준편차 0.30, 결측 결합값(nan_fill_values) 0.0으로 지정합니다. 육지 및 해빙 영역의 결측값(NaN) 처리를 위해 <code>config.vars_with_nan_targets</code> 설정에 유의파고 변수 및 태풍 관련 레이블(<code>cyclone_</code>)을 등록하여 손실(Loss) 계산 대상에서 제외합니다.</li>
+<li><strong>입출력 레이어 확장 (Widen Layers)</strong>: 첫번째 입력 레이어(<code>grid_encoder.mlp.fc1.weight</code>)와 마지막 출력 레이어(<code>head.mlp.fc2</code>)의 채널 차원을 확장합니다. 기존 공간 특성 채널(<code>num_node_spatial_features</code>)과 기존 변수 인덱스 가중치는 그대로 복사해 오고, 새로 추가된 파고 변수 채널의 오프셋 가중치는 0(Zero)으로 초기화합니다. 이를 통해 파인튜닝 시작 전 기본 기상 변수 예측 가중치는 기존 Mini 모델의 값을 완벽히 보존합니다.</li>
+<li><strong>LoRA 학습</strong>: 메인 백본의 <code>mesh_transformer</code> 자기 어텐션 모듈(<code>q_proj</code>, <code>k_proj</code>, <code>v_proj</code>, <code>o_proj</code>)과 MLP(<code>fc1</code>, <code>fc2</code>), <code>mesh_to_grid</code> 업데이트 MLP(<code>fc1</code>, <code>fc2</code>), 및 헤드 레이어(<code>head.mlp.fc1</code>)를 정규표현식으로 지정하여 LoRA 어댑터($r=16, \alpha=32$)를 적용하고, 확장된 2개 레이어(<code>grid_encoder.mlp.fc1</code>, <code>head.mlp.fc2</code>)를 저장 파라미터(<code>modules_to_save</code>)로 설정합니다. 전체 학습 파라미터는 모델 전체의 약 4%에 해당하며, AdamW 옵티마이저(학습률 $2 \times 10^{-4}$)를 적용하여 ERA5 (2019–2020년, 2개년) 데이터로 학습을 수행합니다.</li>
+<li><strong>평가 및 검증</strong>: 2021년 3월~12월 기간 동안의 72시간 예측 성능을 지속성 모델(Persistence baseline)과 비교 평가합니다.</li>
+</ol>
+</li>
+<li><strong>성능 측정 지표 결과</strong>:
+<ul>
+<li>지속성 모델 대비 유의파고 예측 오차가 모든 예측 시점(Lead time)에서 <strong>약 70% 감소</strong>했습니다.</li>
+<li>ERA5 재분석 데이터로 모델 전체 파인튜닝을 수행한 결과, ERA5 검증 데이터 기준 2m 기온 및 10m 풍속 오차는 <strong>15–30% 감소</strong>하였으나, 500 hPa 지위고(Geopotential) 오차는 <strong>5–9% 악화</strong>되었습니다.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>[소스의 주장]</strong>: 앙상블 멤버 간의 편차(Spread)가 파고 예측 오차의 크기와 비례하므로, 앙상블 편차를 통해 파고 예보의 신뢰도를 추정할 수 있습니다.</li>
+<li><strong>[작성자 해석]</strong>: LoRA를 활용하면 전체 가중치의 4%만 업데이트하여 신규 변수를 경제적으로 추가할 수 있으나, 학습 데이터셋의 특성(HRES 분석 데이터 vs ERA5 재분석 데이터) 차이에 의해 특정 상층 기상 변수의 성능이 저하되는 트레이드오프가 발생합니다. 기존 기상 성능을 보존하려면 신규 채널만 선택적으로 학습시키거나 HRES 데이터를 대상으로 파인튜닝을 수행해야 합니다.</li>
+</ul>
+<hr />
+<h5 id="2-5-weathernext-2의-기술적-아키텍처-및-성능-평가">2.5. WeatherNext 2의 기술적 아키텍처 및 성능 평가</h5>
+<ul>
+<li><strong>[사실]</strong>:
+<ul>
+<li><strong>FGN(Functional Generative Network) 기반 구조</strong>: 6시간 간격의 2개 대기 상태 지도(Map) 데이터를 입력을 받아 그리드 필드를 인코딩한 후, 지구 표면을 감싸는 삼각 메시(Triangular mesh)로 정보를 전달합니다.</li>
+<li><strong>메커니즘</strong>: 국소 어텐션(Local attention)을 통해 메시 노드를 업데이트하며, 메시-투-그리드(Mesh-to-grid) 그래프 네트워크를 거쳐 경도-위도 격자로 정보를 다시 보낸 후 예측 헤드(Prediction head)에서 다음 시간대의 기상 변수 변화량을 산출합니다.</li>
+<li><strong>자기회귀(Autoregressive) 롤아웃 루프</strong>: 먼 미래 시점을 예측할 때, 이전 6시간 예측 단계의 출력 결과를 다음 단계를 위한 입력으로 재투입함과 동시에 매 6시간 단계마다 독립적이고 새로운 32차원 임의 노이즈 벡터를 샘플링하여 궤적을 갱신합니다.</li>
+<li><strong>수치적 성과</strong>:
+<ul>
+<li>이전 버전인 <code>WeatherNext Gen</code> 대비 평가 대상 기상 변수 및 예측 시점 조합의 <strong>99.9%</strong> (최대 15일 예측 범위)에서 성능 개선을 달성했습니다.</li>
+<li>Brightband의 Operational WeatherBench 평가에서 실시간 운용 <code>WeatherNext 2</code> 앙상블 평균 모델이 전 지구 850 hPa 기온 항목에서 전체 10개 평가 모델 중 <strong>2위</strong> (1–7일 예측 평균 <strong>1.27 K RMSE</strong>, 2026년 11월 13일 종료 28주기 스냅샷 기준)를 기록했습니다.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>[소스의 주장]</strong>: 32차원 임의 노이즈 벡터 조건화를 통해 모델은 대기 변동성에 따른 물리적 무작위성을 학습하며, 독립 노이즈 샘플링 기반의 자기회귀 방식으로 장기 예측 궤적을 성공적으로 생성합니다.</li>
+<li><strong>[작성자 해석]</strong>: 삼각 메시 구조와 국소 어텐션 메커니즘을 결합하여 전 지구적 기상 공간 상호작용을 효과적으로 모델링하고 있으며, 독립적인 벤치마크 평가를 통해 세계적 수준의 예측 정확도를 입증했습니다.</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-화자-people-speakers">3. 등장 인물 · 화자 (People / Speakers)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">인물 / 기관명</th>
+<th style="text-align:left">역할 및 소속</th>
+<th style="text-align:left">비고 / 소스 내 맥락</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>엠마 샤프만 (Emma Scharfmann)</strong></td>
+<td style="text-align:left">기술 블로그 공동 작성자 / 허깅페이스 소속</td>
+<td style="text-align:left">모델 통합 보고서 작성 및 강수량 벤치마크 제공자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>카시프 라술 (Kashif Rasul)</strong></td>
+<td style="text-align:left">기술 블로그 공동 작성자 / 허깅페이스 소속</td>
+<td style="text-align:left">Transformers 기상 모델 통합 개발자</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>구글 딥마인드 (Google DeepMind)</strong></td>
+<td style="text-align:left">인공지능 연구 기관</td>
+<td style="text-align:left"><code>WeatherNext 2</code> 및 <code>WeatherNext Cyclones</code> 원본 개발 주체</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>허깅페이스 (Hugging Face)</strong></td>
+<td style="text-align:left">오픈소스 인공지능 플랫폼 기업</td>
+<td style="text-align:left"><code>Transformers</code> v5.26.0 내 모델 포팅 및 허브 호스팅</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>ECMWF</strong></td>
+<td style="text-align:left">유럽중기예보센터 (기구)</td>
+<td style="text-align:left">HRES 분석 데이터 및 ERA5 재분석 데이터 원저작권 기관</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Ai2 (Allen Institute for AI)</strong></td>
+<td style="text-align:left">AI 연구 기관</td>
+<td style="text-align:left">100m 고해상도 지역 모델 <code>Vernier</code> 개발사</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Brightband</strong></td>
+<td style="text-align:left">기상 벤치마크 평가 플랫폼</td>
+<td style="text-align:left">Operational WeatherBench 순위표 운영 주체</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Alet, F.</strong></td>
+<td style="text-align:left">논문 주저자</td>
+<td style="text-align:left">상세 소속 및 직함 소스 내 <strong>&quot;확인 불가 (논문 저자로만 명시됨)&quot;</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>T.R. Andersson</strong></td>
+<td style="text-align:left">Nature 논문 공동 저자</td>
+<td style="text-align:left">상세 소속 및 직함 소스 내 <strong>&quot;확인 불가 (논문 공동 저자로만 명시됨)&quot;</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>I. Price</strong></td>
+<td style="text-align:left">Nature 논문 공동 저자</td>
+<td style="text-align:left">상세 소속 및 직함 소스 내 <strong>&quot;확인 불가 (논문 공동 저자로만 명시됨)&quot;</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>H. Hersbach</strong></td>
+<td style="text-align:left">QJRMS ERA5 논문 주저자</td>
+<td style="text-align:left">상세 소속 및 직함 소스 내 <strong>&quot;확인 불가 (논문 저자로만 명시됨)&quot;</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-수치-시점-figures-timestamps-dates">4. 수치 · 시점 (Figures &amp; Timestamps/Dates)</h4>
+<h5 id="4-1-발행-및-데이터-시점-publication-data-timestamps">4.1. 발행 및 데이터 시점 (Publication &amp; Data Timestamps)</h5>
+<ol>
+<li><strong>블로그 게시일</strong>: 2026년 12월 14일</li>
+<li><strong>초기화 데이터 시점</strong>: 2024년 10월 7일 00:00:00 UTC (입력 프레임 2개: 2024년 10월 6일 18:00 UTC 및 2024년 10월 7일 00:00 UTC)</li>
+<li><strong>ERA5 파인튜닝 학습 기간</strong>: 2019년 ~ 2020년 (2년간 데이터)</li>
+<li><strong>파인튜닝 평가 기간</strong>: 2021년 3월 ~ 12월 (72시간 예측 대상)</li>
+<li><strong>WeatherBench 평가 데이터 종료일</strong>: 2026년 11월 13일 (28주기 스냅샷)</li>
+<li><strong>관련 블로그 아티클 발행일</strong>: 2026년 12월 13일 (<code>Is your GPU hungry?</code>), 2026년 11월 30일 (<code>State of Open Source</code>)</li>
+</ol>
+<h5 id="4-2-수치-규정-및-기술-사양-numerical-specs-standards">4.2. 수치 규정 및 기술 사양 (Numerical Specs &amp; Standards)</h5>
+<ol>
+<li><strong>소프트웨어 및 라이브러리 사양</strong>:
+<ul>
+<li><code>transformers &gt;= 5.26.0</code></li>
+<li><code>earth2studio &gt;= 1.0.0</code></li>
+<li>필수 패키지: <code>peft</code>, <code>cartopy</code>, <code>matplotlib</code></li>
+</ul>
+</li>
+<li><strong>격자 해상도 및 컬렉션 사양</strong>:
+<ul>
+<li><code>WeatherNext 2</code> (0.25°): 전 지구 커버리지, 독립 학습된 4개 체크포인트 런(Run)</li>
+<li><code>WeatherNext Cyclones</code> (0.25°): 태풍 추적 전용, 독립 학습된 4개 체크포인트 런(Run)</li>
+<li><code>WeatherNext 2 Mini</code> (1°): 테스트 및 소형 메모리 환경용 체크포인트 (약 110 km 격자)</li>
+<li><code>Vernier</code> 모델: 최대 100 m 해상도 (특정 지역 대상)</li>
+</ul>
+</li>
+<li><strong>앙상블 및 하이퍼파라미터</strong>:
+<ul>
+<li>임의 노이즈 벡터 차원: 32차원</li>
+<li>앙상블 실행 멤버 수 예시: 1, 8, 32 멤버</li>
+<li>예측 시간 간격(Step): 6시간 단위</li>
+<li>풍속 임계값: 34 kt (강풍), 50 kt (폭풍), 64 kt (허리케인) [단위 변환 비율: $1\text{ m/s} = 1 / 0.514444\text{ kt}$]</li>
+<li>LoRA 파라미터: $r=16, \text{lora_alpha}=32$, AdamW 학습률(lr) $2 \times 10^{-4}$, 전체 모델 파라미터 대비 비중 약 4%</li>
+</ul>
+</li>
+<li><strong>정규화 및 평가 지표 수치</strong>:
+<ul>
+<li>유의파고 정규화 통계: 평균 2.25, 표준편차 1.12, 6시간 차분 표준편차 0.30, nan_fill_values 0.0</li>
+<li>WeatherNext Gen 대비 개선율: 15일 이내 변수/시간 조합의 99.9%</li>
+<li>Brightband 850 hPa 기온 성능: 전체 10개 모델 중 2위 (1.27 K RMSE, 1–7일 예측 평균)</li>
+<li>파인튜닝 성능: 지속성 모델 대비 파고 오차 약 70% 감소, ERA5 대비 2m 기온 및 10m 풍속 오차 15–30% 감소, 500 hPa 지위고 오차 5–9% 악화</li>
+</ul>
+</li>
+<li><strong>라이선스 규격</strong>: 코드 - Apache 2.0, 모델 가중치 - CC BY 4.0</li>
+<li><strong>학술 참고 문헌 수치 및 출처</strong>:
+<ul>
+<li>Nature (2026), 657권, 680–688쪽 (WeatherNext Cyclones)</li>
+<li>arXiv:2506.10772 (2025) (WeatherNext 2)</li>
+<li>QJRMS (2020), 146권, 1999–2049쪽 (ERA5 데이터셋)</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<h5 id="5-1-소스-크기의-한계-확인-불가-항목">5.1. 소스 크기의 한계 (확인 불가 항목)</h5>
+<ul>
+<li>소스 문맥상 블로그 작성자인 엠마 샤프만 및 카시프 라술의 구체적인 세부 직함이나 연구 논문 저자진(Alet, F., T.R. Andersson, I. Price, H. Hersbach 등)의 소속 기관 및 직급은 명시되어 있지 않아 &quot;확인 불가&quot;입니다.</li>
+<li>Brightband Operational WeatherBench 평가에서 850 hPa 기온 항목 외에 다른 기상 변수(예: 풍속, 기압 등)의 전체 순위표 및 상세 수치는 소스에 기재되지 않아 &quot;확인 불가&quot;입니다.</li>
+</ul>
+<h5 id="5-2-모델-자체의-한계-저해상도-평활화-현상">5.2. 모델 자체의 한계 (저해상도 평활화 현상)</h5>
+<ul>
+<li>1° 해상도를 갖는 <code>WeatherNext 2 Mini</code> 모델은 약 110km 단위로 격자를 조영하기 때문에 국소 구역의 극단적인 풍속을 주위의 약한 풍속과 평균화하는 평활화(Blurring) 현상이 발생합니다.</li>
+<li>이에 따라 2024년 10월 7일 허리케인 밀턴 사례 분석 시 32개 앙상블 멤버 중 단 하나도 허리케인급 임계값(64kt 이상)을 포착하지 못하는 성능상 한계를 보였습니다. 극단적 태풍 강도 추적에는 0.25° 고해상도 전용 아키텍처가 필수적으로 요구됩니다.</li>
+</ul>
+<h5 id="5-3-파인튜닝의-트레이드오프-trade-off">5.3. 파인튜닝의 트레이드오프 (Trade-off)</h5>
+<ul>
+<li>ERA5 재분석 데이터를 사용하여 모델을 전체적으로 파인튜닝하는 경우, 신규 변수(해양 파고) 및 표면 변수(2m 기온, 10m 풍속)의 오차는 15–30% 감소하여 성능이 대폭 향상됩니다.</li>
+<li>그러나 상층 대기 지표인 500 hPa 지위고 오차는 오히려 5–9% 악화되는 트레이드오프가 발생합니다. 기존 기상 변수의 성능을 손상시키지 않으면서 신규 변수를 추가하려면 가중치를 선택적으로 동결(Freeze)하거나 데이터셋 일치성을 유지해야 하는 기술적 제약이 존재합니다.</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/lora/">LoRA</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/alet-f/">Alet, F.</a></li>
+<li><a href="../../entities/people/emma-scharfmann/">엠마 샤프만</a></li>
+<li><a href="../../entities/people/h-hersbach/">H. Hersbach</a></li>
+<li><a href="../../entities/people/i-price/">I. Price</a></li>
+<li><a href="../../entities/people/kashif-rasul/">카시프 라술</a></li>
+<li><a href="../../entities/people/t-r-andersson/">T.R. Andersson</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li></ul></section>
+</main>
+</body>
+</html>

@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INTACT: Isomorphic Intent-to-Action Learning for Search-Free World Models</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>INTACT: Isomorphic Intent-to-Action Learning for Search-Free World Models</h1>
+<p class="page-meta">논문 · 2026-12-16</p>
+<h2 id="요약">요약</h2>
+<p>INTACT는 의도와 행동을 공동 학습해 온라인 검색 없이 시각 제어 성공률 95.61%를 달성했다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/paper/">논문</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://arxiv.org/pdf/2607.26056">출처</a> · <a href="https://www.youtube.com/watch?v=OjqFIMBh4dA">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/world-model/">World Model</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/fanrong-dong/">판롱 동</a></li>
+<li><a href="../../entities/people/guangxin-yang/">광신 양</a></li>
+<li><a href="../../entities/people/guofeng-zhang/">구오펑 장</a></li>
+<li><a href="../../entities/people/haifeng-zhang/">하이펭 장</a></li>
+<li><a href="../../entities/people/hao-zhao/">하오 조</a></li>
+<li><a href="../../entities/people/haoyan-xu/">하오얀 슈</a></li>
+<li><a href="../../entities/people/haoyang-luo/">하오양 루오</a></li>
+<li><a href="../../entities/people/jianjie-chen/">젠지에 천</a></li>
+<li><a href="../../entities/people/jiawei-du/">지아웨이 두</a></li>
+<li><a href="../../entities/people/jingjing-wang/">징징 왕</a></li>
+<li><a href="../../entities/people/junhan-sun/">준한 선</a></li>
+<li><a href="../../entities/people/mingzhe-liu/">밍저 리우</a></li>
+<li><a href="../../entities/people/qiaozhi-wang/">차오즈 왕</a></li>
+<li><a href="../../entities/people/qizhao-geng/">지자오 겐</a></li>
+<li><a href="../../entities/people/yigui-feng/">이귀 펭</a></li>
+<li><a href="../../entities/people/yuchen-wang/">유첸 왕</a></li>
+<li><a href="../../entities/people/yuke-zhu/">유케 주</a></li>
+<li><a href="../../entities/people/zengxiang-huang/">젠샹 황</a></li>
+<li><a href="../../entities/people/zhengdong-hong/">정동 홍</a></li>
+<li><a href="../../entities/people/zhexiong-wang/">제웅 왕</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="해설-보고서-intact-검색-없는-월드-모델을-위한-동형-의도-행동-학습">[해설 보고서] INTACT: 검색 없는 월드 모델을 위한 동형 의도-행동 학습</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>기존 잠재 월드 모델(Latent World Models)은 관측 상태와 행동이 주어졌을 때 미래 잠재 상태를 예측하는 순방향 조건부 확률 $p(z_{t+1} \mid z_t, a_t)$을 학습하는 패러다임을 중심으로 발전해 왔다. 그러나 목표 지향 제어(Goal-Conditioned Control)를 위해 이러한 모델을 배포(Deployment) 단계에 적용할 경우, 주어진 목표 잠재 상태에 도달하기 위한 최적의 행동 시퀀스를 역으로 찾아내야 하는 '역문제(Inverse Problem)'에 직면하게 된다. 이를 해결하기 위해 기존 접근법(PlaNet, TD-MPC2, DINO-WM, LeWM 등)은 배포 시점에 교차 엔트로피 방법(CEM)이나 모델 예측 경로 통합(MPPI) 같은 온라인 수치 검색(Iterative Candidate Search)에 의존한다. 이 방식은 무작위 행동 분포에서 시작하여 잠재 궤적 로아웃(Rollout), 보상/비용 평가, 행동 분포 재적합 과정을 수십 회 반복(예: 300개 후보 $\times$ 30회 반복 = 9,000개 궤적 평가)함으로써 극심한 플래너 측 계산 지연 시간(Planner-side Latency)을 야기한다.</p>
+<p>본 보고서에서 해설하는 <strong>INTACT(INtent-To-ACTion)</strong> 연구는 이러한 비싼 온라인 검색이 배포 시점에 반드시 필요한 것인가, 아니면 월드 모델 훈련 과정에서 직접 실행 가능한 역방향 인터페이스를 동시에 학습할 수 있는가라는 근본적 의문에서 출발한다. INTACT 연구진은 보상(Reward) 및 과제 레이블이 없는 오프라인 궤적 데이터라도 모든 행동 시연(Action-labeled Transition) 내부에는 상태 조건부 운동 의도와 이를 실현하는 행동 정보가 이미 내재되어 있음에 주목한다.</p>
+<p>INTACT의 핵심 구상은 궤적 내 관측된 시연 행동을 물리적으로 접착된 '국소 이행(Attached Local Transition: $z_{s+1} - z_s$)'과 배포 시 행동 직전 이용 가능한 '시행 전 목표(Detached Goal Intent: $\text{sg}(z_g) - z_s$)'라는 두 가지 동형(Isomorphic) 의도 공간으로 구조화하여 단일 공유 행동 작용소(Shared Action Operator, $G_{\eta_\tau}$)에서 통합 학습시키는 것이다. 이 구조는 국소 역방향 감독 정보가 행동 관련 잠재 표현 형성을 주도하도록 유도하는 동시에, 동일한 행동 의미론(Action Semantics)을 목표 지향 제어로 전이하여 오프라인 제어 집약화(Amortized Control)를 실현한다.</p>
+<p>그 결과 INTACT는 배포 시 온라인 검색을 전혀 수행하지 않는 <strong>Direct 모드</strong>를 제공하며, 시각적 목표 이미지로부터 즉각적인 행동 계획을 출력한다. 4개 시각 제어 벤치마크 평가에서 INTACT는 단 1 이포크(Epoch)의 엔드투엔드(End-to-End) 훈련만으로 95.61%의 매크로 성공률(Macro Success Rate)을 달성하였고, 기존 CEM 플래너 대비 지연 시간을 약 300배 단축(1,480ms $\rightarrow$ 3.9~4.8ms)시켰다.</p>
+<hr />
+<h4 id="2-주요-논점-및-상세-분석-key-points-detailed-analysis">2. 주요 논점 및 상세 분석 (Key Points &amp; Detailed Analysis)</h4>
+<h5 id="2-1-기존-월드-모델의-역문제-inverse-problem-한계-및-연구-동기">2.1 기존 월드 모델의 역문제(Inverse Problem) 한계 및 연구 동기</h5>
+<ul>
+<li><strong>논점 (Point)</strong>: 순방향 잠재 월드 모델은 배포 시 목표 도달을 위해 온라인 후보 생성 및 반복 수치 검색을 수행해야 하므로 실시간 로봇 제어에 치명적인 계산 지연을 유발한다.</li>
+<li><strong>근거 (Rationale/Evidence)</strong>: [사실(Fact)] LeWM 등 기존 모델은 순방향 예측기 $F_\phi$만 훈련하므로 배포 시 9,000개의 행동 시퀀스를 모델에 대입해 비용 함수를 계산하고 분포를 재적합하는 과정을 거친다. [소스의 주장(Claim)] 연구진은 비싼 온라인 검색이 월드 모델 훈련 시 역방향 실행 인터페이스를 포함시키지 않았기 때문에 발생하는 문제라고 지목한다. 오프라인 궤적 데이터에는 각 이행마다 상태 조건부 운동 의도와 실제 행동이 결합되어 있어, 이를 활용하면 검색 없는 제어 인터페이스를 구축할 수 있다.</li>
+<li><strong>사례 (Cases)</strong>: [사실(Fact)] LeWM의 300$\times$30 CEM 플래너는 단일 계획 생성에 1.48초~1.65초(1,480ms~1,650ms)가 소요된다. 반면 INTACT는 오프라인 궤적 내 국소 이행과 목표 의도를 공유 작용소에 함께 학습시킴으로써 검색 단계 자체를 제거한다.</li>
+</ul>
+<hr />
+<h5 id="2-2-intact-아키텍처-단일-공유-작용소-비대칭-그래디언트-라우팅-및-이론적-정초">2.2 INTACT 아키텍처: 단일 공유 작용소, 비대칭 그래디언트 라우팅 및 이론적 정초</h5>
+<p>INTACT는 국소 의도($m_{\text{local}} = z_{s+1} - z_s$)와 목표 의도($m_{\text{goal}} = \text{sg}(z_g) - z_s$)를 동형의 4-슬롯 입력 표현 $x_s(m)$으로 변환하여 하나의 공유 행동 작용소 $G_{\eta_\tau}$에서 학습시킨다.</p>
+<p>$$x_s(m) = [ z_s ; m ; z_s \odot m ; A_{\omega_\tau}(a_s^-) ]$$</p>
+<ul>
+<li>$z_s$: 현재 잠재 상태</li>
+<li>$m$: 잠재 의도 변위 ($m_{\text{local}}$ 또는 $m_{\text{goal}}$)</li>
+<li>$z_s \odot m$: 상태-의도 순수 상호작용 물리 특징량 (원소별 곱)</li>
+<li>$A_{\omega_\tau}(a_s^-)$: 과제 전용 임베더를 거친 이전 행동 블록 임베딩</li>
+</ul>
+<h6 id="2-2-1-아펜디스-이론적-정초-proposition-1-2">2.2.1 아펜디스 이론적 정초 (Proposition 1 &amp; 2)</h6>
+<p>INTACT의 공유 작용소 구상은 Appendix A에 명시된 수학적 정리에 의해 이론적으로 정초된다.</p>
+<ul>
+<li><strong>Proposition 1 (국소 감독의 한계)</strong>:
+만약 모델 작용소 $p_\eta(\cdot \mid z, y)$가 국소 지원집합 $\text{supp},\nu_{\text{loc}}$ 상에서 두 작용소 $\eta, \eta'$ 간에 동일한 분포를 가진다면, 국소 역방향 위험 $\mathcal{R}<em>{\nu</em>{\text{loc}}}(\eta) = \mathcal{R}<em>{\nu</em>{\text{loc}}}(\eta')$이다. 즉, 국소 역방향 손실만으로는 $\text{supp},\nu_{\text{loc}}$ 외부에 위치한 목표 제어 영역의 행동 법칙을 구속할 수 없다. 따라서 목표 조건부 손실 $\mathcal{R}<em>{\nu</em>{\text{goal}}}$의 동시 손실 추가가 필수적이다.</li>
+<li><strong>Proposition 2 (동형 쌍체 유도 학습의 완결성)</strong>:
+가중치 $\lambda_{\text{inv}}, \lambda_{\text{goal}} &gt; 0$ 조건에서 결합 손실 $\mathcal{L}<em>{\text{I2A}} = \lambda</em>{\text{inv}} \mathcal{R}<em>{\nu</em>{\text{loc}}} + \lambda_{\text{goal}} \mathcal{R}<em>{\nu</em>{\text{goal}}}$을 최적화할 때, 손실이 최소화될 필요충분조건은 두 지원집합 $\text{supp},\nu_{\text{loc}} \cup \text{supp},\nu_{\text{goal}}$ 거의 모든 곳에서 전문가 행동 분포와 모델 분포 간의 $KL$ 다이버전스가 0이 되는 것이다.
+$$D_{\text{KL}}(p_E^\star \parallel p_\eta) = 0$$</li>
+<li><strong>행동 동등성 (Action Equivalence)</strong>:
+두 수신점 $y, y'$이 상태 $z$에서 동일한 전문가 행동 분포를 가질 때 ($y \sim_z y'$), 두 좌표가 잠재 공간상에서 서로 멀리 떨어져 있더라도 단일 공유 작용소 파라미터를 통해 동일한 행동 출력값으로 매핑된다.</li>
+</ul>
+<h6 id="2-2-2-7-7-클립-훈련-프로토콜-및-비대칭-그래디언트-라우팅">2.2.2 7/7 클립 훈련 프로토콜 및 비대칭 그래디언트 라우팅</h6>
+<ul>
+<li><strong>7/7 클립 훈련 프로토콜</strong>: 8개 프레임($T=7$ 이행) 클립 학습 시, 클립 내 7개 이행 구간 모두($j \in {0, \dots, 6}$)에 대해 국소 손실과 터미널 목표 손실($z_g = z_{t+T}$)을 동시에 적용한다.</li>
+<li><strong>비대칭 그래디언트 라우팅 (Asymmetric Gradient Routing)</strong>:
+<ul>
+<li><strong>Attached Local Endpoint ($z_{s+1}$)</strong>: 물리적 실제 후속 상태이므로 인코더 $E_\theta$, 프로젝터, 행동 임베더 $A_{\omega_\tau}$, 공유 작용소 $G_{\eta_\tau}$로 그래디언트가 모두 전파되어 행동 정렬 잠재 표현 형성을 주도한다.</li>
+<li><strong>Detached Goal Endpoint ($z_g$)</strong>: 배포용 요청 조건이지만 1단계 물리 후속 상태가 아니므로 그래디언트 정지 연산자 $\text{sg}(z_g)$를 적용한다. 이를 통해 터미널 목표 인코딩으로의 역전파를 차단하여 시각 인코더 표현의 왜곡을 방지한다.</li>
+</ul>
+</li>
+</ul>
+<h6 id="2-3-3-공유-작용소-구조의-우수성-분석-table-iv">2.3.3 공유 작용소 구조의 우수성 분석 (Table IV)</h6>
+<p>동일한 입력 포맷 및 훈련 조건(PushT 1 이포크 기준)에서 작용소 파라미터 구조에 따른 Direct 모드 제어 성능을 비교한 결과는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">행동 작용소 구조 (Action Operator Architecture)</th>
+<th style="text-align:left">파라미터 수 (Params)</th>
+<th style="text-align:left">Direct 성공률 (%)</th>
+<th style="text-align:left">성공률 격차 ($\Delta$ SR)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>완전 공유 (Fully shared - INTACT)</strong></td>
+<td style="text-align:left"><strong>2.913M</strong></td>
+<td style="text-align:left"><strong>87.56 ± 0.38%</strong></td>
+<td style="text-align:left"><strong>기준점 (0.00 pp)</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">트렁크 공유 + 2개 헤드 (Shared trunk, two heads)</td>
+<td style="text-align:left">2.914M</td>
+<td style="text-align:left">84.11 ± 0.51%</td>
+<td style="text-align:left">-3.44 pp</td>
+</tr>
+<tr>
+<td style="text-align:left">독립 작용소 (Independent, matched)</td>
+<td style="text-align:left">2.912M</td>
+<td style="text-align:left">85.00 ± 1.20%</td>
+<td style="text-align:left">-2.56 pp</td>
+</tr>
+<tr>
+<td style="text-align:left">독립 작용소 용량 2배 (Independent, 2× capacity)</td>
+<td style="text-align:left">5.827M</td>
+<td style="text-align:left">84.56 ± 0.69%</td>
+<td style="text-align:left">-3.00 pp</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>[작성자 해석(Interpretation)] 독립 작용소의 용량을 2배(5.827M)로 늘리더라도 완전 공유 작용소(2.913M) 대비 성공률이 3.00%p 낮게 나타났다. 이는 독립 작용소나 2-헤드 구조의 경우 국소 역방향 감독 정보의 귀속 편향(Inductive Bias)이 목표 제어로 효율적으로 전이되지 못하며, 완전 공유 구조만이 이론적 행동 동등성($y \sim_z y'$)을 바탕으로 잠재 공간 내 국소-목표 간 제어 의미론을 전이시킬 수 있음을 입증한다.</li>
+</ul>
+<hr />
+<h5 id="2-3-제어-모드-분석-direct-모드-대-guarded-a-모드">2.3 제어 모드 분석: Direct 모드 대 Guarded A 모드</h5>
+<p>INTACT는 무검색 Direct 모드와 선택적 검증 모드인 Guarded A 모드를 제공한다.</p>
+<h6 id="2-3-1-direct-모드의-순환-로아웃-메커니즘-eq-7">2.3.1 Direct 모드의 순환 로아웃 메커니즘 (Eq. 7)</h6>
+<p>Direct 모드는 배포 시 관측 $o_t$와 목표 $o_g$를 인코딩하여 $z_t, z_g$를 얻은 후 다음 단계에 따라 순차 로아웃을 진행한다.</p>
+<ol>
+<li><strong>초기 스텝 ($k=0$)</strong>: 순방향 예측기 $F_{\phi_\tau}$의 호출 없이, 실제 관측 $z_t$와 목표 변위 $m_0 = z_g - z_t$, 히스토리 $a_0^- = a_t^-$를 공유 작용소에 전달하여 첫 번째 행동 블록 $\bar{a}<em>0 = \mu</em>{\eta_\tau}(z_t, m_0, a_0^-)$을 즉시 출력한다 (<strong>0-Search</strong>).</li>
+<li><strong>후속 스텝 ($k \ge 1$)</strong>: 인과 트랜스포머 순방향 예측기 $F_{\phi_\tau}$를 사용하여 미래 잠재 상태를 순환 예측하고 차기 행동 블록을 생성한다.
+$$m_k = z_g - \hat{z}<em>k$$
+$$\bar{a}<em>k = \mu</em>{\eta</em>\tau}(\hat{z}<em>k, m_k, a_k^-)$$
+$$\mathcal{Z}<em>k = \text{tail}<em>N([z</em>{t-N+1:t} ; \hat{z}</em>{1:k}]), \quad \mathcal{A}<em>k = \text{tail}<em>N([a</em>{t-N+1:t-1} ; \bar{a}</em>{0:k}])$$
+$$\hat{z}</em>{k+1} = F_{\phi_\tau}(\mathcal{Z}<em>k, A</em>{\omega_\tau}(\mathcal{A}_k))$$</li>
+</ol>
+<ul>
+<li><strong>실행 척크 길이($R_{\text{exec}}$) 트레이드오프</strong>: PushT 과제에서 $R_{\text{exec}}$ 변화에 따른 Direct 성공률은 $R_{\text{exec}}=1$일 때 89.11 $\pm$ 0.96%, $R_{\text{exec}}=2$일 때 89.22 $\pm$ 1.84%, $R_{\text{exec}}=5$일 때 87.44 $\pm$ 1.26%로 나타났다. $R_{\text{exec}}=5$ 설정은 제어 주파수 확보 및 재계획 지연을 5배 낮추는 대신 성공률이 1.67%p 소폭 감소하는 트레이드오프를 갖는다.</li>
+</ul>
+<h6 id="2-3-2-guarded-a-모드의-동작-메커니즘">2.3.2 Guarded A 모드의 동작 메커니즘</h6>
+<p>Direct 모드로 생성된 행동 플랜을 정밀한 참조 사전 확률(Prior)로 고정 유지한다. 이후 해당 플랜 주위로 소규모 행동 변분(샘플 수 $K=128$, 반복 횟수 $I=3$, 초기 표준편차 $\sigma_0 = 0.25$, 상위 추출 개수 $\text{Top-}k = 16$)을 추출하여 평가한다. 매 라운드마다 Direct 참조 플랜과 현재까지의 최적 후보를 반드시 유지하여 제어 성능의 하한선을 보증한다 (총 384개 후보 슬롯 사용).</p>
+<h6 id="2-3-3-과제-성격에-따른-비교-및-제어-모드-비교-표">2.3.3 과제 성격에 따른 비교 및 제어 모드 비교 표</h6>
+<h6 id="제어-모드-및-플래너-성능-비교-task-specific-1-epoch-models-기준">제어 모드 및 플래너 성능 비교 (Task-Specific 1-Epoch Models 기준)</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">모드 / 플래너 명칭 (Method / Planner)</th>
+<th style="text-align:left">후보 수 (Candidates)</th>
+<th style="text-align:left">플래너 측 지연 시간 (Planner-side Latency)</th>
+<th style="text-align:left">4개 과제 평균 성공률 (Macro SR %)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Pure CEM (300×30)</strong></td>
+<td style="text-align:left">9,000 개</td>
+<td style="text-align:left">1,650 ms</td>
+<td style="text-align:left">80.86 ± 0.51%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Actor-on CEM (300×30)</strong></td>
+<td style="text-align:left">9,000 개</td>
+<td style="text-align:left">1,480 ms</td>
+<td style="text-align:left">94.61 ± 0.82%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>INTACT Direct</strong></td>
+<td style="text-align:left"><strong>0 개 (검색 없음)</strong></td>
+<td style="text-align:left"><strong>3.9 ~ 4.8 ms</strong></td>
+<td style="text-align:left"><strong>95.61 ± 0.59%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>INTACT Guarded A</strong></td>
+<td style="text-align:left"><strong>384 개 (128×3)</strong></td>
+<td style="text-align:left"><strong>203 ms</strong></td>
+<td style="text-align:left"><strong>96.58 ± 0.44%</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>[작성자 해석(Interpretation)] 과제 성격(Task Character) 분석 결과, PushT와 같이 블록과 물체 간 복잡한 접촉 모멘트 변환이 일어나는 영역에서는 Guarded A(91.56%)가 Direct(87.44%) 대비 +4.12%p의 결정적 성능 향상을 제공한다. 반면 Cube(Direct 100.00% vs Guarded A 99.67%) 및 Reacher(Direct 97.33% vs Guarded A 97.56%)와 같은 과제에서는 Direct 모드만으로 이미 완벽에 가까운 제어 성능에 도달하므로 Guarded A는 보조적 선택지로 기능한다.</li>
+</ul>
+<hr />
+<h5 id="2-4-공통-인코더-다중-과제-joint-multi-task-및-잠재-표현-구조-진단">2.4 공통 인코더 다중 과제(Joint Multi-Task) 및 잠재 표현 구조 진단</h5>
+<ul>
+<li><strong>다중 과제 통합 학습 (Joint Multi-Task Architecture)</strong>:
+4개 과제(PushT, Cube, Reacher, TwoRoom)를 단일 ViT-Tiny 인코더로 통합 학습(5 이포크)할 때, 표현 붕괴(Representation Collapse)를 방지하기 위해 17개 매듭(Knots)과 1,024개 무작위 1차원 투영(Random 1D Projections)을 등방성 가우시안 분포에 정렬시키는 <strong>SIGReg</strong> 손실 함수($\lambda_{\text{sig}}=0.03$)를 적용한다.</li>
+<li><strong>그래디언트 분할 (Gradient Split)</strong>:
+공유 파라미터 $\theta$(인코더 등)와 과제 전용 모듈 $\psi_\tau$(예측기 및 행동 작용소)로 그래디언트를 분리 라우팅한다.
+$$g_{\text{shared}} = \frac{1}{|\mathcal{T}|} \sum_{\tau \in \mathcal{T}} \nabla_\theta \mathcal{L}<em>{\text{single}}^\tau, \quad g</em>{\text{head}}^\tau = \nabla_{\psi_\tau} \mathcal{L}_{\text{single}}^\tau$$</li>
+<li><strong>기하학적 진단 지표와 Direct 성공률 간의 상관관계 (Pearson $r$)</strong>:
+훈련 진행(E1~E5, 15개 체크포인트)에 따라 측정한 표현 진단 지표들은 Direct 제어 성공률과 매우 높은 상관관계를 나타낸다.
+<ul>
+<li>[사실(Fact)] <strong>선형 CKA (Linear CKA)</strong>: $r = 0.988$ (전역 기하학적 정렬도)</li>
+<li>[사실(Fact)] <strong>Pointwise $R^2$</strong>: $r = 0.983$ (상태-행동 좌표 복원도)</li>
+<li>[사실(Fact)] <strong>$O_{15}$ (15-최근접 이웃 행동 중첩도)</strong>: $r = 0.968$ (국소 행동 구조 중첩)</li>
+<li>[사실(Fact)] <strong>SRS (Spectral Rank and Radius score)</strong>: $r = 0.940$ (유효 차원 $d_{\text{eff}}$ 및 반경 변동 계수 통합 지표)</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-5-실세계-로봇으로의-앙상블-이전-sim-to-real-transfer">2.5 실세계 로봇으로의 앙상블 이전 (Sim-to-Real Transfer)</h5>
+<ul>
+<li>[사실(Fact)] 연구진은 실세계 환경에서의 파인튜닝 없이 시뮬레이션(16,000 에피소드) 학습만으로 <strong>아질렉스 파이퍼(AgileX Piper)</strong> 양팔 로봇의 ClickBell(종 누르기) 과제에 INTACT를 즉시 배포(Zero-shot)하였다.</li>
+<li><strong>실세계 성과 및 추론 속도</strong>:
+<ul>
+<li><strong>은종(Silver bell) 성공률</strong>: 11 / 20 회 (55%)</li>
+<li><strong>청종(Blue bell) 성공률</strong>: 13 / 20 회 (65%)</li>
+<li><strong>전체 평균 성공률</strong>: <strong>24 / 40 회 (60%)</strong></li>
+<li><strong>추론 속도</strong>: NVIDIA RTX 5060 GPU 기준 스텝당 <strong>15 ~ 16 ms</strong>의 실시간 제어 루프 달성.</li>
+</ul>
+</li>
+<li><strong>LeWM 대비 우수한 이유</strong>:
+[소스의 주장(Claim)] LeWM은 다중 스텝 개회로(Open-loop) 제어로 인해 물리적 오차가 누적되어 실세계 성공률이 0%에 가깝다. 반면 INTACT Direct 모드는 1개 행동 척크를 실행한 직후 새로운 관측을 재인코딩(Re-encode)하고 폐회로(Closed-loop)로 재계획(Re-plan)을 수행하며, 고정 타임호라이즌이나 터미널 비용 평가가 필요 없어 실세계 환경으로 유연하게 이전된다.</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-연구진-entities-authors">3. 등장 인물 및 연구진 (Entities &amp; Authors)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">인물 명칭 (Name)</th>
+<th style="text-align:left">소속 기관 (Affiliation)</th>
+<th style="text-align:left">담당 역할 (Role)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">준한 선 (Junhan Sun)</td>
+<td style="text-align:left">절강대학교 CAD&amp;CG 국가핵심실험실, 로보파티 랩</td>
+<td style="text-align:left">주저자 (First Author)</td>
+</tr>
+<tr>
+<td style="text-align:left">지자오 겐 (Qizhao Geng)</td>
+<td style="text-align:left">로보파티 랩 (RoboParty Lab)</td>
+<td style="text-align:left">공동 제2저자 (* Joint second author)</td>
+</tr>
+<tr>
+<td style="text-align:left">지아웨이 두 (Jiawei Du)</td>
+<td style="text-align:left">로보파티 랩 (RoboParty Lab)</td>
+<td style="text-align:left">공동 제2저자 (* Joint second author)</td>
+</tr>
+<tr>
+<td style="text-align:left">하오얀 슈 (Haoyan Xu)</td>
+<td style="text-align:left">로보파티 랩 (RoboParty Lab)</td>
+<td style="text-align:left">공동 제2저자 (* Joint second author)</td>
+</tr>
+<tr>
+<td style="text-align:left">유첸 왕 (Yuchen Wang)</td>
+<td style="text-align:left">로보파티 랩 (RoboParty Lab)</td>
+<td style="text-align:left">공동 제2저자 (* Joint second author)</td>
+</tr>
+<tr>
+<td style="text-align:left">밍저 리우 (Mingzhe Liu)</td>
+<td style="text-align:left">로보파티 랩 (RoboParty Lab)</td>
+<td style="text-align:left">공동 제2저자 (* Joint second author)</td>
+</tr>
+<tr>
+<td style="text-align:left">차오즈 왕 (Qiaozhi Wang)</td>
+<td style="text-align:left">로보파티 랩 (RoboParty Lab)</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left">광신 양 (Guangxin Yang)</td>
+<td style="text-align:left">로보파티 랩 (RoboParty Lab)</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left">젠샹 황 (Zengxiang Huang)</td>
+<td style="text-align:left">로보파티 랩 (RoboParty Lab)</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left">하오양 루오 (Haoyang Luo)</td>
+<td style="text-align:left">로보파티 랩 (RoboParty Lab)</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left">젠지에 천 (Jianjie Chen)</td>
+<td style="text-align:left">로보파티 랩 (RoboParty Lab)</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left">하이펭 장 (Haifeng Zhang)</td>
+<td style="text-align:left">로보파티 랩 (RoboParty Lab)</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left">정동 홍 (Zhengdong Hong)</td>
+<td style="text-align:left">절강대학교 (Zhejiang University)</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left">징징 왕 (Jingjing Wang)</td>
+<td style="text-align:left">절강대학교 (Zhejiang University)</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left">유케 주 (Yuke Zhu)</td>
+<td style="text-align:left">절강대학교 (Zhejiang University)</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left">이귀 펭 (Yigui Feng)</td>
+<td style="text-align:left">로보파티 랩 (RoboParty Lab)</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left">제웅 왕 (Zhexiong Wang)</td>
+<td style="text-align:left">로보파티 랩 (RoboParty Lab)</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left">판롱 동 (Fanrong Dong)</td>
+<td style="text-align:left">로보파티 랩 (RoboParty Lab)</td>
+<td style="text-align:left">공동 저자</td>
+</tr>
+<tr>
+<td style="text-align:left">하오 조 (Hao Zhao)</td>
+<td style="text-align:left">청화대학교 AIR, 로보파티 랩</td>
+<td style="text-align:left">교신 저자 († Corresponding author)</td>
+</tr>
+<tr>
+<td style="text-align:left">구오펑 장 (Guofeng Zhang)</td>
+<td style="text-align:left">절강대학교 CAD&amp;CG 국가핵심실험실, 인스파티오</td>
+<td style="text-align:left">교신 저자 († Corresponding author)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>역할 구분을 확인할 수 없는 항목: 확인 불가</strong> (각 연구원의 구체적인 세부 논문 작성 및 실험 기여 분담 내역은 소스 텍스트 내 별도 명시가 없어 확인 불가함).</li>
+</ul>
+<hr />
+<h4 id="4-핵심-수치-및-시점-조건-분석-metrics-quantitative-data">4. 핵심 수치 및 시점/조건 분석 (Metrics &amp; Quantitative Data)</h4>
+<h5 id="4-1-아키텍처-및-훈련-하이퍼파라미터">4.1 아키텍처 및 훈련 하이퍼파라미터</h5>
+<ul>
+<li><strong>시각 인코더 (Encoder)</strong>: ViT-Tiny/14 (224×224 RGB 입력, 무작위 초기화 상태에서 훈련)</li>
+<li><strong>잠재 차원 및 프로젝터 ($d$)</strong>: $d = 192$, 2층 MLP 프로젝터 (은닉 차원 2048, BatchNorm 적용)</li>
+<li><strong>순방향 예측기 (Forward Predictor)</strong>: 인과 트랜스포머 6계층, 16헤드, 은닉 차원 2048, 드롭아웃 0.1, 최대 히스토리 길이 $N = 3$</li>
+<li><strong>행동 블록 및 작용소 (Action Block &amp; Operator)</strong>: $B = 5$개 프리미티어 제어 수렴 구조; 작용소는 3층 MLP (폭 1024, LayerNorm, GELU 활성화)</li>
+<li><strong>행동 출력 분포</strong>: 대각 가우시안 분포 $\mathcal{N}(\mu, \text{diag}(\sigma^2))$, $\log \sigma \in [-5, 2]$ 범위 클리핑</li>
+<li><strong>클립 길이 (Clip Length)</strong>: 8 프레임 ($T = 7$ 이행 구간)</li>
+<li><strong>최적화 수치</strong>: AdamW, 학습률 $lr = 5 \times 10^{-4}$, 가중치 감쇠 $10^{-3}$, 그래디언트 클리핑 1.0, 배치 크기 256</li>
+<li><strong>손실 가중치</strong>: 순방향 예측 손실 1.0, $\lambda_{\text{inv}} = 0.1$, $\lambda_{\text{goal}} = 0.05$, SIGReg 정규화 가중치 $\lambda_{\text{sig}}$ (과제 전용 $0.02$, 통합 모델 $0.03$)</li>
+<li><strong>훈련 이포크 수</strong>: 과제 전용 모델 1 이포크 (LeWM 10 이포크 대비 1/10 수준), 통합 모델 5 이포크</li>
+</ul>
+<hr />
+<h5 id="4-2-벤치마크-평가-결과-비교-table-i-기반">4.2 벤치마크 평가 결과 비교 (Table I 기반)</h5>
+<p>공식 벤치마크 프로토콜 하에서 기존 연구 결과 및 INTACT의 성능 수치는 다음과 같다. (각 과제별 성공률 및 매크로 성공률 단위: %)</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">방법론 (Method)</th>
+<th style="text-align:left">훈련 체계 (Regime)</th>
+<th style="text-align:left">이포크 (Epochs)</th>
+<th style="text-align:left">PushT</th>
+<th style="text-align:left">Cube</th>
+<th style="text-align:left">Reacher</th>
+<th style="text-align:left">TwoRoom</th>
+<th style="text-align:left">Macro 평균 성공률 (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>PLDM</strong></td>
+<td style="text-align:left">E2E</td>
+<td style="text-align:left">5</td>
+<td style="text-align:left">78.0 ± 5.0</td>
+<td style="text-align:left">65.0 ± 2.8</td>
+<td style="text-align:left">78.0 ± 5.4</td>
+<td style="text-align:left">97.0 ± 1.2</td>
+<td style="text-align:left">79.50 ± 1.99</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>DINO-WM</strong></td>
+<td style="text-align:left">Frozen $E$</td>
+<td style="text-align:left">100</td>
+<td style="text-align:left">74.0 ± 4.5</td>
+<td style="text-align:left">86.0 ± 4.7</td>
+<td style="text-align:left">79.0 ± 5.1</td>
+<td style="text-align:left">100.0 ± 0.0</td>
+<td style="text-align:left">84.75 ± 2.07</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>LeWM</strong></td>
+<td style="text-align:left">E2E</td>
+<td style="text-align:left">10</td>
+<td style="text-align:left">96.0 ± 4.0</td>
+<td style="text-align:left">74.0 ± 3.0</td>
+<td style="text-align:left">86.0 ± 5.0</td>
+<td style="text-align:left">87.0 ± 2.5</td>
+<td style="text-align:left">85.75 ± 1.88</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Fast-LeWM</strong></td>
+<td style="text-align:left">E2E</td>
+<td style="text-align:left">10</td>
+<td style="text-align:left">96.0</td>
+<td style="text-align:left">80.0</td>
+<td style="text-align:left">88.0</td>
+<td style="text-align:left">98.0</td>
+<td style="text-align:left">90.50</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Fast-LeWM + SC</strong></td>
+<td style="text-align:left">E2E</td>
+<td style="text-align:left">10</td>
+<td style="text-align:left">98.0</td>
+<td style="text-align:left">82.0</td>
+<td style="text-align:left">90.0</td>
+<td style="text-align:left">98.0</td>
+<td style="text-align:left">92.00</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Qantara</strong></td>
+<td style="text-align:left">E2E</td>
+<td style="text-align:left">10</td>
+<td style="text-align:left">90.1 ± 1.1</td>
+<td style="text-align:left">93.7 ± 0.7</td>
+<td style="text-align:left">80.9 ± 1.8</td>
+<td style="text-align:left">100.0 ± 0.0</td>
+<td style="text-align:left">91.18 ± 0.56</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>GC-IDM</strong></td>
+<td style="text-align:left">Frozen $E$</td>
+<td style="text-align:left">50</td>
+<td style="text-align:left">84.7 ± 5.0</td>
+<td style="text-align:left">99.3 ± 1.2</td>
+<td style="text-align:left">100.0 ± 0.0</td>
+<td style="text-align:left">100.0 ± 0.0</td>
+<td style="text-align:left">96.00 ± 1.29</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>INTACT-Direct</strong></td>
+<td style="text-align:left"><strong>E2E</strong></td>
+<td style="text-align:left"><strong>1</strong></td>
+<td style="text-align:left"><strong>87.44 ± 1.26</strong></td>
+<td style="text-align:left"><strong>100.00 ± 0.00</strong></td>
+<td style="text-align:left"><strong>97.33 ± 0.00</strong></td>
+<td style="text-align:left"><strong>97.67 ± 1.20</strong></td>
+<td style="text-align:left"><strong>95.61 ± 0.59</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>INTACT-Guarded A</strong></td>
+<td style="text-align:left"><strong>E2E</strong></td>
+<td style="text-align:left"><strong>1</strong></td>
+<td style="text-align:left"><strong>91.56 ± 0.69</strong></td>
+<td style="text-align:left"><strong>99.67 ± 0.33</strong></td>
+<td style="text-align:left"><strong>97.56 ± 0.51</strong></td>
+<td style="text-align:left"><strong>97.56 ± 1.26</strong></td>
+<td style="text-align:left"><strong>96.58 ± 0.44</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<p>문헌 결론부 및 아펜디스에서 연구진이 직접 명시한 한계점과 소스 텍스트상 확인이 불가능한 항목은 다음과 같다.</p>
+<ol>
+<li><strong>도메인 인덱스 사전 지식 가정의 한계</strong>:
+다중 과제 공유 인코더 모델 훈련 및 평가 시 알려진 도메인 인덱스(Domain Index)에 기반하여 과제 전용 예측기 및 행동 작용소를 사전에 지정해 호출해야 하므로, 과제를 자동으로 추론하는 기능은 지원하지 않는다.</li>
+<li><strong>명시적 복구 시연(Recovery Demonstration) 데이터 부재</strong>:
+오직 성공적인 전문가 궤적(Expert Trajectories)만을 학습에 사용하므로, 배포 중 발생한 실시간 물리적 편차가 모델의 일반화 복구 범위를 이탈하는 경우 원래 성공 궤적으로 귀환하지 못하고 제어에 실패할 수 있다.</li>
+<li><strong>대각 가우시안 평균 출력의 양립 불가능한 행동 모드 평균화 위험</strong>:
+행동 분포 모델로 대각 가우시안을 사용하므로 Direct 모드에서는 조건부 평균값 $\mu(m)$을 실행한다. 만약 동일 입력 상태에서 양립할 수 없는 다중 행동 모드(Multi-modal Actions)가 존재할 경우, 평균화된 출력값이 불가능한 중간 행동으로 이어질 위험이 존재한다.</li>
+<li><strong>순방향 예측 오차의 궤적 누적 성향</strong>:
+Direct 모드가 오프라인 순환 로아웃을 진행할 때, 순방향 예측기 $F_{\phi_\tau}$의 잠재 상태 예측 오차가 누적되어 후속 행동 블록 생성 정확도에 부정적 영향을 줄 수 있다.</li>
+<li><strong>확인 불가 사항</strong>:
+더 긴 타임호라이즌 환경에서의 장기 제어성, 임의의 다양한 물체 및 환경으로의 일반화 전이 성능, 그리고 저자별 구체적 개별 역할 분담 내역은 제공된 소스 문헌에 명시되어 있지 않아 <strong>확인 불가</strong>하다.</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>27개 페이지</summary><ul><li><a href="../../concepts/world-model/">World Model</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/fanrong-dong/">판롱 동</a></li>
+<li><a href="../../entities/people/guangxin-yang/">광신 양</a></li>
+<li><a href="../../entities/people/guofeng-zhang/">구오펑 장</a></li>
+<li><a href="../../entities/people/haifeng-zhang/">하이펭 장</a></li>
+<li><a href="../../entities/people/hao-zhao/">하오 조</a></li>
+<li><a href="../../entities/people/haoyan-xu/">하오얀 슈</a></li>
+<li><a href="../../entities/people/haoyang-luo/">하오양 루오</a></li>
+<li><a href="../../entities/people/jianjie-chen/">젠지에 천</a></li>
+<li><a href="../../entities/people/jiawei-du/">지아웨이 두</a></li>
+<li><a href="../../entities/people/jingjing-wang/">징징 왕</a></li>
+<li><a href="../../entities/people/junhan-sun/">준한 선</a></li>
+<li><a href="../../entities/people/mingzhe-liu/">밍저 리우</a></li>
+<li><a href="../../entities/people/qiaozhi-wang/">차오즈 왕</a></li>
+<li><a href="../../entities/people/qizhao-geng/">지자오 겐</a></li>
+<li><a href="../../entities/people/yigui-feng/">이귀 펭</a></li>
+<li><a href="../../entities/people/yuchen-wang/">유첸 왕</a></li>
+<li><a href="../../entities/people/yuke-zhu/">유케 주</a></li>
+<li><a href="../../entities/people/zengxiang-huang/">젠샹 황</a></li>
+<li><a href="../../entities/people/zhengdong-hong/">정동 홍</a></li>
+<li><a href="../../entities/people/zhexiong-wang/">제웅 왕</a></li>
+<li><a href="../../kinds/paper/">논문</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></details></section>
+</main>
+</body>
+</html>
