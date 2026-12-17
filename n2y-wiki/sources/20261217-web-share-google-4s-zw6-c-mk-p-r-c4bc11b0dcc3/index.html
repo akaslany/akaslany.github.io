@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recirculation</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Recirculation</h1>
+<p class="page-meta">AI 대화 공유 · 2026-12-17</p>
+<h2 id="요약">요약</h2>
+<p>트랜스포머의 깊은 레이어 정보를 재순환해 상태 추적과 추론 성능을 개선하는 기법을 분석한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/ai-share/">AI 대화 공유</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://share.google/4sHzw6GcBmkMpXrMP">출처</a> · <a href="https://www.youtube.com/watch?v=ZSybYIp8ue4">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/transformer/">Transformer</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/danny-sawyer/">대니 소이어</a></li>
+<li><a href="../../entities/people/dehghani/">데가니</a></li>
+<li><a href="../../entities/people/fred/">Fred</a></li>
+<li><a href="../../entities/people/lepori/">레포리</a></li>
+<li><a href="../../entities/people/michael-c-mozer/">마이클 C. 모저</a></li>
+<li><a href="../../entities/people/patrick-haller/">패트릭 할러</a></li>
+<li><a href="../../entities/people/rosanne-liu/">로잔 리우</a></li>
+<li><a href="../../entities/people/shoaib-ahmed-siddiqui/">쇼아입 아메드 시디키</a></li>
+<li><a href="../../entities/people/sunny-sanyal/">써니 산얄</a></li>
+<li><a href="../../entities/people/zeng/">Zeng</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="논문-분석-보고서-트랜스포머의-상태-추적-향상을-위한-재순환-recirculation-기법">논문 분석 보고서: 트랜스포머의 상태 추적 향상을 위한 재순환(Recirculation) 기법</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>현대 대규모 언어 모델의 근간인 피드포워드 트랜스포머(Feedforward Transformer) 아키텍처는 사전 학습 및 사전 충전(Prefill) 단계에서 병렬 연산을 극대화하도록 설계되어 있다. 그러나 이러한 피드포워드적 구조 특성으로 인해 시간에 따라 연속적으로 변화하는 동적 정보나 맥락을 지속적으로 업데이트하고 유지하는 '상태 추적(State Tracking)' 능력에는 아키텍처 깊이(Depth)에 기인한 근본적인 한계가 존재한다. 모델의 레이어 깊이가 고정되어 있어 신념 상태(Belief states)의 선형적 업데이트 수율이 제약을 받음에 따라, 다중 대화에서의 일관성 상실, 작동 기억(Working Memory) 부실, 다의어 해석 시 발생하는 맥락화 오류(Contextualization Error) 등 다양한 정밀 추론 결함이 관측된다.</p>
+<p>본 연구에서는 이러한 피드포워드 트랜스포머의 근본적 제약을 극복하기 위해, 별도의 추가 학습 없이 추론 시점(Inference-time)에 즉각 적용할 수 있는 구조적 확장 기법인 재순환(Recirculation)을 제안한다. 재순환 메커니즘은 네트워크 내부의 깊은 레이어(Source layer, $s$)에서 높은 수준의 문맥화를 거쳐 형성된 활성화(Activation) 정보를 잔여 스트림(Residual Stream)을 통해 얕은 레이어(Destination layer, $d$)로 유출 및 혼합 전달하는 순환 구조를 생성한다. 이를 통해 피드포워드 아키텍처가 동적 시스템(Dynamical system)으로 기능하도록 유도하며, 시간에 따른 신념 상태를 지속적이고 안정적으로 추적할 수 있는 계산적 기판을 제공한다.</p>
+<p>이 방식은 이미 사전 학습이 완료된 시판(Off-the-shelf) 파운데이션 모델의 내부 가중치(Weights)를 완전 동결(Frozen)시킨 상태에서 적용되는 학습이 필요 없는(Training-free) 접근 방식을 취한다. 하드웨어의 병렬 처리 특성으로 인해 토큰 생성(Generation) 단계에서는 연산 지연이 거의 발생하지 않는 막대한 실용적 이점을 지닌다. 본 보고서에서는 젬마3(Gemma3) 모델 패밀리(1B, 4B, 12B)를 비롯하여 미니스트랄3(Ministral3), 파이시아(Pythia), 큐원3(Qwen3), 파이2(Phi2) 등 다양한 타 아키텍처 패밀리에서의 퍼플렉서티(Perplexity) 감소 효과와 지시 이행(Instruction Following), 다의어 맥락화, 그리고 GSM8k, 휴먼에발(HumanEval) 등 복합 추론 태스크에 이르는 광범위한 성능 향상 검증 결과를 상세히 분석한다.</p>
+<hr />
+<h4 id="2-주요-논점-및-상세-분석-key-points-technical-analysis">2. 주요 논점 및 상세 분석 (Key Points &amp; Technical Analysis)</h4>
+<h5 id="2-1-트랜스포머의-상태-추적-한계와-맥락화-오류">2.1. 트랜스포머의 상태 추적 한계와 맥락화 오류</h5>
+<ul>
+<li><strong>논점</strong>: 트랜스포머 아키텍처는 입력 시퀀스를 단일 순방향 패스로 처리하는 피드포워드 잔여 네트워크 구조를 취하므로, 토큰 생성 과정에서 새롭게 확립된 상위 레벨의 의미론적 상태를 하위 레이어로 역전파하거나 연속적으로 재반영하는 상태 추적 메커니즘이 부재하다.</li>
+<li><strong>근거</strong>: 정보의 흐름이 아래에서 위로만 향하는 순방향 잔여 스트림으로 고정되어 있기 때문에, 네트워크의 깊은 레이어에서 비로소 문맥이 정률화(Disambiguated)되어 고차원 의미 상태가 결정되더라도 얕은 레이어의 초기 생성 처리 단계는 이 향상된 정보에 접근할 수 없다. 이에 따라 모델이 문맥상 결정된 의미 상태를 잊어버리고 단어 간 국소적 연관성에 끌려 잘못된 응답을 출력하는 맥락화 오류가 발생한다.</li>
+<li><strong>사례</strong>: 'bank'(강둑 vs 은행) 단어가 포함된 다중 대화 예시(Figure 1, Figure 2 참조)를 분석하면 다음과 같다.
+<ol>
+<li>입력 문맥 &quot;Fred took the day off work and pulled out his fishing pole. He drove to the bank.&quot;가 제시될 때, 얕은 레이어의 토큰 엠베딩은 '강둑(river edge)'과 '은행(financial institution)' 의미가 혼재된 모호한 상태를 형성한다.</li>
+<li>깊은 레이어(Yellow block)에 이르러서야 앞선 '낚싯대(fishing pole)' 문맥에 의해 '강둑' 의미로 표현이 정률화(Contextualized)된다.</li>
+<li>이후 &quot;Is it likely that Fred will find an ATM at this bank?&quot;라는 후속 질문이 입력되면, 하위 레이어의 초기 처리 단계는 이미 깊은 레이어에서 정률화된 '강둑' 상태에 접근하지 못한 채 다시 모호한 엠베딩에서 출발한다.</li>
+<li>그 결과, 내부 응답 생성 속도가 의미론적 수렴 속도를 앞지르는 '경쟁 상태(Race condition)'가 발생하여, 모델은 'ATM'과 모호한 'bank' 사이의 강한 연관성에 끌려 &quot;응, ATM을 찾을 가능성이 매우 높아&quot;라는 치명적인 맥락화 오류를 범하게 된다.</li>
+<li>레포리 외(Lepori et al., 2025)의 패치스코프(Patchscopes) 기반 개입 실험에 따르면, 정률화가 완료된 깊은 레이어의 활성화 벡터를 얕은 레이어로 직접 복사해 넣는 정밀 개입(Activation Patching)을 수행했을 때 맥락화 오류가 60% 감소함이 증명되었다.</li>
+</ol>
+</li>
+</ul>
+<pre><code>[피드포워드 한계 및 맥락화 오류 발생 매커니즘]
+깊은 레이어 (s)  ---&gt; [의미 정률화 완료: 강둑(River Edge)] (하위 레이어 접근 불가!)
+     ▲
+     │  (Residual Stream: 단방향 순방향 흐름만 가능)
+     │
+얕은 레이어 (d)  ---&gt; [초기 모호한 상태: 강둑 + 은행]  ---&gt; [ATM 질문 입력 시 '은행'으로 오류 직행]
+</code></pre>
+<h5 id="2-2-재순환-recirculation-메커니즘과-루프-트랜스포머-looped-transformer-비교">2.2. 재순환(Recirculation) 메커니즘과 루프 트랜스포머(Looped Transformer) 비교</h5>
+<h6 id="잔여-스트림의-공유-기판-특성-및-정렬-alignment-직관">잔여 스트림의 공유 기판 특성 및 정렬(Alignment) 직관</h6>
+<p>재순환 기법이 아키텍처 가중치 수정이나 아핀 변환(Affine transformation), 크로스 어텐션(Cross-attention)과 같은 별도의 어댑터 레이어 없이 작동할 수 있는 기술적 근거는 트랜스포머 잔여 스트림(Residual Stream)의 구조적 본질에 있다. 잔여 스트림은 모든 레이어가 읽고 쓸 수 있는 '공유 기판(Shared Blackboard)' 역할을 수행하며, 네트워크 전반에 걸쳐 특징(Feature) 차원 간 정렬(Alignment) 특성을 유지한다.</p>
+<p>구체적으로, 잔여 블록 연산의 총합으로 최종 출력이 결정되는 덧셈의 교환 법칙(Commutativity of addition)에 따라, 잔여 스트림 내부의 특정 차원 피처(예: '수분/Moisture' 개념 피처)가 얕은 레이어에서 직접 활성화되든 깊은 레이어에서 추론되어 활성화되든 출력 확률 분포에 미치는 직접적 효과는 동일하다. '수영장(pool)'이나 '눈물(tears)' 같은 입력 토큰은 얕은 레이어에서 직접 '수분' 피처를 활성화하지만, 'bank'와 같은 다의어 토큰은 얕은 레이어에서 해당 피처를 자체 활성화하지 못한다. 재순환 메커니즘은 깊은 레이어에서 문맥화를 거쳐 정률화된 활성화 피처를 얕은 레이어의 동일 피처 차원으로 직접 유출(Leakage)시킴으로써 얕은 레이어 기판 상의 해당 피처를 즉각 증폭(Amplify)시킨다. 즉, 별도의 좌표 변환 없이 1:1 피처 대응 관계를 수용할 수 있는 정렬 직관이 성립한다.</p>
+<h6 id="재순환의-수식적-정의">재순환의 수식적 정의</h6>
+<p>재순환 메커니즘은 이전 토큰 스텝의 깊은 레이어 활성화를 현재 토큰 스텝의 얕은 레이어로 혼합하는 2차원 시간-깊이 역전파 동역학을 형성한다. 1회 반복(1-additional iteration) 재순환 공식은 다음과 같다:</p>
+<p>$$z_{t+1,t,d} = \alpha f(z_{t,t,s} | d, t) + \beta z_{t,t,d}$$</p>
+<p>여기서 각 인덱스의 물리적 의미는 다음과 같이 정밀히 정의된다:</p>
+<ul>
+<li>$i$ ($t+1, t$ 위치의 첫 번째 인덱스): 언롤링 복제본/인스턴스 인덱스 (Unrolling step / Copy index).</li>
+<li>$j$ ($t+1, t$ 위치의 두 번째 인덱스): 토큰 입출력 스텝 인덱스 (Input step / Token index).</li>
+<li>$l$ ($d, s$ 위치의 세 번째 인덱스): 트랜스포머 레이어 깊이 인덱스 (Transformer layer index).</li>
+<li>$s$ 및 $d$: 소스 레이어(Source layer) 및 대상 레이어(Destination layer) 인덱스 ($s &gt; d$).</li>
+<li>$\alpha$ 및 $\beta$: 활성화 혼합 계수 (Mixture coefficients). 기본 설정으로 $\beta = 1.0$을 고정 적용한다.</li>
+<li>$f(\cdot)$: 깊은 레이어 활성화 투입에 따른 엠베딩 스케일 폭증을 방지하기 위한 L2 노름 재규격화(Renormalization) 함수로, 소스 벡터의 L2 노름을 대상 레이어의 노름 크기로 정교하게 스케일링한다:</li>
+</ul>
+<p>$$f(\mathbf{z} | d, t) = \frac{|\mathbf{z}_{t,t,d}|_2}{|\mathbf{z}|_2} \mathbf{z}$$</p>
+<h6 id="재순환과-루프-트랜스포머의-구조적-및-동역학적-대조-분석">재순환과 루프 트랜스포머의 구조적 및 동역학적 대조 분석</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분 항목</th>
+<th style="text-align:left">루프 트랜스포머 (Looped Transformer)</th>
+<th style="text-align:left">재순환 (Recirculation)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>재귀 방식 (Recurrence Dimension)</strong></td>
+<td style="text-align:left">깊이 방향 재귀 (Depth-only)</td>
+<td style="text-align:left">깊이 및 입력 스텝 동시 재귀 (Depth + Step 2차원 언롤링)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>동시 실행 스택 수</strong></td>
+<td style="text-align:left">단일 스택 순차 실행</td>
+<td style="text-align:left">스텝당 2개 스택 병렬 실행 (첫 warmup 스텝 제외)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>가중치 공유 조건</strong></td>
+<td style="text-align:left">레이어 간 가중치 공유 제약 필수 (Weight-sharing)</td>
+<td style="text-align:left">사전 학습된 기존 시판 모델 가중치 완전 동결 (학습 불필요)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>사전 충전(Prefill) 병렬화</strong></td>
+<td style="text-align:left">시퀀스 전체 병렬 연산 가능</td>
+<td style="text-align:left">순차적 업데이트 필수(Serial updating)로 병렬화 불가</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>상태 추적 RNN 동역학</strong></td>
+<td style="text-align:left">상위 레이어로만 상태 이동 가능 (피드포워드적 제약)</td>
+<td style="text-align:left">동일 레이어 기판 상에서 $z(t+1) = f(z(t), x(t))$ 무한 유지</td>
+</tr>
+</tbody>
+</table>
+<p>루프 트랜스포머는 수직적 깊이 재귀(Depth-only)를 수행하므로 임의의 동적 상태 $z(t)$를 시간에 따라 업데이트하려면 잔여 스트림이 반드시 상위 레이어로 이동해야 하는 피드포워드적 구조 한계를 벗어나지 못한다. 반면 재순환은 대각선 방향(Depth + Step) 프로젝션을 수행함으로써 동일한 레이어 위치 상에서 $z(t)$와 $z(t+1)$을 지속적으로 유지·갱신할 수 있어, 진정한 의미의 순환 신경망(RNN) 동역학을 피드포워드 트랜스포머 위에 실현한다.</p>
+<h6 id="품사-pos-및-토큰-위치별-정밀-분석">품사(PoS) 및 토큰 위치별 정밀 분석</h6>
+<ul>
+<li><strong>품사별 재순환 효과</strong>: 동사(Verbs), 복수 명사(Plural nouns), 전치사(Prepositions), 부사(Adverbs), 형용사(Adjectives)를 재순환할 때 퍼플렉서티 감소 효과가 가장 크게 나타난다. 반면 수사(Numerals), 관사(Determiners), 접속사(Conjunctions) 등 고정된 어휘 체계는 재순환 효과가 미미하며, 특히 수사(Numerals)의 경우 평균적으로 퍼플렉서티에 소폭 악영향을 미친다.</li>
+<li><strong>토큰 위치 영향</strong>: 문맥 창의 초기 토큰(초반 300개 토큰)을 재순환할 경우 그 효과가 잔여 스텝 전체에 걸쳐 장기적(Long-range)으로 지속되는 이점을 제공하는 반면, 후반부 토큰의 재순환은 국소적(Local) 영역에만 영향을 미친다.</li>
+</ul>
+<hr />
+<h5 id="2-3-퍼플렉서티-perplexity-평가-및-정형-데이터-결과">2.3. 퍼플렉서티(Perplexity) 평가 및 정형 데이터 결과</h5>
+<ul>
+<li><strong>하이퍼파라미터 탐색 및 최적 레이어 쌍</strong>: Gemma3 모델 시리즈에 대한 튜닝 데이터셋(2.9M 토큰) 탐색 결과, 최적의 소스/대상 레이어 쌍 ${s, d}$ 및 계수는 다음과 같다:
+<ul>
+<li><strong>Gemma3 1B</strong>: ${10, 4}$</li>
+<li><strong>Gemma3 4B</strong>: ${15, 8}$ (최적 혼합 계수 $\alpha = 0.09$)</li>
+<li><strong>Gemma3 12B</strong>: ${22, 13}$</li>
+</ul>
+</li>
+<li><strong>언어 모델링 데이터셋 평가 및 LongPPL</strong>: 10개 언어 모델링 데이터셋(arXiv, PubMed, PG-19, BookSum, Lambada, GovReport, BillSum, C4, Newsroom, BigPatent) 전체에서 일관되고 통계적으로 유의미한 퍼플렉서티 감소가 입증되었다 ($p &lt; 0.0001$). 전체 토큰 평균 퍼플렉서티 감소 폭은 ~0.25% 수준으로 작으나, 핵심 긴 문맥 토큰에 가중치를 두는 LongPPL 평가에서는 일반 퍼플렉서티 대비 <strong>3~7배 높은 감소율</strong>을 기록하여 중요한 결정을 내리는 토큰에서의 상태 추적 효과를 입증했다.</li>
+<li><strong>분포 외(Out-of-distribution) 환경 성과</strong>:
+<ul>
+<li><strong>지시 미세조정(IT) 모델</strong>: Gemma3 4B IT 모델 적용 시 퍼플렉서티가 최대 18.09% 감소함 (GovReport 14.93%, BillSum 18.09%).</li>
+<li><strong>BOS 토큰 제거 조건</strong>: 어텐션 싱크(Attention sink) 역할을 하는 BOS(Beginning-of-Sequence) 토큰을 의도적으로 제거한 결함 환경에서 퍼플렉서티가 최대 15.95% 감소함 (BookSum 15.95%, PG-19 15.72%).</li>
+</ul>
+</li>
+<li><strong>타 모델 패밀리 확장 검증</strong>: 재순환 기법은 Gemma3에 국한되지 않고 Ministral3 3B, Pythia 1B, Qwen3, Phi2 등 다양한 아키텍처 패밀리의 중간 레이어 영역에서 일관되게 퍼플렉서티 감소 영역이 형성됨을 확인하였다 (Figure 7 참조).</li>
+<li><strong>소프트맥스 온도 조절(Temperature Tuning) 대조 실험</strong>: 재순환이 단순히 출력 소프트맥스 분포를 평탄화/첨예화하는 아티팩트인지 검증하기 위해 온도 조절($T=1.01$ 등) 대조 실험을 진행하였다. PG-19 데이터셋에서 온도 조절과 재순환의 퍼플렉서티 감소 효과는 상호 상쇄되지 않고 상호 보완적(Additive)으로 연동됨을 확인하여, 재순환이 단순 확률 분포 변형이 아닌 고유한 맥락적 상태 추적 동역학임을 입증했다.</li>
+</ul>
+<hr />
+<h5 id="2-4-하류-태스크-downstream-tasks-성능-평가">2.4. 하류 태스크(Downstream Tasks) 성능 평가</h5>
+<h6 id="하류-태스크-종합-실험-성과-표">하류 태스크 종합 실험 성과 표</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">태스크 구분</th>
+<th style="text-align:left">대상 모델</th>
+<th style="text-align:left">평가 조건 / 하이퍼파라미터</th>
+<th style="text-align:left">기본 모델 성과</th>
+<th style="text-align:left">기본 재순환 (Training-free)</th>
+<th style="text-align:left">적응형 재순환 (Adaptive) / 태스크 최적화</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>지시 이행 (Instruction Following)</strong></td>
+<td style="text-align:left">Gemma3 4B IT</td>
+<td style="text-align:left">과제 정확도 (Error Rate)</td>
+<td style="text-align:left">64.9% (오류 35.1%)</td>
+<td style="text-align:left">74.3% (오류율 26.8% 감소)</td>
+<td style="text-align:left"><strong>89.0%</strong> (태스크 전용 튜닝 시)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>지시 이행 (Instruction Following)</strong></td>
+<td style="text-align:left">Gemma3 12B IT</td>
+<td style="text-align:left">과제 정확도 (Error Rate)</td>
+<td style="text-align:left">86.6% (오류 13.4%)</td>
+<td style="text-align:left">89.4% (오류율 20.9% 감소)</td>
+<td style="text-align:left"><strong>99.5%</strong> (태스크 전용 튜닝 시)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>맥락화 (Contextualization)</strong></td>
+<td style="text-align:left">Gemma3 12B IT</td>
+<td style="text-align:left">Racing Thoughts (방해문장 0~5개)</td>
+<td style="text-align:left">Baseline Factual / Gender</td>
+<td style="text-align:left">오류율 감소</td>
+<td style="text-align:left"><strong>Factual 오류 22~44% 감소</strong>&lt;br&gt;<strong>Gender 오류 11~35% 감소</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>단일 토큰 / 다중 선택</strong></td>
+<td style="text-align:left">Gemma3 4B PT</td>
+<td style="text-align:left">8개 표준 벤치마크 (MMLU 등)</td>
+<td style="text-align:left">8개 데이터셋 평균</td>
+<td style="text-align:left">평균 0.23% 상미세 향상</td>
+<td style="text-align:left">MMLU test 기반 적응형 시 <strong>59.83%</strong> 로 추가 개선</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>복합 추론 (GSM8k)</strong></td>
+<td style="text-align:left">Gemma3 4B PT</td>
+<td style="text-align:left">pass@1 (Capability Sharpening)</td>
+<td style="text-align:left">30.6%</td>
+<td style="text-align:left">33.5% (상대적 +9.5%)</td>
+<td style="text-align:left"><strong>37.2%</strong> (상대적 정확도 21% 증가, 오류율 8.8% 감소)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>복합 추론 (GSM8k)</strong></td>
+<td style="text-align:left">Gemma3 4B PT</td>
+<td style="text-align:left">pass@128 (Capability Expansion)</td>
+<td style="text-align:left">86.0%</td>
+<td style="text-align:left">87.8% (오류율 12.9% 감소)</td>
+<td style="text-align:left"><strong>96.0%</strong> (오류율 20.9% 감소)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>복합 추론 (HumanEval)</strong></td>
+<td style="text-align:left">Gemma3 4B PT</td>
+<td style="text-align:left">pass@1 (Capability Sharpening)</td>
+<td style="text-align:left">34.1%</td>
+<td style="text-align:left">33.5%</td>
+<td style="text-align:left"><strong>35.5%</strong> (오류율 4.7% 감소)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>복합 추론 (HumanEval)</strong></td>
+<td style="text-align:left">Gemma3 4B PT</td>
+<td style="text-align:left">pass@128 (Capability Expansion)</td>
+<td style="text-align:left">89.0%</td>
+<td style="text-align:left">89.0%</td>
+<td style="text-align:left"><strong>95.4%</strong> (오류율 12.9% 감소)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>복합 추론 태스크 성과 상세 분석</strong>: GSM8k 수학 및 HumanEval 코드 생성 실험 결과는 재순환 기법이 정답 디코딩 확률을 극대화하는 능력 첨예화(Capability Sharpening, pass@1)와 모델의 전체적인 문제 해결 공간 자체를 확장하는 능력 확장(Capability Expansion, pass@128)을 동시에 유도함을 증명한다.</li>
+</ul>
+<hr />
+<h5 id="2-5-적응형-재순환-adaptive-recirculation">2.5. 적응형 재순환(Adaptive Recirculation)</h5>
+<ul>
+<li><strong>작동 원리</strong>: 사전 학습된 대형 언어 모델의 가중치를 완전히 동결(Frozen)한 상태를 유지하면서, 토큰별 소스($s$) 및 대상($d$) 엠베딩을 입력으로 받아 동적 혼합 계수 벡터 $\boldsymbol{\alpha}, \boldsymbol{\beta}$를 실시간으로 산출하는 경량 다층 페르셉트론(MLP)만을 극소량 데이터로 학습시키는 기법이다.</li>
+</ul>
+<h6 id="6가지-적응형-변형-모델-비교-및-성과-분석">6가지 적응형 변형 모델 비교 및 성과 분석</h6>
+<p>본 연구에서는 소스 4.6절 및 Figure 13에 기반하여 다음과 같은 6가지 변형 적응 방식을 비교 평가하였다:</p>
+<ol>
+<li><strong>고정형 (Fixed)</strong>: 튜닝 탐색에서 얻어진 스칼라 상수 $\alpha, \beta$를 일률 적용하는 학습 불필요 방식.</li>
+<li><strong>학습된 상수 스칼라 (Learned constant scalar)</strong>: 전체 토큰에 대해 고정된 스칼라 값 $\alpha, \beta$를 학습.</li>
+<li><strong>학습된 조건부 스칼라 (Learned conditional scalar)</strong>: 토큰 엠베딩 조건부로 스칼라 $\alpha, \beta$를 산출하는 MLP 학습.</li>
+<li><strong>학습된 상수 벡터 (Learned constant vector)</strong>: 차원별 스케일링을 위한 고정 벡터 $\boldsymbol{\alpha}, \boldsymbol{\beta}$를 학습 ($z_{t+1,t,d} = \boldsymbol{\alpha} \circ f(z_{t,t,s}) + \boldsymbol{\beta} \circ z_{t,t,d}$).</li>
+<li><strong>학습된 조건부 벡터 (Learned conditional vector - Adaptive Recirculation)</strong>: 입력 토큰 엠베딩 조건부로 차원별 혼합 벡터 $\boldsymbol{\alpha}, \boldsymbol{\beta}$를 산출하는 경량 MLP 학습.</li>
+<li><strong>전체 모델 미세조정 (Full LLM fine-tuning)</strong>: 재순환 연결 구조를 포함한 상태에서 LLM 전체 가중치를 미세조정 ($\alpha=0.15, \beta=0.85$ 고정).</li>
+</ol>
+<pre><code>[적응형 변형 모델 성능 우수성 계층]
+[Learned Conditional Vector] (최고 성능!) &gt; [Full LLM Fine-tuning] &gt; [Learned Constant Vector] &gt; [Learned Constant/Conditional Scalar] &gt; [Fixed]
+</code></pre>
+<ul>
+<li><strong>역설적 우수성 분석</strong>: <strong>가중치가 동결된 경량 MLP 기반 토큰 조건부 벡터(Learned conditional vector) 방식이 모델 전체 미세조정(Full LLM fine-tuning)보다 퍼플렉서티 감소 및 추론 성능 면에서 더 우수한 성과를 기록</strong>하였다. 이는 모델 전체를 미세조정할 때 발생하는 오버피팅(Overfitting) 현상과 사전 학습된 풍부한 표현 공간의 훼손(Representation destruction)을 방지하면서, 경량 MLP를 통해 토큰별 정밀 조향(Self-steering)만을 수행하는 것이 훨씬 효율적임을 시사한다.</li>
+<li><strong>복합 추론 성능 극대화</strong>: Gemma3 4B PT 기준, 적응형 재순환 적용 시 GSM8k pass@1은 <strong>37.2%</strong>(상대적 정확도 21% 증가, 오류율 8.8% 감소), pass@128은 <strong>96.0%</strong>(오류율 20.9% 감소)로 폭발적인 성장을 보였으며, HumanEval pass@1은 35.5%, pass@128은 95.4%까지 성능이 향상되었다.</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-정보-authors-affiliations">3. 등장 인물 및 화자 정보 (Authors &amp; Affiliations)</h4>
+<ul>
+<li><strong>마이클 C. 모저 (Michael C. Mozer)</strong>: 구글 딥마인드 (Google DeepMind) 소속 연구원 (<strong>공동 제1저자 / Shared first authorship</strong>).</li>
+<li><strong>쇼아입 아메드 시디키 (Shoaib Ahmed Siddiqui)</strong>: 구글 딥마인드 (Google DeepMind) 소속 연구원 (<strong>공동 제1저자 / Shared first authorship</strong>).</li>
+<li><strong>대니 소이어 (Danny Sawyer)</strong>: 구글 딥마인드 (Google DeepMind) 소속 연구원.</li>
+<li><strong>써니 산얄 (Sunny Sanyal)</strong>: 텍사스 대학교 오스틴 캠퍼스 (University of Texas at Austin) 소속 (<strong>구글 딥마인드 학생 연구원 / Student Researcher 자격으로 연구 수행</strong>).</li>
+<li><strong>로잔 리우 (Rosanne Liu)</strong>: 구글 딥마인드 (Google DeepMind) 소속 연구원.</li>
+<li><strong>기타 인용 연구자 및 소스 내 역할</strong>:
+<ul>
+<li><strong>레포리 외 (Lepori et al., 2025)</strong>: 'bank' 예시를 포함한 트랜스포머의 맥락화 오류 분석 및 깊은 레이어 활성화 패칭(Activation Patching)을 통한 오류 60% 감소 실험을 최초 제안한 선행 연구진.</li>
+<li><strong>패트릭 할러 (Patrick Haller)</strong>: 재순환 기법이 사전 학습(PT) 모델보다 지시 미세조정(IT) 모델에서 3~20배 더 큰 퍼플렉서티 감소 효과를 발휘함을 독립적으로 교증 및 복제(Replication)한 연구자.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="4-수치-및-시점-정보-metrics-timelines">4. 수치 및 시점 정보 (Metrics &amp; Timelines)</h4>
+<h5 id="주요-실험-수치-데이터">주요 실험 수치 데이터</h5>
+<ul>
+<li><strong>GSM8k 정확도 향상 수치</strong>:
+<ul>
+<li>기본 재순환 적용 시 pass@1: 30.6% → 33.5% (상대적 향상률 ~9.5%).</li>
+<li>적응형 재순환 적용 시 pass@1: 30.6% → 37.2% (<strong>상대적 정확도 21% 증가</strong>, 오류율 8.8% 감소).</li>
+<li>적응형 재순환 적용 시 pass@128: 86.0% → 96.0% (<strong>오류율 20.9% 감소</strong>).</li>
+</ul>
+</li>
+<li><strong>Gemma3 모델 패밀리 최적 레이어 쌍</strong>:
+<ul>
+<li>Gemma3 1B: ${10, 4}$</li>
+<li>Gemma3 4B: ${15, 8}$ ($\alpha = 0.09$)</li>
+<li>Gemma3 12B: ${22, 13}$</li>
+</ul>
+</li>
+<li><strong>평가 데이터셋별 검증 토큰 수</strong>:
+<ul>
+<li>BigPatent: 6,040만 개 (60.4M)</li>
+<li>arXiv: 5,490만 개 (54.9M)</li>
+<li>PubMed: 2,650만 개 (26.5M)</li>
+<li>PG-19: 1,090만 개 (10.9M)</li>
+<li>Newsroom: 870만 개 (8.7M)</li>
+<li>BillSum: 740만 개 (7.4M)</li>
+<li>BookSum/Chapter: 690만 개 (6.9M)</li>
+<li>C4/WebTextLike: 410만 개 (4.1M)</li>
+<li>GovReport: 360만 개 (3.6M)</li>
+<li>Lambada: 40만 개 (0.4M)</li>
+</ul>
+</li>
+</ul>
+<h5 id="주요-시점-정보">주요 시점 정보</h5>
+<ul>
+<li><strong>Gemini 2.5 Flash 평가 사례 발생 시점</strong>: 2025년 (제시된 bank 다의어 맥락화 오류 발생 관측 기준).</li>
+<li><strong>소프트웨어 및 인용 문헌 연도 범주</strong>: 2019년(Dehghani et al. 루프 트랜스포머 최초 제안)부터 2026년(Mozer et al., Zeng et al., Cai et al. 최신 인용 문헌) 사이.</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<ul>
+<li><strong>사전 충전(Prefill) 연산 지연 및 직렬화 비용</strong>: 토큰 생성(Generation) 단계에서는 두 스택 실행 병렬화로 인해 추가 연산 지연이 거의 없으나, 입력 문맥을 한 번에 처리해야 하는 사전 충전 단계에서는 입력을 순차적으로(Serial processing) 갱신해야 하므로 긴 문맥(Long-context) 처리 시 지연 시간이 크게 증가한다.</li>
+<li><strong>단일 토큰 응답 태스크에서의 제한적 효과</strong>: MMLU, 위노그란드(Winogrande) 등 단일 토큰 응답 또는 다중 선택형 벤치마크에서는 평균 0.23% 수준의 미미한 성과 개선을 보이며, 일부 태스크에서는 소폭 감소하는 등 효과가 한정적이다.</li>
+<li><strong>하이퍼파라미터 민감도</strong>: 부적절한 소스 및 대상 레이어 선택 시 손실이 심화된다. 예를 들어 Gemma3 4B 모델에서 소스 레이어 33과 대상 레이어 14를 사용할 경우 퍼플렉서티가 15% 상승하는 성능 저하가 발생한다.</li>
+<li><strong>소스 미언급 사항 (확인 불가)</strong>: Tensor Parallelism 또는 KV-Cache 최적화 기법과의 직접적인 통합 연산 속도 비교 수치는 본문에 기재되어 있지 않아 <strong>확인 불가</strong>하다.</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>17개 페이지</summary><ul><li><a href="../../concepts/transformer/">Transformer</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/danny-sawyer/">대니 소이어</a></li>
+<li><a href="../../entities/people/dehghani/">데가니</a></li>
+<li><a href="../../entities/people/fred/">Fred</a></li>
+<li><a href="../../entities/people/lepori/">레포리</a></li>
+<li><a href="../../entities/people/michael-c-mozer/">마이클 C. 모저</a></li>
+<li><a href="../../entities/people/patrick-haller/">패트릭 할러</a></li>
+<li><a href="../../entities/people/rosanne-liu/">로잔 리우</a></li>
+<li><a href="../../entities/people/shoaib-ahmed-siddiqui/">쇼아입 아메드 시디키</a></li>
+<li><a href="../../entities/people/sunny-sanyal/">써니 산얄</a></li>
+<li><a href="../../entities/people/zeng/">Zeng</a></li>
+<li><a href="../../kinds/ai-share/">AI 대화 공유</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></details></section>
+</main>
+</body>
+</html>

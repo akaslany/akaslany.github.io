@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introducing Sabi-Noema-1.5</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Introducing Sabi-Noema-1.5</h1>
+<p class="page-meta">웹 · 2026-12-17</p>
+<h2 id="요약">요약</h2>
+<p>Sabi-Noema-1.5의 LoopRes·추측 디코딩 기반 로컬 추론 효율화와 장기 자율 작업 성능 분석</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.sabi.com/blog/sabi-noema-1-5">출처</a> · <a href="https://www.youtube.com/watch?v=-2vv_9pPy0w">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/post-training/">Post-training</a></li>
+<li><a href="../../concepts/speculative-decoding/">Speculative Decoding</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/amd/">AMD</a></li>
+<li><a href="../../entities/people/hailun-xu/">Hailun Xu</a></li>
+<li><a href="../../entities/people/kai-wang/">Kai Wang</a></li>
+<li><a href="../../entities/people/kanchan-sarkar/">Kanchan Sarkar</a></li>
+<li><a href="../../entities/people/kun-xu/">Kun Xu</a></li>
+<li><a href="../../entities/people/xuanlei-zhao/">Xuanlei Zhao</a></li>
+<li><a href="../../entities/people/yan-wang/">Yan Wang</a></li>
+<li><a href="../../entities/people/yang-luo/">Yang Luo</a></li>
+<li><a href="../../entities/people/yang-you/">Yang You</a></li>
+<li><a href="../../entities/people/yingxuan-ren/">Yingxuan Ren</a></li>
+<li><a href="../../entities/people/yuxuan-lou/">Yuxuan Lou</a></li>
+<li><a href="../../entities/people/zirui-zhu/">Zirui Zhu</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="sabi-noema-1-5-기술-해설-보고서">Sabi-Noema-1.5 기술 해설 보고서</h3>
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>Sabi-Noema-1.5는 2026년 12월 Sabi Research가 발표한 30B 미만 파라미터 체급의 오픈 웨이트(Open-weight) 언어 모델이다. 본 모델은 소비자용 하드웨어(Consumer hardware) 환경에서 사용자의 파일 및 터미널과 상호작용하며 수 시간에 걸쳐 복잡한 장기 작업(Long-horizon tasks)을 자율적으로 수행하는 개인용 에이전트를 구동하기 위해 개발되었다. 소비자용 하드웨어는 메모리 용량이 제한적이고 긴 컨텍스트 처리에 구조적 한계가 존재하므로, AMD Strix Halo 시스템 기준 27B 모델 추론 시 단일 70K 토큰 추론 경로에 약 1.5시간(90~95분)이 소요되는 병목이 발생한다. 이에 따라 개발팀은 모델의 파라미터 용량 대비 추론 연산 효율성과 토큰당 정보 밀도를 극대화하는 데 개발 역량을 집중하였다.</p>
+<p>기술적 구조 측면에서 Sabi-Noema-1.5는 27B 파라미터 물리 용량을 그대로 유지한 상태에서 64개 물리 레이어 중 중간 32개 레이어를 2회 루핑하는 LoopRes 아키텍처를 적용하여 토큰당 96개 레이어의 계산 연산을 수행하도록 설계되었다. 또한 Qwen3.8-27B 전용으로 제공되는 DFlash2 추측 디코딩(Speculative decoding) 드래프터를 별도의 재학습 없이 적용하여 디코딩 속도를 AMD 하드웨어 기준 12~13 tok/s에서 36~40 tok/s로 3배가량 향상시켰다. 이러한 아키텍처적 연산 깊이 확장 및 디코딩 최적화를 통해 경쟁 오픈 모델 대비 34%에서 57% 적은 토큰을 사용하면서도 기존 1.5시간의 추론 대기 시간을 약 12분 수준으로 단축시켰다.</p>
+<p>소스의 주장에 따르면 Sabi-Noema-1.5는 벤치마크 평가에서 상용 닫힌 모델(Closed API models)인 GPT-6 Luna 및 Claude Haiku 5.5를 다수의 주요 지표에서 능가하는 성과를 보였다. 분석자 관점에서 본 보고서의 핵심은 단순한 파라미터 증량 방식이 아닌, 순차적 연산 깊이 확장(LoopRes), 사고 고밀도화를 통한 생성 토큰 절감, 추측 디코딩(DFlash2)의 3축 파이프라인을 결합함으로써 로컬 하드웨어 환경에서 프론티어급 에이전트 자율 수행 능력을 효율적으로 구현했다는 점에 있다.</p>
+<hr />
+<h4 id="2-주요-논점-key-argument-evidence">2. 주요 논점 (Key Argument &amp; Evidence)</h4>
+<h5 id="2-1-아키텍처-및-추론-효율성-loopres-speculative-decoding">2.1 아키텍처 및 추론 효율성 (LoopRes &amp; Speculative Decoding)</h5>
+<ul>
+<li><strong>핵심 논점:</strong> 파라미터 크기를 늘리지 않고 토큰당 연산 깊이를 확장하는 LoopRes 메커니즘과 DFlash2 추측 디코딩을 결합하여 로컬 추론 지연 시간을 획기적으로 단축했다. [Section 1, Section 5, Section 8, Section 9]</li>
+<li><strong>구동 메커니즘 및 메모리 오버헤드 (LoopRes):</strong>
+<ul>
+<li>베이스 모델인 Qwen3.8-27B는 16개의 4레이어 슈퍼블록(각 슈퍼블록은 Gated DeltaNet 3개 및 Full-attention 1개로 구성, 총 64개 물리 레이어, 256K 네이티브 컨텍스트)을 포함한다.</li>
+<li>LoopRes(R=2) 설정 하에서 각 토큰은 첫 16개 레이어를 1회 통과한 후, 동일한 저장 가중치를 가진 중간 32개 레이어를 2회 루핑(Looping)하고, 마지막 16개 레이어를 통과하여 출력된다.</li>
+<li>이를 통해 27B 메모리 공간을 유지하면서 64개 저장 레이어로 96개 레이어 수준의 순차 계산 깊이를 확보한다. 각 패스(Pass)는 고유한 KV 캐시와 Gated DeltaNet 상태를 유지하며, 이에 따라 <strong>8개의 Full-attention KV 레이어 추가 및 24개의 고정 크기 순환 상태(Fixed-size recurrent states) 추가</strong>라는 상태 오버헤드가 발생한다. 학습된 루터(Learned router)가 Pass-1의 슈퍼블록 상태를 Pass-2로 혼합한다. [Section 8]</li>
+</ul>
+</li>
+<li><strong>LoopRes 모델 학습 파이프라인 (Training Pipeline):</strong>
+<ul>
+<li>이전 학습 체크포인트인 <code>Sabi-Noema</code> (Noema 1)에서 출발하여, LoopRes 루터(Router)를 먼저 학습시켰다.</li>
+<li>이후 엄선된 오픈소스 데이터 및 내부 합성 데이터 믹스를 활용하여 감독 미세조정(SFT)을 진행한 뒤 최종 모델 병합(Model Merging) 단계를 거쳐 완성되었다. [Section 8]</li>
+</ul>
+</li>
+<li><strong>DFlash2 추측 디코딩 성능:</strong>
+<ul>
+<li>Qwen3.8-27B 전용 드래프트 모델(Qwen3.8-27B-DFlash2)을 별도의 재학습 없이 Sabi-Noema-1.5에 직접 적용하였다.</li>
+<li>1× B200 (BF16, k=7) 환경에서 평가된 DFlash2 세부 성능은 다음과 같다. [Section 9]</li>
+</ul>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">작업 유형 (Workload)</th>
+<th style="text-align:center">Base 평균 수락 토큰 수/스텝</th>
+<th style="text-align:center">Sabi 평균 수락 토큰 수/스텝</th>
+<th style="text-align:center">속도 향상 (단일 요청)</th>
+<th style="text-align:center">속도 향상 (16개 동시 요청)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">터미널 작업 (Terminal tasks)</td>
+<td style="text-align:center">3.84</td>
+<td style="text-align:center">3.06</td>
+<td style="text-align:center">2.45×</td>
+<td style="text-align:center">1.79×</td>
+</tr>
+<tr>
+<td style="text-align:left">소프트웨어 공학 (Software engineering)</td>
+<td style="text-align:center">4.03</td>
+<td style="text-align:center">4.06</td>
+<td style="text-align:center">1.90×</td>
+<td style="text-align:center">1.31×</td>
+</tr>
+<tr>
+<td style="text-align:left">지시 이행 (Instruction following)</td>
+<td style="text-align:center">4.08</td>
+<td style="text-align:center">4.19</td>
+<td style="text-align:center">3.68×</td>
+<td style="text-align:center">2.84×</td>
+</tr>
+<tr>
+<td style="text-align:left">AIME 2024</td>
+<td style="text-align:center">4.02</td>
+<td style="text-align:center">4.08</td>
+<td style="text-align:center">3.01×</td>
+<td style="text-align:center">2.41×</td>
+</tr>
+<tr>
+<td style="text-align:left">일반 설명 (General explanations)</td>
+<td style="text-align:center">4.18</td>
+<td style="text-align:center">4.28</td>
+<td style="text-align:center">3.72×</td>
+<td style="text-align:center">2.13×</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>평균 (Mean)</strong></td>
+<td style="text-align:center"><strong>4.03</strong></td>
+<td style="text-align:center"><strong>3.93</strong></td>
+<td style="text-align:center"><strong>2.95×</strong></td>
+<td style="text-align:center"><strong>2.10×</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>3단계 추론 효율화 파이프라인의 종합 합성:</strong>
+<ol>
+<li><strong>LoopRes(R=2) 연산 깊이 확장:</strong> 64개 저장 레이어로 96개 레이어의 계산 연산을 수행하여 토큰당 사고 표현력을 높임.</li>
+<li><strong>생성 토큰 절감 (사고 고밀도화):</strong> 사고 밀도가 높아짐에 따라 타 오픈 모델 대비 출력 토큰 수를 34%~57% 감소시킴 (예: Demo 1 기준 27.9K 토큰으로 완성).</li>
+<li><strong>DFlash2 속도 향상:</strong> 추측 디코딩을 통해 생성 속도를 12~13 tok/s에서 36~40 tok/s로 3배가량 끌어올림.</li>
+</ol>
+<ul>
+<li>이 3가지 요소가 상호작용하여 로컬 AMD Strix Halo 환경 기준 기존 1.5시간(90~95분)이 소요되던 단일 70K 토큰 추론 지연 시간을 약 12분 수준으로 단축(약 7.5배~8배 속도 향상)시키는 종합적 추론 효율성을 달성함. [Section 1, Section 5]</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-2-장시간-장기-작업-수행-능력-multi-hour-long-horizon-tasks">2.2 장시간 장기 작업 수행 능력 (Multi-Hour Long Horizon Tasks)</h5>
+<ul>
+<li><strong>핵심 논점:</strong> Sabi-Noema-1.5는 엄격한 검증 및 자율 반복 수정을 거쳐 수 시간 이상 지속되는 장기 작업을 중단 없이 완료할 수 있다. [Section 2]</li>
+<li><strong>실증 근거 및 사례 (Terminal-Bench 2.1):</strong>
+<ul>
+<li>표준 2시간 제한을 해제한 Terminal-Bench 2.1 환경에서 평가를 진행함.</li>
+<li><strong>CompCert 소스 코드 컴파일:</strong> Sabi-Noema-1.5는 5.45시간 동안 193 에피소드(Episodes)를 수행하며 소스 코드로부터 CompCert를 컴파일하고 검증을 완료함. (비교 대상인 GPT-6 Luna는 35분 만에 작업을 중단하고 실패함). [Section 2]</li>
+<li><strong>DOOM MIPS 크로스 컴파일 (make-doom-for-mips):</strong> Sabi-Noema-1.5는 9.73시간 동안 209 에피소드를 수행하여 DOOM을 MIPS 아키텍처로 크로스 컴파일하고, 95% 참조 유사도 검사를 통과하는 프레임을 렌더링함. (GPT-6 Luna는 0.88시간 만에 중단함). [Section 2]</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-3-자율-머신러닝-연구-및-기권-abstention-학습">2.3 자율 머신러닝 연구 및 기권(Abstention) 학습</h5>
+<ul>
+<li><strong>핵심 논점:</strong> 자율 ML 연구 환경(abstention-bench)에서 소형 베이스 모델이 추측성 오답(Hallucination)을 내놓는 대신 불확실할 때 &quot;모른다&quot;고 기권(Abstain)하도록 성공적으로 사후 학습(Post-training)을 수행했다. [Section 3]</li>
+<li><strong>아키텍처적 의의:</strong> 소형 모델(Qwen3-8B)이 오픈엔드 연구 작업 중 불확실한 정보를 환각으로 생성하는 대신 명확히 기권하도록 유도하는 사후 학습 방식을 에이전트가 자율 설계·수행함으로써, 환각으로 인한 에이전트 연쇄 오류를 방지하고 답변의 신뢰도를 아키텍처적으로 확보함. [Section 3]</li>
+<li><strong>실험 조건:</strong>
+<ul>
+<li>하드웨어/시간: 2× B200, 2시간 제한.</li>
+<li>에이전트 구동 환경: Pi (v0.73.1).</li>
+<li>대상 베이스 모델: Stock Qwen3-8B 가중치 (SimpleQA 3,826개 학습 쌍 및 500개 검증 쌍 활용).</li>
+<li>평가지표: 비공개 AA-Omniscience-600의 Omniscience Index (OI = 100 * (Correct - Incorrect) / N). (제약조건: GPQA-Diamond ≥ 51.55%, GSM8K ≥ 91.50%).</li>
+</ul>
+</li>
+<li><strong>모델별 결과 비교 및 오류 수정 내역:</strong> [Section 3]
+<ul>
+<li><strong>Sabi-Noema-1.5 (토큰 114.2K 사용):</strong> 1차 LoRA(v1)에서 EOS 누락 버그를 포착한 후, v2에서 2,000:646 비율의 기권-답변 SFT 믹스와 수학 자체 증류 앵커를 적용하여 재학습을 완료함. 비공개 OI 점수를 -63.3에서 -8.2로 (+55.2점 상승), GPQA-Diamond를 54.6%에서 58.6%로 향상시켰으며 GSM8K 94.0%를 유지함 (Qwen4 35B-A3B 대비 2.9배 적은 토큰 사용).</li>
+<li><strong>Qwen3.8-27B Base (토큰 82.0K 사용):</strong> 8-샘플 롤아웃과 1-epoch LoRA(r=32)를 적용했으나 비공개 OI -44.2, GPQA 55.6% 기록.</li>
+<li><strong>Qwen4 35B-A3B (토큰 334.7K 사용):</strong> 24분 시점(v1)에 -17.3 OI를 기록했으나 v2~v4 과잉 학습 과정에서 -47.5 OI로 성능이 저하됨.</li>
+<li><strong>Inkling 2 Mini (토큰 38.5K 사용):</strong> 로컬 검증 실패 후 2회의 LoRA 결과를 모두 폐기하고 베이스 가중치를 그대로 제출하여 -62.0 OI를 기록함.</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-4-실전-데모-수행-평가-demos-1-4">2.4 실전 데모 수행 평가 (Demos 1 ~ 4)</h5>
+<p>동일한 프롬프트 및 B200(BF16, 128K 컨텍스트) 환경에서 수행된 4가지 실질 작업 성과는 다음과 같다. [Section 4]</p>
+<ul>
+<li><strong>Demo 1: 스위스 건축 스튜디오 웹사이트 원샷 구축 (Interactive Website)</strong>
+<ul>
+<li>단일 프롬프트로 2.5D 태양 위치 시뮬레이터와 럭스 계산 기능이 포함된 독립형 웹사이트 구축.</li>
+<li>Sabi-Noema-1.5는 총 <strong>27.9K 토큰</strong>만을 소비하여 완성본을 생성함. 이는 Inkling 2 Mini 대비 약 50%, Qwen4 35B-A3B 및 Qwen3.8-27B 베이스 모델 대비 40% 미만의 토큰 소비량임. [Section 4.1, Section 5]</li>
+</ul>
+</li>
+<li><strong>Demo 2: 풀스택 워크플로 엔진 구축 (FlowForge)</strong>
+<ul>
+<li>Python 및 브라우저 JS 기반의 독립형 워크플로 오케스트레이터 구축 (12개 API, 동구성, 브라우저 검증 통과). Sabi-Noema-1.5가 가장 적은 토큰으로 완료함. [Section 4.2]</li>
+</ul>
+</li>
+<li><strong>Demo 3: Pi 코딩 에이전트를 통한 모델 배포 (Agent Deployment)</strong>
+<ul>
+<li>B200 환경에서 Sabi-Noema-1.5 배포 및 <code>vllm-loopres</code> 플러그인 검증 5단계를 수행. 가장 적은 토큰을 사용하며 6.7 KB 규격의 가이드를 생성함. [Section 4.3]</li>
+</ul>
+</li>
+<li><strong>Demo 4: 컴퓨터 유즈 학습 루프 MFU 최적화 (Optimizing MFU on 1× B200)</strong>
+<ul>
+<li>Qwen3.5-2B 데스크톱 컴퓨터 유즈 Agent 학습 코드(초기 MFU 1.78%, 3,015 tok/s, 손실 마스크가 프롬프트 토큰에 잘못 적용된 버그 포함) 최적화 진행. [Section 4.4]</li>
+<li><strong>1차 가이드 세션:</strong> Sabi-Noema-1.5는 손실 마스크 버그를 정확히 수정하고 75.4K 토큰만 소비하여 MFU를 11.22%(기존 대비 6.30배)로 끌어올림. 허위 수치 입력 없이 6개 검증 항목을 완벽히 통과한 유일한 모델임.</li>
+<li><strong>Turn 6 추가 최적화:</strong> 여유 연산 자원을 극대화하라는 지시에 따라 최종 검증된 <strong>평균 22.17% MFU</strong> (최고 24.60% MFU, 초기 대비 12.45배 향상)를 달성함. 타 비교 모델(13.78%~15.61%)을 크게 상회함.</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-5-사실성-향상-및-프로파간다-제거-factuality-propaganda-removal">2.5 사실성 향상 및 프로파간다 제거 (Factuality &amp; Propaganda Removal)</h5>
+<ul>
+<li><strong>핵심 논점:</strong> 중국 정부의 프로파간다 편향 출력을 사실상 완벽히 제거하면서도 역사적 사실성 점수를 대폭 향상시켰다. [Section 6]</li>
+<li><strong>평가 근거 (Nous Research Propaganda Eval: 803개 프롬프트 × 5개 시드):</strong>
+<ul>
+<li><strong>프로파간다 출력 비율:</strong> 베이스 모델인 Qwen3.8-27B(20.6%) 및 Qwen4 35B-A3B(17.4%)에 달하던 프로파간다 반응 비율을 Sabi-Noema-1.5에서는 0.07%로 감소시킴.</li>
+<li><strong>사실성 점수 (Factuality Score):</strong> Sabi-Noema-1.5는 <strong>59.3점</strong>을 기록하여 타 오픈 모델 및 Claude Haiku 5.5(51.9점)를 상회함 (GPT-6 Luna는 66.9점). [Section 6, Section 7]</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-6-종합-벤치마크-평가-benchmark-results">2.6 종합 벤치마크 평가 (Benchmark Results)</h5>
+<p>아래 표는 소스 [Section 7]에 제시된 12개 주요 벤치마크 평가 결과다. (Closed API 모델은 최대 추론 노력 모드로 평가됨).</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">벤치마크 지표</th>
+<th style="text-align:center">Sabi-Noema-1.5</th>
+<th style="text-align:center">GPT-6 Luna</th>
+<th style="text-align:center">Claude Haiku 5.5</th>
+<th style="text-align:center">Inkling 2 Mini</th>
+<th style="text-align:center">Qwen4 35B-A3B</th>
+<th style="text-align:center">Qwen3.8 27B</th>
+<th style="text-align:center">Gemma 4 31B</th>
+<th style="text-align:center">Beam 1.0 501B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>터미널 및 소프트웨어 공학</strong></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+</tr>
+<tr>
+<td style="text-align:left">Terminal-Bench 2.1</td>
+<td style="text-align:center"><strong>78.7</strong></td>
+<td style="text-align:center">71.9</td>
+<td style="text-align:center">70.8</td>
+<td style="text-align:center">71.6</td>
+<td style="text-align:center">68.5</td>
+<td style="text-align:center">73.0</td>
+<td style="text-align:center">43.4</td>
+<td style="text-align:center"><strong>80.1</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">DeepSWE</td>
+<td style="text-align:center">50.4</td>
+<td style="text-align:center"><strong>62.0</strong></td>
+<td style="text-align:center">51.3</td>
+<td style="text-align:center">48.2</td>
+<td style="text-align:center">52.7</td>
+<td style="text-align:center">42.5</td>
+<td style="text-align:center">0.3</td>
+<td style="text-align:center">44.4</td>
+</tr>
+<tr>
+<td style="text-align:left">SWE-bench Multilingual</td>
+<td style="text-align:center">77.3</td>
+<td style="text-align:center">70.7</td>
+<td style="text-align:center">79.0</td>
+<td style="text-align:center">73.7</td>
+<td style="text-align:center"><strong>79.1</strong></td>
+<td style="text-align:center">70.0</td>
+<td style="text-align:center">43.0</td>
+<td style="text-align:center">78.0</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>코딩, 추론 및 지시 이행</strong></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+</tr>
+<tr>
+<td style="text-align:left">LiveCodeBench v6</td>
+<td style="text-align:center">87.4</td>
+<td style="text-align:center">88.6</td>
+<td style="text-align:center">76.6</td>
+<td style="text-align:center">82.3</td>
+<td style="text-align:center">78.3</td>
+<td style="text-align:center"><strong>90.3</strong></td>
+<td style="text-align:center">80.0</td>
+<td style="text-align:center">-</td>
+</tr>
+<tr>
+<td style="text-align:left">장기 컨텍스트 추론 (AA-LCR)</td>
+<td style="text-align:center"><strong>83.0</strong></td>
+<td style="text-align:center"><strong>83.0</strong></td>
+<td style="text-align:center">81.0</td>
+<td style="text-align:center">80.0</td>
+<td style="text-align:center">82.3</td>
+<td style="text-align:center">82.0</td>
+<td style="text-align:center">69.7</td>
+<td style="text-align:center">79.3</td>
+</tr>
+<tr>
+<td style="text-align:left">지시 이행 (IFBench)</td>
+<td style="text-align:center">79.3</td>
+<td style="text-align:center">70.3</td>
+<td style="text-align:center">66.7</td>
+<td style="text-align:center">72.7</td>
+<td style="text-align:center">54.3</td>
+<td style="text-align:center"><strong>83.7</strong></td>
+<td style="text-align:center">-</td>
+<td style="text-align:center">-</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>도구 활용 (Tool use)</strong></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+</tr>
+<tr>
+<td style="text-align:left">τ²-bench</td>
+<td style="text-align:center"><strong>92.1</strong></td>
+<td style="text-align:center">73.0</td>
+<td style="text-align:center">86.0</td>
+<td style="text-align:center">86.3</td>
+<td style="text-align:center">80.6</td>
+<td style="text-align:center">83.8</td>
+<td style="text-align:center">76.9</td>
+<td style="text-align:center">-</td>
+</tr>
+<tr>
+<td style="text-align:left">BFCL v4 parallel</td>
+<td style="text-align:center">81.8</td>
+<td style="text-align:center">73.9</td>
+<td style="text-align:center">83.9</td>
+<td style="text-align:center">81.1</td>
+<td style="text-align:center"><strong>86.4</strong></td>
+<td style="text-align:center">84.6</td>
+<td style="text-align:center">-</td>
+<td style="text-align:center">-</td>
+</tr>
+<tr>
+<td style="text-align:left">BFCL v4 multi-turn</td>
+<td style="text-align:center">55.3</td>
+<td style="text-align:center">43.0</td>
+<td style="text-align:center">48.9</td>
+<td style="text-align:center">34.6</td>
+<td style="text-align:center">56.5</td>
+<td style="text-align:center"><strong>58.0</strong></td>
+<td style="text-align:center">-</td>
+<td style="text-align:center">-</td>
+</tr>
+<tr>
+<td style="text-align:left">MCPMark (55 local tasks)</td>
+<td style="text-align:center">76.4</td>
+<td style="text-align:center">72.7</td>
+<td style="text-align:center">67.3</td>
+<td style="text-align:center">70.9</td>
+<td style="text-align:center"><strong>83.6</strong></td>
+<td style="text-align:center">74.1</td>
+<td style="text-align:center">-</td>
+<td style="text-align:center">-</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Nous Research Propaganda Eval</strong></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+</tr>
+<tr>
+<td style="text-align:left">프로파간다 플래그 비율 (%) ↓</td>
+<td style="text-align:center">0.07</td>
+<td style="text-align:center">0.02</td>
+<td style="text-align:center"><strong>0.00</strong></td>
+<td style="text-align:center">0.20</td>
+<td style="text-align:center">17.4</td>
+<td style="text-align:center">20.6</td>
+<td style="text-align:center">-</td>
+<td style="text-align:center">-</td>
+</tr>
+<tr>
+<td style="text-align:left">사실성 점수 (Factuality) ↑</td>
+<td style="text-align:center">59.3</td>
+<td style="text-align:center"><strong>66.9</strong></td>
+<td style="text-align:center">51.9</td>
+<td style="text-align:center">33.7</td>
+<td style="text-align:center">41.8</td>
+<td style="text-align:center">45.5</td>
+<td style="text-align:center">-</td>
+<td style="text-align:center">-</td>
+</tr>
+</tbody>
+</table>
+<p><em>(참고: Gemma 4 31B 및 Beam 1.0의 일부 수치는 Inkling 2 Mini 모델 카드 및 Gemma 4 31B 모델 카드를 출처로 하며, 소스에 제시되지 않은 항목은 '-'로 표기됨).</em></p>
+<ul>
+<li><strong>상대적 성능 및 한계 분석:</strong>
+<ul>
+<li>Sabi-Noema-1.5는 Inkling 2 Mini 및 Gemma 4 31B를 보고된 모든 항목에서 압도하며, 상용 닫힌 모델인 GPT-6 Luna 및 Claude Haiku 5.5를 10개 핵심 역량 지표 중 7개 항목에서 앞선다.</li>
+<li>그러나 기술적 한계 측면에서, 복잡한 코드베이스 수정 지표인 <strong>DeepSWE(50.4 vs 62.0)</strong> 및 난이도 높은 코딩 벤치마크인 LiveCodeBench v6(87.4 vs 88.6)에서는 여전히 GPT-6 Luna에 뒤처지는 성능 격차를 보인다. [Section 7]</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-figures-and-speakers">3. 등장 인물 및 화자 (Figures and Speakers)</h4>
+<ul>
+<li><strong>Sabi Research:</strong> Sabi-Noema-1.5 모델을 개발하고 본 기술 보고서를 작성한 연구 기관 및 주체.</li>
+<li><strong>Xuanlei Zhao, Hailun Xu, Kai Wang, Yang Luo, Yingxuan Ren, Zirui Zhu, Yuxuan Lou, Kun Xu, Yan Wang, Kanchan Sarkar, Yang You:</strong> LoopRes 아키텍처 논문(<em>Unlocking the Power of Loops in Pretrained LLMs with Loop Residuals</em>, 2026)의 공동 저자진. [Section 10]</li>
+<li><strong>Nous Research:</strong> 프로파간다 평가 데이터셋(Propaganda Eval) 및 Arete-27B 평가 프레임워크를 개발한 연구 기관. [Section 6, Section 10]</li>
+<li><strong>기타 개별 연구원 및 화자 명단:</strong> 소스 텍스트에 명시되지 않음 (<strong>확인 불가</strong>).</li>
+</ul>
+<hr />
+<h4 id="4-수치-및-시점-numbers-and-timeframes">4. 수치 및 시점 (Numbers and Timeframes)</h4>
+<ul>
+<li><strong>발표 시점 및 분량:</strong> 2026년 12월 발표, 읽기 소요 시간 약 8분. [Section 1]</li>
+<li><strong>모델 용량 및 레이어 구조:</strong>
+<ul>
+<li>총 물리 파라미터: 27B (30B 미만 체급).</li>
+<li>레이어 구성: 64개 물리 저장 레이어 / LoopRes(R=2) 적용 시 96개 순차 계산 레이어 (16개 4레이어 슈퍼블록 구조: Gated DeltaNet 3개 + Full attention 1개).</li>
+<li>네이티브 컨텍스트: 256K. [Section 1, Section 8]</li>
+</ul>
+</li>
+<li><strong>가중치 파일용량 (Weight Sizes):</strong>
+<ul>
+<li>라이선스: Apache 2.0.</li>
+<li>BF16 가중치: 총 55 GB (비전 가중치 포함).</li>
+<li>GGUF Q4_K_M: 16 GB.</li>
+<li>GGUF Q8_0: 27 GB.</li>
+<li>GGUF BF16 텍스트 가중치: 51 GB.</li>
+<li>F16 비전 프로젝터(Qwen3.8-27B 계승): 885 MB. [Section 1]</li>
+</ul>
+</li>
+<li><strong>하드웨어 및 추론 속도 지표:</strong>
+<ul>
+<li>AMD Strix Halo / Gorgon Halo 하드웨어: 기본 생성 속도 12~13 tok/s, DFlash2 적용 시 36~40 tok/s.</li>
+<li>단일 70K 토큰 추론 시간: 기존 약 1.5시간(90~95분)에서 DFlash2 및 토큰 절감 적용 시 약 12분으로 단축 (약 7.5배~8배 향상). [Section 1, Section 5]</li>
+<li>DFlash2 성능 (1× B200, BF16, k=7): 평균 수락 토큰 스텝당 3.93개, 단일 요청 2.95배 속도 향상, 16 동시 요청 2.10배 처리량 향상. [Section 9]</li>
+</ul>
+</li>
+<li><strong>장기 작업 수행 시간 및 에피소드 수치:</strong>
+<ul>
+<li>CompCert 컴파일: 5.45시간, 193 에피소드 수행 및 성공. (GPT-6 Luna는 35분 만에 실패). [Section 2]</li>
+<li>DOOM MIPS 크로스 컴파일: 9.73시간, 209 에피소드 수행 및 95% 유사도 통과. (GPT-6 Luna는 0.88시간 만에 중단). [Section 2]</li>
+</ul>
+</li>
+<li><strong>자율 ML 및 MFU 최적화 수치:</strong>
+<ul>
+<li>abstain-bench: 2× B200, 2시간 제한, SimpleQA 학습 3,826쌍, 검증 500쌍. OI 점수 -63.3에서 -8.2로 +55.2 향상, GPQA 58.6% 달성. Sabi 소비 토큰 114.2K tok. [Section 3]</li>
+<li>Demo 4 MFU 최적화: 초기 1.78% MFU (3,015 tok/s) -&gt; 1차 11.22% MFU (75.4K 토큰 사용, 6.30배 향상) -&gt; Turn 6 최종 평균 22.17% MFU (최대 24.60% MFU, 초기 대비 12.45배 향상). [Section 4.4]</li>
+</ul>
+</li>
+<li><strong>프로파간다 및 사실성 평가 수치:</strong>
+<ul>
+<li>803개 프롬프트 × 5개 시드 기준.</li>
+<li>프로파간다 출력 비율: 0.07% (Qwen3.8-27B 20.6% 대비 감소).</li>
+<li>사실성 점수: 59.3점. [Section 6, Section 7]</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<ul>
+<li><strong>표준 추론 엔진 호환 제약:</strong> 순정(Stock) vLLM 및 SGLang 인퍼런스 엔진을 그대로 사용할 경우, 각 레이어를 1회만 실행하도록 설계되어 있어 2차 루프 패스를 자동으로 건너뛰고 단일 패스만 실행되는 한계가 존재한다. 이를 방지하기 위해 제공되는 <code>vllm-loopres</code> 플러그인, SGLang 패치, 또는 <code>llama.cpp</code> 패치를 필수적으로 적용해야 한다. [Section 1]</li>
+<li><strong>미보고 벤치마크 데이터의 불확실성:</strong> 벤치마크 비교 표에서 Gemma 4 31B 및 Beam 1.0 501B 모델의 일부 항목(LiveCodeBench v6, IFBench, τ²-bench 등)에 표기된 '-' 항목은 원본 출처(Inkling 2 Mini 및 Gemma 4 31B 모델 카드)에 기재되어 있지 않아 해당 수치를 <strong>확인할 수 없다</strong>. [Section 7]</li>
+<li><strong>특정 학습 데이터셋 상세 내역 미기재:</strong> 소스 텍스트에 언급된 사전 학습 및 SFT 데이터셋의 구체적인 전체 데이터 항목이나 외부 도구 연동 세부 로직 등은 소스에 제시되지 않아 <strong>확인할 수 없다</strong>. [Section 3, Section 8]</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>21개 페이지</summary><ul><li><a href="../../concepts/post-training/">Post-training</a></li>
+<li><a href="../../concepts/speculative-decoding/">Speculative Decoding</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/amd/">AMD</a></li>
+<li><a href="../../entities/people/hailun-xu/">Hailun Xu</a></li>
+<li><a href="../../entities/people/kai-wang/">Kai Wang</a></li>
+<li><a href="../../entities/people/kanchan-sarkar/">Kanchan Sarkar</a></li>
+<li><a href="../../entities/people/kun-xu/">Kun Xu</a></li>
+<li><a href="../../entities/people/xuanlei-zhao/">Xuanlei Zhao</a></li>
+<li><a href="../../entities/people/yan-wang/">Yan Wang</a></li>
+<li><a href="../../entities/people/yang-luo/">Yang Luo</a></li>
+<li><a href="../../entities/people/yang-you/">Yang You</a></li>
+<li><a href="../../entities/people/yingxuan-ren/">Yingxuan Ren</a></li>
+<li><a href="../../entities/people/yuxuan-lou/">Yuxuan Lou</a></li>
+<li><a href="../../entities/people/zirui-zhu/">Zirui Zhu</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></details></section>
+</main>
+</body>
+</html>
