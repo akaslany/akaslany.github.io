@@ -213,7 +213,7 @@
     var needTxt = (need === null || need === undefined) ? '' :
       '<span class="need">' + (need > 0 ? '+' : '') + need.toFixed(1) + '%/일</span>';
     return '<td class="num ' + cls + '" title="MA' + info.axis + ' 축 · 현재 속도 유지 가정(계산값, 예측 아님)">' +
-      '<span class="reach-axis">MA' + info.axis + '</span>' + info.days.toFixed(1) + '일' + needTxt + '</td>';
+      '<span class="reach-axis">MA' + info.axis + '</span> ' + info.days.toFixed(1) + '일' + needTxt + '</td>';
   }
 
   function sortValue(r, key) {
