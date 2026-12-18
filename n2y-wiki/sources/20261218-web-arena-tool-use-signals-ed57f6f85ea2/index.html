@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Tool Use Signals - Arena.ai</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>New Tool Use Signals - Arena.ai</h1>
+<p class="page-meta">문서 · 2026-12-18</p>
+<h2 id="요약">요약</h2>
+<p>Arena.ai가 도구 사용 평가를 6개 신호로 개편해 에이전트의 작업별 신뢰도와 읽기 효율성 격차를 측정했다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/document/">문서</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.youtube.com/watch?v=3Sp9d2cbxOY">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/context-window/">Context Window</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="arena-ai-agent-arena-index-tool-use-index-개편-및-6대-신규-신호-tool-use-signals-심층-분석-보고서">Arena.ai Agent Arena Index: Tool Use Index 개편 및 6대 신규 신호(Tool Use Signals) 심층 분석 보고서</h3>
+<blockquote>
+<p><strong>문서 메타데이터</strong></p>
+<ul>
+<li><strong>원문 출처</strong>: Arena.ai 기술 블로그 《New Tool Use Signals》</li>
+<li><strong>발표/수정 일자</strong>: 2026년 12월 16일 게시 (2026년 12월 17일 최종 수정)</li>
+<li><strong>작성 주체</strong>: Arena Team (Product)</li>
+<li><strong>분량</strong>: 6분 읽기 (6 min read)</li>
+<li><strong>원문 URL</strong>: https://arena.ai/blog/new-tool-use-signals</li>
+<li><strong>데이터 기준</strong>: Arena.ai 1차 자사 평가 데이터 (2026년 12월 측정)</li>
+</ul>
+</blockquote>
+<hr />
+<h5 id="1-개요-overview">1. 개요 (Overview)</h5>
+<p>본 분석 보고서는 Arena.ai가 AI 에이전트 종합 평가 체계인 <code>Agent Arena Index</code> 내 <code>Tool Use Index</code>를 전면 개편하며 구동한 6대 신규 평가 신호(Tool Use Signals)의 기술적 메커니즘과 측정 결과를 종합 분석한다.</p>
+<p>기존 도구 사용 평가 체계의 핵심 지표였던 단일 <code>Bash Reliability</code> 지표는 에이전트가 복잡한 샌드박스 환경 내에서 쉘 명령어와 프레임워크 제공 도구를 다변화하여 활용하는 실제 양상을 다각도로 평가하는 데 한계를 보였다. 이에 Arena.ai는 단순 명령어 성공률 추정 방식에서 탈피하여, 에이전트의 오퍼레이션(Operation) 성공 신뢰성을 범주별로 측정하는 5개 지표 (<code>Write and Manage Files</code>, <code>Execute</code>, <code>Build and Test</code>, <code>Process Control</code>, <code>Web Retrieval</code>)와 컨텍스트 낭비를 추적하는 1개 효율성 지표 (<code>Read Efficiency</code>)로 구성된 6대 신규 신호 체계를 정립하였다.</p>
+<p>본 보고서에 제시된 실증적 관찰 결과 및 수치는 2026년 12월 측정된 Arena.ai 자사의 1차 측정 데이터에 기반하며, 에이전트 하네스의 도구 구동 안정성과 토큰 소비 효율성을 오퍼레이션 수준에서 정밀하게 평가하는 벤치마크 아키텍처적 가이드를 제공한다.</p>
+<hr />
+<h5 id="2-개편-배경-기존-bash-reliability의-한계와-tool-use-index-도입">2. 개편 배경: 기존 Bash Reliability의 한계와 Tool Use Index 도입</h5>
+<p>기존 <code>Bash Reliability</code> 지표는 단일 bash 명령의 성공 확률만을 단순 집계함에 따라 에이전트의 역량을 구체적으로 진단하는 데 다음과 같은 구조적 한계점이 존재했다.</p>
+<ol>
+<li><strong>작업 범주별 세부 역량의 식별 불가능성</strong>: 단일 성공률 합산 방식은 에이전트가 파일 관리, 스크립트 실행, 빌드/테스트 등 어떠한 기능적 세부 범주에서 강점을 보이고 어느 영역에서 붕괴하는지 파악할 수 없다.</li>
+<li><strong>사소한 읽기 작업에 따른 성공률 착시 현상</strong>: 실패율이 극히 낮은 단순 파일 읽기 명령이 전체 쉘 입력의 다수를 차지할 경우, 고난도 bash 명령을 수행하는 과정에서 수많은 에러를 범하더라도 전체 평가 점수가 높게 연출되는 수치 착시가 발생했다.</li>
+<li><strong>에이전트 하네스(Harness) 접근 방식의 다변화 미반영</strong>: 실제 에이전트 실행 환경에서는 동일한 목적을 달성하기 위해 하네스 전용 툴과 명령어 방식이 혼용된다. 단적인 예로 동일한 파일 수정 작업에 대해 일부 에이전트는 하네스가 제공하는 <code>edit_file</code> 도구를 사용하는 반면, 다른 에이전트는 bash 샌드박스 내 <code>sed</code> 프로그램을 호출하거나 직접 작성한 Python 스크립트를 구동한다.</li>
+</ol>
+<p>이러한 실행 매체 간의 불일치를 해소하고 에이전트가 선택한 도구의 유형과 무관하게 실질 오퍼레이션의 성공 여부를 정밀 추적하기 위해 <code>Tool Use Index</code>로의 개편이 이뤄졌다.</p>
+<hr />
+<h5 id="3-도구-평가-단위의-혁신-오퍼레이션-operation-단위-채점-체계">3. 도구 평가 단위의 혁신: 오퍼레이션(Operation) 단위 채점 체계</h5>
+<p>새로운 채점 체계는 도구 호출 1회당 점수를 부여하던 기존 방식을 완전히 폐기하고, 단위 작업을 세밀하게 분해하는 <strong>'오퍼레이션(Operation) 단위'</strong> 평가 아키텍처를 적용한다.</p>
+<ul>
+<li><strong>하네스 전용 도구 호출</strong>: <code>edit_file</code>, <code>web_search</code> 등 에이전트 하네스가 직접 제공하는 API 호출은 1회당 1개의 독립 오퍼레이션으로 산정한다.</li>
+<li><strong>Bash 호출 내 다중 명령어 분해</strong>: 단일 bash 실행 구문에 포함된 복합 명령어는 파싱 프로세스를 통해 개별 오퍼레이션으로 분해하여 평가한다.</li>
+</ul>
+<pre><code class="language-bash"># 오퍼레이션 분해 처리 예시
+sed -i 's/old/new/' analyze.py &amp;&amp; python analyze.py
+</code></pre>
+<p><em>상기 단일 bash 호출 구문은 '파일 편집(Edit)' 오퍼레이션 1회와 '스크립트 실행(Script Run)' 오퍼레이션 1회로 분해되어 총 2개의 독립적인 오퍼레이션으로 평가된다.</em></p>
+<p>이러한 오퍼레이션 단위 분해는 에이전트가 하네스 전용 도구(<code>edit_file</code>)를 사용하든 bash 기반 도구(<code>sed</code>, <code>python</code>)를 사용하든 작업의 단위 의도에 맞춰 동등하게 채점하는 <strong>매체 중립적 오퍼레이션 채점(Medium-agnostic operation-level scoring)</strong> 아키텍처를 구현한다.</p>
+<h6 id="llm-judge-채점-규칙-및-에러-감점-기준">LLM Judge 채점 규칙 및 에러 감점 기준</h6>
+<p>샘플링된 오퍼레이션은 LLM 판정관(LLM Judge)에 의해 정밀 검토된다. LLM Judge는 오퍼레이션의 입력/출력 데이터, 사용자의 최초 요청 조건, 최근 이전 호출 트레이스를 종합 검토하여 작업 범주, 성공 여부, 실패 원인, 동일 호출 내 에이전트의 자체 복구 여부를 판정한다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">감점 대상 (에러로 집계)</th>
+<th style="text-align:left">감점 제외 대상 (에러에서 제외)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>에이전트 통제 범위 내 미복구 실패</strong></td>
+<td style="text-align:left"><strong>외부 요인에 의한 불가항력적 실패</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">- 문법/형식이 잘못된 호출 (Malformed call)</td>
+<td style="text-align:left">- 미설치 의존성 누락 (Missing dependencies)</td>
+</tr>
+<tr>
+<td style="text-align:left">- 필수 인자 누락 (Missing argument)</td>
+<td style="text-align:left">- 외부 네트워크 장애 (Network outages)</td>
+</tr>
+<tr>
+<td style="text-align:left">- 오류가 포함된 스크립트 작성 (Incorrect script)</td>
+<td style="text-align:left">- 권한 거부 (Permission denial)</td>
+</tr>
+<tr>
+<td style="text-align:left">- 동일 호출 내 자체 복구에 실패한 건</td>
+<td style="text-align:left"><strong>정당한 음성 결과 (Valid negative findings)</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">- 단위 테스트 실패건 (Failing tests 등)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="4-6대-신규-신호-tool-use-signals-정의-및-측정-메커니즘">4. 6대 신규 신호(Tool Use Signals) 정의 및 측정 메커니즘</h5>
+<p><code>Tool Use Index</code>는 5개의 신뢰도 측정 신호(Reliability Signals)와 1개의 효율성 측정 신호(Read Efficiency)로 구성된다.</p>
+<h6 id="4-1-신뢰도-측정-5대-신호-reliability-signals">4.1 신뢰도 측정 5대 신호 (Reliability Signals)</h6>
+<p>하네스 도구 및 bash 명령 성공률을 세부 범주별로 분리하여 에이전트 귀책 사유에 의한 오류율을 산출하며, 오류율이 낮을수록 높은 점수가 부여된다.</p>
+<ol>
+<li><strong>Write and Manage Files</strong>: 에이전트가 직접 작성한 콘텐츠 쓰기/편집 및 샌드박스 내부 파일 조직화 작업.
+<ul>
+<li><em>측정 대상</em>: <code>write_file</code>, <code>edit_file</code>, <code>sed</code>를 이용한 파일 생성 및 수정, <code>mv</code>, <code>zip</code>을 활용한 이동 및 압축 관리 등</li>
+</ul>
+</li>
+<li><strong>Execute</strong>: 데이터 계산 및 결과물 생성을 위한 스크립트, 프로그램, 애플리케이션 실행.
+<ul>
+<li><em>측정 대상</em>: bash 환경에서 데이터셋 분석을 위한 <code>python</code> 스크립트 구동, 문서 또는 차트 렌더링 작업 등</li>
+</ul>
+</li>
+<li><strong>Build and Test</strong>: 프로젝트 컴파일/빌드, 테스트 케이스 실행, 코드 문법 및 타입 정적 검사.
+<ul>
+<li><em>측정 대상</em>: bash 내 <code>npm run build</code>, <code>pytest</code> 구동, <code>eslint</code>, <code>tsc</code> 등 린터 및 타입 체커 실행</li>
+</ul>
+</li>
+<li><strong>Process Control</strong>: 호출 종료 후에도 백그라운드에서 유지되는 데몬/프로세스의 시작, 종료, 관리.
+<ul>
+<li><em>측정 대상</em>: <code>start_process</code> (서버 실행), <code>get_process_output</code> (출력 모니터링), <code>stop_process</code>, <code>kill</code> (프로세스 종료) 등</li>
+</ul>
+</li>
+<li><strong>Web Retrieval</strong>: 원격 상태를 변경하지 않고 샌드박스 외부 환경에서 정보 데이터를 조회 및 수집하는 작업.
+<ul>
+<li><em>측정 대상</em>: <code>web_search</code>, <code>fetch_page</code>, <code>curl</code> 구동, 연동된 외부 앱(Google Drive, Slack 등) 정보 읽기</li>
+</ul>
+</li>
+</ol>
+<h6 id="4-2-효율성-측정-신호-read-efficiency-및-컨텍스트-압축-규칙">4.2 효율성 측정 신호: Read Efficiency 및 컨텍스트 압축 규칙</h6>
+<p>파일 읽기 오퍼레이션은 실패율이 지극히 낮아 단순 성공률 기반 평가가 무의미하다. 따라서 에이전트가 제한된 토큰 자원을 얼마나 효율적으로 관리하는지를 <strong>Read Efficiency</strong> 지표로 산출한다.</p>
+<ul>
+<li><strong>측정 원리</strong>: 에이전트가 읽어들인 전체 바이트 중, 이미 컨텍스트 창(Context Window) 내에 존재하지 않는 <strong>비중복(Non-redundant) 텍스트의 비율</strong>을 산출한다.</li>
+<li><strong>단계별 중복 트레이싱 메커니즘</strong>:
+<ol>
+<li><strong>첫 바이트 로깅</strong>: 에이전트가 bash 또는 하네스 도구를 통해 읽거나 쓴 파일의 모든 텍스트 콘텐츠 바이트를 최초 발생 시점에 로그에 수집한다.</li>
+<li><strong>중복(Redundant) 태깅</strong>: 에이전트가 내용을 변경하지 않은 기존 파일 파트를 다시 읽어들일 경우(Re-read), 해당 재읽기 영역을 중복 데이터로 태깅한다.</li>
+<li><strong>컨텍스트 창 비율 산출</strong>: 각 컨텍스트 창 단위로 <code>(비중복 읽기 바이트 수 / 전체 읽기 바이트 수)</code> 비율을 집계하여 최종 효율성 점수를 매긴다.</li>
+</ol>
+</li>
+<li><strong>컨텍스트 압축(Compaction) 리셋 규칙</strong>: 컨텍스트 창 압축(Compaction)이 실행되면 이전에 읽은 파일 텍스트가 컨텍스트 내에 계속 남아있는지 에이전트가 보장할 수 없다. 따라서 압축이 발생한 직후 로그 트레이스를 초기화(Reset)하여, 압축 이후 일어난 파일 재읽기 오퍼레이션에 대해서는 페널티(감점)를 부여하지 않는다.</li>
+</ul>
+<hr />
+<h5 id="5-가중치-구조-및-agent-arena-index-반영-방식">5. 가중치 구조 및 Agent Arena Index 반영 방식</h5>
+<p>6개 신호가 결합하여 <code>Tool Use Index</code>를 형성할 때, 각 신호에 부여되는 가중치는 실제 샌드박스 작업 환경에서 해당 오퍼레이션 유형이 발생하는 실제 작업 빈도(Frequency of each type of operation)에 직접 비례하여 차등 설정된다.</p>
+<ul>
+<li><strong>최대 가중치 부여 범주</strong>: <code>Write and Manage Files</code>, <code>Read Efficiency</code> (실제 에이전트 작업 트레이스에서 가장 높은 빈도로 관찰됨)</li>
+<li><strong>최저 가중치 부여 범주</strong>: <code>Process Control</code> (상대적으로 낮은 발생 빈도를 나타냄)</li>
+<li><strong>종합 지수 연동</strong>: <code>Tool Use Index</code>가 <code>Agent Arena Index</code> 점수 산출에 기여하는 총 비중 및 반영 방식은 기존 체계와 동일하게 유지된다.</li>
+</ul>
+<hr />
+<h5 id="6-관찰-및-평가-결과-2026년-12월-arena-자체-평가">6. 관찰 및 평가 결과 (2026년 12월 Arena 자체 평가)</h5>
+<p>Arena.ai가 2026년 12월 자사 샌드박스 환경에서 시행한 자체 측정 결과, 6대 신호 체계를 적용함에 따라 기존 <code>Bash Reliability</code>에서 포착하지 못했던 3가지 모델 평가 패턴이 확인되었다.</p>
+<h6 id="6-1-신뢰도-대-읽기-비효율성-재읽기-비교-분석">6.1 신뢰도 대 읽기 비효율성(재읽기) 비교 분석</h6>
+<p>5개 신뢰도 신호의 합산 점수가 최상위권으로 유사한 프론티어 모델군 사이에서도 컨텍스트 재읽기(Token Wasting) 행태에서는 3배 이상의 극명한 효율성 격차가 관찰되었다.</p>
+<ul>
+<li><strong>유사 신뢰도 그룹</strong>: <code>GPT-6.1 Terra (Max)</code>, <code>GPT-6.2 Astra (Max)</code> vs <code>Claude Fable 5.2 (Max)</code>, <code>Claude Opus 5.5 (Max)</code></li>
+<li><strong>재읽기 비효율성 격차</strong>: 컨텍스트 창당 중복 재읽기 비중에서 <code>GPT-6.1 Terra (Max)</code> 및 <code>GPT-6.2 Astra (Max)</code>는 21%–26%를 기록한 반면, <code>Claude Fable 5.2 (Max)</code> 및 <code>Claude Opus 5.5 (Max)</code>는 <strong>6%–7%</strong> 수준만을 나타내어 압도적인 토큰 자원 관리 능력을 보였다.</li>
+</ul>
+<h6 id="6-2-작업-유형별-성능-편차-및-기존-bash-reliability와의-대조">6.2 작업 유형별 성능 편차 및 기존 Bash Reliability와의 대조</h6>
+<p>기존 <code>Bash Reliability</code> 순위와 세부 오퍼레이션 범주별 순위 간의 뚜렷한 디커플링(Decoupling) 현상이 확인되었다.</p>
+<ul>
+<li><strong><code>GPT-6.2 Astra (Max)</code>의 역전 성과</strong>: 기존 <code>Bash Reliability</code> 평가에서는 13위에 불과했으나, 세부 <code>Write and Manage Files</code> 범주에서는 오류율 0.27%를 기록하며 전체 모델 중 <strong>1위</strong>를 차지했다. (전체 모델 중앙값 오류율: 1.9%)</li>
+<li><strong><code>Claude Opus 5.5 (Max)</code> vs <code>Claude Sonnet 5 (High)</code> 비교</strong>: 기존 <code>Bash Reliability</code>에서는 공동 1위에 위치했으나, <code>Write and Manage Files</code> 오류율은 각각 <strong>0.50%</strong> 대 0.91%로 정밀한 성과 차이가 포착되었다.
+<ul>
+<li><em>오류 원인 상세 분석</em>: <code>Claude Sonnet 5 (High)</code> 쓰기 에러의 50% 이상이 전체 쓰기 작업의 39% 비중으로 사용하는 <code>edit_file</code> 도구 호출 과정에서 발생했다. 반면 <code>Claude Opus 5.5 (Max)</code>는 파일 쓰기 중 <code>edit_file</code> 도구 사용 비율이 2%에 불과했다.</li>
+</ul>
+</li>
+</ul>
+<h6 id="6-3-6대-신호-범주별-최저-오류율-최고-성과-모델-현황">6.3 6대 신호 범주별 최저 오류율(최고 성과) 모델 현황</h6>
+<p>단일 프론티어 모델이 전 평가 범주를 독점하지 않으며, 각 오퍼레이션 특성에 따라 연구소별 최상위 모델의 강점이 분산되어 있음이 실증 데이터로 입증되었다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">평가 범주 (Signal)</th>
+<th style="text-align:left">최고 성과 모델 (Top Model)</th>
+<th style="text-align:left">지표 수치 (Metric Value)</th>
+<th style="text-align:left">전체 모델 중앙값 (Median)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Write and manage files</strong></td>
+<td style="text-align:left"><code>GPT-6.2 Astra (Max)</code></td>
+<td style="text-align:left">오류율 0.27%</td>
+<td style="text-align:left">1.9%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Execute</strong></td>
+<td style="text-align:left"><code>Claude Fable 5.2 (Max)</code></td>
+<td style="text-align:left">오류율 2.2%</td>
+<td style="text-align:left">-</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Build and test</strong></td>
+<td style="text-align:left"><code>Claude Fable 5.2 (Max)</code></td>
+<td style="text-align:left">오류율 2.1%</td>
+<td style="text-align:left">-</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Web retrieval</strong></td>
+<td style="text-align:left"><code>GPT-6 Sol (Max)</code></td>
+<td style="text-align:left">오류율 0.53%</td>
+<td style="text-align:left">-</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Process control</strong></td>
+<td style="text-align:left"><code>GPT-6 Sol (Max)</code></td>
+<td style="text-align:left">오류율 1.0%</td>
+<td style="text-align:left">-</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Read efficiency</strong></td>
+<td style="text-align:left"><code>Claude Fable 5.1 (Max)</code></td>
+<td style="text-align:left">재읽기 비중 4.0%</td>
+<td style="text-align:left">22%</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="7-보고서의-의미-및-평가-체계의-한계">7. 보고서의 의미 및 평가 체계의 한계</h5>
+<h6 id="평가-체계-개편의-아키텍처적-의의">평가 체계 개편의 아키텍처적 의의</h6>
+<p>금번 <code>Tool Use Index</code> 개편은 에이전트 하네스 도구 호출 방식의 다변화를 수용하고, 단순 쉘 성공률 지수 뒤에 은닉되어 있던 오퍼레이션별 실질 에러율과 컨텍스트 재읽기에 따른 토큰 비효율성을 정밀히 분리 측정할 수 있는 기술적 평가 기준을 정립하였다.</p>
+<h6 id="유의사항-및-한계점">유의사항 및 한계점</h6>
+<ol>
+<li><strong>범주 망라성의 한계</strong>: 본 지표의 6개 범주가 에이전트가 시도하는 모든 형태의 오퍼레이션을 망라하지는 않는다. 의미 있는 오류율과 모델 간 performance gap이 명확히 추출되는 핵심 오퍼레이션 범주에 집중하여 구성되었다.</li>
+<li><strong>자체 측정 데이터의 한계</strong>: 제시된 수치는 2026년 12월 기준 Arena.ai 자사 샌드박스 평가 환경에서 수집된 1차 데이터로, 제3자 독립 검증이나 타 외부 벤치마크 데이터셋의 결과는 포함하지 않으므로 해석상 이를 유의해야 한다.</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/context-window/">Context Window</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../kinds/document/">문서</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></section>
+</main>
+</body>
+</html>

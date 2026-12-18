@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mistral 5. Nano and Flash</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Mistral 5. Nano and Flash</h1>
+<p class="page-meta">웹 · 2026-12-18</p>
+<h2 id="요약">요약</h2>
+<p>Mistral 5 Nano·Flash 프리뷰의 연산 효율, 실무·과학·사이버 방어 성능과 라이선스 분석</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://mistral.ai/news/mistral-5">출처</a> · <a href="https://www.youtube.com/watch?v=AyxrcVJiwlQ">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/coding-agent/">Coding Agent</a></li>
+<li><a href="../../concepts/mixture-of-experts/">Mixture-of-Experts</a></li>
+<li><a href="../../concepts/monorepo/">Monorepo</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/artificial-analysis/">Artificial Analysis</a></li>
+<li><a href="../../entities/orgs/nvidia/">NVIDIA</a></li>
+<li><a href="../../entities/people/bryan-catanzaro/">Bryan Catanzaro</a></li>
+<li><a href="../../entities/people/mohammed-shoeybi/">Mohammed Shoeybi</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/product-business/">제품·사업</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="mistral-5-nano-및-flash-소스-기반-분석-및-해설-보고서">Mistral 5 (Nano 및 Flash) 소스 기반 분석 및 해설 보고서</h3>
+<h5 id="1-개요-overview">1. 개요 (Overview)</h5>
+<p>2026년 12월 17일, Mistral AI는 엔비디아(NVIDIA) 및 Nemotron Coalition과의 기술 협력을 통해 개발된 최신 오픈 가중치(Open-weight) AI 모델 시리즈인 'Mistral 5'(비공식 애칭: NemoChonks)의 프리뷰 공개를 공식 발표하였습니다. 본 보고서는 소스 텍스트에 기초하여 새로 공개된 'Mistral 5 Nano'와 'Mistral 5 Flash' 두 모델의 기술 사양, 실무 및 학질적 성과, 사이버 방어 능력, 라이선스 체계를 종합적이고 객관적으로 해설합니다.</p>
+<p>Mistral 5 시리즈는 대규모 AI 모델 중심 시장에서 파라미터 크기와 운용 비용을 비약적으로 줄이는 동시에 프론티어(Frontier)급 지능, 속도, 연산 효율성을 구현하는 것을 핵심 목표로 작성되었습니다. 엔비디아의 DSX AI Factory Platform 상에서 사전 훈련(Pre-training)을 공동 진행하고 Mistral AI가 사후 훈련(Post-training)을 맡아 개발한 이번 모델들은 Artificial Analysis Intelligence Index 상에서 파레토 최적선(Pareto frontier)을 효과적으로 이동시켰습니다. 이를 통해 기업들이 고유 지적재산(IP) 및 민감 데이터를 내부 인프라 내에서 안전하게 다룰 수 있는 소버린 AI(Sovereign AI) 환경을 제공합니다.</p>
+<p>이번에 공개된 프리뷰 모델들은 Mistral Ecosystem Open-Weight 5 라이선스(변형된 MIT 라이선스)하에 무료로 가중치 다운로드 및 API 사용이 가능하며, 대규모 상업적 수익을 창출하는 주체나 호스팅 업체를 제외한 일반적 검증, 연구 및 벤치마킹 활용이 자유롭게 허용됩니다.</p>
+<p>(소스 위치: 서두 및 &quot;Introducing the NemoChonks&quot; 단락)</p>
+<hr />
+<h5 id="2-주요-논점-key-claims-arguments">2. 주요 논점 (Key Claims &amp; Arguments)</h5>
+<h6 id="2-1-모델-라인업-사양-및-효율성-mistral-5-nano-vs-flash">2.1. 모델 라인업 사양 및 효율성 (Mistral 5 Nano vs Flash)</h6>
+<ul>
+<li><strong>[사실]</strong> Mistral 5 Nano는 전체 95B 파라미터 중 추론 시 7B 파라미터만 활성화(Active)되며, 단일 NVIDIA Hopper GPU 환경에서 구동 가능합니다. Mistral 5 Flash는 전체 422B 파라미터 중 24B 파라미터가 활성화되는 혼합 전문가(MoE) 구조를 가집니다. Artificial Analysis Intelligence Index v5.0.2 평가에서 Flash는 40.4점, Nano는 35.6점을 기록했습니다.</li>
+<li><strong>[소스 주장]</strong> Nano 모델은 과거 Mistral 7B의 정통 계승자로서 평균적인 프론티어 모델 크기의 1/10 수준에 불과함에도 오픈 모델 중 달러당 가장 높은 지능 효율성을 제공합니다. Flash 모델은 중국의 DeepSeek V4.1 Flash(38.0점), GLM, Qwen 및 미국의 주요 오픈 가중치 모델들을 상회하거나 대등한 성능을 내어 유럽과 미국의 기술력을 오픈 프론티어 선두권으로 끌어올렸습니다.</li>
+<li><strong>[작성자 해석]</strong> 전체 파라미터 규격 대비 실제 추론에 참여하는 활성화 파라미터 비율을 대폭 낮춤으로써, 단일 GPU나 제한된 온프레미스 컴퓨팅 환경에서도 프론티어급 AI 모델을 최선의 파레토 효율로 운용할 수 있도록 기획된 구조로 분석됩니다.</li>
+</ul>
+<h6 id="2-2-코딩-에이전트-agentic-실무-및-지식-작업-knowledge-work-성과">2.2. 코딩, 에이전트(Agentic) 실무 및 지식 작업(Knowledge Work) 성과</h6>
+<ul>
+<li><strong>[사실]</strong> 소스 텍스트에 명시된 주요 평가 결과 및 벤치마크 지표는 다음과 같습니다.
+<ul>
+<li><strong>자체 모노레포(Monorepo) 과제</strong>: 훈련 데이터에 포함되지 않은 200개의 비오염(Uncontaminated) 병합 PR 기반 해결률이 Devstral 2(6%) → Mistral Large 4(60%) → Mistral 5 Flash(77%)로 향상되었습니다. Nano는 Mistral Large 4(ML4)보다 15배 이상 빠른 속도로 동작하면서도 구형인 ML4를 능가했습니다.</li>
+<li><strong>에이전트 실무 과제</strong>: 301개 다중 턴(Multi-turn) 에이전트 평가에서 Flash는 72.1%(ML4 대비 45%p 상승), Nano는 66.7%를 기록해 ML4(27.6%)를 크게 앞질렀으며 DeepSeek V4.1 Flash(59.3%)와 Kimi K3.1 Pro(69.7%)를 능가했습니다.</li>
+<li><strong>블라인드 및 디자인 벤치마크</strong>: Surge AI 블라인드 코딩 평가 승률(Flash 기준)은 Kimi K3.1 Pro 대상 68%, DeepSeek V4.1 Flash 대상 64%, Claude Opus 5.5 대상 28%를 보였습니다. FrontierCode 2.0 점수는 Nano 28.2%, Flash 26.7%를 기록했습니다. 100개 과제 기반 자체 프론트엔드 평가에서는 Flash 74.6%, Nano 68.8%로 Claude Haiku 5.5(69.7%) 및 Kimi K3.1 Pro(70.5%) 수준을 상회하거나 근접했습니다.</li>
+<li><strong>지식 작업(Knowledge Work)</strong>: 문서 분석 및 금융 분야의 AA-Briefcase 평가에서 Flash는 Gemini 4 Neon과 대등한 성능을 보였고, GDP.pdf 벤치마크에서는 Claude Fable 5.2 수준에 도달했습니다. 복잡한 스프레드시트 생성·수정을 평가하는 자체 스프레드시트 벤치마크에서는 Flash와 Nano 모두 Kimi-K3.1과 유사한 최고 수준의 오픈소스 성과를 나타내며 GPT 6.1-Sol을 바짝 추격했습니다.</li>
+</ul>
+</li>
+<li><strong>[소스 주장]</strong> 공개 벤치마크 포화 현상을 극복하기 위해 실무 검증 체계를 직접 구축했습니다. 내부 코딩 에이전트의 역량 강화가 연구개발(R&amp;D) 속도를 향상시켜 11월 한 달간 모노레포 주간 기여도가 5배 이상 증가했으며, ML4 출시 후 불과 10주 만에 Mistral 5를 출시할 수 있었습니다. 또한 멀티모달 코딩 능력을 기반으로 렌더링 결과를 스스로 검수하고 파이프라인을 교정하며 커스텀 셰이더, 조명, 3D 씬을 직접 구축하는 능력을 갖췄습니다.</li>
+<li><strong>[작성자 해석]</strong> 단순 일회성 코드 생성을 넘어, 모노레포 내 멀티턴 인터랙션 및 프론트엔드, 3D 시각화, 오피스 문서 및 금융 데이터 처리 등 전문가 워크플로우 전반에 대한 종합 자동화 능력을 대폭 끌어올린 것으로 해석됩니다.</li>
+</ul>
+<h6 id="2-3-과학-및-엔지니어링-응용-성과">2.3. 과학 및 엔지니어링 응용 성과</h6>
+<ul>
+<li><strong>[사실]</strong> 정량적 과학·공학 평가 지표는 다음과 같습니다.
+<ul>
+<li><strong>CritPt v2 (Hard Subset)</strong>: 물리학 이론 추론 평가에서 Flash는 54점, Nano는 40점을 받았습니다.</li>
+<li><strong>NVIDIA CVDP (반도체 RTL 디자인/EDA 시뮬레이션)</strong>: Flash는 DeepSeek V4.1을 앞섰으며, 훨씬 큰 규모의 Kimi K3.1과 2점 이내의 격차를 형성했습니다. 폐쇄형 프론티어 모델인 Gemini 4 Neon 및 Claude Opus 5.5와의 격차를 약 5점 이내로 줄였습니다.</li>
+<li><strong>Agentic CAD-QA (기계공학 3D CAD 기하학적 추론)</strong>: Flash와 Nano 모두 오픈소스 경쟁 모델인 DeepSeek V4.1, Kimi K3.1 및 폐쇄형 모델인 Opus 5.5를 상회하였고, Gemini 4 Neon과 2점 이내의 격차를 유지했습니다.</li>
+</ul>
+</li>
+<li><strong>[소스 주장]</strong> CritPt v2에서 Flash는 Claude Fable 5.1(53점)을 제치고 전체 오픈 모델 중 가장 높은 점수를 달성했습니다. 외부 클라우드 유출이 불가능한 핵심 반도체 RTL 설계나 기계공학 3D CAD 자산을 온프레미스 인프라 내부에서 안전하게 다룰 수 있는 독보적 소버린 능력을 입증했습니다.</li>
+<li><strong>[작성자 해석]</strong> 보안이 극도로 중요한 첨단 반도체 및 제조 산업 분야에서 외산 폐쇄형 API에 의존하지 않고 온프레미스 소버린 인프라 내에서 고성능 AI 시뮬레이션 및 설계를 수행할 수 있음을 강력히 강조하고 있습니다.</li>
+</ul>
+<h6 id="2-4-사이버-보안-및-안전성-cyber-defense-safety">2.4. 사이버 보안 및 안전성 (Cyber Defense &amp; Safety)</h6>
+<ul>
+<li><strong>[사실]</strong> Artificial Analysis Cyber Index 방어 평가에서 Flash는 65점, Nano는 64점(ML4 51점)을 기록했습니다. CyberSecEval 4, StrongREJECT, JailbreakBench 등의 안전성 평가가 실시되었으며, 자격 검증 절차인 KYC(Know Your Customer) 기반의 Cyber Program이 언급되었습니다.</li>
+<li><strong>[소스 주장]</strong> Nano 모델은 단 1대의 GPU 구동만으로 28배 큰 규모의 타사 오픈 모델과 동등한 최상위 방어 점수(64점)를 기록했습니다. 두 모델 모두 악의적인 거부율(Refusal rates)에서 업계 최고 수준을 나타내며, 검증된 파트너에게는 KYC 절차를 거쳐 합법적인 레드티밍(Red teaming)용 모델 접근 권한을 제공합니다.</li>
+<li><strong>[작성자 해석]</strong> 해외 API 서비스 차단이나 갑작스러운 라이선스 변경 리스크에 대비하여 독자적인 보안 방어 환경 구축을 지원하는 동시에, 오픈 가중치 배포 시 발생할 수 있는 악용 문제를 KYC 통제 절차로 완화하려는 방침입니다.</li>
+</ul>
+<h6 id="2-5-라이선스-구조-및-가격-체계">2.5. 라이선스 구조 및 가격 체계</h6>
+<ul>
+<li><strong>[사실]</strong> 본 모델 시리즈는 Mistral Ecosystem Open-Weight 5 라이선스로 배포됩니다. API 이용 시 구체적인 토큰당 가격은 아래 마크다운 표에 명시된 바와 같습니다.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">모델명</th>
+<th style="text-align:left">Input 토큰 (1M당)</th>
+<th style="text-align:left">Cached Input 토큰 (1M당)</th>
+<th style="text-align:left">Output 토큰 (1M당)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Mistral 5 Flash</strong></td>
+<td style="text-align:left">$0.21</td>
+<td style="text-align:left">$0.025</td>
+<td style="text-align:left">$0.60</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Mistral 5 Nano</strong></td>
+<td style="text-align:left">$0.105</td>
+<td style="text-align:left">$0.0125</td>
+<td style="text-align:left">$0.30</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>[소스 주장]</strong> 일반 연구, 테스트 및 벤치마킹을 포함한 대다수 유저의 사용은 완전 무료이나, 상당한 수익을 창출하는 대기업 및 모델 호스팅 서비스 제공업체는 무상 라이선스 대상에서 제외됩니다.</li>
+<li><strong>[작성자 해석]</strong> 기술 생태계 저변 확대를 위해 오픈소스 배포 방식을 유지하하면서도 대형 플랫폼 사업자의 무상 재판매를 제약하여 자체적인 상업적 수익 기반을 보호하는 듀얼 정책을 취하고 있습니다.</li>
+</ul>
+<hr />
+<h5 id="3-등장-인물-및-화자-people-speakers">3. 등장 인물 및 화자 (People &amp; Speakers)</h5>
+<ul>
+<li><strong>Mistral AI</strong>: 모델 개발, 평가, 본 보고서 소스 글의 작성 및 게시 주체.</li>
+<li><strong>NVIDIA</strong>: DSX AI Factory Platform 및 Nemotron Coalition을 통해 사전 훈련을 지원한 핵심 개발 협력 파트너.</li>
+<li><strong>Bryan Catanzaro</strong>: NVIDIA 측 감사 대상 인물 (세부 직함: <code>확인 불가</code>).</li>
+<li><strong>Mohammed Shoeybi</strong>: NVIDIA 측 감사 대상 인물 (세부 직함: <code>확인 불가</code>).</li>
+</ul>
+<hr />
+<h5 id="4-수치-및-시점-metrics-timelines">4. 수치 및 시점 (Metrics &amp; Timelines)</h5>
+<ul>
+<li><strong>발표 일자</strong>: 2026년 12월 17일.</li>
+<li><strong>개발 및 출시 타임라인</strong>:
+<ul>
+<li>최근 12개월간 자체 모노레포 과제 해결률: Devstral 2 (6%) → Mistral Large 4 (2026년 10월, 60%) → Mistral 5 Flash (77%).</li>
+<li>Mistral Large 4(ML4) 출시 후 10주 만에 Mistral 5 출시.</li>
+<li>2026년 11월 한 달간 모노레포 주간 기여 수 5배 이상 증가.</li>
+</ul>
+</li>
+<li><strong>모델 파라미터 사양</strong>:
+<ul>
+<li><strong>Mistral 5 Nano</strong>: 전체 95B 파라미터 / 7B 활성화 파라미터 (단일 NVIDIA Hopper GPU 구동).</li>
+<li><strong>Mistral 5 Flash</strong>: 전체 422B 파라미터 / 24B 활성화 파라미터.</li>
+</ul>
+</li>
+<li><strong>주요 벤치마크 정량 지표</strong>:
+<ul>
+<li><strong>Artificial Analysis Intelligence Index v5.0.2</strong>: Flash 40.4점, Nano 35.6점 (DeepSeek V4.1 Flash 38.0점, Kimi K3.1 Pro 40.6점, Claude Haiku 5.5 36.5점, Grok 4.7 35.4점, Amazon Ergo 46.5점, Inkling 2 Small 30.7점, Tencent Hy4 34.6점).</li>
+<li><strong>CritPt v2 (Hard Subset - 물리학 추론)</strong>: Flash 54점, Nano 40점, ML4 27점 (Claude Fable 5.1 53점, DeepSeek V4.1 Flash 42점, Kimi K3.1 Pro 50점, Grok 4.7 34점, Inkling 2 Small 35점, Amazon Ergo 38점, Tencent Hy4 39점).</li>
+<li><strong>Artificial Analysis Cyber Index (사이버 방어)</strong>: Flash 65점, Nano 64점, ML4 51점 (Kimi K3.1 Pro 64점, Tencent Hy4 58점, DeepSeek V4.1 Flash 57점, Grok 4.7 56점, GPT-6 Luna 53점). Nano는 28배 큰 규모 모델과 동점 형성.</li>
+<li><strong>자체 301개 다중 턴 에이전트 평가</strong>: Flash 72.1%, Nano 66.7%, ML4 27.6% (DeepSeek V4.1 Flash 59.3%, Kimi K3.1 Pro 69.7%, Gemini 4 Neon 74.3%, Claude Opus 5.5 75.5%, GPT-6.1 Sol 82.9%).</li>
+<li><strong>Surge AI 블라인드 평가 (Flash 승률)</strong>: Kimi K3.1 Pro 대상 68%, DeepSeek V4.1 Flash 대상 64%, Claude Opus 5.5 대상 28%.</li>
+<li><strong>FrontierCode 2.0</strong>: Nano 28.2%, Flash 26.7%, ML4 19.7% (Amazon Ergo 28.8%, DeepSeek V4.1 Flash 28.4%, Kimi K3.1 Pro 25.5%, Open Inkling 2 Small 25.4%, Muse Spark 7.6%).</li>
+<li><strong>자체 프론트엔드 벤치마크 (100개 과제)</strong>: Flash 74.6%, Nano 68.8%, ML4 63.4% (Claude Opus 5.5 88.7%, DeepSeek V4.1 Flash 76.7%, Kimi K3.1 Pro 70.5%, Claude Haiku 5.5 69.7%).</li>
+<li><strong>NVIDIA CVDP (칩 디자인 RTL/EDA)</strong>: Flash는 DeepSeek V4.1 초과, Kimi K3.1과 2점 이내 격차, Gemini 4 Neon 및 Claude Opus 5.5와 5점 이내 격차.</li>
+<li><strong>Agentic CAD-QA (3D CAD 기하 추론)</strong>: Flash 및 Nano 모두 DeepSeek V4.1, Kimi K3.1, Claude Opus 5.5 초과, Gemini 4 Neon과 2점 이내 격차.</li>
+<li><strong>Knowledge Work 영역</strong>: AA-Briefcase (Flash가 Gemini 4 Neon과 경쟁), GDP.pdf (Flash가 Claude Fable 5.2와 경쟁), 스프레드시트 벤치마크 (Flash/Nano가 Kimi-K3.1과 유사, GPT 6.1-Sol 추격).</li>
+<li><strong>속도 성능</strong>: Nano 모델은 Mistral Large 4 대비 15배 이상 신속하게 추론 수행.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h5>
+<ul>
+<li><strong>프리뷰(Preview) 상태의 가변성</strong>: 현 발표 버전은 프리뷰 단계에 불과하며, 추후 추가적 개선 버전이 출시됨에 따라 세부 지표 및 실제 성능 수치가 변동될 수 있습니다.</li>
+<li><strong>학습 데이터 및 아키텍처 정보 부재</strong>: 소스 텍스트는 파라미터 및 활성화 수치만 공개했을 뿐, 사전 훈련에 사용된 총 토큰 수, 데이터셋 비율 및 구체적 레이어 구성 정보 등을 제시하지 않습니다 (<code>확인 불가</code>).</li>
+<li><strong>Cyber Program 승인 절차 미비</strong>: 합법적 레드티밍 목적의 모델 접근 권한을 검증하는 Cyber Program의 상세 KYC 승인 기준, 자격 요건, 심사 비용 등은 기재되어 있지 않습니다 (<code>확인 불가</code>).</li>
+<li><strong>상업적 라이선스 무상 범위 기준의 모호성</strong>: Mistral Ecosystem Open-Weight 5 라이선스 조건 중 무료 이용 대상에서 제외되는 &quot;많은 돈을 버는 대 기업/모델 호스팅 업체(making a lot of money)&quot;에 대한 명확한 정량적 매출액이나 구체적인 수치 기준이 명시되어 있지 않습니다 (<code>확인 불가</code>).</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/coding-agent/">Coding Agent</a></li>
+<li><a href="../../concepts/mixture-of-experts/">Mixture-of-Experts</a></li>
+<li><a href="../../concepts/monorepo/">Monorepo</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/artificial-analysis/">Artificial Analysis</a></li>
+<li><a href="../../entities/orgs/nvidia/">NVIDIA</a></li>
+<li><a href="../../entities/people/bryan-catanzaro/">Bryan Catanzaro</a></li>
+<li><a href="../../entities/people/mohammed-shoeybi/">Mohammed Shoeybi</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/product-business/">제품·사업</a></li></ul></section>
+</main>
+</body>
+</html>

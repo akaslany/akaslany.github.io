@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introducing EmbeddingGemma for Biomedicine</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Introducing EmbeddingGemma for Biomedicine</h1>
+<p class="page-meta">웹 · 2026-12-17</p>
+<h2 id="요약">요약</h2>
+<p>구글 딥마인드의 의료용 경량 멀티모달 임베딩 모델과 오프라인 검색·RAG 성능 분석</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed">출처</a> · <a href="https://www.youtube.com/watch?v=UuvGv-BUars">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/amit-sood/">암리트 수드</a></li>
+<li><a href="../../entities/people/barine-tee/">바린 티</a></li>
+<li><a href="../../entities/people/felix-yu/">펠릭스 유</a></li>
+<li><a href="../../entities/people/leslie-yeh/">레슬리 예</a></li>
+<li><a href="../../entities/people/mira-lane/">미라 레인</a></li>
+<li><a href="../../entities/people/pranav-palleti/">프라나브 팔레티</a></li>
+<li><a href="../../entities/people/raluca-ada-popa/">라루카 아다 포파</a></li>
+<li><a href="../../entities/people/sarah-mccarthy/">사라 맥카시</a></li>
+<li><a href="../../entities/people/shanfeng-zhang/">샨펭 장</a></li>
+<li><a href="../../entities/people/slav-petrov/">슬라브 페트로프</a></li>
+<li><a href="../../entities/people/tara-sainath/">타라 사이나스</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="embeddinggemma-for-biomedicine-기술-해설-보고서">EmbeddingGemma for Biomedicine 기술 해설 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>2026년 12월 17일, 구글 딥마인드(Google DeepMind)의 연구 제품 매니저 프라나브 팔레티(Pranav Palleti)와 엔지니어링 매니저 샨펑 장(Shanfeng Zhang)은 바이오메디컬 분야에 특화된 공개 경량 멀티모달 임베딩 모델인 'EmbeddingGemma for Biomedicine'의 출시를 발표했습니다. 본 모델은 의료 인공지능(AI) 개발자 및 연구자를 위한 전용 모델로, 의료 영상, 임상 텍스트, 단일 세포 유전자 발현 프로필(Single-cell gene expression profiles) 등 이질적인 모달리티 데이터를 단일 공유 임베딩 공간(Shared embedding space)으로 통합 매핑하도록 설계되었습니다.</p>
+<p>본 모델의 핵심 개발 목적은 병원 및 의료 기관 내의 엄격한 개인정보 보호 규정 및 보안 요구사항을 완벽히 충족하는 오프라인, 로컬 방화벽 내부, 그리고 온디바이스(On-device) 환경 기반의 검색(Search), 분류(Classification), 군집화(Clustering), 에이전트(Agentic) 애플리케이션 구축을 지원하는 것입니다. 특히 공개 생성형 의료 AI 모델인 'MedGemma 2'와 연동할 경우, 민감한 환자 기록을 외부 클라우드 네트워크로 전송하지 않고 온프레미스(On-premises) 환경에서 검증 가능한 검색 증강 생성(RAG) 및 에이전트 RAG 워크플로우를 완벽히 구현할 수 있습니다.</p>
+<p>본 기술 해설 보고서는 의료 인공지능 기술 분석가 및 문서 아키텍트의 관점에서 소스 문맥에 기초하여 객관적 사실(Fact), 소스의 주장(Source Claim), 그리고 분석적 해석(Interpretation)을 엄격히 구별하여 서술합니다:</p>
+<ul>
+<li><strong>[사실 (Fact)]</strong>: 소스 문서에 직접 명시된 출시 시점(2026년 12월 17일), 저자 및 소속, 모델 파라미터 수, 벤치마크 평가 수치, 지원 배포 플랫폼 및 프레임워크 목록 등 검증 가능한 데이터입니다.</li>
+<li><strong>[소스의 주장 (Source Claim)]</strong>: 구글 딥마인드 개발진 및 소스 글 저자가 제시한 모델의 성능 우위 판정, 기존 범용/전용 모델 대비 평가 결과, 임상 워크플로우 지원 효과에 대한 기술적 주장입니다.</li>
+<li><strong>[작성자 해석 (Interpretation)]</strong>: 소스에 기재된 아키텍처적 특성, 컴퓨팅 자원 절감 수치, 워크플로우 간 연계성을 기술 분석가의 관점에서 구조화하여 설명한 내용입니다.</li>
+</ul>
+<hr />
+<h4 id="2-주요-논점-main-points">2. 주요 논점 (Main Points)</h4>
+<h5 id="2-1-논점-1-멀티모달-의료-데이터의-통합과-개인정보-보호-문제-해결">2.1 논점 1: 멀티모달 의료 데이터의 통합과 개인정보 보호 문제 해결</h5>
+<p>의료 현장에서는 흉부 X선(Chest X-rays), 유방촬영술(Mammograms) 등 장기/전신 단위 전산화 영상부터 미시적 조직병리 슬라이드(Histopathology slides), 단일 세포 유전자 발현 프로필(Single-cell gene expression profiles)에 이르기까지 다차원적 데이터가 발생합니다. 더불어 이에 수반되는 임상 기록(Clinical notes), 진단검사 데이터, 방사선/영상 보고서 등 텍스트 중심의 기록 데이터가 결합하여 복잡한 멀티모달 생태계를 구성합니다. 기존의 범용 임베딩 모델은 주로 웹 텍스트와 일반 생활 사진을 기반으로 학습되었기 때문에 의학 전문 용어, 임상 약어, 그리고 의료 영상 특유의 시각적 패턴을 정밀하게 포착하지 못하는 근본적 한계를 지니고 있었습니다.</p>
+<p>동시에 민감한 환자 데이터는 엄격한 법적·제도적 개인정보 보호 요구사항으로 인해 외부 전송이 통제되며, 반드시 병원 방화벽 내부나 로컬 단말기에 유지되어야 합니다. 이에 따라 클라우드 호스팅 기반 솔루션 외에도 온프레미스 및 오프라인 환경에서 작동하는 로컬 임베딩 시스템이 필수적으로 요구됩니다. 'EmbeddingGemma for Biomedicine'은 다양성 높은 바이오메디컬 데이터를 단일 임베딩 공간으로 통합 매핑함으로써 외부 네트워크 접속 없이 로컬 방화벽 내부에서 직접 검색 및 분류를 수행할 수 있는 완결형 대안을 제시합니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">소스에 기록된 내용 및 근거</th>
+<th style="text-align:left">사실 / 주장 / 해석 구분</th>
+<th style="text-align:left">소스 위치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>기존 범용 모델의 한계</strong></td>
+<td style="text-align:left">웹 텍스트 및 일상 사진 위주로 학습되어 의료 용어, 임상 약어 및 의료 영상 시각 패턴 포착 불가.</td>
+<td style="text-align:left">[사실/주장] 소스 문서 내 기존 범용 모델 평가</td>
+<td style="text-align:left">Section 2 (Connecting different kinds of medical data)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>보안 및 개인정보 요구사항</strong></td>
+<td style="text-align:left">민감한 환자 데이터는 병원 방화벽 내부 또는 로컬 기기 내 유치가 필수적임.</td>
+<td style="text-align:left">[사실] 임상 환경의 보안 및 법적 제약 조건</td>
+<td style="text-align:left">Section 2 (Connecting different kinds of medical data)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>EmbeddingGemma의 대안</strong></td>
+<td style="text-align:left">멀티모달 데이터를 공유 공간으로 통합 매핑하여 외부 서버 전송 없이 로컬/온디바이스 검색·분류 수행.</td>
+<td style="text-align:left">[소스의 주장] 네트워크 분리 환경에서의 애플리케이션 구축 대안 제시</td>
+<td style="text-align:left">Section 2 &amp; 3 (A lightweight model...)</td>
+</tr>
+</tbody>
+</table>
+<h5 id="2-2-논점-2-경량화-아키텍처-및-다양한-임상-환경-적응성">2.2 논점 2: 경량화 아키텍처 및 다양한 임상 환경 적응성</h5>
+<p>'EmbeddingGemma for Biomedicine'은 Gemma 4 아키텍처 기반으로 설계되어 개발자가 개별 임상 워크로드 및 컴퓨팅 자원 제약에 따라 선택적으로 모듈을 로드할 수 있는 유연한 모듈식 구조를 취합니다.</p>
+<ul>
+<li><strong>모듈식 구성 (Modular Architecture):</strong>
+<ul>
+<li>텍스트 전용 인코더: 2억 7,000만(270M) 파라미터.</li>
+<li>텍스트+이미지 인코더: 4억 4,000만(440M) 파라미터.</li>
+<li>통합 체크포인트: 7억 4,000만(740M) 파라미터 규격으로 패키징되며, 개발 도구(Tooling) 호환성 유지를 위해 EmbeddingGemma 2의 3억(300M) 파라미터 오디오 인코더를 탑재.</li>
+<li><em>아키텍처적 메커니즘:</em> 텍스트 전용(270M) 및 텍스트+이미지(440M) 인코더는 작업 성격에 따라 메모리에 개별적으로 로드되지만, 최종 출력 시에는 모두 동일한 768차원 공간으로 투영(Projecting)됩니다. 이를 통해 온디바이스 및 로컬 환경에서 불필요한 파라미터 상주로 인한 메모리 오버헤드를 최소화하면서 데이터 교차 검색의 호환성을 보장합니다. <code>[작성자 해석]</code></li>
+</ul>
+</li>
+<li><strong>긴 컨텍스트 윈도우 (Long Context Window):</strong>
+<ul>
+<li>8,192 토큰 컨텍스트 윈도우 제공.</li>
+<li>단일 패스(Single pass) 처리를 통해 전체 방사선 보고서, 다중 리소스 FHIR 환자 요약지, 임상 가이드라인 전체 섹션, 원본 비율(Aspect ratio) 및 가변 해상도를 보존한 4-뷰 검진 유방촬영술을 손실 없이 임베딩 가능. <code>[사실/소스의 주장]</code></li>
+</ul>
+</li>
+<li><strong>로컬 및 개인정보 보호 배포 (Local &amp; Private Deployments):</strong>
+<ul>
+<li>텍스트 전용 모델 가중치 메모리 용량: 약 550 MB.</li>
+<li>텍스트+이미지 모델 가중치 메모리 용량: 약 880 MB.</li>
+<li>LiteRT-LM 기반 온디바이스 압축 모델: 200 MB 미만 크기부터 시작. 병원 네트워크 내 로컬 워크스테이션 및 스마트폰 등에서 외부 서버 연결 없는 완전 오프라인 임베딩·인덱싱 지원. <code>[사실]</code></li>
+</ul>
+</li>
+<li><strong>마트료시카 표현 학습 (Matryoshka Representation Learning, MRL):</strong>
+<ul>
+<li>고차원 벡터의 전반부에 핵심 정보가 집중되도록 학습하는 MRL 기법을 도입하여 기본 768차원 임베딩을 성능 손실을 최소화하면서 512차원 또는 256차원으로 절단(Truncation) 가능. <code>[사실/소스의 주장]</code></li>
+<li>이를 통해 벡터 데이터베이스(Vector DB) 인덱싱 비용 및 메모리 점유율을 최대 3배(3x)까지 절감 가능. <code>[작성자 해석]</code></li>
+</ul>
+</li>
+</ul>
+<h5 id="2-3-논점-3-바이오메디컬-벤치마크-성능-평가">2.3 논점 3: 바이오메디컬 벤치마크 성능 평가</h5>
+<p>소스에 명시된 모델 카드(Model Card) 기반 성능 평가 데이터 및 주요 정량 수치는 다음과 같습니다.</p>
+<ul>
+<li><strong>기존 기준 모델(Baselines) 대비 전반적 성능:</strong> 소스 문서에 기재된 33개 기본 바이오메디컬 벤치마크 중 32개 벤치마크에서 기존 기준 모델들을 상회함. <code>[사실/소스의 주장]</code></li>
+<li><strong>MedSigLIP 모델과의 비교 정밀화:</strong> 활성 이미지 및 텍스트 크기(Active image-and-text size)가 거의 2배에 달하는 MedSigLIP 모델과 비교했을 때, 총 27개 영상 및 임상 텍스트 과제 중 26개 과제에서 더 우수한 성능을 달성함. <code>[사실/소스의 주장]</code></li>
+<li><strong>단일 세포(Single-cell) 벤치마크 성능:</strong> 단일 세포 유전자 발현 프로필 평가를 위한 6개 단일 세포 선형 프로브(Linear-probe) 벤치마크 전체에서 단일 세포 전용 특화 모델인 scFoundation 및 Geneformer를 뛰어넘고 우위를 점함. <code>[사실/소스의 주장]</code></li>
+</ul>
+<h5 id="2-4-논점-4-medgemma-2-연동을-통한-rag-향상-및-실무-적용-사례">2.4 논점 4: MedGemma 2 연동을 통한 RAG 향상 및 실무 적용 사례</h5>
+<p>'EmbeddingGemma for Biomedicine'은 대형 생성형 모델인 'MedGemma 2'와 연동하여 출처 추적이 가능한 검증 가능한 검색 레이어(Verifiable retrieval layer)로 기능합니다. 이는 검색된 모든 환자 차트 기록, 임상 실무 가이드라인, 선행 연구 데이터를 최종 생성 답변에서 원본 문서 단위까지 역추적(Traceability)할 수 있는 무결성을 제공합니다.</p>
+<ul>
+<li><strong>RAG 성능 향상 정량 지표:</strong>
+<ul>
+<li>모델 카드에 제시된 10개 임상 및 멀티모달 RAG 벤치마크 전체에서, 검색 레이어 없이 MedGemma 2 (26B A4B) 모델만 단독 사용할 때보다 성능이 일관되게 향상됨. <code>[사실]</code></li>
+<li>합성 장기 건강 기록 질의응답(Synthetic longitudinal health-record QA) 벤치마크에서, 본 임베딩 모델이 검색한 상위 5개(Top 5) 기록만 제공했을 때 MedGemma 2는 95.0%의 정확도를 기록함. 이는 관련 기록 전체를 직접 프롬프트에 주입했을 때의 이론적 상한선 성능인 97.4%에 근접한 수치임. <code>[사실]</code></li>
+<li>안과 및 피부과를 포함한 의료 영상 관련 과제 전반에서 정밀한 검색을 통한 성능 향상 도모. <code>[소스의 주장]</code></li>
+</ul>
+</li>
+<li><strong>현장 적용 및 온디바이스 사례:</strong>
+<ul>
+<li><strong>우간다 Crane AI Labs 구현 사례:</strong> 인터넷 연결이 원활하지 않은 오프라인 환경에서 현장 의료 종사자가 국가 임상 가이드라인, 전원 기록(Referral notes), 임상 이미지를 실시간 검색할 수 있도록 온디바이스 검색 시스템 구축. <code>[사실]</code></li>
+<li><strong>스마트폰 온디바이스 데모:</strong> 안드로이드(Android) 및 iOS 환경의 Google AI Edge Gallery 앱을 통해 EmbeddingGemma for Biomedicine과 온디바이스 생성 모델인 MedGemma 2 E4B를 연동한 오프라인 'Biosafety Docs RAG' 데모 제공. <code>[사실]</code></li>
+</ul>
+</li>
+</ul>
+<h5 id="2-5-논점-5-대화형-데모-및-에코시스템-지원-도구">2.5 논점 5: 대화형 데모 및 에코시스템 지원 도구</h5>
+<p>기술적 검증 및 사용성 평가를 위해 4가지 대화형 데모(Interactive Demos) 웹 공간이 제공됩니다.</p>
+<ol>
+<li><strong>CXR Classification (흉부 X선 분류):</strong> 흉부 X선 이미지를 임상 텍스트 프롬프트와 매칭하거나 브라우저 내부에서 임베딩 기반의 경량 분류기를 직접 학습·실행하는 데모.</li>
+<li><strong>Similar Case Search (유사 사례 검색):</strong> 흉부 X선, 4-뷰 유방촬영술, 피부과 다중 사진 아카이브를 대상으로 이미지/텍스트 임베딩을 활용해 시각적·임상적으로 유사한 사례를 나란히 비교 검색하는 데모.</li>
+<li><strong>Clinical Guideline Search (임상 가이드라인 검색):</strong> 수백 개의 공개 임상 실무 가이드라인을 대상으로 사전 설정된 질의를 통해 의미적 구절 검색을 수행하고 원문 내 매칭 구절을 하이라이트 표시하는 데모.</li>
+<li><strong>Digital Pathology (디지털 병리):</strong> 전체 슬라이드 조직병리 이미지(Whole-slide histopathology image)에서 이상 조직(Outlier tissue)을 감지하고 브라우저상에서 경량 패치 분류기를 학습하는 데모.</li>
+</ol>
+<p><em>데모 관련 주의사항:</em> 제공된 모든 대화형 데모는 기술적 설명 및 예시 목적(Illustrative purposes only)으로 제작된 것이며, 완제품이거나 의료 기관의 승인을 받은 진단용 제품(Finished or approved products)이 아닙니다. <code>[사실/주의사항]</code></p>
+<h6 id="모델-배포-플랫폼-개발-도구-및-리소스-목록">모델 배포 플랫폼, 개발 도구 및 리소스 목록</h6>
+<ul>
+<li><strong>모델 다운로드 플랫폼:</strong> Hugging Face, Gemini Platform (Model Garden), Kaggle (이상 HAI-DEF 이용약관 적용), LiteRT Community on Hugging Face (온디바이스 배포용).</li>
+<li><strong>지원 개발 도구 및 프레임워크:</strong> Hugging Face Transformers, Sentence Transformers, LiteRT-LM, vLLM, SGLang, MLX, llama.cpp, Ollama.</li>
+<li><strong>개발자 문서 및 학습 자원:</strong> HAI-DEF 개발자 사이트(공식 기술 문서, 모델 카드, 코드 샘플 제공) 및 공식 GitHub 파인튜닝 레포지토리(<code>Google-Health/embeddinggemma-biomed</code>) 내 퀵스타트 및 파인튜닝 노트북.</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-persons-and-speakers">3. 등장 인물 및 화자 (Persons and Speakers)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">이름</th>
+<th style="text-align:left">소스상 직책 및 역할</th>
+<th style="text-align:left">확인 가능 여부 및 비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">프라나브 팔레티 (Pranav Palleti)</td>
+<td style="text-align:left">Google DeepMind 연구 제품 매니저 (Research Product Manager)</td>
+<td style="text-align:left">소스 명시 확인 (본문 공동 저자)</td>
+</tr>
+<tr>
+<td style="text-align:left">샨펑 장 (Shanfeng Zhang)</td>
+<td style="text-align:left">Google DeepMind 엔지니어링 매니저 (Engineering Manager)</td>
+<td style="text-align:left">소스 명시 확인 (본문 공동 저자)</td>
+</tr>
+<tr>
+<td style="text-align:left">레슬리 예 (Leslie Yeh)</td>
+<td style="text-align:left">Google.org 관련 기사 저자</td>
+<td style="text-align:left">Google DeepMind 저자와 구별되는 하단 추천 기사 저자 (상세 역할 본문 내 확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">바린 티 (Barine Tee)</td>
+<td style="text-align:left">Search 관련 기사 저자</td>
+<td style="text-align:left">Google DeepMind 저자와 구별되는 하단 추천 기사 저자 (상세 역할 본문 내 확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">미라 레인 &amp; 암리트 수드 (Mira Lane &amp; Amit Sood)</td>
+<td style="text-align:left">AI 관련 기사 저자</td>
+<td style="text-align:left">Google DeepMind 저자와 구별되는 하단 추천 기사 저자 (상세 역할 본문 내 확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">슬라브 페트로프 &amp; 타라 사이나스 (Slav Petrov &amp; Tara Sainath)</td>
+<td style="text-align:left">Gemini models 관련 기사 저자</td>
+<td style="text-align:left">Google DeepMind 저자와 구별되는 하단 추천 기사 저자 (상세 역할 본문 내 확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">랄루카 아다 포파 (Raluca Ada Popa)</td>
+<td style="text-align:left">Gemini models 관련 기사 저자</td>
+<td style="text-align:left">Google DeepMind 저자와 구별되는 하단 추천 기사 저자 (상세 역할 본문 내 확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">펠릭스 유 &amp; 사라 매카시 (Felix Yu &amp; Sarah McCarthy)</td>
+<td style="text-align:left">Gemini models 관련 기사 저자</td>
+<td style="text-align:left">Google DeepMind 저자와 구별되는 하단 추천 기사 저자 (상세 역할 본문 내 확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">진행자 / 발표자 (기타)</td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">소스 내 언급 없음</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-수치-및-시점-figures-and-timepoints">4. 수치 및 시점 (Figures and Timepoints)</h4>
+<ul>
+<li><strong>발행 시점:</strong> 2026년 12월 17일 (Dec 17, 2026)</li>
+<li><strong>읽기 소요 시간:</strong> 5분 (5 min read)</li>
+<li><strong>임베딩 차원 및 마트료시카 표현 학습(MRL) 수치:</strong>
+<ul>
+<li>기본 투영 차원: 768차원</li>
+<li>MRL 적용 축소 가능 차원: 512차원 또는 256차원으로 절단(Truncation) 가능</li>
+<li>저장 용량 및 메모리 절감율: 벡터 인덱스 저장 공간 최대 3배(3x) 절감</li>
+</ul>
+</li>
+<li><strong>모델 파라미터 규격:</strong>
+<ul>
+<li>텍스트 전용 인코더: 2억 7,000만 (270M)</li>
+<li>텍스트 + 이미지 인코더: 4억 4,000만 (440M)</li>
+<li>통합 체크포인트: 7억 4,000만 (740M, 도구 호환성용 3억/300M 파라미터 오디오 인코더 포함)</li>
+</ul>
+</li>
+<li><strong>컨텍스트 윈도우 수치 및 커버리지 대상:</strong>
+<ul>
+<li>컨텍스트 크기: 8,192 토큰</li>
+<li>단일 패스 처리 대상: 전체 방사선 보고서, 다중 리소스 FHIR 환자 요약지, 임상 가이드라인 전체 섹션, 가변 해상도 원본 비율을 보존한 4-뷰 검진 유방촬영술</li>
+</ul>
+</li>
+<li><strong>메모리 용량 및 파일 용량 규격:</strong>
+<ul>
+<li>텍스트 전용 가중치: 약 550 MB</li>
+<li>텍스트 + 이미지 가중치: 약 880 MB</li>
+<li>LiteRT-LM 기반 온디바이스 압축 버전: 200 MB 미만 크기부터 제공</li>
+</ul>
+</li>
+<li><strong>연동 대형 언어 모델 버전 명칭:</strong>
+<ul>
+<li>서버/온프레미스 연동 생성 모델: <code>MedGemma 2 26B A4B</code></li>
+<li>모바일/온디바이스 연동 생성 모델: <code>MedGemma 2 E4B</code></li>
+</ul>
+</li>
+<li><strong>벤치마크 수치 및 지표:</strong>
+<ul>
+<li>기본 바이오메디컬 벤치마크: 총 33개 중 32개 상회</li>
+<li>MedSigLIP 모델 대비: 활성 이미지 및 텍스트 크기(Active image-and-text size)가 거의 2배에 달하는 MedSigLIP 대비 27개 과제 중 26개 상회</li>
+<li>단일 세포 선형 프로브 벤치마크: 6개 전체 우위 (scFoundation 및 Geneformer 대비)</li>
+<li>RAG 성능 개선: 10개 임상/멀티모달 RAG 벤치마크 전체 개선</li>
+<li>QA 정확도 지표: 합성 장기 건강 기록 QA에서 상위 5개 기록 검색 시 MedGemma 2 정확도 95.0% 달성 (전체 관련 기록 직접 입력 상한선 97.4%)</li>
+</ul>
+</li>
+<li><strong>배포 및 약관 서식 구별:</strong>
+<ul>
+<li><code>HAI-DEF Terms of Use</code> 약관 적용 플랫폼: Hugging Face, Gemini Platform (Model Garden), Kaggle</li>
+<li>LiteRT-LM 배포 경로: LiteRT Community on Hugging Face (온디바이스 용)</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-and-uncertainties">5. 한계와 불확실성 (Limitations and Uncertainties)</h4>
+<ul>
+<li><strong>훈련 데이터셋 상세 정보의 미기재:</strong> 소스 문맥에는 모델 학습에 활용된 전체 데이터셋의 정량적 규모, 수집 경로, 데이터 라이선스 세부 출처가 구체적으로 기재되어 있지 않습니다 (<code>확인 불가</code>).</li>
+<li><strong>상용 라이선스 세부 비용 구조:</strong> 모델이 HAI-DEF 이용약관(Terms of Use) 하에 공개되었다고 명시되어 있으나, 기업체의 상용화 시 발생하는 세부 제약 조건이나 추가 비용 구조는 소스에 포함되어 있지 않습니다 (<code>확인 불가</code>).</li>
+<li><strong>데모 환경의 한계성:</strong> 공개된 4가지 웹 대화형 데모는 오직 기능 설명 및 예시 목적(Illustrative purposes only)으로 제공되는 것으로, 의료 진단 현장에 직접 적용할 수 있는 완제품이거나 승인받은 의료 기기/제품(Finished or approved products)이 아닙니다.</li>
+<li><strong>외부 해석의 불확실성:</strong> 본 보고서는 소스 문맥에 제공된 모델 카드, 공식 개발자 사이트, GitHub 레포지토리 정보에 엄격히 의존하며, 명시되지 않은 타 외부 벤치마크와의 임의 비교나 추정 해석을 배제합니다.</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>18개 페이지</summary><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/amit-sood/">암리트 수드</a></li>
+<li><a href="../../entities/people/barine-tee/">바린 티</a></li>
+<li><a href="../../entities/people/felix-yu/">펠릭스 유</a></li>
+<li><a href="../../entities/people/leslie-yeh/">레슬리 예</a></li>
+<li><a href="../../entities/people/mira-lane/">미라 레인</a></li>
+<li><a href="../../entities/people/pranav-palleti/">프라나브 팔레티</a></li>
+<li><a href="../../entities/people/raluca-ada-popa/">라루카 아다 포파</a></li>
+<li><a href="../../entities/people/sarah-mccarthy/">사라 맥카시</a></li>
+<li><a href="../../entities/people/shanfeng-zhang/">샨펭 장</a></li>
+<li><a href="../../entities/people/slav-petrov/">슬라브 페트로프</a></li>
+<li><a href="../../entities/people/tara-sainath/">타라 사이나스</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></details></section>
+</main>
+</body>
+</html>

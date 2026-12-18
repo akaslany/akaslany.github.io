@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Does Astra Compress Visual Context? — LMMs-Lab</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>How Does Astra Compress Visual Context? — LMMs-Lab</h1>
+<p class="page-meta">문서 · 2026-12-18</p>
+<h2 id="요약">요약</h2>
+<p>Astra의 비디오 압축을 인접 프레임 페어링과 RGB SSIM 검사로 역추정하고 인지 오류를 분석했다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/document/">문서</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.youtube.com/watch?v=5xtUCAVOa58">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/openai/">OpenAI</a></li>
+<li><a href="../../entities/people/yuwei-niu/">Yuwei Niu</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="gpt-6-3-astra-비디오-컨텍스트-압축-메커니즘-역공학-및-실증-분석-보고서">GPT-6.3 Astra 비디오 컨텍스트 압축 메커니즘 역공학 및 실증 분석 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 기술 분석 보고서는 LMMs-Lab의 Yuwei Niu가 2026년 12월 17일에 발표한 실증 연구 《GPT-6.3 Astra 如何压缩视频？ / How Does Astra Compress Visual Context?》를 바탕으로 작성되었다. 본 연구의 핵심 목적은 비전-언어 모델(VLM)인 GPT-6.3 Astra가 입력 비디오 시각 컨텍스트를 인코딩할 때 사용되는 토큰 압축 알고리즘과 내부 처리 규칙을 역공학(Reverse Engineering)하고, 해당 아키텍처가 지닌 구조적 한계와 부작용을 계측 시스템 차원에서 정밀하게 검증하는 데 있다.</p>
+<p>본 보고서에 명시된 기술적 명세는 OpenAI의 공식 내부 소스 코드나 비공개 설계 문서를 직접 인용한 것이 아니며, OpenRouter Responses API의 <code>video_read</code> 프로토콜을 활용하여 수행된 126회 이상의 통제된 시각적 블랙박스 API 호출 측정 데이터를 기반으로 역추정한 LMMs-Lab의 3자 실증 분석 보고서이다.</p>
+<blockquote>
+<p><strong>TL;DR (핵심 요약)</strong>
+GPT-6.3 Astra의 비디오 입력 컨텍스트 압축 파이프라인은 시간적(Temporal) 차원의 '인접 2프레임 탐욕적 페어링(Greedy Pairwise Matching)'과 공간적(Spatial) 차원의 '$32 \times 32$ 픽셀 격자 단위 RGB 채널 평균 SSIM 검사'로 구성된다. 첫 번째 프레임은 전량 인코딩(Full Frame)하고 두 번째 프레임은 임계값을 초과한 변하 블록 및 고정 보존 코너 블록만 갱신하는 방식으로 작동한다. 이 구조적 특성으로 인해 완전 정지 비디오 스트림에서도 순수 시각 토큰 압축률은 이론적/실측 최대 2배를 넘지 못하며, 격자 미세 정렬 불일치, 배경 텍스처 의존성, 프레임 소멸 객체 오인 등 심각한 시각 인지 취약점을 동반한다.</p>
+</blockquote>
+<hr />
+<h4 id="2-연구-질문-및-핵심-가설-research-questions-core-hypotheses">2. 연구 질문 및 핵심 가설 (Research Questions &amp; Core Hypotheses)</h4>
+<p>Astra의 비디오 프레임 인코딩 메커니즘을 시공간적 파이프라인 관점에서 규명하기 위해 다음과 같은 4가지 핵심 연구 질문과 공간적 인코딩 가설을 설정하였다.</p>
+<h5 id="시간적-temporal-구조에-대한-4가지-핵심-질문">시간적(Temporal) 구조에 대한 4가지 핵심 질문</h5>
+<ol>
+<li><strong>미페어링(落单) 프레임 처리 알고리즘</strong>: 홀수 개의 프레임이 입력되어 짝을 이루지 못하고 남은 단일 프레임은 토큰 절감 혜택 없이 완전 인코딩(Full Frame)으로 처리되는가?</li>
+<li><strong>비인접(隔帧) 프레임 압축 가능 여부</strong>: 물리적으로 떨어져 있는 동일 시각 프레임(예: 1번 프레임과 3번 프레임) 간의 시차를 넘어선 글로벌 차분 탐색 및 압축 인코딩이 가능한가?</li>
+<li><strong>시작 인덱스 제약 조건</strong>: 프레임 페어링은 반드시 고정된 홀수 인덱스(1-2, 3-4...)에서만 시작해야 하는가, 아니면 프레임 변화에 따라 짝수 인덱스(2-3...)에서도 유연하게 개시될 수 있는가?</li>
+<li><strong>다중 페어링 후보 선택 우선순위</strong>: 특정 프레임이 전후 프레임 모두와 페어링 가능할 때, 모델은 비디오 전체 구간의 압축률을 극대화하는 전역 최적화(Global Optimization)를 수행하는가, 아니면 입력 스트림 순서대로 즉시 결합하는 탐욕적 방식(Greedy Matching)을 따르는가?</li>
+</ol>
+<h5 id="공간적-spatial-갱신-및-보존에-대한-초기-가설">공간적(Spatial) 갱신 및 보존에 대한 초기 가설</h5>
+<ul>
+<li><strong>격자 기반 프레임 분할</strong>: 입력 프레임은 고정된 픽셀 격자(Grid Block) 단위로 단면화되어 비교될 것이다.</li>
+<li><strong>구조적 유사도 지표 적용</strong>: 단순 픽셀 밝기 차이가 아닌 RGB 채널별 구조적 유사도($SSIM$)와 정밀한 임계값(Threshold)에 의해 갱신 대상 블록이 선별될 것이다.</li>
+<li><strong>캔버스 외각 보존 규칙</strong>: 비디오 캔버스의 공간 좌표계 붕괴 및 완전 빈 이미지(Empty frame)로의 압축을 방지하기 위해 차분 값과 관계없이 무조건 보존되는 외경 코너 블록 제어 논리가 존재할 것이다.</li>
+</ul>
+<hr />
+<h4 id="3-실험-방법론-및-측정-환경-experimental-methodology-measurement-environment">3. 실험 방법론 및 측정 환경 (Experimental Methodology &amp; Measurement Environment)</h4>
+<p>텍스트 프롬프트 및 시스템 오버헤드의 개입을 엄격히 차단하고, 순수 시각 컨텍스트 인코딩 토큰 변화만을 정밀하게 계측하기 위해 다음과 같은 환경 제약 프로토콜을 구축하였다.</p>
+<ul>
+<li><strong>통신 프로토콜 및 인터페이스</strong>: OpenRouter Responses API의 <code>video_read</code> 프로토콜 기반 표준 통신</li>
+<li><strong>비디오 구성 규약</strong>: 초당 2프레임(2 fps) 고정, 프레임별 타임스탬프 동기화 적용, 파라미터 제어용 합성 비디오(Synthetic Video) 주입</li>
+<li><strong>기본 프롬프트 구성</strong>: <code>&quot;Reply OK.&quot;</code> 단일 텍스트 입력으로 텍스트 오버헤드를 9 토큰으로 완전 고정</li>
+<li><strong>압축 제어 파라미터</strong>: Responses API 내부 <code>compression</code> 파라미터 직접 제어 (비활성화 <code>0</code> vs 기본 활성화 <code>0.05</code>)</li>
+</ul>
+<h5 id="측정-기준선-baseline-및-수식-모델-정의">측정 기준선(Baseline) 및 수식 모델 정의</h5>
+<p>기준선 설정을 위해 $512 \times 512$ 해상도의 단일 정지 회색 이미지를 8회 반복한 비디오를 테스트 베드로 사용하였다.</p>
+<ul>
+<li><code>compression = 0</code> (비압축 설정): 총 <strong>3,008 입력 토큰</strong> 소요</li>
+<li><code>compression = 0.05</code> (압축 설정): 총 <strong>1,788 입력 토큰</strong> 소요</li>
+<li><strong>절감량 및 비율</strong>: 1,220 토큰 절감 (전체 요청 컨텍스트 기준 40.6% 절감)</li>
+</ul>
+<p>단일 텍스트 프롬프트(9 토큰)와 단일 $512 \times 512$ 이미지(317 토큰)의 차분 계산 결과, 비비디오 단독 프레임 1장의 순수 시각 토큰 $U$는 $317 - 9 = 308$ 토큰으로 산출된다. 절감된 1,220 토큰을 환산하면 $1,220 \div 308 \approx 3.96$ 프레임에 해당하며, 이는 8개 프레임을 2개씩 4개 쌍(Pair)으로 묶어 <strong>쌍당 1개 프레임 분량의 시각 컨텍스트를 소거</strong>한 실측 수치와 일치한다.</p>
+<p>이를 바탕으로 <strong>순수 시각 프레임 압축 배율(Pure Visual Compression Ratio)</strong> 연산식을 다음과 같이 정의한다.</p>
+<p>$$\text{Pure Visual Compression Ratio} = \frac{2U}{U + C}$$</p>
+<p>여기서 $U$는 비압축 단독 프레임의 순수 시각 토큰 수, $C$는 압축 페어링 적용 시 두 번째 잔차 프레임 인코딩에 소요되는 추가 시각 토큰 수이다.</p>
+<hr />
+<h4 id="4-추정된-압축-규약-분할-선택-페어링-estimated-compression-protocol-division-selection-pairing">4. 추정된 압축 규약: 분할·선택·페어링 (Estimated Compression Protocol: Division, Selection, &amp; Pairing)</h4>
+<p>역추정된 GPT-6.3 Astra의 비디오 프레임 인코딩 파이프라인은 '분할(Division) $\rightarrow$ 선택(Selection) $\rightarrow$ 페어링(Pairing)'의 3단계 프로세스로 실행된다.</p>
+<pre><code>[입력 프레임 쌍 (Frame A, Frame B)]
+              │
+              ▼
+   [4.1 프레임 분할 (Division)]
+    - 32x32 픽셀 격자(Grid) 단면화
+    - 부족한 경계 영역 Zero-padding 적용 (768x432 실증)
+              │
+              ▼
+  [4.2 블록 선택 (Selection &amp; SSIM Evaluation)]
+    - RGB 채널별 SSIM 평균 S 계산
+    - 보존 조건: D = 1 - S &gt; compression (0.05)
+    - 좌상단(0), 우하단(N-1) 코너 블록 무조건 강제 보존
+              │
+              ▼
+   [4.3 프레임 페어링 (Pairing &amp; Greedy Matching)]
+    - 동일 해상도 (size(A) == size(B)) 조건 검증
+    - 1개 이상 블록 절감 (m &lt; N) 시 Pair 처리 (인덱스 +2)
+    - 절감 불가 (m == N) 또는 해상도 상이 시 Full Frame (인덱스 +1)
+</code></pre>
+<h5 id="4-1-프레임-분할-division-및-경계면-제로-패딩-실증">4.1 프레임 분할 (Division) 및 경계면 제로 패딩 실증</h5>
+<p>입력 이미지 프레임 $A$와 $B$는 $32 \times 32$ 픽셀 크기의 정사각형 격자(Grid Block) 단위로 분할된다. 해상도가 32의 배수로 떨어지지 않을 경우 우측 및 하단 경계 미달 영역에 0을 채우는 제로 패딩(Zero-padding)이 수행된다. 전체 격자 수 $N$은 다음과 같다.</p>
+<p>$$N = \left\lceil \frac{W}{32} \right\rceil \times \left\lceil \frac{H}{32} \right\rceil$$</p>
+<h6 id="경계면-제로-패딩의-정량적-실증-검증">경계면 제로 패딩의 정량적 실증 검증</h6>
+<p>$768 \times 432$ 해상도(하단 영역이 16픽셀 높이의 미달 블록으로 구성) 비디오의 하단 경계 블록(밝기 96) 픽셀을 120 및 121로 미세 변경하는 실험을 수행하였다.</p>
+<ul>
+<li>이미지 내부 픽셀 데이터만으로 $SSIM$을 산출할 경우 두 변화 모두 $D &lt; 0.05$로 판정된다.</li>
+<li>그러나 하단 미달 영역에 16행의 0(Black border)을 제로 패딩한 후 $SSIM$을 계산하면 다음과 같은 임계값 교차 현상이 발생한다.
+<ul>
+<li>밝기 120 변경 시: $D = 0.04793 &lt; 0.05$ (임계값 미달 $\rightarrow$ 갱신 생략, 총 903 토큰)</li>
+<li>밝기 121 변경 시: $D = 0.05143 &gt; 0.05$ (임계값 초과 $\rightarrow$ 갱신 블록 선택, 총 904 토큰)</li>
+</ul>
+</li>
+</ul>
+<p>이 측정 결과는 인공적으로 16행의 검은색 테두리(Zero-padding)를 직접 추가하여 측정한 토큰 소요량(903 vs 904 토큰)과 정확히 일치함으로써, Astra가 경계 미달 블록에 제로 패딩을 적용함을 입증한다.</p>
+<h5 id="4-2-블록-선택-selection-ssim-evaluation">4.2 블록 선택 (Selection &amp; SSIM Evaluation)</h5>
+<p>두 프레임 $A, B$의 동일 위치 격자 $j$에 대해 R, G, B 채널별 구조적 유사도($SSIM$)를 산출한 후 평균값 $S_j$를 구한다.</p>
+<p>$$S_j = \frac{SSIM_R + SSIM_G + SSIM_B}{3}$$</p>
+<p>차이 지표 $D_j = 1 - S_j$가 API의 임계 파라미터($compression$, 기본값 0.05)를 초과할 경우 해당 블록은 갱신 대상 보존 집합에 추가된다.</p>
+<p>$$D_j = 1 - S_j &gt; compression$$</p>
+<p><strong>코너 블록 강제 보존 규칙</strong>: 차이 $D_j$ 값과 무관하게, 전체 비디오 캔버스의 물리적 좌표계를 보존하고 완전 빈 프레임으로의 붕괴를 방지하기 위해 <strong>좌상단(Top-Left, index 0)</strong> 및 <strong>우하단(Bottom-Right, index N-1)</strong> 2개 블록은 무조건 보존 집합에 강제 포함된다.</p>
+<h5 id="4-3-프레임-페어링-및-시간적-탐욕-선택-pairing-greedy-matching">4.3 프레임 페어링 및 시간적 탐욕 선택 (Pairing &amp; Greedy Matching)</h5>
+<p>두 프레임의 해상도가 동일하고($size(A) == size(B)$), 보존 블록 집합 크기 $m$이 전체 격자 수 $N$보다 작아 단 1개의 블록이라도 토큰 절감이 발생하면($m &lt; N$), 비전 인코더는 두 프레임을 묶어 페어로 처리하고 포인터를 +2 이동한다. 절감되는 블록이 없거나($m = N$) 해상도가 다르면 첫 프레임을 독립 완전 인코딩(Full Frame)하고 포인터를 +1 이동하여 탐욕적 스캔을 이어나간다.</p>
+<hr />
+<h4 id="5-토큰-계측-공식-및-정량-알고리즘-token-accounting-formula-quantitative-algorithm">5. 토큰 계측 공식 및 정량 알고리즘 (Token Accounting Formula &amp; Quantitative Algorithm)</h4>
+<h5 id="토큰-계산-모델">토큰 계산 모델</h5>
+<p>압축 적용 프레임(두 번째 프레임)에서 보존되는 격자 블록 수 $m$이 증가할 때 소요되는 토큰은 정확히 5개 블록마다 6 토큰씩 계단식으로 증가한다. 즉, 평균적으로 블록당 <strong>1.2 토큰</strong>이 소비된다.</p>
+<p>$m$개 보존 블록에 따른 토큰 소요 함수 $T(m)$은 Floor 정수 연산을 통해 다음과 같이 정밀 정의된다.</p>
+<p>$$T(m) = \lfloor 1.2m \rfloor = \left\lfloor \frac{6m}{5} \right\rfloor$$</p>
+<p>전체 $N$개 블록 중 $m$개 블록만 보존될 때, 인접 프레임 쌍당 절감되는 토큰 수식 $\text{Savings}$는 다음과 같다.</p>
+<p>$$\text{Savings} = T(N) - T(m) = \lfloor 1.2N \rfloor - \lfloor 1.2m \rfloor$$</p>
+<h5 id="역추정-python-의사코드-pseudocode">역추정 Python 의사코드 (Pseudocode)</h5>
+<p>126회 이상의 API 실측 수치를 MAE = 0으로 완벽하게 예측하는 Astra 프레임 압축 산출 의사코드는 다음과 같다.</p>
+<pre><code class="language-python">def T(m):
+    # m개 보존 블록에 대한 토큰 함수: floor(1.2 * m)의 정확한 정수 연산
+    return (6 * m) // 5
+
+def plan(F, q, baseline):
+    &quot;&quot;&quot;
+    F: 시간 순서대로 정렬된 입력 이미지 프레임 리스트 [F_0, F_1, ...]
+    q: 압축 임계값 파라미터 (compression, 기본값: 0.05)
+    baseline: 동일 비디오 비압축(compression=0) 상태의 실측 총 토큰 수
+    &quot;&quot;&quot;
+    groups = []
+    saved = 0
+    i = 0
+    
+    while i &lt; len(F):
+        A = F[i]
+        # 압축 파라미터가 유효하고 다음 프레임이 존재하는 경우 탐색
+        if q &gt; 0 and (i + 1) &lt; len(F):
+            B = F[i + 1]
+            
+            # 두 프레임 간 캔버스 해상도 동일 여부 검증
+            if size(A) == size(B):
+                # 32x32 픽셀 블록 단위 격자 분할 (부족한 경계는 zero-padding)
+                X, Y = grid(A, 32), grid(B, 32)
+                N = len(X)
+                
+                # 규칙: 좌상단(0)과 우하단(N-1) 코너 블록 집합 무조건 강제 주입
+                keep = {0, N - 1}
+                
+                # 각 격자별 RGB 채널 독립 SSIM 평균 산출 및 임계값 비교
+                for j in range(N):
+                    s = [SSIM(X[j, c], Y[j, c]) for c in RGB]
+                    if 1 - mean(s) &gt; q:
+                        keep.add(j)  # 차이가 임계값을 초과하면 갱신 목록에 추가
+                
+                m = len(keep)
+                
+                # 단 1개의 블록이라도 절감(m &lt; N) 가능 시 페어링 수행
+                if m &lt; N:
+                    groups.append(Pair(A, B, keep))
+                    saved += T(N) - T(m)  # 쌍당 토큰 절감량 누적 연산
+                    i += 2  # 인덱스 2 증가 (두 프레임 처리 완료)
+                    continue
+        
+        # 페어링 불가능 시 단일 프레임 완전 인코딩
+        groups.append(Full(A))
+        i += 1  # 인덱스 1 증가 (다음 프레임으로 이동)
+        
+    return groups, baseline - saved
+</code></pre>
+<hr />
+<h4 id="6-주요-실험-결과-및-메커니즘-검증-key-experimental-findings-mechanism-verification">6. 주요 실험 결과 및 메커니즘 검증 (Key Experimental Findings &amp; Mechanism Verification)</h4>
+<h5 id="실험-1-시간적-프레임-조직화-검증-256-times-256-회색-프레임">실험 1: 시간적 프레임 조직화 검증 ($256 \times 256$ 회색 프레임)</h5>
+<p>비디오 프레임 수 확장 및 배열(ABAB, ABBA, AABB) 변화에 따른 실측 데이터 분석 결과는 다음과 같다. ($256 \times 256$ 해상도는 $N=64$ 블록이며, 정지 프레임 쌍당 절감량 $\text{Savings} = \lfloor 1.2 \times 64 \rfloor - \lfloor 1.2 \times 2 \rfloor = 76 - 2 = 74$ 토큰)</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">비디오 구성</th>
+<th style="text-align:center">비압축 토큰 (<code>compression=0</code>)</th>
+<th style="text-align:center">압축 토큰 (<code>compression=0.05</code>)</th>
+<th style="text-align:center">절감 토큰량</th>
+<th style="text-align:left">메커니즘 검증 및 학술적 분석</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>8 프레임 (동일)</strong></td>
+<td style="text-align:center">1,160</td>
+<td style="text-align:center">864</td>
+<td style="text-align:center"><strong>296</strong></td>
+<td style="text-align:left">4쌍 페어링 완전 성립 ($74 \times 4 = 296$)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>9 프레임 (동일)</strong></td>
+<td style="text-align:center">1,245</td>
+<td style="text-align:center">949</td>
+<td style="text-align:center"><strong>296</strong></td>
+<td style="text-align:left">9번째 미페어링 프레임은 절감 없이 85토큰 전량 사용</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>10 프레임 (동일)</strong></td>
+<td style="text-align:center">1,330</td>
+<td style="text-align:center">960</td>
+<td style="text-align:center"><strong>370</strong></td>
+<td style="text-align:left">5쌍 페어링 완성 ($74 \times 5 = 370$), 10번째 프레임 추가 소요 토큰 11로 급감</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>AAAA (4프레임)</strong></td>
+<td style="text-align:center">820</td>
+<td style="text-align:center">672</td>
+<td style="text-align:center"><strong>148</strong></td>
+<td style="text-align:left">2쌍 연속 페어링 성공 ($74 \times 2 = 148$)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>ABAB (4프레임)</strong></td>
+<td style="text-align:center">820</td>
+<td style="text-align:center">820</td>
+<td style="text-align:center"><strong>0</strong></td>
+<td style="text-align:left">인접 프레임 불일치로 압축 무효화 (비인접 프레임 간 압축 불가능 입증)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>ABBA (4프레임)</strong></td>
+<td style="text-align:center">820</td>
+<td style="text-align:center">746</td>
+<td style="text-align:center"><strong>74</strong></td>
+<td style="text-align:left">2-3번째(B-B) 프레임 페어링 성공 (짝수 인덱스 개시 가능 입증)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>AABB (4프레임)</strong></td>
+<td style="text-align:center">820</td>
+<td style="text-align:center">672</td>
+<td style="text-align:center"><strong>148</strong></td>
+<td style="text-align:left">1-2(A-A), 3-4(B-B) 2쌍 독립 페어링 성공</td>
+</tr>
+</tbody>
+</table>
+<h5 id="실험-2-탐욕적-greedy-페어링-vs-전역-최적화-비교">실험 2: 탐욕적(Greedy) 페어링 vs 전역 최적화 비교</h5>
+<p>12개의 8프레임 비디오 테스트 세트에서 4가지 페어링 방식의 예측 오차를 검증한 결과, <strong>탐욕적 규칙만이 평균 절대 오차(MAE) 0을 기록</strong>하였다.</p>
+<ul>
+<li><strong>좌측 순차 탐욕 페어링 (Astra 추정 모델)</strong>: MAE = <strong>0 토큰</strong> (12/12 정확도 100%)</li>
+<li><strong>전역 최적화 (전체 구간 최대 절감 조합 선택)</strong>: MAE = <strong>22.00 토큰</strong> (5/12 오차 발생, 최대 76 토큰 오차)</li>
+<li><strong>고정 홀수 인덱스 페어링 (1-2, 3-4 고정)</strong>: MAE = <strong>34.17 토큰</strong></li>
+<li><strong>모든 인접 프레임 중복 계산 모델</strong>: MAE = <strong>106.42 토큰</strong></li>
+</ul>
+<h5 id="실험-3-블록-크기-32-times-32-및-rgb-ssim-지표-검증">실험 3: 블록 크기($32 \times 32$) 및 RGB SSIM 지표 검증</h5>
+<p>64개 합성 텍스처를 배치한 8개 비디오 세트에서 격자 구조 및 색상 채널 처리 방식별 정량 오차 비교 데이터는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">검증 평가 모델</th>
+<th style="text-align:center">평균 절대 오차 (MAE, 토큰)</th>
+<th style="text-align:left">결과 해석 및 검증 평가</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>RGB 채널 분리 · $32 \times 32$ 격자</strong></td>
+<td style="text-align:center"><strong>0.6</strong></td>
+<td style="text-align:left"><strong>실측 모델과 최적 일치 (실제 알고리즘으로 증명)</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RGB 채널 분리 · $16 \times 16$ 격자</strong></td>
+<td style="text-align:center">1.5</td>
+<td style="text-align:left">오율 상승</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RGB 채널 분리 · $64 \times 64$ 격자</strong></td>
+<td style="text-align:center">4.8</td>
+<td style="text-align:left">오율 상승</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RGB 채널 분리 · $128 \times 128$ 격자</strong></td>
+<td style="text-align:center">7.8</td>
+<td style="text-align:left">오율 상승</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>흑백 변환(Grayscale) · $32 \times 32$ 격자</strong></td>
+<td style="text-align:center">15.6</td>
+<td style="text-align:left">흑백 변환이 아닌 RGB 개별 채널 분석임이 입증됨</td>
+</tr>
+</tbody>
+</table>
+<h5 id="실험-4-해상도별-정지-화면-압축-한계율-실측">실험 4: 해상도별 정지 화면 압축 한계율 실측</h5>
+<p>$32 \times 32$부터 $2048 \times 2048$ 해상도까지 완전 정지 2프레임 입력 시 순수 시각 프레임 압축 배율 실측 표는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">프레임 해상도</th>
+<th style="text-align:center">전체 격자 수 ($N$)</th>
+<th style="text-align:center">비압축 단독 토큰 ($U$)</th>
+<th style="text-align:center">압축 잔차 토큰 ($C$)</th>
+<th style="text-align:center">실측 요청 절감 토큰</th>
+<th style="text-align:center">순수 시각 프레임 압축 배율 ($\frac{2U}{U+C}$)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">$32 \times 32$</td>
+<td style="text-align:center">1</td>
+<td style="text-align:center">491</td>
+<td style="text-align:center">491</td>
+<td style="text-align:center">0</td>
+<td style="text-align:center"><strong>1.000×</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">$64 \times 64$</td>
+<td style="text-align:center">4</td>
+<td style="text-align:center">321</td>
+<td style="text-align:center">279</td>
+<td style="text-align:center">42</td>
+<td style="text-align:center"><strong>1.070×</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">$128 \times 128$</td>
+<td style="text-align:center">16</td>
+<td style="text-align:center">283</td>
+<td style="text-align:center">112</td>
+<td style="text-align:center">171</td>
+<td style="text-align:center"><strong>1.433×</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">$256 \times 256$</td>
+<td style="text-align:center">64</td>
+<td style="text-align:center">308</td>
+<td style="text-align:center">234</td>
+<td style="text-align:center">74</td>
+<td style="text-align:center"><strong>1.136×</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">$512 \times 512$</td>
+<td style="text-align:center">256</td>
+<td style="text-align:center">632</td>
+<td style="text-align:center">327</td>
+<td style="text-align:center">305</td>
+<td style="text-align:center"><strong>1.318×</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">$768 \times 432$</td>
+<td style="text-align:center">336</td>
+<td style="text-align:center">722</td>
+<td style="text-align:center">321</td>
+<td style="text-align:center">401</td>
+<td style="text-align:center"><strong>1.384×</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">$1920 \times 1080$</td>
+<td style="text-align:center">2040</td>
+<td style="text-align:center">4,902</td>
+<td style="text-align:center">2,456</td>
+<td style="text-align:center">2,446</td>
+<td style="text-align:center"><strong>1.332×</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">$2048 \times 2048$</td>
+<td style="text-align:center">4096</td>
+<td style="text-align:center">4,924</td>
+<td style="text-align:center">11</td>
+<td style="text-align:center">4,913</td>
+<td style="text-align:center"><strong>1.996×</strong></td>
+</tr>
+</tbody>
+</table>
+<p>해상도가 극대화될수록 외각 보존 코너 2개 블록의 토큰 비중이 상대적으로 미미해지므로, 순수 시각 프레임 압축 배율은 이론적 한계치인 1.996배($\approx 2.0\times$)에 수렴한다.</p>
+<hr />
+<h4 id="7-압축-알고리즘의-한계와-결함-limitations-corner-cases-failure-modes">7. 압축 알고리즘의 한계와 결함 (Limitations, Corner Cases, &amp; Failure Modes)</h4>
+<p>실증 역공학을 통해 GPT-6.3 Astra 비디오 압축 메커니즘에 내재된 5가지 구조적 결함과 인지 취약점이 밝혀졌다.</p>
+<h5 id="7-1-격자-정렬-방해-및-미세-이동-시-오탐-누락-grid-alignment-vulnerability">7.1 격자 정렬 방해 및 미세 이동 시 오탐/누락 (Grid-Alignment Vulnerability)</h5>
+<p>$64 \times 64$ 크기의 사각형 객체(밝기 96 $\rightarrow$ 132 변경) 주입 시 위치의 격자 정렬 여부에 따라 객체 감지 여부가 반전된다.</p>
+<ul>
+<li><strong>격자 정렬 (좌상단 좌표 $(32, 32)$)</strong>: 객체가 $32 \times 32$ 격자 4개에 완벽히 정렬됨. 4개 격자 내부의 1,024개 픽셀 전체가 단일하게 밝아져 내부 명암 대비(Variance)가 발생하지 않음. 연산된 $D = 0.04864 &lt; 0.05$로 임계값을 미달하여 갱신 대상에서 전면 누락됨 <strong>(위치 검출 정답률 0/12, 100% 누락)</strong>.</li>
+<li><strong>1픽셀 이동 (좌상단 좌표 $(33, 33)$)</strong>: 객체가 우하단으로 1픽셀 이동함. 갱신 블록 내부의 밝아진 픽셀은 961개($31 \times 31$)로 줄어들고, 가장자리에 1픽셀 두께의 L자형 어두운 테두리가 노출되어 내부 명암 대비가 급증함. $D$ 연산값이 <strong>0.580</strong>으로 치솟으며 7개 격자가 갱신 대상으로 지정됨 <strong>(위치 검출 정답률 12/12, 100% 감지)</strong>.</li>
+</ul>
+<pre><code>[Case A: (32, 32) 정렬 - 1,024px 변환, D ≈ 0.049 &lt; 0.05]    [Case B: (33, 33) 1px 이동 - 961px 변환, D ≈ 0.580 &gt; 0.05]
+┌─────────────────────────────────────────┐                  ┌─────────────────────────────────────────┐
+│ 32x32 블록 내부 1024px 전체 명암 균일    │                  │ L자형 1px 어두운 테두리 노출 (대비 발생)  │
+│ ➔ SSIM 차이 미달로 갱신 생략 (누락)     │                  │ ➔ D값 급증으로 갱신 대상 선택 (정상 감지)│
+└─────────────────────────────────────────┘                  └─────────────────────────────────────────┘
+</code></pre>
+<h6 id="시스템-엔지니어링-우회-대책-architectural-workaround">시스템 엔지니어링 우회 대책 (Architectural Workaround)</h6>
+<p>비디오 전처리 파이프라인에서 입력 프레임에 1~2 픽셀 범위의 미세 공간 무작위 공간 이동(Jittering) 또는 공간 미세 패딩을 임의 주입하여 정적 격자 정렬에 의한 변화 누락 현상을 원천 차단한다.</p>
+<h5 id="7-2-모서리-편향성-corner-bias">7.2 모서리 편향성 (Corner Bias)</h5>
+<p>좌상단(index 0) 및 우하단(index N-1) 블록의 무조건 보존 규칙으로 인해 시각 영역별 인지 불균형이 발생한다.</p>
+<ul>
+<li>미세한 색상 변화($D = 0.0392 &lt; 0.05$)가 <strong>좌상단(TL)</strong> 및 <strong>우하단(BR)</strong> 격자에서 발생하면 압축 임계값과 무관하게 무조건 보존되므로 100% 감지 (6/6 검출 성공)한다.</li>
+<li>반면 동일한 미세 변화가 <strong>우상단(TR)</strong> 및 <strong>좌하단(BL)</strong> 격자에서 발생하면 갱신 대상에서 제외되어 100% 누락 (0/6 검출, NONE 응답)된다.</li>
+</ul>
+<h6 id="시스템-엔지니어링-우회-대책-architectural-workaround-2">시스템 엔지니어링 우회 대책 (Architectural Workaround)</h6>
+<p>프레임 외각 바운딩 박스 바깥에 1~2 픽셀 두께의 더미 캔버스 테두리(Dummy Border Frame)를 덧붙여 실제 콘텐츠 영역이 강제 보존 코너 블록 인덱스에 의존하지 않도록 공간 좌표를 재설정한다.</p>
+<h5 id="7-3-잔상-및-소멸-객체-오인-disappearing-object-illusion">7.3 잔상 및 소멸 객체 오인 (Disappearing Object Illusion)</h5>
+<p>4프레임 비디오 스트림 중 3번째 프레임에 등장했다가 4번째 프레임에서 소멸하는 객체가 존재하는 경우 프레임 3과 4가 페어링된다.</p>
+<ul>
+<li>4번째 프레임이 회색 배경으로 복귀할 때의 차이 연산값 $D = 0.0392 &lt; 0.05$로 인해 4번째 프레임의 갱신이 생략되고 3번째 프레임 시각 데이터가 재활용된다.</li>
+<li>이로 인해 객체가 4번째 프레임에서 이미 사라졌음에도 Astra는 &quot;4번째 프레임에 객체가 여전히 존재한다&quot;고 판단하여 100% 오보(환각 발생률 5/5)를 출력한다. (비압축 시 0/5 오보)</li>
+</ul>
+<h6 id="시스템-엔지니어링-우회-대책-architectural-workaround-3">시스템 엔지니어링 우회 대책 (Architectural Workaround)</h6>
+<p>시각적 동적 상태 변화(State Change)가 감지되는 핵심 타임스탬프 구간에 강제 비압축 키프레임(Flash Frame Injection)을 주입하여 이웃 프레임 간 갱신 생략 오인 현상을 방지한다.</p>
+<h5 id="7-4-배경-텍스처-의존성-textured-background-masking">7.4 배경 텍스처 의존성 (Textured Background Masking)</h5>
+<p>동일한 시각적 변화(4×4 크기 9개 빨간색 점, 총 16 픽셀 변화)가 배경의 분산 구조에 따라 무시되는 현상이 관찰되었다.</p>
+<ul>
+<li><strong>순백색 배경</strong>: 픽셀 변화 시 분산/협분산 변화가 극대화되어 $D = 0.6298 &gt; 0.05$ 연산 $\rightarrow$ <strong>정상 감지 (3/3 성공)</strong>.</li>
+<li><strong>스트라이프 텍스처 배경 (16px 흑백 패턴)</strong>: 배경 자체의 기본 분산값이 매우 높아 16개 빨간색 픽셀 변화가 평균 $SSIM$ 계산에서 희석되어 $D = 0.0208 &lt; 0.05$로 하강 $\rightarrow$ <strong>완전 무시 (0/3 감지, 0개로 응답)</strong>.</li>
+</ul>
+<h6 id="시스템-엔지니어링-우회-대책-architectural-workaround-4">시스템 엔지니어링 우회 대책 (Architectural Workaround)</h6>
+<p>복잡한 배경 텍스처가 존재하는 비디오 입력의 경우, 고주파 텍스처 평탄화(Edge-preserving Smoothing) 전처리를 거쳐 텍스처에 의한 분산 착시 효과를 사전에 억제한다.</p>
+<h5 id="7-5-프롬프트-지시-불이행-및-api-기본-동작-덮어쓰기-default-api-override-deficit">7.5 프롬프트 지시 불이행 및 API 기본 동작 덮어쓰기 (Default API Override Deficit)</h5>
+<p>사용자가 프롬프트 상에서 아무리 시각 분석 정밀도를 강하게 지시하더라도 시스템 레벨의 <code>video_read</code> 통신 파라미터 제어권은 동작하지 않는다.</p>
+<ul>
+<li><code>&quot;고속 이동 소형 객체를 프레임 손실 없이 逐帧(프레임별) 추적하라&quot;</code>, <code>&quot;미세 텍스트를 逐帧 抄录(초록)하라&quot;</code> 등 고정밀 요구사항을 주입하더라도 모델 내부의 <code>video_read</code> 호출은 기본값인 <code>compression = 0.05</code> 파라미터를 고수한다.</li>
+<li>인코딩 압축을 비활성화하기 위해서는 프롬프트 텍스트가 아닌 API 클라이언트 수준에서 <code>compression = 0</code>을 명시적으로 전달해야만 한다.</li>
+</ul>
+<h6 id="시스템-엔지니어링-우회-대책-architectural-workaround-5">시스템 엔지니어링 우회 대책 (Architectural Workaround)</h6>
+<p>클라이언트 SDK 및 미들웨어 레이어에서 'OCR', '미세 객체 추적' 등 고정밀 탐지 미션이 감지될 경우, API 호출 파라미터에 <code>compression=0</code>을 강제 주입(Hard-override)하는 가속 인터셉터 미들웨어를 구축한다.</p>
+<hr />
+<h4 id="8-학술적-비교-해석-및-남은-질문-comparative-analysis-with-grt-synthesis-open-questions">8. 학술적 비교, 해석 및 남은 질문 (Comparative Analysis with GRT, Synthesis, &amp; Open Questions)</h4>
+<h5 id="grt-gated-residual-tokenization-와의-학술적-구조-비교">GRT(Gated Residual Tokenization)와의 학술적 구조 비교</h5>
+<p>Astra의 시각 압축 구조는 DIVE-Bench 논문(Section 3.2)에 제시된 <strong>Gated Residual Tokenization (GRT)</strong> 메커니즘과 학술적으로 매우 유사하다.</p>
+<ul>
+<li><strong>구조적 공통점</strong>: 프레임 격자 블록 단위로 국소 $SSIM$을 산출하고 $SSIM &lt; \tau$ (Astra의 $S &lt; 0.95 \iff D &gt; 0.05$) 조건에 따라 정적 시각 토큰을 특징 추출 전 조기 필터링(Pruning)한다.</li>
+<li><strong>차이점</strong>: GRT는 단일 씬(Scene) 내 1개 키 프레임 하에 N개의 연속 차분 프레임을 체이닝 인코딩할 수 있다. 반면 Astra는 <strong>엄격하게 인접 2프레임 페어링(Pairwise)</strong> 구조로 결합 범위가 제약되어 있다.</li>
+<li><strong>성능 한계 구조</strong>: 이 2프레임 페어링 한계로 인해 Astra는 수천 프레임의 정지 비디오 스트림을 입력받더라도 홀수 프레임마다 키 프레임을 재지정해야 하므로 물리적 시각 압축 배율이 <strong>최대 2배</strong>를 초과할 수 없다.</li>
+</ul>
+<h5 id="도구-호출-tool-call-컨텍스트-유지-및-멀티턴-세션-메커니즘">도구 호출(Tool Call) 컨텍스트 유지 및 멀티턴 세션 메커니즘</h5>
+<p>동일한 Responses API 요청 내에서 연속적인 <code>video_read</code> 도구 호출이 실행될 때의 프레임 버퍼 상태 지속성(State Persistence)을 계측한 결과는 다음과 같다.</p>
+<ul>
+<li><strong>동일 요청 내 연속 도구 호출</strong>: 단일 API 요청 내에서 <code>video_read_call</code>을 2회 연속 수행하여 단일 프레임씩 읽어올 때, 1번째 호출 프레임과 2번째 호출 프레임이 인접 프레임으로 인정되어 페어링 압축이 유지된다 ($256 \times 256$ 회색 프레임 기준 717 토큰 $\rightarrow$ 643 토큰으로 감소, 74 토큰 절감 유지).</li>
+<li><strong>대화 인터럽트 개입 (Conversational Turn)</strong>: 두 도구 호출 사이에 일반 텍스트 대화 턴이 포함되면 세션 내부 프레임 버퍼 페어링 상태가 전면 파괴되어 비압축 인코딩 상태(733 토큰)로 환원된다.</li>
+</ul>
+<p>이는 Astra의 프레임 버퍼 관리 파이프라인이 단일 API 요청 단위의 컨텍스트 윈도우 내에서만 직전 시각 프레임의 캐시 상태를 유지함을 의미한다.</p>
+<h5 id="결론-및-향후-미해결-연구-과제">결론 및 향후 미해결 연구 과제</h5>
+<p>본 실증 분석을 통해 GPT-6.3 Astra의 비디오 압축 메커니즘은 <strong>&quot;탐욕적 인접 2프레임 페어링&quot;</strong>, <strong>&quot;$32 \times 32$ RGB SSIM 격자 검사&quot;</strong>, &quot;모서리 2개 블록 강제 보존&quot;에 기초함이 명확히 규명되었다.</p>
+<p>향후 아키텍처 연구를 위한 미해결 과제는 다음과 같다:</p>
+<ol>
+<li><strong>정수 인코딩 오프셋의 소스 코드 구조</strong>: 보존 블록 개수 $m$에 대해 왜 5개 블록 단위로 계단식 6 토큰 오프셋($\lfloor 1.2m \rfloor$)이 연산되도록 인코더 래퍼가 구성되었는가?</li>
+<li><strong>동적 FPS 및 실시간 스트리밍 환경</strong>: 동적 프레임 레이트(Dynamic FPS) 변환 파이프라인에서 본 2프레임 페어링 압축 메커니즘이 응답 지연 시간(Latency) 및 토큰 경제학에 미치는 양자화 효과는 무엇인가?</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/openai/">OpenAI</a></li>
+<li><a href="../../entities/people/yuwei-niu/">Yuwei Niu</a></li>
+<li><a href="../../kinds/document/">문서</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></section>
+</main>
+</body>
+</html>

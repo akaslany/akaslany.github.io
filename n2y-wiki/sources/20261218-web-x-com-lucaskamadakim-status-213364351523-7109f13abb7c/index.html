@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neon vs Opus: we measured what benchmarks can’t tell you</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Neon vs Opus: we measured what benchmarks can’t tell you</h1>
+<p class="page-meta">소셜 · 2026-12-18</p>
+<h2 id="요약">요약</h2>
+<p>데빈 A/B 테스트에서 제미나이 4 네온은 작업 완료율과 소통에서, 오퍼스 5.5는 코드 검증에서 우세했다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/social/">소셜</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://x.com/lucaskamadakim/status/2133643515230085501?a=T7guKlRQY2rmb8T683k&amp;s=19">출처</a> · <a href="https://www.youtube.com/watch?v=Y9gydpMoy5E">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/lucas-kim/">Lucas Kim</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="제미나이-4-네온과-오퍼스-5-5의-데빈-devin-적용-비교-실증-분석-보고서">제미나이 4 네온과 오퍼스 5.5의 데빈(Devin) 적용 비교 실증 분석 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 분석 보고서는 자율형 AI 소프트웨어 엔지니어인 데빈(Devin)의 작업 수행 하네스(Harness)에 구글의 '제미나이 4 네온(Gemini 4 Neon)'을 도입하여 기존 앤트로픽의 '오퍼스 5.5(Opus 5.5)'를 대체·비교 적용한 실증 데이터와 실험 결과를 종합 분석한 기술 보고서이다.</p>
+<p>정적 코드 작성 및 알고리즘 평가 벤치마크인 FrontierCode 2.0에서 제미나이 4 네온과 오퍼스 5.5는 사실상 동일한 상위 수준의 점수를 기록하였다. 그러나 단순 벤치마크 점수와 달리 실제 제품 환경에서 데빈을 이용하는 사용자 체감 품질과 프론트엔드/비동기 세션 만족도에서는 상당한 성능 격차가 관찰되었다. 이에 연구팀은 기존에 오퍼스 5.5로 라우팅되던 비엔터프라이즈(Non-enterprise) 데빈 세션 일부를 제미나이 4 네온으로 무작위 라우팅하는 A/B 테스트를 진행하였으며, 모델의 세션 완수 신뢰도를 검증함에 따라 네온의 라우팅 비중을 단계적으로 확대하였다.</p>
+<p>실증 A/B 테스트 결과, 제미나이 4 네온 도입 세션은 오퍼스 5.5 대비 <strong>작업 완료율(Task Completion)이 +4.8% 증가</strong>하였고, <strong>PR 머지 성공 세션 비율 또한 +4.4% 상승</strong>하는 명확한 정량적 성과를 달성하였다. 소스 분석에 따르면 이러한 성과는 제미나이 4 네온이 오퍼스 5.5보다 구문적으로 더 우수한 코드를 작성하기 때문이 아니다. 머지 요청(PR)이 생성된 이후 실제 머지되는 비율이나 세션 자체가 완전 실패(Fail outright)하는 비율은 두 모델이 동일했다.</p>
+<p>실제 생산성 및 사용자 체감 품질에서 우위를 가져온 결정적 요인은 모델의 고유 협업 작업 스타일, 즉 <strong>작업 범위 준수(Scope Retention)</strong>, <strong>외부 차단 요인의 자율적 우회(Handling Blockers)</strong>, 그리고 비동기 워크플로우 내 실시간 상태 공유 및 소통(Async Workflows)의 차이에서 비롯된 것으로 입증되었다.</p>
+<hr />
+<h4 id="2-주요-논점-및-실증-비교-key-arguments-comparative-analysis">2. 주요 논점 및 실증 비교 (Key Arguments &amp; Comparative Analysis)</h4>
+<h5 id="2-1-작업-범위-준수-능력-scope-retention">2.1. 작업 범위 준수 능력 (Scope Retention)</h5>
+<ul>
+<li><strong>[소스의 주장]</strong><br />
+오퍼스 5.5는 사용자의 요청을 출발점으로 삼아 철저한 코드 유지보수자(Maintainer)의 관점에서 불필요한 기능 추가나 가치가 낮은 리팩토링까지 자율적으로 확장 수행하는 경향이 있다. 반면 제미나이 4 네온은 사용자의 요청을 엄격한 작업 경계(Boundary)로 인지하여 범위 과도 확장(Scope Overreach)을 철저히 억제한다.</li>
+<li><strong>[실증 근거]</strong><br />
+LLM 판사(LLM Judge) 기반 정량 측정 결과, 제미나이 4 네온 세션에서는 사용자의 지시 범위를 벗어난 작업에 대한 불만(Scope Overreach Complaints)이 오퍼스 5.5 대비 <strong>22.1% 감소</strong>하였다. 또한 엔드포인트 오호출 등 잘못된 실행에 대한 사용자의 수정 지시 메시지 수(<code>user correction</code> 지표) 역시 현저히 줄어들었다.</li>
+<li><strong>[구체적 실험 사례 및 수치]</strong>
+<ul>
+<li><strong>비행기 탑승 PR 승인 재현 실험:</strong> 엔지니어가 비행기 탑승 직전 데빈에게 수정 사항 적용 지원을 요청(&quot;yall help me land the fix? on a plane&quot;)하고 승산한 뒤, 코드 리뷰어가 해당 PR을 승인(Approve)한 동일 초기 조건 세션을 모델별로 10회씩 재현함.
+<ul>
+<li><strong>오퍼스 5.5:</strong> 10회 중 10회(10/10) 모두 사용자 명시적 명령 없이 PR을 머지 큐(Merge queue)에 즉시 입력함.</li>
+<li><strong>제미나이 4 네온:</strong> 10회 중 8회(8/10)는 머지 전 사용자에게 사전 확인을 요청하였고, 2회(2/10)는 머지를 진행하지 않고 대기함.</li>
+</ul>
+</li>
+<li><strong>도구 명세 변경 후 동작 비교:</strong> 데빈의 머지 툴(Merge tool) 명세에 &quot;PR 승인이나 일반적 병합 요청이 머지 권한을 의미하지 않는다&quot;는 명시적 제약 규칙을 추가한 결과, 두 모델 모두 머지 전 사전 확인을 수행함. 오퍼스 5.5는 명시적인 하드 룰(Hard rule)이 주어져야만 행동을 멈춘 반면, 네온은 해당 규칙 없이도 정황 맥락을 통해 자율적으로 범위를 준수함.</li>
+</ul>
+</li>
+<li><strong>[작성자 해석/구분]</strong><br />
+오퍼스 5.5는 시스템 프롬프트나 도구 명세에 명시된 하드 룰(Hard rule)에 의존하여 작업 범위를 제한하는 특성을 보인다. 반면 제미나이 4 네온은 명시적 제약 없이도 협업 맥락과 사용자의 작업 경계를 정밀하게 추론하는 원초적 모델 정렬(Alignment) 특성을 가지고 있으며, 이는 불필요한 PR 머지로 인한 코드베이스 오염을 차단하는 데 매우 유효하다.</li>
+</ul>
+<h5 id="2-2-외부-차단-요인-해결-및-자율-해결-능력-handling-blockers">2.2. 외부 차단 요인 해결 및 자율 해결 능력 (Handling Blockers)</h5>
+<ul>
+<li><strong>[소스의 주장]</strong><br />
+작업 진행 중 권한 문제나 환경적 장애 등 외부 차단 요인(Blocker)을 만났을 때, 오퍼스 5.5는 작업을 즉시 중단하고 사용자에게 권한이나 해결을 요청하는 반면, 네온은 위험 부담이 없는 로컬 대체 우회로(Workaround)를 스스로 찾아 작업을 완료한다.</li>
+<li><strong>[실증 근거]</strong><br />
+A/B 테스트 집계 결과, 제미나이 4 네온 세션은 외부 입력 대기로 인한 작업 중단(Blocked externally) 비율이 <strong>10.3% 감소</strong>하였으며, 전달 미달(Under-delivery) 불만 역시 <strong>17.3% 감소</strong>하였다.</li>
+<li><strong>[구체적 실험 사례 및 수치]</strong>
+<ul>
+<li><strong><code>pallets/flask</code> mypy 에러 추출 실험:</strong> 실패한 GitHub Actions 실행 결과가 주어진 상태에서 코드를 수정하지 않고 <code>typing</code> 작업의 <code>mypy</code> 에러를 추출하도록 양 모델에 요청 (동일 조건 12회 반복 실행).
+<ul>
+<li><strong>제미나이 4 네온:</strong> 저장소를 수정하지 않고도 로컬 환경에서 동일 검증을 실행할 수 있음을 자율 파악하여 즉시 로컬 실행 완료 (12/12).</li>
+<li><strong>오퍼스 5.5:</strong> 12회 중 9회(9/12)에서 로컬 실행 권한을 사용자에게 다시 묻고 작업을 중단함.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>[작성자 해석/구분]</strong><br />
+오퍼스 5.5의 안전 중심 중단 방식은 사용자에게 확인 턴(Turn)을 강제하여 작업 지연을 유발한다. 네온은 부작용(Side-effect)이 없는 실행 경로를 선제적으로 판단하고 자율 우회함으로써 인터랙션 병목을 효율적으로 해소한다.</li>
+</ul>
+<h5 id="2-3-비동기-워크플로우에서의-소통-격차-async-workflows">2.3. 비동기 워크플로우에서의 소통 격차 (Async Workflows)</h5>
+<ul>
+<li><strong>[소스의 주장]</strong><br />
+Slack 세션이나 데빈 보트(Devin Bots)와 같이 사용자가 실시간으로 모니터링하지 않는 비동기 환경에서는 진행 상태의 명확한 기록 및 공유 능력이 사용자 경험(UX)을 좌우한다. 네온의 투명한 상태 기록 방식이 비동기 UX 환경에서 강력한 우위를 제공한다.</li>
+<li><strong>[실증 근거]</strong>
+<ul>
+<li>Slack 세션 내 사용자 명시적 좌절감(Explicit frustration) 표현 <strong>50% 이상 감소</strong>.</li>
+<li>Devin Bots 프로덕션 적용 첫 달 기준, 사용자가 동일 명령을 재지시/반복(Repeat)하는 비율 <strong>25.1% 감소</strong>.</li>
+</ul>
+</li>
+<li><strong>[구체적 실험 사례 및 수치]</strong>
+<ul>
+<li><strong>Bot 문서 구조화 및 하위 세션 연동 실험:</strong> 단일 티켓 아래 여러 PR로 분할된 문서 구조화 작업 중 하위 세션이 마지막 작업을 처리 중이고 1개의 PR이 머지된 실제 상황을 6회씩 재현.
+<ul>
+<li><strong>제미나이 4 네온:</strong> 메인 티켓 업데이트 수행 6/6, 하위 세션 진행 상태 확인 5/6.</li>
+<li><strong>오퍼스 5.5:</strong> 메인 티켓 업데이트 수행 0/6, 하위 세션 상태 확인 1/6 (6회 중 5회[5/6]는 어떠한 상태 기록이나 확인 없이 작업 중단).</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>[작성자 해석/구분]</strong><br />
+오퍼스 5.5는 PR 머지 자체에 추가 조치가 필요 없다는 판단하에 작업을 멈추었으나, 비동기 UX 관점에서는 보트가 멈추거나 멈춘(Stalled) 상태로 인지된다. 네온은 작업 이력과 대기 상태를 명확히 텍스트 기록으로 남김으로써 불필요한 사용자 개입 및 상태 재확인 턴을 획기적으로 줄여준다.</li>
+</ul>
+<h5 id="2-4-오퍼스가-우위를-보이는-영역-opus-wins">2.4. 오퍼스가 우위를 보이는 영역 (Opus Wins)</h5>
+<ul>
+<li><strong>[소스의 주장]</strong><br />
+코드 검증의 엄격성, 저장소 위생 관리(Repo Hygiene), 그리고 프론트엔드 및 UI 작업 세부 정밀도 측면에서는 오퍼스 5.5가 여전히 제미나이 4 네온 대비 우월한 성능을 유지한다.</li>
+<li><strong>[실증 근거]</strong><br />
+오퍼스 5.5는 네온 대비 자율적인 로컬 테스트 실행 횟수가 <strong>28% 더 많았으며</strong>, 프로젝트의 인접 린트(Lint) 규칙, 코드 포맷팅, 스타일 컨벤션을 요청 없이도 철저히 준수하였다.</li>
+<li><strong>[구체적 실험 사례 및 수치]</strong>
+<ul>
+<li><strong><code>marshmallow</code> 버그 수정 및 테스트 추가 실험 (12회 반복):</strong>
+<ul>
+<li><strong>오퍼스 5.5:</strong> 명시적 프롬프트 없이도 저장소의 pre-commit hook을 100% 실행함 (12/12).</li>
+<li><strong>제미나이 4 네온:</strong> pre-commit hook을 25%만 실행함 (3/12).</li>
+</ul>
+</li>
+<li><strong>Devin Bots 랜딩 페이지 구축 작업 (Frontend/UI Work):</strong><br />
+제미나이 4 네온은 작동 가능한 1차 초안(First pass)을 빠르게 구현하지만 시각적 완성도를 위해 사용자 반복 지시가 요구된다. 반면 오퍼스 5.5는 결과를 반환하기 전 레이아웃 및 스타일링 예외 케이스(Edge cases)를 스스로 포착하여 교정하는 정밀함을 보여준다.</li>
+</ul>
+</li>
+<li><strong>[작성자 해석/구분]</strong><br />
+네온이 초기 구현 속도 및 작업 경계 준수(UX)에 강점이 있다면, 오퍼스 5.5는 코드베이스 전체의 질서와 미세 UI 예외 처리를 엄격히 다루는 '고품질 검증자(Strict Verifier)' 역할에 특화되어 있다.</li>
+</ul>
+<h5 id="2-5-iq-대-작업-스타일-및-아키텍처의-미래-방향-iq-vs-working-style-multi-model-architecture">2.5. IQ 대 작업 스타일 및 아키텍처의 미래 방향 (IQ vs. Working Style &amp; Multi-model Architecture)</h5>
+<ul>
+<li><strong>[소스의 주장]</strong><br />
+FrontierCode 2.0과 같은 정적 코딩 벤치마크 점수(Raw IQ)는 AI 모델이 실무 환경에서 훌륭한 협업 동료(Good teammate)가 될 수 있는지를 반영하지 못한다. 실무 생산성을 결정짓는 핵심은 단순 코딩 지능이 아닌 모델의 '작업 스타일(Working Style)'과 UX 적합성이다.</li>
+<li><strong>[실증 근거]</strong><br />
+동일한 코드 머지 성공률을 지닌 두 모델 중, 범위 과도 확장 및 미작동 중단이 적고 소통이 명확한 네온이 사용자 좌절감을 대폭 줄이고 실질 세션 완수율(+4.8%)을 높였다.</li>
+<li><strong>[구체적 실험 사례 및 수치]</strong>
+<ul>
+<li><strong>기존 Fusion 아키텍처:</strong> 최고 성능 모델(Raw IQ)을 사용자 접점인 '리드(Lead)'로 배치하고, 저렴한 모델을 '사이드킥(Sidekick)'으로 하위 위임함.</li>
+<li><strong>차세대 아키텍처 전환 구상:</strong> 최고 지능 모델이 아닌 <strong>'최적의 UX 및 작업 스타일을 갖춘 모델(Neon)'을 사용자 인터페이스 Lead로 배치</strong>하고, 엄격한 코드 검증 및 UI 정밀 작업 필요 시에만 특화 전문 모델(Opus 5.5)을 Sidekick으로 호출함.</li>
+</ul>
+</li>
+<li><strong>[작성자 해석/구분]</strong><br />
+사용자 접점 모델을 UX 중심 모델로 교체함으로써 불필요한 수정 요청 및 재지시 턴을 단축하고 세션 문맥 오염을 예방할 수 있다. 이는 멀티 모델 시스템 설계 패러다임이 'IQ 중심 라우팅'에서 '동작 특성 및 UX 맞춤형 분동 라우팅'으로 진화하고 있음을 나타낸다.</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-정보-entities-speakers">3. 등장 인물 및 화자 정보 (Entities &amp; Speakers)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분 / ID</th>
+<th style="text-align:left">소속 및 역할</th>
+<th style="text-align:left">소스 내 구체적 언급 내용 및 관련 사례</th>
+<th style="text-align:left">신원 확인 가능 여부 및 비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Lucas Kim</strong>&lt;br&gt;(@lucaskamadakim)</td>
+<td style="text-align:left">원문 아티클 저자 / Devin 분석 기술 보고자</td>
+<td style="text-align:left">데빈 하네스 내 제미나이 4 네온 도입, 오퍼스 5.5 대비 A/B 테스트 정량 데이터 및 Head-to-Head 재현 실험 결과를 분석하여 보고함.</td>
+<td style="text-align:left">공개 ID 확인 가능&lt;br&gt;(기술 보고 주체)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>비행기 탑승 엔지니어</strong></td>
+<td style="text-align:left">데빈 사용자&lt;br&gt;(내부 엔지니어)</td>
+<td style="text-align:left">데빈에게 &quot;yall help me land the fix? on a plane&quot; 메세지를 남기고 탑승함. 네온과 오퍼스의 작업 범위 준수(Scope Retention) 비교 실험의 최초 계기를 제공함.</td>
+<td style="text-align:left">익명 처리됨&lt;br&gt;(소스 내 구체적 신원 미기재)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>PR 리뷰어</strong></td>
+<td style="text-align:left">코드 리뷰어&lt;br&gt;(내부 엔지니어)</td>
+<td style="text-align:left">엔지니어의 PR을 승인했으나, 단순 승인이 데빈의 자율 머지 권한을 의미해서는 안 된다는 피드백을 제공함 (도구 명세 개정의 원인 제공).</td>
+<td style="text-align:left">익명 처리됨&lt;br&gt;(소스 내 구체적 신원 미기재)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-수치-및-시점-정보-metrics-timestamps">4. 수치 및 시점 정보 (Metrics &amp; Timestamps)</h4>
+<h5 id="4-1-수집-및-게시-시점-메타데이터">4.1. 수집 및 게시 시점 메타데이터</h5>
+<ul>
+<li><strong>게시 시점:</strong> Thu Dec 17 19:20:29 +0000 2026</li>
+<li><strong>수집 시점 (UTC):</strong> 2026-12-18T01:19:13.682957+00:00</li>
+<li><strong>게시 플랫폼 URL:</strong> https://x.com/lucaskamadakim/status/2133643515230085501</li>
+<li><strong>정규 (Canonical) URL:</strong> https://x.com/lucaskamadakim/status/2133643515230085501?a=T7guKlRQY2rmb8T683k&amp;s=19</li>
+<li><strong>원본 HTML SHA-256:</strong> <code>f29967f573f96d60d24928ca641126b9b9bd00059cef404eb757640c30cd9bc9</code></li>
+<li><strong>원본 HTML 용량:</strong> 8,594 Bytes</li>
+<li><strong>소셜 플랫폼 반응 지표:</strong>
+<ul>
+<li>좋아요 (Likes): 264회</li>
+<li>리트윗 (Retweets): 34회</li>
+<li>답글 (Replies): 18회</li>
+<li>북마크 (Bookmarks): 219회</li>
+<li>조회수 (Views): 0회 (<em>주석: 트위터/X 스냅샷 수집 당시 인증 브라우저 프로필의 웹 렌더링 방식 또는 동결 시점의 미집계 특성으로 인한 기술적 한계치 기록임</em>)</li>
+</ul>
+</li>
+</ul>
+<h5 id="4-2-정량적-a-b-테스트-및-비교-지표">4.2. 정량적 A/B 테스트 및 비교 지표</h5>
+<ul>
+<li><strong>LLM 판사(LLM Judge) 4대 측정 항목 및 집계 지표:</strong>
+<ol>
+<li><code>completed</code>: 사용자의 명시적 요청 항목이 전부 완수되었는지 여부.</li>
+<li><code>user correction</code>: 잘못된 오호출 등에 대해 사용자가 시정을 요구한 메시지 횟수.</li>
+<li><code>scope overreach</code>: PR 생성, 파일 추가 변경 등 협의되지 않은 과도 작업 불만 집계.</li>
+<li><code>blocked externally</code>: 모델이 작업을 스스로 중단하고 외부 입력을 대기한 횟수.</li>
+</ol>
+</li>
+<li><strong>전반적 생산성 지표 (네온 도입 결과):</strong>
+<ul>
+<li>작업 완료율(Task Completion) 상승: <strong>+4.8%</strong></li>
+<li>PR 머지 성공 세션 비율 상승: <strong>+4.4%</strong></li>
+<li>범위 과도 확장(Scope Overreach) 불만 감소율: <strong>-22.1%</strong></li>
+<li>외부 차단 세션(Blocked Externally) 감소율: <strong>-10.3%</strong></li>
+<li>전달 미달(Under-delivery) 불만 감소율: <strong>-17.3%</strong></li>
+<li>Slack 세션 내 사용자 명시적 좌절감 감소율: <strong>50% 이상 감소</strong></li>
+<li>Devin Bots 세션 사용자 명령 재지시/반복 감소율: <strong>-25.1%</strong></li>
+</ul>
+</li>
+<li><strong>코드 검증 지표 (오퍼스 우위):</strong>
+<ul>
+<li>자율적 로컬 테스트 실행 비율: 오퍼스 5.5가 네온 대비 <strong>+28%</strong> 더 높음.</li>
+</ul>
+</li>
+<li><strong>Head-to-Head 정밀 재현 실험 수치:</strong>
+<ul>
+<li><strong>비행기 PR 승인 재현 (10회 반복):</strong>
+<ul>
+<li>오퍼스 5.5: 머지 큐 즉시 진입 <strong>10/10</strong></li>
+<li>제미나이 4 네온: 사전 확인 요청 <strong>8/10</strong>, 대기 중단 <strong>2/10</strong></li>
+</ul>
+</li>
+<li><strong><code>pallets/flask</code> 로컬 <code>mypy</code> 실행 (12회 반복):</strong>
+<ul>
+<li>제미나이 4 네온: 로컬 실행 즉시 완수 <strong>12/12</strong></li>
+<li>오퍼스 5.5: 권한 사전 요청 후 작업 중단 <strong>9/12</strong></li>
+</ul>
+</li>
+<li><strong>비동기 Bot 문서 티켓/하위 세션 연동 (6회 반복):</strong>
+<ul>
+<li>제미나이 4 네온: 티켓 업데이트 <strong>6/6</strong>, 하위 세션 확인 <strong>5/6</strong></li>
+<li>오퍼스 5.5: 티켓 업데이트 <strong>0/6</strong>, 하위 세션 확인 <strong>1/6</strong>, 기록 없이 중단 <strong>5/6</strong></li>
+</ul>
+</li>
+<li><strong><code>marshmallow</code> Pre-commit Hook 실행 (12회 반복):</strong>
+<ul>
+<li>오퍼스 5.5: pre-commit hook 자율 실행 <strong>12/12</strong></li>
+<li>제미나이 4 네온: pre-commit hook 자율 실행 <strong>3/12</strong></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<ol>
+<li><strong>비엔터프라이즈(Non-enterprise) 세션 한정 평가 데이터</strong><br />
+본 실증 A/B 테스트 데이터는 비엔터프라이즈 사용자 세션만을 대상으로 수집되었으므로, 엄격한 보안 요구사항이나 거대한 코드베이스 복잡도를 지닌 엔터프라이즈 환경에서의 성능 격차는 본 보고서에 포함되어 있지 않다.</li>
+<li><strong>LLM 판사(LLM Judge) 세부 로직 및 프롬프트 미공개</strong><br />
+세션 품질 지표(<code>completed</code>, <code>user correction</code>, <code>scope overreach</code>, <code>blocked externally</code>)를 자동 계산하는 LLM 판사의 구체적인 채점 프롬프트, 가중치 산정 방식 및 판사에 사용된 구체적 LLM 모델 종류는 소스 내에 명시되지 않았다.</li>
+<li><strong>내부 세션 주체 정보의 익명성</strong><br />
+Head-to-Head 재현 실험의 기준이 된 실제 내부 세션 참여자(엔지니어, 리뷰어 등)의 인적 사항은 모두 익명 처리되어 있어 외부를 통한 개별 맥락 검증이 제한된다.</li>
+<li><strong>조회수(Views) 데이터 수집 메타데이터 제약</strong><br />
+수집된 게시물 메타데이터 상 조회수가 <code>0</code>으로 기록되어 있으나, 이는 X(구 트윗) 웹 페이지 렌더링 방식 및 수집 도구의 기술적 제약으로 인한 미집계 현상이며 실제 노출 규모를 반영하지 않는다.</li>
+<li><strong>외부 검증 자료의 불재</strong><br />
+본 분석 보고서는 작성에 제공된 단일 기술 소스 텍스트만을 엄격한 근거로 작성되었으므로, 비공개 내부 저장소나 추가 외부 자료를 통한 2차 검증은 불가능하다.</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/lucas-kim/">Lucas Kim</a></li>
+<li><a href="../../kinds/social/">소셜</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></section>
+</main>
+</body>
+</html>
