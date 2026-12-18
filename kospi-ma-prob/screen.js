@@ -17,6 +17,7 @@
   // '전체'는 등급 필터를 걸지 않은 상태를 뜻한다(한 번에 하나만 선택).
   var ALL = '전체';
   var KINDS = ['all', 'stock', 'etf', 'etn'];
+  var MARKETS = ['all', 'KOSPI', 'KOSDAQ'];
   var SOURCES = {
     up: 'screen.json',
     down: 'screen.down.json',
@@ -47,6 +48,7 @@
     sortDir: -1,
     activeGrade: ALL,
     activeKind: 'all',
+    activeMarket: 'all',
     capFloor: 0,
     query: '',
     // 전환 탭 전용: 예상 후보를 몇 거래일 이내로 볼지, 최소 |강도| 는 얼마인지.
@@ -122,6 +124,7 @@
     var q = state.query.trim().toLowerCase();
     var floor = state.capFloor;
     return state.rows.filter(function (r) {
+      if (state.activeMarket !== 'all' && r.m !== state.activeMarket) return false;
       if (state.activeKind !== 'all' && r.k !== state.activeKind) return false;
       if (state.activeGrade !== ALL && r.g !== state.activeGrade) return false;
       // 펀드의 시총 0/누락 때문에 유형 필터 결과가 사라지지 않게 종목에만 적용한다.
@@ -210,7 +213,7 @@
     var needTxt = (need === null || need === undefined) ? '' :
       '<span class="need">' + (need > 0 ? '+' : '') + need.toFixed(1) + '%/일</span>';
     return '<td class="num ' + cls + '" title="MA' + info.axis + ' 축 · 현재 속도 유지 가정(계산값, 예측 아님)">' +
-      info.days.toFixed(1) + '일' + needTxt + '</td>';
+      '<span class="reach-axis">MA' + info.axis + '</span>' + info.days.toFixed(1) + '일' + needTxt + '</td>';
   }
 
   function sortValue(r, key) {
@@ -679,13 +682,55 @@
     });
   }
 
+  function syncMarketChips() {
+    document.querySelectorAll('#marketChips button[data-market]').forEach(function (btn) {
+      var on = btn.getAttribute('data-market') === state.activeMarket;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  }
+
+  function setMarket(market) {
+    if (MARKETS.indexOf(market) === -1) return;
+    state.activeMarket = market;
+    // KOSPI/KOSDAQ은 보통주 시장 구분이므로, 시장을 고르면 종목 칩으로 맞춘다.
+    // ETF/ETN은 시장 구분이 없으므로 유형을 고르면 시장 필터를 전체로 되돌린다.
+    state.activeKind = market === 'all' ? 'all' : 'stock';
+    syncKindChips();
+    syncMarketChips();
+    render();
+  }
+
+  function initMarketChips() {
+    var box = $('marketChips');
+    box.addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-market]');
+      if (!btn) return;
+      setMarket(btn.getAttribute('data-market'));
+    });
+    box.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      var i = MARKETS.indexOf(state.activeMarket);
+      var next = MARKETS[(i + (e.key === 'ArrowRight' ? 1 : MARKETS.length - 1)) % MARKETS.length];
+      setMarket(next);
+      var nextBtn = document.querySelector('#marketChips button[data-market="' + next + '"]');
+      if (nextBtn) nextBtn.focus();
+    });
+    syncMarketChips();
+  }
+
   function initKindChips() {
     var box = $('kindChips');
     box.addEventListener('click', function (e) {
       var btn = e.target.closest('button[data-kind]');
       if (!btn) return;
       state.activeKind = btn.getAttribute('data-kind');
+      if (state.activeKind === 'etf' || state.activeKind === 'etn') {
+        state.activeMarket = 'all';
+      }
       syncKindChips();
+      syncMarketChips();
       render();
     });
     box.addEventListener('keydown', function (e) {
@@ -693,7 +738,11 @@
       e.preventDefault();
       var i = KINDS.indexOf(state.activeKind);
       state.activeKind = KINDS[(i + (e.key === 'ArrowRight' ? 1 : KINDS.length - 1)) % KINDS.length];
+      if (state.activeKind === 'etf' || state.activeKind === 'etn') {
+        state.activeMarket = 'all';
+      }
       syncKindChips();
+      syncMarketChips();
       render();
       document.querySelector('#kindChips button[data-kind="' + state.activeKind + '"]').focus();
     });
@@ -703,6 +752,7 @@
   function syncChips() {
     var box = $('gradeChips');
     if (box) box.style.display = isTurn() ? 'none' : '';
+    if ($('marketChips')) syncMarketChips();
 
     document.querySelectorAll('#gradeChips button[data-g]').forEach(function (btn) {
       var on = btn.getAttribute('data-g') === state.activeGrade;
@@ -719,6 +769,7 @@
     initDirection();
     initChips();
     initKindChips();
+    initMarketChips();
     $('capFloor').addEventListener('change', function (e) {
       state.capFloor = Number(e.target.value);
       render();
