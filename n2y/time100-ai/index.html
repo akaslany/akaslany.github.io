@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TIME100 AI 2023–2026 인물 아카이브</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --card: #1c2029;
+    --border: #2a303d;
+    --text: #eef1f6;
+    --muted: #9aa3b2;
+    --accent: #e0b453;
+    --maroon: #3a1419;
+    --chip: #252b36;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(15, 17, 21, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 18px 12px;
+  }
+  .wrap { max-width: 1380px; margin: 0 auto; }
+  .top-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+  h1 span { color: var(--accent); }
+  .subtitle {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  button.tab, button.cat {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  button.tab:hover, button.cat:hover { border-color: var(--accent); }
+  button.tab.active {
+    background: var(--accent);
+    color: #141414;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  button.cat.active {
+    background: var(--maroon);
+    border-color: #c96a74;
+    color: #ffdce0;
+    font-weight: 600;
+  }
+  .search-sort {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+    flex-wrap: wrap;
+  }
+  input[type="search"], select {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.84rem;
+    outline: none;
+  }
+  input[type="search"] { width: 220px; }
+  input[type="search"]:focus, select:focus { border-color: var(--accent); }
+  .sub-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .count { font-size: 0.82rem; color: var(--muted); }
+  main { padding: 18px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+  }
+  .img-box {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    background: #2b0f13;
+    overflow: hidden;
+  }
+  .img-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .org-badges {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .org-chip {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  }
+  .org-chip img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .multi-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(15, 17, 21, 0.86);
+    color: var(--accent);
+    border: 1px solid rgba(224, 180, 83, 0.45);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+  }
+  .body {
+    padding: 10px 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+  }
+  .name {
+    font-weight: 700;
+    font-size: 0.94rem;
+    color: #fff;
+    line-height: 1.25;
+  }
+  .ko {
+    font-size: 0.78rem;
+    color: var(--accent);
+    margin-top: -1px;
+  }
+  .desc {
+    font-size: 0.76rem;
+    color: #c8cfdc;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-top: 2px;
+  }
+  .meta {
+    margin-top: auto;
+    padding-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+  .y-pill {
+    font-size: 0.67rem;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--chip);
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .y-pill.hit {
+    background: #3a3019;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .cat-pill {
+    margin-left: auto;
+    font-size: 0.64rem;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #232a38;
+    color: #9db0d1;
+    letter-spacing: 0.02em;
+  }
+  dialog {
+    width: min(680px, calc(100vw - 24px));
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 0;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+  }
+  dialog::backdrop { background: rgba(0,0,0,0.72); backdrop-filter: blur(3px); }
+  .modal-inner {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 0;
+  }
+  .modal-img {
+    background: #2b0f13;
+  }
+  .modal-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .modal-body {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .modal-close {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+  .modal-body h2 { margin: 0; font-size: 1.25rem; color: #fff; }
+  .modal-ko { color: var(--accent); font-size: 0.9rem; margin-top: 2px; }
+  .modal-section-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .modal-roles { margin: 0; padding-left: 16px; font-size: 0.85rem; }
+  .modal-roles li { margin-bottom: 3px; }
+  .modal-brands { display: flex; flex-wrap: wrap; gap: 6px; }
+  .modal-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 0.8rem;
+  }
+  .modal-brand img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 3px;
+    padding: 1px;
+  }
+  .modal-links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .modal-links a {
+    color: var(--accent);
+    text-decoration: none;
+    border: 1px solid rgba(224,180,83,0.4);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 0.8rem;
+  }
+  .modal-links a:hover { background: rgba(224,180,83,0.12); }
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+    padding: 20px 18px 36px;
+    border-top: 1px solid var(--border);
+  }
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    input[type="search"] { width: 100%; }
+    .search-sort { width: 100%; margin-left: 0; }
+    .modal-inner { grid-template-columns: 1fr; }
+    .modal-img { max-height: 280px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top-row">
+      <h1>TIME100 AI <span>2023–2026</span> 인물 아카이브</h1>
+      <div class="subtitle" id="subtitle">로딩 중…</div>
+    </div>
+    <div class="controls">
+      <div class="tabs" id="yearTabs"></div>
+      <div class="search-sort">
+        <input type="search" id="search" placeholder="이름, 한글명, 직함, 소속 검색…">
+        <select id="sort">
+          <option value="recent">최신 연도·다회 선정순</option>
+          <option value="freq">다회 선정순 (4→1회)</option>
+          <option value="name">이름순 (A–Z)</option>
+        </select>
+      </div>
+    </div>
+    <div class="sub-bar">
+      <div class="tabs" id="catTabs"></div>
+      <div class="count" id="resultCount"></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid" id="grid"></div>
+</main>
+
+<dialog id="modal">
+  <div class="modal-inner" id="modalInner"></div>
+</dialog>
+
+<footer>
+  TIME100 AI (2023–2026) 선정 인물 358명 · 캐리커처 아카이브 · 역할/설명은 TIME 선정 목록 및 Wikidata 메타데이터 기반
+</footer>
+
+<script>
+let DATA = null;
+let state = { year: 'all', cat: 'all', q: '', sort: 'recent' };
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+
+function init(d) {
+  DATA = d;
+  document.getElementById('subtitle').textContent =
+    `고유 인물 ${d.total_people}명 · 2023~2026 각 100명 선정 · 클릭하면 연도별 직함/원문 링크`;
+
+  const yearTabs = document.getElementById('yearTabs');
+  const yButtons = [
+    ['all', `전체 (${d.total_people})`],
+    ['2026', `2026 (${d.year_counts['2026']})`],
+    ['2025', `2025 (${d.year_counts['2025']})`],
+    ['2024', `2024 (${d.year_counts['2024']})`],
+    ['2023', `2023 (${d.year_counts['2023']})`],
+  ];
+  yearTabs.innerHTML = yButtons.map(([val, label]) =>
+    `<button class="tab ${val==='all'?'active':''}" data-year="${val}">${label}</button>`
+  ).join('');
+  yearTabs.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-year]');
+    if (!btn) return;
+    state.year = btn.dataset.year;
+    yearTabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+    render();
+  });
+
+  const catTabs = document.getElementById('catTabs');
+  const cats = ['all', ...d.categories];
+  catTabs.innerHTML = cats.map(c =>
+    `<button class="cat ${c==='all'?'active':''}" data-cat="${esc(c)}">${c==='all'?'전체 분야':esc(c)}</button>`
+  ).join('');
+  catTabs.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-cat]');
+    if (!btn) return;
+    state.cat = btn.dataset.cat;
+    catTabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+    render();
+  });
+
+  document.getElementById('search').addEventListener('input', e => {
+    state.q = e.target.value.trim().toLowerCase();
+    render();
+  });
+  document.getElementById('sort').addEventListener('change', e => {
+    state.sort = e.target.value;
+    render();
+  });
+
+  // Read initial hash/query if provided (e.g. ?year=2025)
+  const sp = new URLSearchParams(location.search);
+  const iy = sp.get('year');
+  if (iy && ['2023','2024','2025','2026'].includes(iy)) {
+    state.year = iy;
+    yearTabs.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.year === iy));
+  }
+
+  render();
+}
+
+function getFiltered() {
+  const q = state.q;
+  let items = DATA.people.filter(p => {
+    if (state.year !== 'all' && !p.years.includes(Number(state.year))) return false;
+    if (state.cat !== 'all' && !p.cats.includes(state.cat)) return false;
+    if (q) {
+      const brandNames = p.brands.map(k => DATA.brands[k]?.name || '').join(' ');
+      const hay = `${p.name} ${p.ko} ${p.desc} ${p.wd_desc} ${Object.values(p.roles).join(' ')} ${brandNames} ${p.cats.join(' ')}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (state.sort === 'freq') {
+    items.sort((a,b) => b.years.length - a.years.length || Math.max(...b.years) - Math.max(...a.years) || a.name.localeCompare(b.name));
+  } else if (state.sort === 'name') {
+    items.sort((a,b) => a.name.localeCompare(b.name));
+  } else {
+    items.sort((a,b) => Math.max(...b.years) - Math.max(...a.years) || b.years.length - a.years.length || a.name.localeCompare(b.name));
+  }
+  return items;
+}
+
+function render() {
+  const items = getFiltered();
+  document.getElementById('resultCount').textContent = `표시 ${items.length}명`;
+  const grid = document.getElementById('grid');
+  if (!items.length) {
+    grid.innerHTML = `<div class="empty">조건에 맞는 인물이 없습니다.</div>`;
+    return;
+  }
+  grid.innerHTML = items.map(p => {
+    const badges = p.brands.slice(0, 2).map(k => {
+      const b = DATA.brands[k];
+      if (!b) return '';
+      return `<div class="org-chip" title="${esc(b.name)}"><img src="${esc(b.logo)}" alt="${esc(b.name)}" loading="lazy"></div>`;
+    }).join('');
+    const yearsHtml = [2023,2024,2025,2026].filter(y => p.years.includes(y)).map(y =>
+      `<span class="y-pill ${state.year===String(y)?'hit':''}">${String(y).slice(2)}</span>`
+    ).join('');
+    const displayDesc = (state.year !== 'all' && p.roles[state.year]) ? p.roles[state.year] : p.desc;
+    const cat = p.cats[0] || '';
+    const multi = p.years.length >= 2 ? `<div class="multi-badge">${p.years.length}회</div>` : '';
+    return `<article class="card" data-key="${esc(p.key)}">
+      <div class="img-box">
+        <img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy">
+        ${multi}
+        <div class="org-badges">${badges}</div>
+      </div>
+      <div class="body">
+        <div class="name">${esc(p.name)}</div>
+        ${p.ko ? `<div class="ko">${esc(p.ko)}</div>` : ''}
+        <div class="desc">${esc(displayDesc)}</div>
+        <div class="meta">${yearsHtml}${cat?`<span class="cat-pill">${esc(cat)}</span>`:''}</div>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+document.getElementById('grid').addEventListener('click', e => {
+  const card = e.target.closest('article.card');
+  if (!card) return;
+  const p = DATA.people.find(x => x.key === card.dataset.key);
+  if (p) openModal(p);
+});
+
+const modal = document.getElementById('modal');
+modal.addEventListener('click', e => {
+  if (e.target === modal) modal.close();
+});
+
+function openModal(p) {
+  const roleEntries = Object.entries(p.roles);
+  const rolesHtml = roleEntries.length
+    ? `<ul class="modal-roles">${roleEntries.map(([y,r]) => `<li><strong>${esc(y)}</strong>: ${esc(r)}</li>`).join('')}</ul>`
+    : `<div style="font-size:0.86rem;color:#c8cfdc;">${esc(p.desc)}</div>`;
+  const brandsHtml = p.brands.length
+    ? `<div><div class="modal-section-label">소속 / 관련 기관</div><div class="modal-brands">${p.brands.map(k => {
+        const b = DATA.brands[k];
+        return b ? `<span class="modal-brand"><img src="${esc(b.logo)}" alt="">${esc(b.name)}</span>` : '';
+      }).join('')}</div></div>`
+    : '';
+  const linksHtml = Object.entries(p.urls).map(([y,u]) =>
+    `<a href="${esc(u)}" target="_blank" rel="noopener">TIME ${esc(y)} ↗</a>`
+  ).join('');
+
+  document.getElementById('modalInner').innerHTML = `
+    <div class="modal-img"><img src="${esc(p.img)}" alt="${esc(p.name)}"></div>
+    <div class="modal-body">
+      <div class="modal-head">
+        <div>
+          <h2>${esc(p.name)}</h2>
+          ${p.ko ? `<div class="modal-ko">${esc(p.ko)}</div>` : ''}
+        </div>
+        <button class="modal-close" id="modalClose" aria-label="닫기">×</button>
+      </div>
+      <div>
+        <div class="modal-section-label">선정 연도 &amp; 분야</div>
+        <div style="font-size:0.85rem;">${p.years.join(', ')}년 (${p.years.length}회) · ${esc(p.cats.join(', '))}</div>
+      </div>
+      <div>
+        <div class="modal-section-label">역할 / 설명</div>
+        ${rolesHtml}
+        ${(roleEntries.length && p.wd_desc) ? `<div style="font-size:0.8rem;color:#9aa3b2;margin-top:6px;">${esc(p.wd_desc)}</div>` : ''}
+      </div>
+      ${brandsHtml}
+      ${linksHtml ? `<div><div class="modal-section-label">원문 프로필</div><div class="modal-links">${linksHtml}</div></div>` : ''}
+    </div>
+  `;
+  document.getElementById('modalClose').addEventListener('click', () => modal.close());
+  modal.showModal();
+}
+
+fetch('data.json').then(r => r.json()).then(init).catch(err => {
+  document.getElementById('grid').innerHTML = `<div class="empty">데이터를 불러오지 못했습니다: ${esc(err)}</div>`;
+});
+</script>
+</body>
+</html>
