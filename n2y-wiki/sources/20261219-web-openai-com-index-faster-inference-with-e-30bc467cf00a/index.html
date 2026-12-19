@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From better models to faster inference with Etched | OpenAI</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>From better models to faster inference with Etched | OpenAI</h1>
+<p class="page-meta">웹 · 2026-12-19</p>
+<h2 id="요약">요약</h2>
+<p>OpenAI 모델이 미학습 Etched 칩용 추론 커널을 28시간 만에 구현해 루프라인 성능의 97%를 달성했다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://openai.com/index/faster-inference-with-etched">출처</a> · <a href="https://www.youtube.com/watch?v=3il5lp3X7HE">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/decode/">Decode</a></li>
+<li><a href="../../concepts/prefill/">Prefill</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="openai-etched-기술-협업-및-ai-커널-자동-최적화-성과-해설-보고서">OpenAI-Etched 기술 협업 및 AI 커널 자동 최적화 성과 해설 보고서</h3>
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>전통적인 신규 반도체(Silicon) 전용 추론 커널 개발 및 최적화 작업은 타깃 하드웨어 아키텍처, 명령어 집합(ISA), 전용 프로그래밍 모델에 대한 깊은 이해를 갖춘 숙련된 커널 엔지니어링 인력의 막대한 공수와 시간을 필요로 해왔습니다. 이러한 하드웨어 온보딩 과정의 병목 현상을 극복하기 위해, OpenAI와 Etched는 AI 모델을 활용하여 사전 학습 데이터에 포함되지 않은 미학습 하드웨어 환경에서도 추론 커널 소프트웨어를 자동 작성하고 최적화할 수 있음을 실증하는 기술 협업을 진행했습니다.</p>
+<p>이번 협업에서 OpenAI의 AI 모델은 Etched의 프로그래밍 모델 및 아키텍처 문서만을 제공받은 상태에서, 사전 학습 데이터에 존재하지 않았던 Etched 1세대 실리콘 아키텍처를 대상으로 28~30시간 내에 고성능 커널을 바닥부터(From-scratch) 구현하고 최적화 작업을 완수했습니다. 특히 Kimi-K3 Gated MLA(Multi-Head Latent Attention) 커널의 경우 신규 바닥 개발을 시작한 지 단 28시간 만에 하드웨어 연산 및 메모리 대역폭 한계치에 육박하는 97%의 Roofline 성능을 달성했습니다.</p>
+<p>이러한 성능 최적화 성과는 긴 프롬프트와 컨텍스트를 처리하는 Prefill 단계와 연산 동시성에 따른 Decode 토큰 생성 단계 전반에 걸쳐 입증되었습니다. Kimi-K3-2.8T 및 DeepSeek-V3.1 (671B) 등 최신 대규모 언어 모델 아키텍처 전반에서 입증된 본 결과는, AI 모델이 학습 범위를 벗어난 미학습 이기종 컴퓨팅 플랫폼(Heterogeneous compute platforms)에 대해서도 자율적 피드백 루프를 통해 높은 범용성(Generalization)과 최적화 성능을 발휘할 수 있음을 보여주는 기술적 이정표입니다.</p>
+<hr />
+<h4 id="2-주요-논점-및-세부-근거-key-issues-evidence-and-examples">2. 주요 논점 및 세부 근거 (Key Issues, Evidence, and Examples)</h4>
+<h5 id="2-1-사전-학습-데이터-미포함-하드웨어-대상-신규-커널-바닥-from-scratch-개발">2.1. 사전 학습 데이터 미포함 하드웨어 대상 신규 커널 바닥(From-Scratch) 개발</h5>
+<p><strong>[사실]</strong> OpenAI 모델은 Etched가 제공한 프로그래밍 모델 및 아키텍처 문서만을 입력으로 받아, 학습 데이터에 포함되어 있지 않던 Etched 실리콘 아키텍처용 Kimi-K3 Gated MLA 커널을 바닥부터(From-scratch) 성공적으로 신규 구현했습니다.</p>
+<p><strong>[사실]</strong> 개발 개시 후 28시간(Wall time) 만에 타깃 하드웨어의 연산 능력(FLOP/s)과 메모리 대역폭(GB/s) 한계에 의해 결정되는 이론적 성능 천장인 Roofline 모델 기준 97%에 달하는 고성능을 달성했습니다. 연산 결과의 수치적 정확도 검증 지표인 Cosine Similarity는 0.999 이상을 기록하여 정밀도를 입증했습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">항목</th>
+<th style="text-align:left">상세 내용</th>
+<th style="text-align:left">비고 (소스 위치/지표)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">개발 대상 커널</td>
+<td style="text-align:left">Kimi-K3 Gated MLA 커널</td>
+<td style="text-align:left">본문 및 차트 1</td>
+</tr>
+<tr>
+<td style="text-align:left">소요 시간 (Wall time)</td>
+<td style="text-align:left">28시간</td>
+<td style="text-align:left">차트 1 (0~30시간 지표)</td>
+</tr>
+<tr>
+<td style="text-align:left">성능 달성률 (Roofline 대비)</td>
+<td style="text-align:left">97%</td>
+<td style="text-align:left">연산(FLOP/s) 및 메모리 대역폭(GB/s) 한계치 대비</td>
+</tr>
+<tr>
+<td style="text-align:left">수치 정확도</td>
+<td style="text-align:left">Cosine Similarity &gt; 0.999</td>
+<td style="text-align:left">수치적 정확성 검증 지표</td>
+</tr>
+</tbody>
+</table>
+<p><strong>[소스의 주장]</strong> 과거 전문 커널 엔지니어링 팀이 수주에서 수개월에 걸쳐 수행해야 했던 신규 하드웨어 대상 커널 개발 및 최적화 공정을 AI 모델을 통해 단 수시간에서 수일(hours and days) 내로 획기적으로 단축할 수 있습니다.</p>
+<p><strong>[작성자 해석]</strong> 이는 새로운 AI 반도체가 시장에 출시될 때 전용 소프트웨어 스택과 라이브러리 생태계 구축에 소요되던 병목을 근본적으로 해소할 수 있음을 의미합니다. 하드웨어 제조사가 아키텍처 사양서와 프로그래밍 모델 명세만을 제공하면 AI 모델이 초기에 근-Roofline급 커널을 자동 생성해 냄으로써, 차세대 AI 실리콘의 상용 배치 및 고객 온보딩 기간을 파격적으로 줄이는 계기가 될 것입니다.</p>
+<h5 id="2-2-엔지니어-최적화-베이스라인-대비-prefill-처리량-throughput-향상">2.2. 엔지니어 최적화 베이스라인 대비 Prefill 처리량(Throughput) 향상</h5>
+<p><strong>[사실]</strong> 입력 프롬프트를 병렬 처리하는 Prefill 단계는 대용량 프롬프트 및 컨텍스트 길이가 확장되는 현대 LLM 추론 워크로드의 핵심 병목 구간입니다. OpenAI 모델은 이미 전문 커널 엔지니어와 AI 에이전트(Expert kernel engineers and AI agents) 모두에 의해 고도로 사전 최적화가 완료된 Kimi-K3-2.8T 모델 베이스라인을 대상으로 추가 최적화를 수행했습니다.</p>
+<ul>
+<li><strong>[사실] 칩당 Prefill 처리량 향상:</strong> 30시간(Wall time) 동안 진행된 최적화 탐색을 통해 Etched 칩당 Prefill 처리량을 기존 엔지니어+에이전트 베이스라인 대비 14.2%(차트 상세 지표 14.21%) 향상시켰습니다.</li>
+<li><strong>[사실] 수치적 동일성 유지:</strong> 최적화 커널의 연산 결과는 베이스라인 대비 Cosine Similarity 0.999 초과를 기록하여 정밀도 손실 없이 처리량을 끌어올렸음을 입증했습니다.</li>
+</ul>
+<p><strong>[소스의 주장]</strong> AI 모델은 사전 학습 데이터에 포함되지 않은 칩 환경에서도 측정된 성능 피드백 수치(Measured feedback)를 자율적으로 분석하여 어떤 코드 변경이 실질적인 성능 향상을 유발하는지 탐색 및 적용할 수 있습니다.</p>
+<p><strong>[작성자 해석]</strong> 이미 인간 전문가와 기존 AI 에이전트에 의해 한계까지 쥐어짜여진 베이스라인에서 추가로 14.2%의 처리량을 확보했다는 점은 큰 의미를 갖습니다. 메모리 대역폭 제한과 미시적 아키텍처 레벨의 캐시/동기화 병목이 정교하게 얽힌 Prefill 구간에서, AI 기반 자율 탐색이 인간 엔지니어나 단일 에이전트가 간과했던 미세 하드웨어 레벨 최적화 포인트를 발굴할 수 있음을 입증한 사례입니다.</p>
+<h5 id="2-3-동시성-concurrency-수준별-decode-속도-최적화-성과">2.3. 동시성(Concurrency) 수준별 Decode 속도 최적화 성과</h5>
+<p><strong>[사실]</strong> 토큰을 순차적으로 생성하는 Decode 단계에서도 다양한 동시성(Concurrency, C) 환경에 대한 성능 개선이 확인되었습니다. DeepSeek-V3.1 (671B) 모델의 Decode 커널 최적화 결과, 동시성 수준에 따른 출력 속도 개선율은 다음과 같이 측정되었습니다.</p>
+<ul>
+<li><strong>DeepSeek-V3.1 (671B) Decode 속도 개선율:</strong>
+<ul>
+<li><strong>[사실] C = 1 (단일 요청 환경):</strong> 27% 속도 향상</li>
+<li><strong>[사실] C = 16 (중간 동시성 환경):</strong> 49% 속도 향상</li>
+<li><strong>[사실] C = 256 (고 동시성 환경):</strong> 116% 속도 향상</li>
+<li><strong>[사실] 수치 오차 검증:</strong> 출력 품질 변형 및 정보 손실을 측정하는 KL divergence 지표는 모든 동시성 수준에서 ≤ 0.015를 유지했습니다.</li>
+</ul>
+</li>
+<li><strong>Kimi KDA Decode 커널 최적화:</strong>
+<ul>
+<li><strong>[사실]</strong> C=8 (동시성 8) 환경에서 Kimi KDA Decode 커널은 기존 엔지니어 베이스라인 대비 21.25%의 속도 향상을 달성했습니다. (차트 기준 소요 시간: 48시간 이내)</li>
+</ul>
+</li>
+</ul>
+<p><strong>[소스의 주장]</strong> AI 모델 기반 커널 최적화 기법은 특정 커널 구조에 국한되지 않고 다양한 모델 아키텍처 및 커널 클래스 전반으로 우수하게 일반화(Generalize)됩니다.</p>
+<p><strong>[작성자 해석]</strong> 동시성 증가에 따른 비선형적 성능 개선 향상 폭($C=1$ 시 27% $\rightarrow$ $C=256$ 시 116%)은 주목할 만한 결과입니다. 고 동시성 환경은 메모리 대역폭 포화, 스레드 간 경합, 파이프라인 지연이 급증하는 구간입니다. AI 모델이 생성한 커널이 고 동시성 상황에서 정체 현상을 극복하고 속도 향상 폭을 극대화했다는 점은, 이 기술이 대규모 엔터프라이즈 데이터센터 환경의 고밀도 서비스 배치 시 운용 효율성을 획기적으로 개선할 수 있음을 시사합니다.</p>
+<hr />
+<h4 id="3-등장-인물-및-화자-people-and-speakers">3. 등장 인물 및 화자 (People and Speakers)</h4>
+<ul>
+<li><strong>발행 기관 / 작성자 (Author):</strong> OpenAI (소프트웨어 자동 개발 및 커널 최적화를 수행하는 AI 모델 기술 제공)</li>
+<li><strong>협업 기관 (Collaborator):</strong> Etched (신규 하드웨어 아키텍처 및 전용 프로그래밍 모델 문서 제공, 1세대 시스템 양산 및 확장 준비 중)</li>
+<li><strong>구체적 개인 화자 / 연구자 성명:</strong> 확인 불가 (소스 문서 내 개별 연구자, 엔지니어, 대변인 등 개인 성명은 기재되어 있지 않음)</li>
+</ul>
+<hr />
+<h4 id="4-수치-및-시점-figures-and-timestamps">4. 수치 및 시점 (Figures and Timestamps)</h4>
+<h5 id="발행-일자">발행 일자</h5>
+<ul>
+<li>2026년 12월 18일 (December 18, 2026)</li>
+</ul>
+<h5 id="시간-관련-수치-wall-time">시간 관련 수치 (Wall Time)</h5>
+<ul>
+<li><strong>Kimi-K3 Gated MLA 커널 신규 개발 및 최적화:</strong> 28시간</li>
+<li><strong>Kimi-K3-2.8T Prefill 처리량 최적화:</strong> 30시간</li>
+<li><strong>Kimi KDA Decode (C=8) 최적화 측정 시점:</strong> 차트 기준 0 ~ 48시간 범위 내 수집</li>
+</ul>
+<h5 id="성능-측정-수치">성능 측정 수치</h5>
+<ul>
+<li><strong>Kimi-K3 Gated MLA 커널 Roofline 달성률:</strong> 97% (Cosine similarity &gt; 0.999)</li>
+<li><strong>Kimi-K3-2.8T 칩당 Prefill 처리량 향상률:</strong> 14.2% (차트 상세 표기: 14.21%, Cosine similarity &gt; 0.999)</li>
+<li><strong>DeepSeek-V3.1 (671B) Decode 속도 향상률 및 오차 (KL divergence):</strong>
+<ul>
+<li>C=1: 27% 향상 (KL divergence ≤ 0.015)</li>
+<li>C=16: 49% 향상 (KL divergence ≤ 0.015)</li>
+<li>C=256: 116% 향상 (KL divergence ≤ 0.015)</li>
+</ul>
+</li>
+<li><strong>Kimi KDA Decode (C=8) 향상률:</strong> 엔지니어 베이스라인 대비 21.25% 향상</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-and-uncertainties">5. 한계와 불확실성 (Limitations and Uncertainties)</h4>
+<ul>
+<li><strong>미공개 하드웨어 세부 스펙 (해당 내용 없음):</strong> Etched 1세대 시스템의 구체적인 클록 속도, 메모리 규격(HBM/DDR 종류), 물리적 코어 아키텍처 구조 및 세부 칩 구성 등 하드웨어 명세가 포함되어 있지 않습니다. 이로 인해 물리적 한계치 대비 실질 효율을 하드웨어 레벨에서 독립적으로 분석하는 데 한계가 있습니다.</li>
+<li><strong>사용된 AI 모델의 구체적 명칭 (확인 불가):</strong> 커널 자동 작성 및 최적화 작업을 수행한 OpenAI AI 모델의 구체적인 아키텍처 명칭, 파라미터 규모, 추론 자원 투입량 등 세부 모델 스펙은 본문에 기재되어 있지 않습니다.</li>
+<li><strong>양산 및 실전 배치 성능 (해당 내용 없음):</strong> 양산(Mass production) 단계 및 대규모 실제 서비스 데이터센터 환경에서의 실전 운영 데이터나 양산 칩 상에서의 최종 검증 수치는 제시되지 않았으며, 현재 양산 확장을 진행하는 협업 초기 단계입니다.</li>
+<li><strong>외부 출처 및 추측 배제:</strong> 본 보고서는 제공된 공식 소스 문서만을 바탕으로 작성되었으며, 제3자 매체나 추측성 서술을 배제하고 확인 가능한 수치만을 기술하였습니다.</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/decode/">Decode</a></li>
+<li><a href="../../concepts/prefill/">Prefill</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></section>
+</main>
+</body>
+</html>

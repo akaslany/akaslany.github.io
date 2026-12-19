@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why JEPA and LeJEPA Can Fail at Every Global Optimum: A Mathematical Impossibility Result for Predictive Representation Learning</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Why JEPA and LeJEPA Can Fail at Every Global Optimum: A Mathematical Impossibility Result for Predictive Representation Learning</h1>
+<p class="page-meta">논문 · 2026-12-19</p>
+<h2 id="요약">요약</h2>
+<p>JEPA·LeJEPA의 모든 전역 최적해에서 작업 정보가 유실돼 정확도가 99%에서 1%로 떨어지는 반례를 해설한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/paper/">논문</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://arxiv.org/pdf/2612.26987">출처</a> · <a href="https://www.youtube.com/watch?v=MZhGPUMdwI8">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/balestriero/">Balestriero</a></li>
+<li><a href="../../entities/people/goldfeld/">Goldfeld</a></li>
+<li><a href="../../entities/people/lecun/">LeCun</a></li>
+<li><a href="../../entities/people/robinson/">Robinson</a></li>
+<li><a href="../../entities/people/sobal/">Sobal</a></li>
+<li><a href="../../entities/people/sprekeler/">Sprekeler</a></li>
+<li><a href="../../entities/people/tianhao-chen/">천톈하오</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="jepa-및-lejepa의-전역-최적해-실패에-대한-수학적-불가능성-정리-해설-보고서">JEPA 및 LeJEPA의 전역 최적해 실패에 대한 수학적 불가능성 정리 해설 보고서</h3>
+<hr />
+<h5 id="1-개요-overview">1. 개요 (Overview)</h5>
+<p>본 보고서는 자기 예측 표현 학습(Self-Predictive Representation Learning) 모델인 연합 임베딩 예측 아키텍처(Joint Embedding Predictive Architecture, JEPA) 및 LeJEPA가 모든 전역 최적해(Global Optimum)에서 특정 예측 가능 변수를 전면 유실할 수 있음을 입증한 수학적 불가능성 정리(Mathematical Impossibility Theorem)를 종합적으로 해설한다. 입력 데이터상에는 미래 관측값의 클래스를 99%의 정확도로 예측할 수 있는 정보가 존재함에도 불구하고, 모든 전역 최적해 조건에서는 다운스트림 작업(Task)에 필요한 핵심 정보가 파괴되어 Bayes 정확도가 1%로 급락하는 현상이 엄밀한 수학적 정리를 통해 검증되었다.</p>
+<p>이러한 정보 유실의 논리적 근거는 표현과 예측기를 동시에 학습하는 예측 표현 학습 구조의 내재적 특성에 기인한다. 모델이 학습된 목표 표현(Target Representation)을 예측할 때, 손실 함수(Loss Function)의 값을 낮추는 방식은 두 가지로 나뉜다. 하나는 미래 관측값에 대한 유용한 정보를 더 많이 표현 공간에 담는 것이고, 다른 하나는 본질적으로 예측하기 더 쉬운 목표를 표현으로 선택하는 것이다. JEPA 및 LeJEPA 목적 함수는 비상수(Nonconstant) 제약이나 정규화 페널티(SIGReg 등)를 부과하더라도 후자의 방식, 즉 작업 관련 변수를 버리고 시간적 지속성이 더 높은 배후(Background) 요인만을 표현으로 선택함으로써 최적해에 도달하게 된다.</p>
+<p>본 보고서에서는 백그라운드와 작업 요인의 확률적 보존 구조, 모형의 전역 최적해 수렴 메커니즘, 초과 손실(Excess Loss) 발생 시의 정밀도 및 읽기 노이즈(Readout Noise) 영향, 립시츠(Lipschitz) 해독기 제약 하에서의 위험(Risk) 한계, 학생-교사(Student-Teacher) 동역학에서의 표현 붕괴, 그리고 행동 조건화(LeWorldModel) 및 active 공급 페널티(SADL) 아키텍처에서의 반례를 다룬다. 모든 수학적 정리와 핀포인트 반례는 Lean 4 형식 검증기(Formal Verifier)를 통해 명제적 정당성이 확인되었다.</p>
+<hr />
+<h5 id="2-주요-논점-및-세부-근거-core-arguments-evidence">2. 주요 논점 및 세부 근거 (Core Arguments &amp; Evidence)</h5>
+<h6 id="2-1-전역-최적해에서의-작업-정보-유실-메커니즘-theorem-1-proposition-1-lemma-1-2">2.1. 전역 최적해에서의 작업 정보 유실 메커니즘 (Theorem 1, Proposition 1, Lemma 1~2)</h6>
+<ul>
+<li><strong><code>[사실]</code></strong> 모형 설정에서 입력 변수 $X = (A, B)$는 서로 독립인 배후 요인 $A$와 작업 요인 $B$로 구성된다. 시간 경과 $X \to X'$에 따른 정상 과정(Stationary Process)에서 $A$는 확률 $\alpha = 199/200 (0.995)$로 유지되고, $B$는 확률 $\beta = 98/99 (\approx 0.9898)$로 유지된다. 유한 모델 설정에서 $A$는 $M = 10,000$개의 배후 상태에 균등 분포하고, $B = D$는 $K = 100$개의 클래스 상태에 균등 분포한다. 다음 시점의 목표 라벨 $Y = D'$에 대해 입력 $X$ 전체 또는 스칼라 작업 코드(Current Class)가 제공하는 Bayes 정확도는 $99%$이다. (Abstract, Section 2.1, Theorem 1)</li>
+<li><strong><code>[소스의 주장]</code></strong> 자기 예측 표상 학습 체계에서 비상수 제약이나 정규화 페널티를 부과하더라도, 시간적 지속성(Retention Probability)이 상대적으로 높은 백그라운드 요인이 존재하는 경우 최적화 알고리즘은 항상 더 예측하기 쉬운 백그라운드 표현만을 선택하고 다운스트림 작업 요인을 완전히 배제하려는 강한 편향을 보인다. (Section 1.1, Section 3)</li>
+<li><strong><code>[사실]</code></strong> 제한 없는 예측기(Unrestricted Predictor)를 갖춘 화이트 스칼라 자기 예측 손실 $S(f)$와 고정 배치 크기 $N=128$, 페널티 가중치 $\lambda=1/20$을 갖는 LeJEPA 목적 함수 $F(f)$의 모든 전역 최적해 $f^<em>$는 작업 요인 $B$에 독립이고 배후 요인 $A$에만 의존하는 스칼라 코드로 수렴한다. 이로 인해 최적해 표현 $f^</em>(X)$의 Bayes 정확도는 $1%$ (무작위 추정 수준)로 폭락하며, 상호 정보량 $I(Y; f^*(X)) = 0$이 된다. (Theorem 1)</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">평가 대상 표현 (Representation)</th>
+<th style="text-align:left">다음 시점 라벨 ($Y$) Bayes 정확도</th>
+<th style="text-align:left">상호 정보량 $I(Y; \cdot)$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">전체 입력 데이터 ($X = (A, B)$)</td>
+<td style="text-align:left"><strong>99%</strong></td>
+<td style="text-align:left">$I(Y; X) &gt; 0$</td>
+</tr>
+<tr>
+<td style="text-align:left">스칼라 작업 코드 (Standardized Class)</td>
+<td style="text-align:left"><strong>99%</strong></td>
+<td style="text-align:left">$I(Y; B) &gt; 0$</td>
+</tr>
+<tr>
+<td style="text-align:left">JEPA 전역 최적해 ($S$의 모든 최저점 $f^*$)</td>
+<td style="text-align:left"><strong>1%</strong></td>
+<td style="text-align:left"><strong>0</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">LeJEPA 전역 최적해 ($F$의 모든 최저점 $f^*$)</td>
+<td style="text-align:left"><strong>1%</strong></td>
+<td style="text-align:left"><strong>0</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong><code>[사실]</code></strong> 손실 분해 정리(Lemma 1)에 따르면 표준화된 코드(Standardized Code)의 자기 예측 손실은 $S(f) = s - \alpha^2 a - \beta^2 b - \alpha^2 \beta^2 i + e_f$로 표기된다. 여기서 $s = a + b + i = 1$이며, $h = b + i = \mathbb{E}[\text{Var}(Z|A)]$는 배후 요인 조건부 분산이다. 하한과의 차이는 $S(f) - (1-\alpha^2) \ge \gamma_S h$ ($\gamma_S = \alpha^2 - \beta^2 &gt; 0$)를 만족한다. $\alpha &gt; \beta$ 조건에서 $h &gt; 0$일 경우 손실이 반드시 증가하므로 손실을 최소화하려면 $h=0$, 즉 코드가 오직 $A$의 함수여야만 한다. (Lemma 1, Section 3.1)</li>
+<li><strong><code>[사실]</code></strong> 동일 법칙 비교 정리(Proposition 1)에 의해 동일한 마진 분포를 갖는 임의의 코드 $f$에 대해 $A$에만 의존하는 코드 $g(A)$를 구성하면 목적 함수 값의 차이는 다음과 같이 엄밀하게 유도된다.
+$$J(f) - J(g) = [u(\alpha^2 - \beta^2) + v(\alpha - \beta)]h + [u\beta^2(1-\alpha^2) + v\beta(1-\alpha)]i + u e_f \ge 0$$
+이 수식에서 잔여 노이즈 항($i$)과 예측 오차($e_f$)의 계수가 모두 비음수(non-negative)이므로, 마진 페널티(Law Constraint)가 부과되더라도 모든 최적해는 오직 $A$에만 의존한다. (Proposition 1, Section 3.2)</li>
+<li><strong><code>[사실]</code></strong> 유한 대체 및 도달 가능성(Lemma 2)에 의해 LeJEPA 목적 함수 $F(f)$는 $F(f) - \mathbb{E}_g F(g) \ge \gamma_F h$를 만족한다. 여기서 페널티 상한 계수 $W = \sum_j w_j t_j^2 &lt; 171/50 (3.42)$로 계산되며, 본 파라미터 조건에서 $\gamma_F = c[(\alpha-\beta) + (1-\alpha)/M] - \lambda(N-1)W/M &gt; 1/4000$이다. 또한 $F$는 최소값을 실제로 달성하며 상수 코드는 최적해에서 엄격히 배제된다. (Lemma 2, Section 3.2, Appendix A)</li>
+<li><strong><code>[작성자의 해석]</code></strong> 모델이 전역 최적해에서 다운스트림 작업 정보를 유실하는 이유는 손실 함수가 '미래를 얼마나 잘 예측하는가'가 아니라 '예측하기 가장 쉬운(보존율 $\alpha$가 더 높은) 변수'를 선택하도록 유도하기 때문이다. 이는 정규화 페널티나 비상수 제약이 존재하더라도 구조적으로 해결되지 않음을 수학적으로 입증한다. (Section 3.3)</li>
+</ul>
+<hr />
+<h6 id="2-2-초과-손실-읽기-노이즈-및-해독기-제약-하에서의-정확도-분석-theorem-2-5">2.2. 초과 손실, 읽기 노이즈 및 해독기 제약 하에서의 정확도 분석 (Theorem 2~5)</h6>
+<ul>
+<li><strong><code>[사실]</code></strong> 전역 최적점 바로 위의 초과 손실(Excess Loss) $\Delta J(f) = e &gt; 0$ 조건에서, 아주 작은 양의 초과 손실 예산이 주어질 때 수용 가능한 정확도의 집합 $C_J(e)$는 $C_J(e) = { 1/K + \beta q / (MK) : q = 0, 1, \dots, M(K-1) }$로 구성된다. 이에 따라 $e&gt;0$인 동일한 손실 값 상에서 정확도가 $1%$부터 $99%$까지 불연속적으로 분할된 정확히 $990,001$개의 정밀한 정확도 그리드(Accuracy Grid)가 존재한다. (Theorem 2, Section 4.1)</li>
+<li><strong><code>[소스의 주장]</code></strong> 손실 함수 값만으로는 표현이 보존하고 있는 다운스트림 정보의 유용성을 판별할 수 없으며, 미세한 초과 손실 영역 내에 최악의 정확도(1%)와 최상의 정확도(99%)가 모두 공존할 수 있다. (Section 4.1)</li>
+<li><strong><code>[사실]</code></strong> 읽기 노이즈 $\sigma &gt; 0$와 훈련 정밀도(Excess Budget) $\varepsilon \ge 0$ 사이의 상호작용에서 성능 상한은 $B_J \le 1/K + \beta(K-1)/K \cdot \tau(\frac{\sqrt{2K\varepsilon/\gamma_J}}{(K-1)\sigma})$를 따른다. 여기서 읽기 오차 함수는 $\tau(x) = \Phi(x/2) - \Phi(-x/2)$ (단, $\Phi$는 표준정규분포 누적분포함수)로 정의되며, 이는 정규화된 읽기 노이즈 $\sigma$ 대비 훈련 정밀도 예산 $\sqrt{\varepsilon}$의 비율에 따라 분류 해상도를 결정한다. 최적 성능 계수는 $\sqrt{\varepsilon}/\sigma$ 비율에 비례하여 $B_J(\varepsilon, \sigma) - 1/K \asymp \min{1, \sqrt{\varepsilon}/\sigma}$로 수렴한다. (Theorem 3, Section 4.3)</li>
+<li><strong><code>[사실]</code></strong> 극한의 순서(Order of Limits) 변경에 따른 정확도 차이(Corollary 1)는 다음과 같다.
+$$\lim_{\varepsilon \downarrow 0} \lim_{\sigma \downarrow 0} B_J(\varepsilon, \sigma) = 0.99 \quad \text{vs.} \quad \lim_{\sigma \downarrow 0} \lim_{\varepsilon \downarrow 0} B_J(\varepsilon, \sigma) = 0.01$$
+이는 훈련 정밀도를 먼저 극한으로 보낸 후 노이즈를 제로로 만들면 정확도가 1%로 붕괴하지만, 노이즈가 없는 상태에서 훈련 정밀도를 최적화하면 99%를 복원할 수 있음을 의미한다. (Corollary 1, Section 4.3)</li>
+<li><strong><code>[사실]</code></strong> 결정론적 해독기(Deterministic Decoder)가 $L$-립시츠 제약을 가질 때, 최적 훈련 손실 예산 $S(f) \le 1 - \alpha^2 + \Delta r^2$ ($5r^2 \le 1, \Delta = \alpha^2 - \beta^2$) 하에서의 엄밀한 최소 위험(Minimum Risk) 하한은 $\min Q_L(f) = 1 - \beta^2 + (\beta - Lr)_+^2$이다. (Theorem 4, Section 5.1)</li>
+<li><strong><code>[사실]</code></strong> 동일한 최적화 손실 $S(f) = 1 - \alpha^2 + \Delta r^2$을 갖는 화이트 코드 집단 내에서 립시츠 읽기 위험의 최솟값과 최댓값 엔드포인트(Theorem 5)는 $\min_f Q_L(f) = 1 - \beta^2 + (\beta - Lr)_+^2$, $\max_f Q_L(f) = 1.0$으로 극단적인 양극화를 보인다. (Theorem 5, Section 5.2)</li>
+<li><strong><code>[작성자의 해석]</code></strong> 초과 손실 상태에서는 예측 정확도가 불연속적인 그리드를 형성하므로 손실 값이 같더라도 표현의 실제 유용성은 천차만별일 수 있다. 따라서 노이즈나 해독기 립시츠 제약이 존재하는 실무 환경에서는 훈련 손실 수치만으로 표현의 다운스트림 성능을 보장할 수 없다. (Section 4.1, Section 5.2)</li>
+</ul>
+<hr />
+<h6 id="2-3-표현-선택-변경-조건-및-학생-교사-동역학에서의-붕괴-theorem-6-8-proposition-2-3">2.3. 표현 선택 변경 조건 및 학생-교사 동역학에서의 붕괴 (Theorem 6~8, Proposition 2~3)</h6>
+<ul>
+<li><strong><code>[사실]</code></strong> 고정 스칼라 목표 상태 분리 테스트(Theorem 6)에 따르면, 미래 상태 분리 마진 $\Delta_q = \min_{i \neq j} |\mu_i - \mu_j| &gt; 0$를 갖는 고정 목표 $q(X')$를 예측하도록 설정할 경우, 예측 오차 $\eta &lt; \Delta_q^2 / (2n)$ 조건을 만족하면 코드 $f$는 반드시 단사(Injective)가 되어 모든 입력 상태 분별력을 유지하고 정보 유실을 방지한다. (Theorem 6, Section 6.1)</li>
+<li><strong><code>[사실]</code></strong> 단서(Cue) 차감을 통한 선택 임계값 변경 조건(Theorem 7 및 Corollary 2)에 의해 배후 요인과 결합된 단서 $C$를 차감한 평가 기준 $G(f) = \alpha^2(1-\rho^2)a^2 + \beta^2 b^2 + \alpha^2 \beta^2 c_0^2$을 도입하면, $\beta^2 &gt; \alpha^2(1-\rho^2)$일 때 표현 선택이 배후 요인 $A$ 대신 작업 요인 $\pm B$를 선택하도록 역전된다. (Theorem 7, Section 6.2)</li>
+<li><strong><code>[소스의 주장]</code></strong> 훈련 과정에서 손실 함수가 지속적으로 감소한다는 사실이 표현의 실질적인 다운스트림 해독 품질 향상을 보장하지는 않으며, 이동 교사(Moving Teacher) 구조에서는 손실 감소와 표현의 상수 붕괴가 동시에 발생할 수 있다. (Section 7.1)</li>
+<li><strong><code>[사실]</code></strong> 비선형 학생(Student) 및 이동 교사(Teacher) 훈련 동역학(Theorem 8)에서 initial parameter $m_0 = \max(|w_0|, |v_0|) \le 0.01$, $0.8 \le a_0 \le 1.2$, $|b_0| \le 0.5$ 조건 하에 경사하강법(스텝 크기 $1/4$) 및 교사 업데이트($v^+ = 0.9v + 0.1w^+$)를 진행하면, 훈련 손실 $L_n \to 0$으로 감소함에도 불구하고 표현은 상수로 수렴하여($\sup |z_{w_n}(x)| \le 0.999^n m_0$) 립시츠 읽기 위험 $R_L$이 증가하고 작업 정보를 잃게 된다. (Theorem 8, Section 7.1)</li>
+<li><strong><code>[사실]</code></strong> 분산 페널티 추가 및 외부 목표 보정(Proposition 2)은 붕괴 궤적을 벗어나 위험 $R_1$을 $1/400$ 이상 개선하며 다중 예측 수평선(Prediction Horizon)에서 지속적인 이점을 제공한다. 관측 방향 보호 메커니즘(Proposition 3)은 행 레이어 정규화(Row Layer Normalization)와 반경 보호 조건($b^*$)을 통해 감독된 방향의 단사성을 유지하고 위험을 지속적으로 낮춘다. (Proposition 2, Proposition 3, Section 7.2, Section 7.3)</li>
+<li><strong><code>[작성자의 해석]</code></strong> 동역학 분석 결과, 훈련 과정에서 손실 함수가 연속적으로 감소하는 현상이 표현의 질 향상을 의미하지 않으며, 오히려 이동 교사 아키텍처에서는 표현이 상수로 붕괴하는 과정에서도 손실이 줄어들 수 있음을 경고한다. (Section 7.1)</li>
+</ul>
+<hr />
+<h6 id="2-4-행동-조건화-leworldmodel-및-active-공급-페널티-sadl-에서의-반례-theorem-9-10">2.4. 행동 조건화(LeWorldModel) 및 active 공급 페널티(SADL)에서의 반례 (Theorem 9~10)</h6>
+<ul>
+<li><strong><code>[사실]</code></strong> 행동 정보 및 이력이 입력으로 제공되는 LeWorldModel(LeWM) 환경에서의 반례(Theorem 9)에 따르면, 목적 함수 $J_{\text{act}}$의 모든 전역 최적해 코드는 여전히 제어 불가능한 배후 요인 $A$에만 의존하며 제어 상태 요인 $D$를 완전히 유실한다. 이 최적 코드를 기반으로 한 1단계 제어 정책의 목표 달성 성공 확률은 무작위 추정 수준인 $1/100$ ($1%$)에 불과하며, 전체 상태 활용 시 가능한 $99/100$ ($99%$)에 비하여 제어 기능을 상실한다. (Theorem 9, Section 8.1)</li>
+<li><strong><code>[소스의 주장]</code></strong> 표현의 전송 용량과 요구 용량을 직접 규제하는 정규화(SADL 등)를 부과하더라도, 백그라운드 편향이 존재하는 프레임워크에서는 척추(Backbone)와 투영(Projection) 레이어 모두 작업 요인을 손실하는 최적해로 수렴할 수 있다. (Section 8.2)</li>
+<li><strong><code>[사실]</code></strong> active 공급 페널티를 사용하는 SADL 아키텍처에서의 반례(Theorem 10)에서는 스칼라 용량 $k = \min{E(a,v), C(c_{HZ}^2/[R(v)R(w)])}$, $q = [1-D(Z)/D(0)]<em>{[0,1]} E(m,w)$ 및 $k^*(w) = C(w)/((1+\rho)R(w))$에 근거한 로그 목적 함수 $S</em>{\text{sup}}(q, k) = [\log((q+\eta)/(k+\eta))]<em>+^2$에 대하여, 충분히 큰 라그랑주 승수 $\lambda_D$ 하에서 목적 함수 $J</em>{\text{sup}}$의 모든 최적해 달성 시 척추 표현(Backbone Representation $H$)과 투영 표현(Projection Representation $Z$) 모두 작업 요인 $B$를 유실하고 배후 전송 $A$만 남긴다. 이 경우 다운스트림 작업 $B'$에 대한 읽기 위험은 최소 $1.0$ 이상이 되어 전체 입력 대비 최소 $\beta^2$ 이상의 초과 위험이 발생한다. (Theorem 10, Section 8.2)</li>
+<li><strong><code>[작성자의 해석]</code></strong> 행동 조건을 추가하거나(LeWorldModel) 척추 및 투영 레이어 양쪽에 변동성 정규화를 부과(SADL)하더라도, 자기 예측 프레임워크가 본질적으로 가진 '쉬운 백그라운드 편향 예측' 메커니즘을 근본적으로 억제하지 못함을 보여준다. (Section 8.1, Section 8.2)</li>
+</ul>
+<hr />
+<h5 id="3-등장-인물-및-화자-persons-speakers">3. 등장 인물 및 화자 (Persons &amp; Speakers)</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">이름 (Name)</th>
+<th style="text-align:left">소속 (Affiliation)</th>
+<th style="text-align:left">역할 및 경력 (Role &amp; Background)</th>
+<th style="text-align:left">소스 내 확인 위치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">천톈하오 (Tianhao Chen)</td>
+<td style="text-align:left">PearsEVO</td>
+<td style="text-align:left">본 논문의 단독 저자. PearsEVO 설립자. 화둥사범대학교(East China Normal University) 계산수학 박사. 전 4Paradigm Embodied AI 수석 아키텍트, 전 미디어(Midea) 중앙연구소 Embodied Robotics Center AI 에이전트 프로그램 리드.</td>
+<td style="text-align:left">About the author</td>
+</tr>
+<tr>
+<td style="text-align:left">GPT-6.3 Astra</td>
+<td style="text-align:left">OpenAI (소속 확인 불가)</td>
+<td style="text-align:left">연구 아이디어를 바탕으로 증명 개발, Lean 4 형식화(Formalization), 원고 작성 지원을 수행한 AI 도구.</td>
+<td style="text-align:left">Use of AI</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="4-수치-및-시점-numbers-timeframes">4. 수치 및 시점 (Numbers &amp; Timeframes)</h5>
+<h6 id="1-주요-수치-및-파라미터-parameters-metrics">1. 주요 수치 및 파라미터 (Parameters &amp; Metrics)</h6>
+<ul>
+<li><strong>유한 모델 기본 설정:</strong> 클래스 수 $K = 100$, 배후 보존 확률 $\alpha = 199/200 = 0.995$, 클래스 보존 확률 $\beta = 98/99 \approx 0.9898$, 배후 상태 수 $M = 10,000$.</li>
+<li><strong>LeJEPA 파라미터:</strong> 배치 크기 $N = 128$, 페널티 가중치 $\lambda = 1/20 = 0.05$, 중심화 계수 $c = (1-\lambda)/2 = 19/40$.</li>
+<li><strong>LeJEPA 페널티 상한 수치:</strong> quadrature 가중치 수식 상한 $W = \sum_j w_j t_j^2 &lt; 171/50 = 3.42$, 하한 계수 $\gamma_F &gt; 1/4000$.</li>
+<li><strong>불연속 정확도 그리드:</strong> 동일 초과 손실 수준에서 구분 가능한 정확도 개수 $990,001$개 ($1%$ ~ $99%$).</li>
+<li><strong>성능 수치:</strong> 입력 전체 및 스칼라 작업 코드의 Bayes 정확도 $99%$, JEPA 및 LeJEPA 최적해의 Bayes 정확도 $1%$ (상호 정보량 $I(Y; f^*(X)) = 0$).</li>
+<li><strong>보충 파라미터 및 상수:</strong>
+<ul>
+<li>이진 예시 수치: $\alpha = 0.9, \beta = 0.6$, 초과 손실 $\Delta S(Z_t) = 0.45 t^2$.</li>
+<li>LeWM 행동 모델: 배경 수 $M = 10,000$, 상태 수 $K = 100$, $0 &lt; \ell \le 0.1$, 최적해 기반 성공률 $1/100$ 대 전체 입력 성공률 $99/100$.</li>
+<li>부록 B.2 백그라운드 상태 수: $5,000$ 개 조합 영역 사용.</li>
+</ul>
+</li>
+</ul>
+<h6 id="2-시점-및-연도-timeframes-citation-years">2. 시점 및 연도 (Timeframes &amp; Citation Years)</h6>
+<ul>
+<li><strong>소스 검수 및 구현체 참조 시점:</strong> 2026년 12월 16일 (LeJEPA 공식 최소 구현체 참조 시점).</li>
+<li><strong>주요 참고문헌 발표 연도:</strong>
+<ul>
+<li>2014년: SFA(Slow Feature Analysis) 확장 연구 (Sprekeler et al.).</li>
+<li>2019년: 심층 신경망 정보 흐름 추정 (Goldfeld et al.).</li>
+<li>2021년: 대조 학습 숏컷 해법 (Robinson et al.).</li>
+<li>2022년: JEPA의 슬로우 피처 집중 현상 (Sobal et al.).</li>
+<li>2025년: LeJEPA 아키텍처 제안 (Balestriero &amp; LeCun).</li>
+<li>2026년: Platonic 가설, LeWorldModel, SADL, Gaussian 정규화 반례 등 다수의 관련 최신 연구 발표.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h5>
+<h6 id="1-수학적-모델-및-정리의-제한-사항">1. 수학적 모델 및 정리의 제한 사항</h6>
+<ul>
+<li><strong>모집단 목적 함수 한정:</strong> 본 연구의 정리 및 수학적 불가능성 결과는 이론적으로 정의된 모집단 목적 함수(Population Objectives) 상에서 도출된 것이며, 수치적 구현체(Numerical Implementations), 확률적 최적화(Stochastic Optimization), 실제 고차원 비디오 데이터에서의 우세성 여부까지 보장하지는 않음 (Appendix G 명시).</li>
+<li><strong>형식 검증(Lean 4)의 범위:</strong> Lean 4를 통한 형식 검증은 유한 모집단 목적 함수, 990,001 정확도 그리드, 립시츠 위험 엔드포인트 등 명제적 연산 및 정리에 국한되며, 연속적 수렴(Weak Convergence)이나 가우시안 재배치와 같은 분석적 연산 부분은 수식적 증명으로 수행됨 (Appendix G 명시).</li>
+<li><strong>고정 목표 분리 정리의 실용성 한계:</strong> 정리 6(고정 목표 분리 정리)의 경우 목표 상태의 마진(Margin)이 극도로 작아질 경우 실제 신경망 구현에서 실용성이 떨어질 수 있으며, 날것의 비디오(Raw Video) 입력에서 상태를 효율적으로 식별하는 것까지 보장하지는 않음 (Section 6.1).</li>
+<li><strong>대각선 업데이트 모델의 대변성 한계:</strong> 정리 7 및 보론 2의 대각선 업데이트(Diagonal Update) 모델은 명시적인 최적화 형태일 뿐, 일반적인 신경망 전체의 복잡한 훈련 동역학을 완전히 대변하지는 않음 (Section 6.2).</li>
+<li><strong>반례의 개별 메커니즘 국한:</strong> 정리 9(LeWorldModel) 및 정리 10(SADL)의 반례는 각각의 단독 메커니즘에 대한 검증이며, 두 메커니즘이 복합적으로 결합된 통합 아키텍처 구현체의 실패를 의미하지는 않음 (Section 8).</li>
+</ul>
+<h6 id="2-소스-내-확인-불가-사항-uncertain-unconfirmed-items">2. 소스 내 확인 불가 사항 (Uncertain / Unconfirmed Items)</h6>
+<ul>
+<li><strong>초기 멈춤(Early Stopping)의 효과:</strong> 실제 대규모 신경망 아키텍처 훈련 시 초기 멈춤 기법이 표현의 품질을 항상 개선하는지 여부: <strong>확인 불가 (소스 문맥에서 확률이나 보장을 부여하지 않음)</strong>.</li>
+<li><strong>GPT-6.3 Astra 세부 정보:</strong> 논문 작성 지원에 사용된 GPT-6.3 Astra 도구의 세부 알고리즘 버전 및 개발사 OpenAI 소속 여부: <strong>확인 불가</strong>.</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/balestriero/">Balestriero</a></li>
+<li><a href="../../entities/people/goldfeld/">Goldfeld</a></li>
+<li><a href="../../entities/people/lecun/">LeCun</a></li>
+<li><a href="../../entities/people/robinson/">Robinson</a></li>
+<li><a href="../../entities/people/sobal/">Sobal</a></li>
+<li><a href="../../entities/people/sprekeler/">Sprekeler</a></li>
+<li><a href="../../entities/people/tianhao-chen/">천톈하오</a></li>
+<li><a href="../../kinds/paper/">논문</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li></ul></section>
+</main>
+</body>
+</html>

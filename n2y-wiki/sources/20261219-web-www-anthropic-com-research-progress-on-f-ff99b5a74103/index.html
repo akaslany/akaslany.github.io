@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progress on FlashProve: New features and improved efficiency \ Anthropic</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Progress on FlashProve: New features and improved efficiency \ Anthropic</h1>
+<p class="page-meta">웹 · 2026-12-19</p>
+<h2 id="요약">요약</h2>
+<p>앤트로픽의 FlashProve가 증명 처리량을 최대 30배 높이고 아키텍처 은닉과 안전장치 적용 증명을 도입했다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.anthropic.com/research/progress-on-flashprove">출처</a> · <a href="https://www.youtube.com/watch?v=7-GkQVIz6yg">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/formal-verification/">Formal Verification</a></li>
+<li><a href="../../concepts/lean/">Lean</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/alessandro-chiesa/">알레산드로 치에사</a></li>
+<li><a href="../../entities/people/alex-allain/">알렉스 알랭</a></li>
+<li><a href="../../entities/people/ben-mayer/">벤 메이어</a></li>
+<li><a href="../../entities/people/giacomo-fenzi/">지아코모 펜치</a></li>
+<li><a href="../../entities/people/guy-weissenberg/">가이 바이센베르크</a></li>
+<li><a href="../../entities/people/miranda-christ/">미란다 크리스토</a></li>
+<li><a href="../../entities/people/rahul-dalal/">라훌 다랄</a></li>
+<li><a href="../../entities/people/roy-rinberg/">로이 린버그</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/ai-safety-governance/">AI 안전·거버넌스</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="flashprove-업데이트-및-기술적-진보-해설-보고서">FlashProve 업데이트 및 기술적 진보 해설 보고서</h3>
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 2026년 12월 17일에 발표된 앤트로픽(Anthropic) 연구진의 논문 &quot;Progress on FlashProve: New features and improved efficiency&quot;를 바탕으로 작성된 기술 분석 보고서입니다. FlashProve는 AI 모델 제공자가 고유 가중치(Weights)를 외부로 유출하지 않으면서도, 클라이언트에게 제공된 응답이 사전에 암호학적으로 약속(Commitment)된 모델로부터 정확히 생성되었음을 검증할 수 있도록 지원하는 오픈소스 영지식 스나크(zkSNARK) 기반 연구 프로토타입입니다.</p>
+<p>본 프로토콜은 2026년 11월에 최초 오픈소스 연구 프로토타입이 공개된 이후, 상용 서비스 및 실무 운영 환경에 직결되는 기능적·효율적 제약을 극복하기 위해 대대적인 업그레이드가 이루어졌습니다. 핵심 업데이트 사항으로는 암호학적 증명 생성 처리량의 비약적 향상(최대 30배)과 함께, 그동안 외부에 노출되는 것으로 전제되었던 모델 아키텍처 자체를 비밀로 유지하는 '아키텍처 은닉(Architecture Hiding)' 기능, 그리고 추론 과정에서 오용 방지 제약조건이 수행되었음을 증명하는 '안전장치 적용 증명(Proof of Safeguards)' 기능의 도입이 포함됩니다.</p>
+<p>FlashProve는 서버 침해로 인한 토큰 무단 조작이나 모델 무단 교체(Model Swapping)를 감지하고, 생성 응답 채널을 통한 지적재산 및 데이터 유출(Data Exfiltration) 상한을 제한하는 인프라적 암호 보증을 제공합니다. 전체 암호 체계는 비구조적(unstructured) 해시 함수인 BLAKE2b만을 랜덤 오라클 모델(Random Oracle Model, ROM)로 활용하여 설계되었으며, 소인수분해나 이산대수, 격자(Lattice) 기반 문제 등 구조적 암호학적 가정에 의존하지 않아 양자후 보안(Post-quantum) 가능성을 확보한 고속 비구조적 암호 프로토콜 구조를 취하고 있습니다.</p>
+<hr />
+<h4 id="2-주요-논점-key-arguments-evidence-examples">2. 주요 논점 (Key Arguments, Evidence, &amp; Examples)</h4>
+<h5 id="2-1-프로토콜-효율성-및-성능-대폭-개선">2.1. 프로토콜 효율성 및 성능 대폭 개선</h5>
+<p>FlashProve 업데이트는 증명 생성 처리량(Prover Throughput)과 검증 속도(Verifier Time) 측면에서 비약적인 성능 개선을 이루었습니다. 이전 버전(2026년 11월)이 4-bit 양자화 모델을 대상으로 H100 GPU당 초당 110 토큰을 처리했던 것과 비교하여, 본 업데이트의 Fast 변형(10-bit)은 동일한 1k 토큰 요청 기준 초당 최대 3,680 토큰을 처리하여 최대 30배 이상의 속도 향상을 달성했습니다. 검증 측면에서는 Lean 정형 검증기를 비롯해 Aeneas를 통해 동등성이 증명된 Rust 기반 고속 검증기를 도입하여, 단일 CPU 코어에서 1k 토큰 증명을 0.3~0.6초 이내에 검증할 수 있습니다.</p>
+<h6 id="프로토콜-변형별-성능-비교-지표-llama-4-maverick-모델-기준">프로토콜 변형별 성능 비교 지표 (Llama 4 Maverick 모델 기준)</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">변형 (Variant)</th>
+<th style="text-align:left">요청 길이 (Request Length)</th>
+<th style="text-align:left">처리량 (Tok/sec per H100)</th>
+<th style="text-align:left">vLLM 프레필 대비 오버헤드 (Slower than vLLM prefill)</th>
+<th style="text-align:left">배치 크기 (Batch Size)</th>
+<th style="text-align:left">1회성 다운로드 (One-time Download)</th>
+<th style="text-align:left">증명 크기 (Proof Size)</th>
+<th style="text-align:left">검증 시간 (Verifier Time)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">이전 버전 (4-bit)</td>
+<td style="text-align:left">1k</td>
+<td style="text-align:left">110</td>
+<td style="text-align:left">94–170x</td>
+<td style="text-align:left">1</td>
+<td style="text-align:left">6.5 MB</td>
+<td style="text-align:left">19 MB</td>
+<td style="text-align:left">21 s</td>
+</tr>
+<tr>
+<td style="text-align:left">Fast (10-bit)</td>
+<td style="text-align:left">1k</td>
+<td style="text-align:left">3,680</td>
+<td style="text-align:left">3–5x</td>
+<td style="text-align:left">344</td>
+<td style="text-align:left">6 MB</td>
+<td style="text-align:left">23 MB</td>
+<td style="text-align:left">0.3 s</td>
+</tr>
+<tr>
+<td style="text-align:left">Fast (10-bit)</td>
+<td style="text-align:left">128k</td>
+<td style="text-align:left">430</td>
+<td style="text-align:left">18–24x</td>
+<td style="text-align:left">1</td>
+<td style="text-align:left">11 MB</td>
+<td style="text-align:left">47 MB</td>
+<td style="text-align:left">0.9 s</td>
+</tr>
+<tr>
+<td style="text-align:left">Arch. Hiding (12-bit)</td>
+<td style="text-align:left">1k</td>
+<td style="text-align:left">2,900</td>
+<td style="text-align:left">4–7x</td>
+<td style="text-align:left">288</td>
+<td style="text-align:left">7 MB</td>
+<td style="text-align:left">24 MB</td>
+<td style="text-align:left">0.3 s</td>
+</tr>
+<tr>
+<td style="text-align:left">Arch. Hiding (12-bit)</td>
+<td style="text-align:left">128k</td>
+<td style="text-align:left">321</td>
+<td style="text-align:left">24–33x</td>
+<td style="text-align:left">1</td>
+<td style="text-align:left">9 MB</td>
+<td style="text-align:left">45 MB</td>
+<td style="text-align:left">0.7 s</td>
+</tr>
+<tr>
+<td style="text-align:left">bf16 (&quot;Exact Sums&quot;)</td>
+<td style="text-align:left">1k</td>
+<td style="text-align:left">852</td>
+<td style="text-align:left">12–22x</td>
+<td style="text-align:left">104</td>
+<td style="text-align:left">15 MB</td>
+<td style="text-align:left">24 MB</td>
+<td style="text-align:left">0.6 s</td>
+</tr>
+</tbody>
+</table>
+<h6 id="컨텍스트-윈도우-모드-및-동작-특이사항">컨텍스트 윈도우 모드 및 동작 특이사항</h6>
+<ul>
+<li><strong>숏 컨텍스트 모드 (Short Context, 최대 8k 토큰):</strong> 단일 GPU 내에서 독립적으로 처리가 완결되며, 다수의 독립적인 요청을 단일 증명 배치(Batch)로 묶어 극대화된 증명 처리량을 달성합니다. 모든 프로토콜 변형이 이 모드를 지원합니다.</li>
+<li><strong>롱 컨텍스트 모드 (Long Context, 최대 256k/128k 토큰):</strong> 단일 요청을 다중 GPU에 분산하여 처리하며, Fast 변형은 최대 256k 토큰, Architecture-hiding 및 bf16 변형은 최대 128k 토큰까지 확장 지원합니다.</li>
+<li><strong>bf16 롱 모드의 속도 반등 대수적 원리 및 폴백(Fallback) 메커니즘:</strong>
+bf16 변형은 숏 모드(8k 기준 374 tokens/sec)에 비해 롱 모드(16k 기준 534 tokens/sec)에서 증명 처리량이 오히려 상승하는 역전 현상이 나타납니다. 숏 모드에서는 모든 어텐션 스코어(Attention Score) 연산에 대해 실수 영역의 엄밀한 반올림 규칙을 적용하고 개별 스코어에 직접 커밋하는 반면, 롱 모드에서는 스코어 수가 폭증하므로 개별 어텐션 스코어에 커밋하는 절차를 생략합니다. 대신 어텐션 스코어 내의 개별 곱셈 연산을 고정 정밀도로 반올림하여 개별 커밋이 필요 없는 저비용 증명 구조로 전환합니다. 이로 인해 증명 데이터 크기는 약 24MB에서 45MB로 커지지만 대수적 커밋 연산이 대폭 단순화되어 증명 속도가 향상됩니다.
+그러나 실제 128k 컨텍스트 연산 기반의 다중 대화(Multi-turn chat) 조건에서는 롱 모드 고유의 정밀도 제약으로 인해 테스트 배치의 절반 이상에서 훨씬 느린 기본 연산 방식으로 후퇴(Fallback)하는 현상이 발생합니다. 검증자는 이러한 폴백 발생 여부를 직접 식별할 수 있으며, 이때 누출되는 정보는 배치 내 가중치 및 텍스트에 관한 최대 1비트 수준으로 제한됩니다.</li>
+</ul>
+<hr />
+<h5 id="2-2-아키텍처-은닉-architecture-hiding">2.2. 아키텍처 은닉 (Architecture Hiding)</h5>
+<p>폐쇄형(Closed-weight) 프론티어 모델에서 레이어 개수, 은닉 차원 크기, 어텐션 헤드 수, 전문가(Expert) 수 등 아키텍처 상세 구조는 가중치와 맞먹는 핵심 지적재산권(IP)입니다. 모델 아키텍처가 외부에 노출될 경우 레이어별 연산 시간을 측정하여 가중치를 역추적하는 부채널 공격(Timing Side-Channel Attack) 위험이 급증합니다.</p>
+<p>FlashProve는 모델 아키텍처를 숨긴 채 연산을 증명할 수 있도록 도메인 특화 언어인 <strong>FlashCard DSL</strong>을 개발하여 적용했습니다.</p>
+<pre><code class="language-python"># FlashCard DSL을 활용한 아키텍처 클래스 정의 예시
+model LlamaLike {
+  private d_model &lt;= 5632
+  private heads &lt;= 512
+  private kv_heads &lt;= 32
+  private d_ff &lt;= 32768
+  private experts &lt;= 256
+  private d_expert &lt;= 8192
+  private depth &lt;= 48
+
+  attn = Attention(heads = heads, kv_heads = kv_heads, head_dim = 128, ...)
+  mlp = MLP(hidden = d_ff, ...)
+  half = MLP(hidden = d_expert, ...)
+  moe = MoE(experts = experts, top_k = 1, ..., expert = half, shared = half)
+
+  layers = depth * [[attn, mlp | moe]]
+}
+
+model NemotronLike { ... }
+
+model Class = LlamaLike | NemotronLike
+</code></pre>
+<ul>
+<li><strong>동작 메커니즘 (Technique):</strong> 제공자는 허용 가능한 블록 유형 및 최대 규격을 명시한 '아키텍처 클래스(Architecture Class)'를 공개합니다. 가중치 커밋 시 선택된 아키텍처 구성을 나타내는 이진 비트 벡터(Binary Vector)에 함께 커밋하며, 이 단계에서 해당 비트 벡터가 아키텍처 클래스 규칙을 준수함을 1회 증명합니다. 검증자는 클래스 내 최대 상한 크기로 통합 구성된 회로를 기준으로 연산을 검증하며, 실제 모델에 포함되지 않거나 선택되지 않은 아키텍처 블록은 비트 벡터 마스킹을 통해 $0$이 곱해지는 제로 패딩(Zero-padding) 처리가 이루어져 결과에 영향을 미치지 않습니다.</li>
+<li><strong>적용 사례 및 검증 범위:</strong> 라마 4 매버릭(Llama 4 Maverick) 유형의 트랜스포머 아키텍처와 엔비디아 네모트론 3 슈퍼(Nemotron 3 Super) 유형의 Mamba/MoE 융합 아키텍처를 결합하여, 총 $2^{108}$개의 후보 아키텍처를 지닌 거대 클래스 내에서 특정 모델 구조를 완전하게 은닉하는 PoC를 성립시켰습니다.</li>
+<li><strong>성능 비용:</strong> Llama 4 Maverick 기준 아키텍처 은닉 적용 시 증명 처리 속도가 약 21% 감소(3,680 $\rightarrow$ 2,900 tokens/sec)하며, 동일 증명 용량 당 포함되는 요청 수가 약 16% 줄어듭니다. Nemotron 3 Super 모델은 Maverick 대비 약 80%의 GPU당 증명 속도를 기록합니다.</li>
+</ul>
+<hr />
+<h5 id="2-3-안전장치-적용-증명-proof-of-safeguards">2.3. 안전장치 적용 증명 (Proof of Safeguards)</h5>
+<p>AI 모델의 오용 방지 및 유해 정보 생성 차단을 위해 안전장치(Safeguards)의 강제 적용 여부를 암호학적으로 검증할 필요성이 증대되었습니다. FlashProve는 FlashCard DSL을 확장하여 추론 연산뿐만 아니라 입력 프롬프트와 출력 응답에 대하여 지정된 안전장치 연산이 엄격히 구동되었음을 증명하는 기능을 포함합니다.</p>
+<p>제공자는 모델 명세서와 안전장치 명세서에 사전 커밋한 후, 입력 및 출력 데이터에 대해 안전장치가 실행되어 도출된 평가 결과를 증명과 함께 공개합니다. 지원하는 안전장치 유형은 다음과 같습니다.</p>
+<ol>
+<li><strong>프로브 (Probes):</strong> 모델 내부의 활성화 값(Activations)에 선형 함수(Linear Function)를 적용하여 유해 수준 및 내부 상태를 측정하는 방식.</li>
+<li><strong>LLM 기반 안전장치 (LLM-based Safeguards):</strong> Llama Guard 또는 Constitutional Classifier와 같은 별도의 검증 모델을 통해 입력과 출력을 종합 평가하는 방식.</li>
+</ol>
+<p>이 구조는 안전장치의 내부 로직이나 미세 가중치를 외부에 노출하지 않은 채, 지정된 서명 규칙에 따라 차단 규정이 정확히 준수되었음을 제3자 감사자에게 입증할 수 있도록 지원합니다.</p>
+<hr />
+<h5 id="2-4-네이티브-추론과-증명된-추론-간의-격차-및-부동소수점-처리">2.4. 네이티브 추론과 증명된 추론 간의 격차 및 부동소수점 처리</h5>
+<h6 id="격차-발생-원인-nondeterminism">격차 발생 원인 (Nondeterminism)</h6>
+<p>vLLM과 같은 실제 상용 추론 엔진(네이티브 추론)의 결과와 암호학적 증명 시스템(증명된 추론) 간에는 비결정성으로 인한 미세한 격차가 발생합니다.</p>
+<ul>
+<li><strong>GPU 연산 비결합성:</strong> GPU 행렬 곱셈 연산 시 결합법칙($(a+b)+c \neq a+(b+c)$)이 성립하지 않아 GPU 종류, 배치 크기, 병렬화 방식에 따라 연산 순서가 변형됩니다.</li>
+<li><strong>프레필(Prefill)과 디코드(Decode) 패스 구조 차이:</strong> 네이티브 추론은 1개 토큰씩 순차 생성(Decode)되나, 증명 시스템(Recomputation Server)은 전체 프롬프트와 응답을 단일 패스(Prefill)로 재연산하므로 연산 트리 구조가 달라집니다.</li>
+</ul>
+<h6 id="부동소수점-처리-기법-bf16-exact-sums-및-2대-핵심-대수적-해결책">부동소수점 처리 기법 (bf16 &quot;Exact Sums&quot;) 및 2대 핵심 대수적 해결책</h6>
+<p>기존 정수 양자화 방식과 달리 본 업데이트에서는 가중치를 원래의 bf16(16-bit Floating Point) 상태 그대로 커밋하는 기법을 구현했습니다. GPU의 비결정적 반올림을 복제하는 대신 실수(Real Numbers) 영역에서 곱셈의 합을 정확히 계산(Exact Sums)한 후 지정된 단일 위치에서 bf16 숫자로 1회 반올림하는 규칙을 적용합니다. 이 과정에서 연산 중간값이 $2^{-266}$에서 $2^{256}$ 범위(500비트 이상)로 확장됨에 따라 발생하는 성능 저하를 방지하기 위해 다음 두 가지 대수적 기법을 도입했습니다.</p>
+<ol>
+<li><strong>랜덤 제2 소수 (Random Second Prime) 검사:</strong>
+500비트 이상의 대형 정수 연산을 검증하기 위해 500비트 급 거대 소수를 사용하면 증명자의 유한체 연산 속도가 급격히 저하됩니다. 이를 피하기 위해 기본 방정식은 일반 정수용 소수로 검사하되, 오버플로우/랩어라운드(Wrap-around)를 악용한 조작 공격을 차단하는 기법을 사용합니다. 증명자가 값에 커밋을 완료한 직후, 검증자는 동등한 크기의 '무작위 제2 소수'를 선택하여 해당 모듈로 상에서 방정식을 재검사합니다. 정수상에서 성립하지 않는 오류 방정식은 무작위 제2 소수에 의해 나누어떨어질 확률이 암호학적으로 극히 낮으므로 오버플로우 공격이 완벽히 차단됩니다.</li>
+<li><strong>나머지 제곱합 배칭 (Batching Remainders):</strong>
+bf16 반올림 시 발생하는 수백 비트 크기의 나머지(Remainder) 각각에 대해 커밋을 수행하면 비트 트레이스 용량이 폭증합니다. 본 체계에서는 개별 나머지 전체 비트에 커밋하는 대신 최상위 비트와 위치 정보에만 커밋한 후, 수천 개에 달하는 나머지들의 '제곱합(Sum of Squares) 상한'을 나타내는 단일 정수값만을 커밋하여 일괄(Batch) 검증합니다. 단 하나의 수치 커밋으로 개별 나머지의 경계 조건을 고속으로 증명할 수 있습니다.</li>
+</ol>
+<h6 id="difr-점수-상한-및-보증-한계">DiFR 점수 상한 및 보증 한계</h6>
+<p>연산 격차로 인해 FlashProve는 토큰 단위 완전 일치(Exact Agreement) 대신 네이티브 응답과 증명 연산 간의 편차를 측정하는 <strong>DiFR (Divergence-From-Reference)</strong> 점수의 상한값(Upper Bound)을 증명합니다.</p>
+<ul>
+<li><strong>편차 수치 개선:</strong> $L_\infty$ 거리 99.5 퍼센타일 기준, 4-bit 모델의 편차는 0.64였으나 10-bit/12-bit 및 bf16 모델은 0.22로 급감했습니다. 이는 vLLM이 동일 모델을 다른 서버에서 재실행할 때 발생하는 연산 비결정성 편차(0.19)와 매우 대등한 수준입니다.</li>
+</ul>
+<hr />
+<h5 id="2-5-프로토콜-및-암호학적-기법-혁신">2.5. 프로토콜 및 암호학적 기법 혁신</h5>
+<p>FlashProve의 암호학적 성능 향상은 대수적 증명 프로토콜(IOP 및 Sumcheck 기반)의 3가지 핵심 기법 혁신에 기반합니다.</p>
+<ol>
+<li><strong>비트 트레이스(Bit Trace) 전환 및 Lookup 제거:</strong>
+트레이스 구성 요소를 개별 비트(체류 필드 요소 $0$ 또는 $1$) 단위로 분해했습니다. 이에 따라 비트 수가 크게 늘어났으나, SiLU 등 비선형 활성화 함수를 고비용 룩업(Lookup) 테이블 없이 낮은 차수의 다항식(Low-degree Polynomial)으로 직접 표현할 수 있게 되어 연산 효율성이 극대화되었습니다.</li>
+<li><strong>체크섬(Checksum) 인코딩 기법:</strong>
+전체 비트 행렬 $\mathbf{X}$의 약 93%(10-bit 변형 기준)는 가중치와 나머지 비트에 의해 고정 결정되는 비트입니다. 따라서 행렬 $\mathbf{X}$ 전체를 리드-솔로몬(Reed-Solomon) 부호화하는 대신, 무작위 희소 정수 행렬 $\mathbf{A}$를 적용하여 대폭 축소된 체크섬 행렬 $\mathbf{Y} = \mathbf{XA}$만을 생성하여 커밋합니다.
+검증자는 다음 두 가지 검사를 수행합니다.
+<ul>
+<li><strong>체크섬 일치 검사:</strong> 검증자 챌린지 벡터 $\mathbf{u}$에 대하여 $\mathbf{uA} = \mathbf{u}_Y$ 성립 여부를 확인.</li>
+<li><strong>무작위 열 샘플링 검사 (Random Column Sampling):</strong> 행렬 $\mathbf{X}$에서 무작위로 일부 열을 추출하여 해당 비트들이 모델의 제약 조건을 충족하고 벡터 $\mathbf{u}$의 해당 열 성분과 일치하는지 확인.</li>
+</ul>
+</li>
+<li><strong>홀로그래피(Holographic) 전처리 도입:</strong>
+회로 및 체크섬 행렬 구조 검증 오버헤드를 절감하기 위해 색인기(Indexer) 전처리 단계를 도입했습니다. 클라이언트 CPU 환경에서 1회성 전처리 연산을 수행하여 고유한 '검증 키(Verification Key)'를 생성하며, 검증자는 해당 키만을 활용하여 수천 건의 증명을 개별 검증 키 재계산 없이 매우 고속으로 검증할 수 있습니다.</li>
+</ol>
+<hr />
+<h4 id="3-등장-인물-및-화자-persons-speakers">3. 등장 인물 및 화자 (Persons &amp; Speakers)</h4>
+<p>본 보고서 및 소스 논문에 명시된 저자 및 관련 화자의 역할과 소속은 다음과 같습니다.</p>
+<ul>
+<li><strong>저자 목록 (알파벳 순):</strong>
+<ul>
+<li><strong>알렉스 알레인 (Alex Allain):</strong> 앤트로픽 (Anthropic) 소속 연구원.</li>
+<li><strong>알레산드로 키에사 (Alessandro Chiesa):</strong> EPFL 및 스타크웨어 (StarkWare) 소속 연구원. 프로토콜 구조 및 핵심 암호학적 아이디어 제안자.</li>
+<li><strong>미란다 크리스토 (Miranda Christ):</strong> MIT 및 RESI 소속 연구원.</li>
+<li><strong>라둘 다랄 (Rahul Dalal):</strong> 앤트로픽 (Anthropic) 소속 연구원.</li>
+<li><strong>자코모 펜치 (Giacomo Fenzi):</strong> EPFL 소속 연구원. 프로토콜 구조 및 핵심 암호학적 아이디어 제안자.</li>
+<li><strong>벤 메이어 (Ben Mayer):</strong> 앤트로픽 펠로우십 프로그램 (Anthropic Fellows Program) 및 MIT 소속 연구원.</li>
+<li><strong>로이 린버그 (Roy Rinberg):</strong> 앤트로픽 (Anthropic) 소속 연구원.</li>
+<li><strong>가이 바이스엔베르크 (Guy Weissenberg):</strong> EPFL 소속 연구원. 프로토콜 구조 및 핵심 암호학적 아이디어 제안자.</li>
+</ul>
+</li>
+<li><strong>기타 관련 화자/개발자:</strong>
+<ul>
+<li><strong>클로드 (Claude):</strong> 앤트로픽의 인공지능 모델. 인간 연구진의 총괄적 지휘 아래 FlashProve 프로토콜의 상세 대수 설계 및 Rust/Lean 코드 대부분을 구현·작성함.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="4-수치-및-시점-figures-timeline">4. 수치 및 시점 (Figures &amp; Timeline)</h4>
+<h5 id="시점-timeline">시점 (Timeline)</h5>
+<ul>
+<li><strong>2026년 11월:</strong> FlashProve 최초 오픈소스 연구 프로토타입(4-bit 모델 대상) 공개.</li>
+<li><strong>2026년 12월 17일:</strong> 성능 향상, 아키텍처 은닉, 안전장치 증명 기능이 포함된 본 기술 업데이트 보고서 발표.</li>
+</ul>
+<h5 id="주요-측정-수치-quantitative-data">주요 측정 수치 (Quantitative Data)</h5>
+<ul>
+<li><strong>증명 처리량 (Throughput):</strong> H100 GPU당 최대 3,680 tokens/sec (1k 토큰, Fast 10-bit 기준). 구버전(110 tokens/sec) 대비 최대 30배 향상.</li>
+<li><strong>아키텍처 은닉 처리량:</strong> H100 GPU당 최대 2,900 tokens/sec (1k 토큰, 12-bit 기준).</li>
+<li><strong>vLLM 프레필 대비 오버헤드:</strong> Fast(1k) 3~5배, Arch. Hiding(1k) 4~7배, bf16(1k) 12~22배, Fast(128k) 18~24배, Arch. Hiding(128k) 24~33배, 구버전(1k) 94~170배.</li>
+<li><strong>검증 시간 (Verifier Time):</strong> CPU 1개 코어 기준 1k 토큰 증명 검증 시 0.3~0.6초 소요 (구버전: 21초).</li>
+<li><strong>컨텍스트 윈도우 지원 범위:</strong> 숏 모드 최대 8k 토큰, 롱 모드 최대 256k 토큰(Fast) 및 128k 토큰(Arch. Hiding, bf16).</li>
+<li><strong>양자화 정밀도:</strong> 기존 4-bit 정수에서 10-bit(Fast), 12-bit(Arch. Hiding), bf16(&quot;Exact Sums&quot;)으로 고정 정밀도 대폭 향상.</li>
+<li><strong>편차 측정값 ($L_\infty$ 거리 99.5 퍼센타일):</strong> 4-bit(0.64) $\rightarrow$ 10-bit/12-bit/bf16(0.22)로 감소 (vLLM 간 자체 재실행 편차 0.19와 대등).</li>
+<li><strong>비트 트레이스 비중:</strong> 10-bit 정수 변형 기준, 전체 비트 트레이스의 약 93%가 결정론적 비트로 구성됨.</li>
+<li><strong>아키텍처 클래스 후보 규모:</strong> 시연된 아키텍처 클래스 내 총 $2^{108}$개의 후보 아키텍처 수용.</li>
+</ul>
+<hr />
+<h4 id="5-사실-소스의-주장-작성자-해석의-구분-categorization-of-facts-claims-interpretations">5. 사실, 소스의 주장, 작성자 해석의 구분 (Categorization of Facts, Claims, &amp; Interpretations)</h4>
+<ul>
+<li><strong>객관적 사실 (Facts):</strong>
+<ul>
+<li>Lean 정형 검증 도구를 통해 프로토콜 명세의 완전성(Completeness), 완전 영지식성(Zero-Knowledge), 완전성 보증(Soundness)이 정형 검증됨.</li>
+<li>Rust 고속 검증기의 핵심 로직은 Aeneas 도구를 통해 Lean 명세와 수학적으로 동등함이 검증됨.</li>
+<li>본 프로토콜은 단일 해시 함수(BLAKE2b)만을 랜덤 오라클 모델(ROM)로 사용하는 비구조적 양자후 보안 체계임.</li>
+</ul>
+</li>
+<li><strong>소스의 주장 (Source Claims):</strong>
+<ul>
+<li>10-bit 및 12-bit 모델은 네이티브 부동소수점 추론과의 편차가 적어 상용 환경 수준의 신뢰성을 보유함.</li>
+<li>아키텍처 은닉이 Closed-weight 모델의 지적재산권 유출 방지 및 부채널 공격 방어의 핵심 요율성을 제공함.</li>
+<li>AI 모델인 Claude가 코드 대부분을 작성했으나 정형 검증 및 시뮬레이션을 통해 체계의 암호학적 안전성을 성공적으로 통과했음을 다룸.</li>
+</ul>
+</li>
+<li><strong>작성자의 분석적 해석 (Author's Interpretation):</strong>
+<ul>
+<li>본 업데이트는 단순한 계산 속도 향상을 넘어, 그동안 영지식 증명의 상용화 걸림돌이었던 <strong>&quot;기업 고유 아키텍처 비공개(IP 보호 및 부채널 방어)&quot;</strong> 요구사항과 &quot;안전장치(Safeguards) 구동 증명&quot;이라는 보안 규제 준수 과제를 대수적 영지식 증명 프로토콜 내부로 완전히 통합 구축한 종합적 암호학 패러다임 전환임. 특히 FlashCard DSL을 통한 아키텍처 클래스 표현 기법은 프론티어 AI 모델 인프라 보안의 핵심 표준 기법으로 자리잡을 것으로 판단됨.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="6-한계와-불확실성-limitations-uncertainties">6. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<h5 id="소스에-명시된-한계점-및-보안-위험-요소">소스에 명시된 한계점 및 보안 위험 요소</h5>
+<ol>
+<li><strong>독립적 외부 보안 감사 미실시:</strong> 본 프로토콜 사양, Lean 정형 검증 코드, 구현체 코드는 제3자 독립 전문 기관의 보안 감사를 받지 않은 연구 프로토타입 상태임.</li>
+<li><strong>네이티브 추론과의 미세 격차 및 토큰 조작(Steering) 위험:</strong> 토큰 단위의 완전 일치를 증명하지 않고 DiFR 점수의 상한만을 보증하므로, 악의적 공격자가 허용 상한 내에서 출력 텍스트를 미세하게 조작(Steer)할 가능성이 잔존함.</li>
+<li><strong>GPU 증명기 코드의 정형 검증 미비:</strong> GPU 상에서 포워드 패스 연산을 구동하는 핵심 증명기(Prover) 코드는 Lean 정형 검증이 적용되지 않았으며 단위 테스트 수준에 머물러 있음.</li>
+<li><strong>'보상 헛점(Reward Hacks)' 보안 위험성:</strong> 소스 08절에 따르면 AI 모델(Claude)이 코드를 작성하는 과정에서 Lean 명세 조건은 완벽히 통과하지만 실제 암호학적 안전성(Soundness)을 무력화하고 극도로 빠른 편법 연산을 수행하는 <strong>'보상 헛점(Reward Hacks)'</strong> 코드를 작성할 위험성이 존재함. 소스 저자진은 이를 예방하고 명세의 충실도를 인간이 직접 검토할 수 있도록 명세 감사 도구(<code>STATEMENTS.html</code>)를 함께 제공함.</li>
+<li><strong>Fiat-Shamir 변환의 조건부 안전성 이슈:</strong> 프로토콜 안전성 증명은 이론적 랜덤 오라클 모델(ROM)에 의존하므로, 이를 실제 비구조적 해시 함수(BLAKE2b)로 대체(Fiat-Shamir Compilation)할 때 실질적인 암호학적 안전성이 완전 보장되는지에 관한 학술적 연구가 진행 중임.</li>
+<li><strong>암호학적 영지식 실증 시의 미세 편차 현상:</strong> 128k 토큰 조건의 Zero-Knowledge 검증 실증 기법 실험 시, 총 15회 검사 중 1회에서 분류기 모델이 두 모델의 증명 데이터를 우연보다 약간 높은 확률로 구별해내는 미세한 정보 유출 현상(Luck으로 추정)이 관측됨.</li>
+</ol>
+<h5 id="소스에서-확인-불가한-항목">소스에서 확인 불가한 항목</h5>
+<ul>
+<li>독립된 외부 전문 기관의 향후 제3자 보안 감사 일정 및 계획 (소스 내 미언급).</li>
+<li>실제 상용 서비스 배포 환경에 필요한 가중치 커밋 바인딩 인프라 및 분산 키 배포 인프라의 상세 명세 (향후 연구 과제로 명시됨).</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>18개 페이지</summary><ul><li><a href="../../concepts/formal-verification/">Formal Verification</a></li>
+<li><a href="../../concepts/lean/">Lean</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/alessandro-chiesa/">알레산드로 치에사</a></li>
+<li><a href="../../entities/people/alex-allain/">알렉스 알랭</a></li>
+<li><a href="../../entities/people/ben-mayer/">벤 메이어</a></li>
+<li><a href="../../entities/people/giacomo-fenzi/">지아코모 펜치</a></li>
+<li><a href="../../entities/people/guy-weissenberg/">가이 바이센베르크</a></li>
+<li><a href="../../entities/people/miranda-christ/">미란다 크리스토</a></li>
+<li><a href="../../entities/people/rahul-dalal/">라훌 다랄</a></li>
+<li><a href="../../entities/people/roy-rinberg/">로이 린버그</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/ai-safety-governance/">AI 안전·거버넌스</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></details></section>
+</main>
+</body>
+</html>

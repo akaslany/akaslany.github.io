@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemini Helium: fast AI for high-volume workloads</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Gemini Helium: fast AI for high-volume workloads</h1>
+<p class="page-meta">웹 · 2026-12-19</p>
+<h2 id="요약">요약</h2>
+<p>구글 딥마인드의 Gemini Helium 발표와 코딩·병렬 에이전트 성능, 추론 비용 절감 및 안전성 분석</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium">출처</a> · <a href="https://www.youtube.com/watch?v=G6Fky8_47Ic">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/alignment/">Alignment</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/amit-sood/">암리트 수드</a></li>
+<li><a href="../../entities/people/anton-beckerman/">안톤 베커만</a></li>
+<li><a href="../../entities/people/felix-yu/">펠릭스 유</a></li>
+<li><a href="../../entities/people/koray-kavukcuoglu/">코레이 카부쿠오글루</a></li>
+<li><a href="../../entities/people/leslie-yeh/">레슬리 예</a></li>
+<li><a href="../../entities/people/mira-lane/">미라 레인</a></li>
+<li><a href="../../entities/people/parisa-haghani/">파리사 하가니</a></li>
+<li><a href="../../entities/people/raluca-ada-popa/">라루카 아다 포파</a></li>
+<li><a href="../../entities/people/sarah-mccarthy/">사라 매카시</a></li>
+<li><a href="../../entities/people/slav-petrov/">슬라브 페트로프</a></li>
+<li><a href="../../entities/people/sundar-pichai/">순다르 피차이</a></li>
+<li><a href="../../entities/people/tara-sainath/">타라 사이나스</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/ai-safety-governance/">AI 안전·거버넌스</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="gemini-helium-기술-해설-보고서-데이터-기반-구조화-분석">Gemini Helium 기술 해설 보고서: 데이터 기반 구조화 분석</h3>
+<hr />
+<h5 id="1-개요-overview">1. 개요 (Overview)</h5>
+<p>구글 딥마인드(Google DeepMind)는 고용량 워크로드(high-volume workloads), 병렬 하위 에이전트(parallel subagents) 실행, 그리고 복잡한 다단계 일상 업무 처리를 위한 신규 AI 모델인 <strong>Gemini Helium</strong>을 공식 발표하였다 <strong>[사실]</strong>. Gemini Helium은 고빈도 처리 및 도구 호출 환경에서 기존 대형 모델이 유발하던 높은 지연 시간과 연산 비용 문제를 해결하고 최고 수준의 지능, 속도, 효율성을 제공하는 것을 목적으로 개발되었다 <strong>[소스의 주장]</strong>. 이는 에이전틱(agentic) 워크플로우의 보급에 따라 요구되는 대량의 실시간 작업 구동에 최적화된 최신 기술적 대안을 제시한다 <strong>[작성자의 해석]</strong>.</p>
+<p>이전 세대 모델인 Gemini Hydrogen과의 비교 체계에서 Helium은 연산 효율성 면에서 현격한 개선을 보여준다 <strong>[사실]</strong>. 기본 생각 설정(default thinking setting)을 기준으로 Helium은 Hydrogen의 최고 지능 점수를 그대로 유지하면서도 출력 토큰(output tokens) 사용량을 40% 이상 절감한다 <strong>[소스의 주장]</strong>. 또한 내부 라이브 코딩 평가 시 중간 생각(medium thinking) 레벨에서 추정 비용을 20%~30% 낮추고, xhigh 레벨에서는 코딩 차례 완료 속도를 최대 2배 신속하게 처리한다 <strong>[사실]</strong>. 이는 모델의 추론 프로세스 최적화를 통해 실질적인 작동 비용 경감 및 응답성 향상을 달성했음을 시사한다 <strong>[작성자의 해석]</strong>.</p>
+<p>Gemini Helium의 공식 발표 일자는 <strong>2026년 12월 18일</strong>이며, 즉시 다각적인 서비스 채널을 통해 글로벌 롤아웃이 시작되었다 <strong>[사실]</strong>. 개발자와 기업 사용자는 Gemini API, Google AI Studio, Google Antigravity, 비즈니스용 Gemini(Gemini for business)를 통해 본 모델에 접근할 수 있다 <strong>[사실]</strong>. 일반 소비자는 Gemini 앱, 그리고 Google AI Pro 및 Ultra 구독자를 대상으로 하는 Google 검색의 AI 모드(AI Mode in Google Search)에서 이용 가능하다 <strong>[사실]</strong>. 구글은 이를 통해 개발 인프라부터 소비자용 제품군에 이르기까지 전면적인 모델 교체 및 배치를 추진하고 있다 <strong>[작성자의 해석]</strong>.</p>
+<p>안전성 측면에서 Gemini Helium은 모델 안전 및 보안 스택을 바탕으로 정렬 학습과 실시간 외곽 안전장치를 종합 적용하여 구축되었다 <strong>[사실]</strong>. 구글 딥마인드는 강화된 지능과 고성능 에이전트 실행력에 수반되는 사이버 공격 및 생물학적 악용 위험을 미연에 방지하도록 제어 체계를 설계했다 <strong>[소스의 주장]</strong>. 이는 엔터프라이즈 환경에서의 대규모 프로덕션 배치와 학술·산업 연구에서의 신뢰성 확보를 동시에 달성하기 위한 필수 구조적 조치로 평가된다 <strong>[작성자의 해석]</strong>.</p>
+<hr />
+<h5 id="2-주요-논점-key-arguments-claims">2. 주요 논점 (Key Arguments &amp; Claims)</h5>
+<h6 id="2-1-신속하고-규율-있는-코딩-및-하위-에이전트-subagent-실행력">2.1. 신속하고 규율 있는 코딩 및 하위 에이전트(Subagent) 실행력</h6>
+<ul>
+<li>
+<p><strong>출처 위치:</strong> <code>Fast, disciplined coding and subagent execution</code> 섹션</p>
+</li>
+<li>
+<p><strong>[논점(주장)]</strong></p>
+<ul>
+<li>Gemini Helium은 기존 모델 대비 코드 수정의 절제력과 정확도를 대폭 높였으며, 대형 중앙 모델과 협력하여 고속으로 작동하는 병렬 하위 에이전트(subagent) 실행 환경을 제공한다 <strong>[소스의 주장]</strong>.</li>
+</ul>
+</li>
+<li>
+<p><strong>[근거(데이터/벤치마크)]</strong></p>
+<ul>
+<li><strong>Code Arena WebDev:</strong> 1,755점을 기록하여 Gemini Hydrogen(1,699점) 대비 56점 상승하였으며, 상위 10개 모델 중 가장 빠른 처리 속도를 달성함 <strong>[사실]</strong>.</li>
+<li><strong>코드 수정 절제력:</strong> 내부 평가 기준, 요청되지 않은 불필요한 작업 수행 50% 이상 감소, 검증되지 않은 지어낸 주장(fabricated claims) 절반 축소 <strong>[사실]</strong>.</li>
+<li><strong>개발 효율성:</strong> 라이브 코딩 테스트에서 반복적인 파일 읽기 54% 감소, 개발자의 작업 취소 및 되돌리기(reverts) 비율 40% 감소 <strong>[사실]</strong>.</li>
+<li><strong>SWE-sweep 벤치마크:</strong> 리포지토리 단위 버그 탐지 및 수정 평가(xhigh 기준)에서 mini-SWE 하네스 적용 시 9.1% (Hydrogen 5.3%), Antigravity CLI 하네스 적용 시 18.9% (Hydrogen 13.5%) 기록 <strong>[사실]</strong>.</li>
+<li><strong>TrustyWebBench v1.8:</strong> 보안성이 확보된 코드 생성 비율 평가에서 7.5%를 기록하여 Hydrogen(1.5%) 대비 5배 향상 <strong>[사실]</strong>.</li>
+</ul>
+</li>
+<li>
+<p><strong>[실제 적용 사례]</strong></p>
+<ul>
+<li><strong>Google Antigravity 물리 로봇 제어:</strong> SolidCraft CAD 설계, 라즈베리 파이 배선 계획, MuJoCo 보행 정책 학습을 단 하루 주말 동안 완수하여 실제 보행형 Chrome Dino 로봇을 구동함 <strong>[사실]</strong>.</li>
+<li><strong>Gemini Neon과의 병렬 에이전트 협업:</strong> 라이브 3D WebGL2 게임 버그 탐지를 위해 Gemini Neon의 통제 하에 25개의 Helium 에이전트가 병렬 투입되어 4개의 실질적 버그를 발견 및 검증 조치함 <strong>[사실]</strong>.</li>
+<li><strong>Balloon Arcade (실시간 AI 게임 디렉터):</strong> 임의의 프롬프트 지시로부터 커스텀 2D SVG 트랩과 추적 캐릭터의 이동·속도·음향을 실시간 라이브 스트리밍으로 게임 플레이에 즉각 반영 <strong>[사실]</strong>.</li>
+<li><strong>Google Playground 게임 생성:</strong> 3D 스카이 아일랜드 게임 'Brasswork Bastion' 생성 시, Hydrogen 대비 완료 시간 36.1% 단축 및 입력 토큰 56.7% 절감 <strong>[사실]</strong>.</li>
+<li><strong>Flash Design Grid (고속 병렬 UI 생성):</strong> 최대 16개의 SVG 로고, HTML5 디자인, UI 컴포넌트를 병렬로 동시 생성하여 UI 반복 수정 및 반복 디자인 작성 속도 극대화 <strong>[사실]</strong>.</li>
+<li><strong>Parking Bench 퍼즐 테스트:</strong> 3D 슬라이딩 자동차 퍼즐 완료 속도에서 Hydrogen 대비 15.9% 신속하고 전체 토큰 30.2% 절감 <strong>[사실]</strong>.</li>
+</ul>
+</li>
+</ul>
+<h6 id="2-2-지식-작업의-정밀성-향상-및-자동화-워크플로우의-신뢰성">2.2. 지식 작업의 정밀성 향상 및 자동화 워크플로우의 신뢰성</h6>
+<ul>
+<li>
+<p><strong>출처 위치:</strong> <code>Sharper knowledge work and more reliable workflow automation</code> 섹션</p>
+</li>
+<li>
+<p><strong>[논점(주장)]</strong></p>
+<ul>
+<li>엔터프라이즈 업무 환경에서 대량의 지식 문서 분석, 다단계 자동화 워크플로우 추적, 그리고 긴 컨텍스트 미디어 처리에 있어 비약적인 정밀성을 나타낸다 <strong>[소스의 주장]</strong>.</li>
+</ul>
+</li>
+<li>
+<p><strong>[근거(데이터/벤치마크)]</strong></p>
+<ul>
+<li><strong>Zapier AutomationBench v1.5:</strong> 52.0%의 점수를 획득하여 동급 최고 수준(class-leading)을 기록했으며, 일부 더 큰 프론티어 모델보다 우수한 성과를 보임 <strong>[사실]</strong>.</li>
+<li><strong>AA-Briefcase 평가:</strong> xhigh 레벨 종합 4위(1,753 Elo, Hydrogen 대비 +190점)에 올랐으며, 프레젠테이션(+262) 및 분석(+239) 영역에서 높은 향상 폭 기록 <strong>[사실]</strong>.</li>
+<li><strong>HLE-Diamond 추론:</strong> 다중 영역 고난도 추론 평가에서 64.7%를 기록 (Hydrogen 58.8% 대비 +5.9%p) <strong>[사실]</strong>.</li>
+<li><strong>Agents' Last Exam:</strong> 다단계 에이전트 시험 평가에서 74.3% 달성 (Hydrogen 67.3% 대비 +7.0%p) <strong>[사실]</strong>.</li>
+<li><strong>GraphWalks (256k–1M 토큰):</strong> 초장문 컨텍스트 정밀도 평가에서 86.8%를 기록하여 Hydrogen(58.5%) 대비 약 30%p 상승 <strong>[사실]</strong>.</li>
+</ul>
+</li>
+<li>
+<p><strong>[실제 적용 사례]</strong></p>
+<ul>
+<li><strong>역사 아카이브 시각화:</strong> 10,000장의 퍼블릭 도메인 국립공원 아카이브 이미지를 100년의 수평 축으로 분석하여 미국인들의 모자 착용 변화 패턴 추적 시각화 구축 <strong>[사실]</strong>.</li>
+<li><strong>비디오 스포츠 데이터화:</strong> 5분 분량의 농구 경기 영상에서 플레이 내역과 타임스탬프를 정밀 추출하여 클릭 가능한 3D 샷 차트 및 선수 필터링 인터페이스 생성 <strong>[사실]</strong>.</li>
+<li><strong>자동 프레젠테이션 생성:</strong> Google Slides 내에서 단일 프롬프트를 통해 외부 비디오 삽입 없이 34장 분량의 시각적 패럴랙스 애니메이션 숏필름 자동 구성 <strong>[사실]</strong>.</li>
+</ul>
+</li>
+</ul>
+<h6 id="2-3-gemini-앱-기반-일상적-개인-비서-기능-강화">2.3. Gemini 앱 기반 일상적 개인 비서 기능 강화</h6>
+<ul>
+<li>
+<p><strong>출처 위치:</strong> <code>Faster, everyday help in the Gemini app</code> 섹션</p>
+</li>
+<li>
+<p><strong>[논점(주장)]</strong></p>
+<ul>
+<li>일반 사용자의 연속적 대화 환경에서 다단계 복잡 과제를 종단간(end-to-end) 완수하는 핵심 개인 비서 모델로 탑재되었다 <strong>[소스의 주장]</strong>.</li>
+</ul>
+</li>
+<li>
+<p><strong>[근거(데이터/벤치마크)]</strong></p>
+<ul>
+<li>새롭게 출시된 'Gemini 에이전트(Gemini agent)'의 기본 탑재 모델(default model)로 정식 지정됨 <strong>[사실]</strong>.</li>
+<li>단순 검색을 넘어 복잡한 주제에 관한 장단점 분석 및 체계적 근거 제시 능력 향상 <strong>[소스의 주장]</strong>.</li>
+</ul>
+</li>
+<li>
+<p><strong>[실제 적용 사례]</strong></p>
+<ul>
+<li><strong>포트폴리오 전환:</strong> PDF 포트폴리오를 해석하여 원본 아트워크를 유지한 채 편집 가능한 Google Slides 덱으로 변환 및 레이아웃 갱신 <strong>[사실]</strong>.</li>
+<li><strong>개인 업무 대행:</strong> Gmail에서 반려동물의 수의사 진료 기록을 탐색한 후, 여러 반려동물 보험 상품을 비교하고 사용자 승인을 거쳐 가입 양식을 자동 작성 <strong>[사실]</strong>.</li>
+<li><strong>3D 디자인 생성:</strong> Gemini Canvas를 활용하여 높이·조명 조절이 가능한 인터랙티브 3D 크리스마스 트리 커스터마이저 및 3D 프린팅용 STL 다운로드 파일 구축 <strong>[사실]</strong>.</li>
+</ul>
+</li>
+</ul>
+<h6 id="2-4-생각-수준-thinking-level-별-비용-최적화-및-효율성-극대화">2.4. 생각 수준(Thinking Level)별 비용 최적화 및 효율성 극대화</h6>
+<ul>
+<li>
+<p><strong>출처 위치:</strong> <code>Better cost and performance across thinking levels</code> 섹션</p>
+</li>
+<li>
+<p><strong>[논점(주장)]</strong></p>
+<ul>
+<li>API 개발자 환경에 최소 생각 수준(minimal thinking level)을 재도입하여 지연 시간 민감형 라우팅 및 대용량 처리 작업을 완벽히 지원한다 <strong>[소스의 주장]</strong>.</li>
+</ul>
+</li>
+<li>
+<p><strong>[근거(데이터/벤치마크)]</strong></p>
+<ul>
+<li><strong>Artificial Analysis Intelligence Index v5.1:</strong> xhigh 생각 레벨에서 55점 달성 (Gemini Hydrogen 50점 대비 +5점 향상), 더 큰 프론티어 모델 바로 다음 순위의 우수한 지능 수치 기록 <strong>[사실]</strong>.</li>
+<li><strong>Agent Arena Index:</strong> xhigh 생각 레벨에서 1,284점 달성 (Hydrogen 1,265점) <strong>[사실]</strong>.</li>
+<li><strong>작업 속도 및 비용:</strong> 작업 완료 시간 중앙값 43% 단축, 작업당 비용 중앙값 17% 절감 ($1.25 대 $2.42). 전체 인덱스 모델 중 2번째로 빠른 속도 기록 <strong>[사실]</strong>.</li>
+<li><strong>기본 설정 효율성:</strong> 기본 생각 수준에서 Hydrogen 대비 출력 토큰 40% 이상 절감하면서 동일 지능 수준 달성 <strong>[사실]</strong>.</li>
+</ul>
+</li>
+<li>
+<p><strong>[실제 적용 사례]</strong></p>
+<ul>
+<li><strong>API 기반 지연 시간 민감형 라우팅 전환:</strong> API 환경에 최소 생각 수준(minimal thinking level)을 재도입하여 개발자가 기존 Flash 모델 기반으로 운용되던 지연 시간 민감형 라우팅 워크로드를 Helium으로 대량 전환 처리 <strong>[소스의 주장]</strong>.</li>
+<li><strong>라이브 코딩 비용 절감 시나리오:</strong> 중간 생각 레벨 설정을 활용해 내부 라이브 코딩 추정 비용을 20%~30% 경감함으로써 고빈도 프로덕션 라우팅 환경의 운용 효율성 극대화 <strong>[사실]</strong>.</li>
+</ul>
+</li>
+</ul>
+<h6 id="2-5-대규모-안전-및-사이버-생물학적-위험-방지-설계">2.5. 대규모 안전 및 사이버/생물학적 위험 방지 설계</h6>
+<ul>
+<li>
+<p><strong>출처 위치:</strong> <code>Designed for safe, dependable execution at scale</code> 섹션</p>
+</li>
+<li>
+<p><strong>[논점(주장)]</strong></p>
+<ul>
+<li>Gemini Argon과 같은 대형 프론티어 모델 수준의 강력한 사이버, 생물학, 학술 과학 추론 성능을 제공함과 동시에, 상급 성능 진화에 수반되는 오작동 및 악용 가능성을 차단하기 위해 실시간 다층 감시 및 제어 안전장치를 정밀 적용하였다 <strong>[소스의 주장]</strong>.</li>
+</ul>
+</li>
+<li>
+<p><strong>[근거(데이터/벤치마크)]</strong></p>
+<ul>
+<li><strong>Gray Swan 생물학 레드팀 평가:</strong> Gemini Hydrogen 대비 성공적인 생물학적 공격 성공 횟수 약 3배 감소 <strong>[사실]</strong>.</li>
+<li><strong>학술 문의 오거부율:</strong> 대학원 수준의 정상적 과학 질문에 대한 잘못된 거부율(false refusal rate)이 3.9%로 감소 (Hydrogen 6.3%) <strong>[사실]</strong>.</li>
+<li><strong>제약 준수율:</strong> 불가능한 작업의 우회 시도가 50% 감소하였으며, 코딩 편법(shortcuts) 사용률은 1.2%로 감소 (Hydrogen 3.2%) <strong>[사실]</strong>.</li>
+<li><strong>정렬성(Alignment):</strong> 다단계 에이전트 실행 시 잘못된 정렬 행위(misaligned action) 발생 비율이 1,000회 실행당 1회 미만 기록 <strong>[사실]</strong>.</li>
+<li><strong>Indirect Prompt Injection Benchmark 2.0:</strong> 15회의 공격 시도 중 공격 성공률 1.3% 기록 (Hydrogen 3.7%, 타사 동급 모델 3.1%~9.0% 대비 최고의 보안성 보유) <strong>[사실]</strong>.</li>
+</ul>
+</li>
+<li>
+<p><strong>[실제 적용 사례]</strong></p>
+<ul>
+<li>실시간 모니터가 에이전트의 오작동 행위를 사전에 차단했을 때, Helium 모델이 억지로 재시도하지 않고 지침에 따라 즉시 정지하는 동작 검증 완료 <strong>[사실]</strong>.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="3-등장-인물-및-화자-people-speakers">3. 등장 인물 및 화자 (People &amp; Speakers)</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">인물명 (성명)</th>
+<th style="text-align:left">소스 상 역할 및 직책</th>
+<th style="text-align:left">언급 맥락 및 위치</th>
+<th style="text-align:left">확인 가능 여부</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>코레이 카부쿠오글루</strong>&lt;br&gt;(Koray Kavukcuoglu)</td>
+<td style="text-align:left">구글 딥마인드 수석 부사장(SVP) 및 구글 수석 AI 아키텍트</td>
+<td style="text-align:left">본문 기고 화자 (Byline)</td>
+<td style="text-align:left">확인 가능</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>순다르 피차이</strong>&lt;br&gt;(Sundar Pichai)</td>
+<td style="text-align:left">최고경영자 (CEO)</td>
+<td style="text-align:left">내비게이션 리더십 링크</td>
+<td style="text-align:left">확인 가능</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>레슬리 예</strong>&lt;br&gt;(Leslie Yeh)</td>
+<td style="text-align:left">Google.org 관련 기사 작성자</td>
+<td style="text-align:left">연관 기사 목록 (&quot;A new fund to help scientists...&quot;)</td>
+<td style="text-align:left">확인 가능 (직책 상세 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>미라 레이트 &amp; 아미트 수드</strong>&lt;br&gt;(Mira Lane &amp; Amit Sood)</td>
+<td style="text-align:left">AI 및 예술가 관련 기사 공동 작성자</td>
+<td style="text-align:left">연관 기사 목록 (&quot;What artists taught us...&quot;)</td>
+<td style="text-align:left">확인 가능 (직책 상세 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>슬라브 페트로프 &amp; 타라 세이나스</strong>&lt;br&gt;(Slav Petrov &amp; Tara Sainath)</td>
+<td style="text-align:left">Gemini Live 관련 기사 공동 작성자</td>
+<td style="text-align:left">연관 기사 목록 (&quot;Pushing the frontier of natural conversations...&quot;)</td>
+<td style="text-align:left">확인 가능 (직책 상세 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>라루카 아다 포파</strong>&lt;br&gt;(Raluca Ada Popa)</td>
+<td style="text-align:left">Gemini Titanium 사이버 방어 기사 작성자</td>
+<td style="text-align:left">연관 기사 목록 (&quot;Advancing frontier cyber defense...&quot;)</td>
+<td style="text-align:left">확인 가능 (직책 상세 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>펠릭스 유 &amp; 사라 매카시</strong>&lt;br&gt;(Felix Yu &amp; Sarah McCarthy)</td>
+<td style="text-align:left">Gemini Decision 2 관련 기사 공동 작성자</td>
+<td style="text-align:left">연관 기사 목록 (&quot;Gemini Decision 2...&quot;)</td>
+<td style="text-align:left">확인 가능 (직책 상세 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>파리사 하가니 &amp; 안톤 베커만</strong>&lt;br&gt;(Parisa Haghani &amp; Anton Beckerman)</td>
+<td style="text-align:left">Gemini Transcribe 1 관련 기사 공동 작성자</td>
+<td style="text-align:left">연관 기사 목록 (&quot;Accurate, robust transcription...&quot;)</td>
+<td style="text-align:left">확인 가능 (직책 상세 불가)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="4-수치-및-시점-figures-timelines">4. 수치 및 시점 (Figures &amp; Timelines)</h5>
+<h6 id="4-1-출시-시점-및-서비스-사양">4.1. 출시 시점 및 서비스 사양</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">내용 / 수치</th>
+<th style="text-align:left">소스 내 확인 위치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>발표 일자</strong></td>
+<td style="text-align:left">2026년 12월 18일 (Dec 18, 2026)</td>
+<td style="text-align:left">아티클 헤더 상단</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>기사 소요 시간</strong></td>
+<td style="text-align:left">17분 분량 (17 min read)</td>
+<td style="text-align:left">아티클 헤더 상단</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>입력 토큰 가격</strong></td>
+<td style="text-align:left">100만 토큰당 $1.50</td>
+<td style="text-align:left">도입부 사양 공개 섹션</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>출력 토큰 가격</strong></td>
+<td style="text-align:left">100만 토큰당 $7.50</td>
+<td style="text-align:left">도입부 사양 공개 섹션</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>컨텍스트 윈도우 크기</strong></td>
+<td style="text-align:left">1,000,000 토큰 (100만 토큰)</td>
+<td style="text-align:left">도입부 사양 공개 섹션</td>
+</tr>
+</tbody>
+</table>
+<h6 id="4-2-주요-벤치마크-및-성능-비교-수치">4.2. 주요 벤치마크 및 성능 비교 수치</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">평가 항목 / 벤치마크명</th>
+<th style="text-align:left">Gemini Helium 성과</th>
+<th style="text-align:left">대비 대상 (Gemini Hydrogen 등)</th>
+<th style="text-align:left">성과 차이 및 비율</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>출력 토큰 사용량</strong></td>
+<td style="text-align:left">기본 생각 설정 시 지능 유지</td>
+<td style="text-align:left">Gemini Hydrogen</td>
+<td style="text-align:left">40% 이상 절감</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>라이브 코딩 예상 비용</strong></td>
+<td style="text-align:left">중간 생각 레벨 내부 평가</td>
+<td style="text-align:left">Gemini Hydrogen</td>
+<td style="text-align:left">20% ~ 30% 절감</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>코딩 차례 완료 속도</strong></td>
+<td style="text-align:left">xhigh 생각 레벨 내부 평가</td>
+<td style="text-align:left">Gemini Hydrogen</td>
+<td style="text-align:left">최대 2배(2x) 신속</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>AutomationBench v1.5</strong></td>
+<td style="text-align:left">52.0%</td>
+<td style="text-align:left">대형 프론티어 모델 포함</td>
+<td style="text-align:left">동급 1위 성과</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Artificial Analysis Intelligence Index v5.1</strong></td>
+<td style="text-align:left">55점 (xhigh 레벨)</td>
+<td style="text-align:left">Gemini Hydrogen (50점)</td>
+<td style="text-align:left">+5점 향상</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Code Arena: WebDev</strong></td>
+<td style="text-align:left">1,755점</td>
+<td style="text-align:left">Gemini Hydrogen (1,699점)</td>
+<td style="text-align:left">+56점 (상위 10개 모델 중 최속)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>SWE-sweep (mini-SWE 하네스)</strong></td>
+<td style="text-align:left">9.1%</td>
+<td style="text-align:left">Gemini Hydrogen (5.3%)</td>
+<td style="text-align:left">+3.8%p 향상</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>SWE-sweep (Antigravity CLI 하네스)</strong></td>
+<td style="text-align:left">18.9%</td>
+<td style="text-align:left">Gemini Hydrogen (13.5%)</td>
+<td style="text-align:left">+5.4%p 향상</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>TrustyWebBench v1.8 (안전 코드)</strong></td>
+<td style="text-align:left">7.5%</td>
+<td style="text-align:left">Gemini Hydrogen (1.5%)</td>
+<td style="text-align:left">5배 향상</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>AA-Briefcase Elo 점수</strong></td>
+<td style="text-align:left">1,753점 (종합 4위)</td>
+<td style="text-align:left">Gemini Hydrogen</td>
+<td style="text-align:left">+190점 (프레젠테이션 +262, 분석 +239)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>HLE-Diamond 추론</strong></td>
+<td style="text-align:left">64.7% (xhigh)</td>
+<td style="text-align:left">Gemini Hydrogen (58.8%)</td>
+<td style="text-align:left">+5.9%p 향상</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Agents' Last Exam</strong></td>
+<td style="text-align:left">74.3%</td>
+<td style="text-align:left">Gemini Hydrogen (67.3%)</td>
+<td style="text-align:left">+7.0%p 향상</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>GraphWalks (256k-1M 토큰)</strong></td>
+<td style="text-align:left">86.8%</td>
+<td style="text-align:left">Gemini Hydrogen (58.5%)</td>
+<td style="text-align:left">+28.3%p 향상</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Agent Arena Index 점수</strong></td>
+<td style="text-align:left">1,284점</td>
+<td style="text-align:left">Gemini Hydrogen (1,265점)</td>
+<td style="text-align:left">완료시간 43% 단축, 비용 17% 절감 ($1.25 대 $2.42)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>생물학적 공격 성공률</strong></td>
+<td style="text-align:left">차단성 대폭 강화</td>
+<td style="text-align:left">Gemini Hydrogen</td>
+<td style="text-align:left">성공적 공격 횟수 ~3배 감소</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>학술 과학 문의 오거부율</strong></td>
+<td style="text-align:left">3.9%</td>
+<td style="text-align:left">Gemini Hydrogen (6.3%)</td>
+<td style="text-align:left">2.4%p 오거부 감소</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>코딩 편법(shortcut) 사용률</strong></td>
+<td style="text-align:left">1.2%</td>
+<td style="text-align:left">Gemini Hydrogen (3.2%)</td>
+<td style="text-align:left">2.0%p 감소</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Indirect Prompt Injection 2.0</strong></td>
+<td style="text-align:left">공격 성공률 1.3%</td>
+<td style="text-align:left">Hydrogen (3.7%), 타사 동급 (3.1%~9.0%)</td>
+<td style="text-align:left">동급 최고의 보안성</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h5>
+<ul>
+<li><strong>모델 매개변수(Parameter) 크기 및 신경망 구조 미공개:</strong> Gemini Helium의 정확한 파라미터 개수, 아키텍처 세부 레이어 구조, 레이어 구성 방식에 관한 기술 데이터는 제공된 소스에 언급되어 있지 않음 <strong>[확인 불가]</strong>.</li>
+<li><strong>학습 데이터셋(Training Dataset)의 세부 범위 부재:</strong> 모델 학습에 사용된 텍스트, 코드, 멀티모달 데이터의 구체적인 수집 기간, 데이터 용량, 정제 프로세스 등에 대한 정보가 소스 내에 명시되지 않음 <strong>[확인 불가]</strong>.</li>
+<li><strong>외부 타사 비교 모델의 특정 명칭 미기재:</strong> 본문 중 &quot;일부 더 큰 프론티어 모델(larger frontier models)&quot; 및 &quot;동급의 타사 경쟁 모델(3.1%~9.0%)&quot;이라는 표기가 사용되었으나, 해당 타사 모델이 어느 기업의 어떤 제품인지에 대한 구체적 제품명은 명시되지 않음 <strong>[확인 불가]</strong>.</li>
+<li><strong>Gemini 앱 내 무료 사용자의 정확한 쿼리 수치 제한 미기술:</strong> 각주에 무료 사용자의 경우 자동 모델 선택(auto model selection)을 통해 적절한 프롬프트 시 Helium으로 전환되며 대부분은 Flash-Lite가 사용된다고 기술되어 있으나, 일일 허용 횟수나 명확한 쿼리 상한 수치는 제시되지 않음 <strong>[확인 불가]</strong>.</li>
+<li><strong>지원 국가 및 국가별 언어 한계 미기재:</strong> 전 세계적(globally)으로 롤아웃된다고 명시되어 있으나, 서비스가 지원되는 세부 국가 목록이나 다국어 처리 능력에 대한 성능 평가는 소스 본문에서 확인할 수 없음 <strong>[확인 불가]</strong>.</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>21개 페이지</summary><ul><li><a href="../../concepts/alignment/">Alignment</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/amit-sood/">암리트 수드</a></li>
+<li><a href="../../entities/people/anton-beckerman/">안톤 베커만</a></li>
+<li><a href="../../entities/people/felix-yu/">펠릭스 유</a></li>
+<li><a href="../../entities/people/koray-kavukcuoglu/">코레이 카부쿠오글루</a></li>
+<li><a href="../../entities/people/leslie-yeh/">레슬리 예</a></li>
+<li><a href="../../entities/people/mira-lane/">미라 레인</a></li>
+<li><a href="../../entities/people/parisa-haghani/">파리사 하가니</a></li>
+<li><a href="../../entities/people/raluca-ada-popa/">라루카 아다 포파</a></li>
+<li><a href="../../entities/people/sarah-mccarthy/">사라 매카시</a></li>
+<li><a href="../../entities/people/slav-petrov/">슬라브 페트로프</a></li>
+<li><a href="../../entities/people/sundar-pichai/">순다르 피차이</a></li>
+<li><a href="../../entities/people/tara-sainath/">타라 사이나스</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/ai-safety-governance/">AI 안전·거버넌스</a></li></ul></details></section>
+</main>
+</body>
+</html>

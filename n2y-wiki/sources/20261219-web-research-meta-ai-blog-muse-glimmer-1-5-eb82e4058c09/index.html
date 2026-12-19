@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muse Glimmer 1.5: Pushing the Frontier of Local Agentic Models</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Muse Glimmer 1.5: Pushing the Frontier of Local Agentic Models</h1>
+<p class="page-meta">웹 · 2026-12-19</p>
+<h2 id="요약">요약</h2>
+<p>Muse Glimmer 1.5의 에이전트 성능과 토큰 효율성, 4비트 양자화 기반 로컬 추론 성능 및 제약</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://research.meta.ai/blog/muse-glimmer-1-5">출처</a> · <a href="https://www.youtube.com/watch?v=qAXWIrLLt1I">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/decode/">Decode</a></li>
+<li><a href="../../concepts/kv-cache/">KV cache</a></li>
+<li><a href="../../concepts/quantization/">Quantization</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/artificial-analysis/">Artificial Analysis</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="muse-glimmer-1-5-기술-해설-보고서">Muse Glimmer 1.5 기술 해설 보고서</h3>
+<hr />
+<h5 id="1-개요-overview"><strong>1. 개요 (Overview)</strong></h5>
+<p><strong>[사실]</strong> Muse Glimmer 1.5는 단일 소비자용 그래픽 처리 장치(GPU)를 갖춘 맥(Mac) 또는 피시(PC) 환경에서 작동하도록 설계된 300억 파라미터(30B) 규모의 밀도형(Dense) 다중모달 언어 모델이다. 이 모델은 인터넷 연결 여부와 관계없이 로컬 환경에서 구동될 수 있도록 제작되었다.</p>
+<p><strong>[사실]</strong> 해당 모델은 <code>dev.meta.ai</code> 및 <code>Hugging Face</code>를 통해 전정밀도(Full precision) 가중치와 두 가지 양자화 변형 모델, 그리고 디플래시-2(DFlash-2) 드래프터 형태로 제공된다. 또한, 로컬 실행을 위해 최적화된 오픈 소스 패키지인 <code>muse-inference</code>가 GitHub을 통해 공개되었으며, 아파치 2.0(Apache 2.0) 라이선스 하에 배포된다. 실행 환경으로는 <code>llama.cpp</code>, <code>ExecuTorch</code>가 지원되며, <code>vLLM</code> 및 <code>SGLang</code>을 통한 대규모 서빙과 <code>TorchTitan</code>을 통한 미세조정(Fine-tuning)이 가능하다.</p>
+<p><strong>[소스의 주장]</strong> Muse Glimmer 1.5는 이전 버전인 Muse Glimmer 1.0과 동일한 효율적 아키텍처를 유지하면서도 과거 수천억 파라미터급 모델에서만 가능했던 에이전트 및 코딩 성능을 구현한다. 더 적은 툴 호출(Tool calls)과 짧은 추론 트레이스를 통해 더 효율적으로 추론하며, 동일 규모의 모델 중 로컬 배포에 가장 적합한 성능을 제공한다.</p>
+<hr />
+<h5 id="2-주요-논점-main-points"><strong>2. 주요 논점 (Main Points)</strong></h5>
+<h6 id="2-1-에이전트-지능-및-토큰-효율성-agentic-intelligence-and-token-efficiency"><strong>2.1. 에이전트 지능 및 토큰 효율성 (Agentic Intelligence and Token Efficiency)</strong></h6>
+<p><em>(소스 절 제목: Agentic Intelligence and Token Efficiency)</em></p>
+<ul>
+<li><strong>아키텍처적 특징</strong>: <strong>[사실]</strong> Muse Glimmer 1.5는 네이티브 다중모달 모델로서 이미지 및 비디오 입력을 수용하며, 낮음(low)부터 아주 높음(xhigh)까지 제어 가능한 추론 노력(Controllable reasoning effort) 기능과 Muse Glimmer 1.0의 스캐폴드(Scaffold) 및 하네스(Harness) 호환성을 유지한다.</li>
+<li><strong>논점</strong>: <strong>[소스의 주장]</strong> Muse Glimmer 1.5는 단순한 토큰 생성 속도 향상에 그치지 않고, 과제 해결 과정에서 필요한 총 토큰 소비량과 툴 호출 횟수를 줄임으로써 뛰어난 토큰 효율성과 에이전트 지능을 달성한다.</li>
+<li><strong>근거</strong>: <strong>[사실]</strong> 에이전트, 코딩, 다중모달, 다언어, 추론 등 주요 평가 항목에서 기록한 벤치마크 결과는 다음과 같다.
+<ul>
+<li><strong>에이전트(Agents)</strong>: AA-Briefcase v1.1 Elo 1,547점, GDP.pdf-AA 26.8점, AutomationBench-AA 65.0점, Terminal-Bench-Science 0.1-AA 18.1점, Agents' Last Exam (ALE v1.1) 39.7점.</li>
+<li><strong>코딩(Coding)</strong>: DeepSWE v1.1 74.1점, FrontierCode-AA 2.0 26.2점, Terminal-Bench 4.1-AA 34.9점.</li>
+<li><strong>다중모달(Multimodal)</strong>: OSWorld v2.1 32.1점, ScreenSpot Pro (원본/파이썬 활용) 72.6 / 83.9점, Chartography (원본/파이썬 활용) 29.8 / 78.0점, VideoMME v2 66.0점.</li>
+<li><strong>다언어(Multilingual)</strong>: Omnilingual GAIA (영어/비영어) 84.0 / 73.0점, Multiloko (검색 포함 평균 EM / gap EM) 74.9 / 46.4점.</li>
+<li><strong>추론(Reasoning)</strong>: HLE Diamond-AA 24.7점, AA-Omniscience v1.1 -5.9점, MLCR-AA 23.3점.</li>
+<li><strong>토큰 효율성 지표</strong>: Artificial Analysis Intelligence Index v5.0.2 평가 결과, 8,865만(88.65M) 개의 출력 토큰을 사용하여 34점을 기록하였다.</li>
+</ul>
+</li>
+<li><strong>구분 표기 및 분석</strong>:
+<ul>
+<li><strong>[사실]</strong>: 위에 제시된 각 평가 영역별 벤치마크 수치 및 토큰 사용량 측정값.</li>
+<li><strong>[소스의 주장]</strong>: 짧은 추론 트레이스와 적은 툴 호출을 통해 오픈 모델 분야의 효율성 및 지능 경계를 확장했다는 설명.</li>
+<li><strong>[작성자의 해석]</strong>: 높은 인텔리전스 지수 대비 적은 출력 토큰 사용량은 모델이 복잡한 지식 작업 및 에이전트 워크플로우 수행 시 불필요한 반복이나 장문의 텍스트 생성을 줄이고 직접적인 해결책을 제시함을 의미한다.</li>
+</ul>
+</li>
+</ul>
+<h6 id="2-2-로컬-배포-최적화-및-양자화-기술-optimized-for-local-deployment"><strong>2.2. 로컬 배포 최적화 및 양자화 기술 (Optimized For Local Deployment)</strong></h6>
+<p><em>(소스 절 제목: Optimized For Local Deployment)</em></p>
+<ul>
+<li><strong>논점</strong>: <strong>[소스의 주장]</strong> 저비용 소비자용 하드웨어 및 기존 보유 디바이스에서 품질 저하를 최소화하면서 대규모 컨텍스트를 로컬 메모리에 유지하고 구동할 수 있다.</li>
+<li><strong>근거</strong>: <strong>[사실]</strong> INT4 및 NVFP4의 두 가지 양자화 체크포인트를 제공한다.
+<ul>
+<li><strong>INT4 양자화</strong>: 애플 실리콘(Apple Silicon), 블랙웰 이전 엔비디아(pre-Blackwell NVIDIA), AMD 및 인텔(Intel) GPU, CPU를 대상으로 하며, 가중치와 100만(1M) KV 캐시 메모리 점유량은 약 22.1 GiB, 성능 열화율은 2.0%이다.</li>
+<li><strong>NVFP4 양자화</strong>: 엔비디아 블랙웰 이상 GPU(예: RTX 50 시리즈)를 대상으로 하며, 가중치와 100만 KV 캐시 메모리 점유량은 약 21.8 GiB, 성능 열화율은 1.3%이다.</li>
+<li>4비트 KV 캐시 양자화를 적용할 경우 32 GB RAM 환경에서 100만 토큰 컨텍스트를 유지할 수 있다.</li>
+<li><code>muse-inference</code> 엔진은 파이토치(PyTorch), 익세큐토치(ExecuTorch) 및 런타임과 커널을 위해 헬리온(Helion)을 활용하는 오픈 소스 추론 엔진이다.</li>
+</ul>
+</li>
+<li><strong>실행 사례</strong>: 패키지 관리자 <code>uv</code>를 활용한 <code>muse-inference</code> 환경 구축 및 실행 명령어 체계는 다음과 같다.</li>
+</ul>
+<pre><code class="language-bash">uv venv --python 3.12 .venv
+source .venv/bin/activate
+</code></pre>
+<pre><code class="language-bash">uv pip install muse-inference
+muse-inference pull glimmer_1_5
+muse-inference serve
+</code></pre>
+<h6 id="2-3-디바이스별-추론-처리량-inference-throughput-by-device"><strong>2.3. 디바이스별 추론 처리량 (Inference Throughput by Device)</strong></h6>
+<p><em>(소스 절 제목: Inference Throughput by Device)</em></p>
+<p><strong>[사실]</strong> 다양한 하드웨어 및 입력 토큰 길이에 따른 프리필(Prefill) 및 디코드(Decode) 처리량(초당 토큰 수, tok/s) 측정 데이터는 다음과 같다. (배치 크기 1 기준, 디코드는 DFlash-2 적용)</p>
+<h6 id="프리필-처리량-prefill-throughput-tok-s">프리필 처리량 (Prefill Throughput, tok/s)</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">디바이스 / 입력 토큰</th>
+<th style="text-align:left">128 토큰</th>
+<th style="text-align:left">512 토큰</th>
+<th style="text-align:left">2K 토큰</th>
+<th style="text-align:left">8K 토큰</th>
+<th style="text-align:left">32K 토큰</th>
+<th style="text-align:left">128K 토큰</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>RTX 5090 (NVFP4)</strong></td>
+<td style="text-align:left">4,000</td>
+<td style="text-align:left">10,400</td>
+<td style="text-align:left">12,900</td>
+<td style="text-align:left">11,600</td>
+<td style="text-align:left">10,000</td>
+<td style="text-align:left">6,800</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RTX 5090 (INT4)</strong></td>
+<td style="text-align:left">5,400</td>
+<td style="text-align:left">8,500</td>
+<td style="text-align:left">9,700</td>
+<td style="text-align:left">8,800</td>
+<td style="text-align:left">7,800</td>
+<td style="text-align:left">5,400</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>NVIDIA A100</strong></td>
+<td style="text-align:left">3,200</td>
+<td style="text-align:left">5,100</td>
+<td style="text-align:left">5,400</td>
+<td style="text-align:left">5,200</td>
+<td style="text-align:left">4,700</td>
+<td style="text-align:left">3,400</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>AMD MI300X</strong></td>
+<td style="text-align:left">2,300</td>
+<td style="text-align:left">2,900</td>
+<td style="text-align:left">3,100</td>
+<td style="text-align:left">2,900</td>
+<td style="text-align:left">2,300</td>
+<td style="text-align:left">1,100</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Apple M5 Max</strong></td>
+<td style="text-align:left">1,400</td>
+<td style="text-align:left">1,500</td>
+<td style="text-align:left">1,400</td>
+<td style="text-align:left">1,300</td>
+<td style="text-align:left">1,200</td>
+<td style="text-align:left">812.0</td>
+</tr>
+</tbody>
+</table>
+<h6 id="디코드-처리량-decode-throughput-tok-s">디코드 처리량 (Decode Throughput, tok/s)</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">디바이스 / 입력 토큰</th>
+<th style="text-align:left">128 토큰</th>
+<th style="text-align:left">512 토큰</th>
+<th style="text-align:left">2K 토큰</th>
+<th style="text-align:left">8K 토큰</th>
+<th style="text-align:left">32K 토큰</th>
+<th style="text-align:left">128K 토큰</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>RTX 5090 (NVFP4)</strong></td>
+<td style="text-align:left">258.6</td>
+<td style="text-align:left">258.5</td>
+<td style="text-align:left">254.5</td>
+<td style="text-align:left">245.6</td>
+<td style="text-align:left">226.7</td>
+<td style="text-align:left">162.1</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RTX 5090 (INT4)</strong></td>
+<td style="text-align:left">271.8</td>
+<td style="text-align:left">257.5</td>
+<td style="text-align:left">246.7</td>
+<td style="text-align:left">251.6</td>
+<td style="text-align:left">230.3</td>
+<td style="text-align:left">182.7</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>NVIDIA A100</strong></td>
+<td style="text-align:left">218.8</td>
+<td style="text-align:left">216.7</td>
+<td style="text-align:left">212.3</td>
+<td style="text-align:left">202.1</td>
+<td style="text-align:left">175.3</td>
+<td style="text-align:left">114.9</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>AMD MI300X</strong></td>
+<td style="text-align:left">160.0</td>
+<td style="text-align:left">159.8</td>
+<td style="text-align:left">144.3</td>
+<td style="text-align:left">134.7</td>
+<td style="text-align:left">117.8</td>
+<td style="text-align:left">81.1</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Apple M5 Max</strong></td>
+<td style="text-align:left">55.6</td>
+<td style="text-align:left">54.8</td>
+<td style="text-align:left">50.0</td>
+<td style="text-align:left">50.0</td>
+<td style="text-align:left">49.8</td>
+<td style="text-align:left">45.8</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>[작성자의 해석]</strong>: RTX 5090 디바이스의 성능 데이터를 비교하면, NVFP4 양자화는 프리필(Prefill) 단계에서 연산 대역폭 최적화를 통해 최고 12,900 tok/s(2K 토큰 기준)의 압도적인 처리 속도를 보이는 반면, INT4 양자화는 디코드(Decode) 단계에서 최고 271.8 tok/s(128 토큰 기준)로 상대적으로 우수한 토큰 생성 속도를 유지한다. 이는 입력 프롬프트 처리 연산에는 NVFP4가, 순차적 토큰 생성 연산에는 INT4가 디코딩 오버헤드 측면에서 각기 다른 기술적 장점을 지님을 보여준다.</li>
+</ul>
+<h6 id="2-4-안전성-평가-및-리포지토리-구성-safety-preparedness-and-ecosystem"><strong>2.4. 안전성 평가 및 리포지토리 구성 (Safety, Preparedness, and Ecosystem)</strong></h6>
+<p><em>(소스 절 제목: Safety and Preparedness, Get Started With Muse Glimmer 1.5 Today)</em></p>
+<ul>
+<li><strong>[소스의 주장]</strong> 오픈 웨이트(Open-weights) 배포는 진입 장벽을 낮추고 연구자 및 개발자가 모델 안전성을 검증하고 개선할 수 있는 기회를 제공한다.</li>
+<li><strong>[사실]</strong> Muse Glimmer 1.5는 사후 훈련(Post-training) 과정을 거쳤으며, '메타 초지능 스케일링 프레임워크(Meta Superintelligence Scaling Framework)' 지침에 따라 가장 심각한 위험 요소들에 대한 평가를 완료하고 배포 기준 요건을 충족하였다.</li>
+<li><strong>[사실]</strong> 제품 생태계는 아파치 2.0 라이선스로 제공되며 개발자 문서(Developer Docs), 허깅페이스(Hugging Face) 가중치 리포지토리, GitHub의 <code>muse-inference</code> 오픈 소스 엔진으로 구성된다.</li>
+</ul>
+<hr />
+<h5 id="3-등장-인물-및-화자-persons-and-speakers"><strong>3. 등장 인물 및 화자 (Persons and Speakers)</strong></h5>
+<ul>
+<li><strong>인물 및 화자</strong>: <strong>확인 불가</strong> (소스 텍스트 내 특정 발표자, 연구진, 또는 작성자 개인의 이름이 명시되지 않음)</li>
+</ul>
+<hr />
+<h5 id="4-수치-및-시점-key-metrics-and-timestamps"><strong>4. 수치 및 시점 (Key Metrics and Timestamps)</strong></h5>
+<ul>
+<li><strong>발표 시점 및 확인 가능 데이터</strong>:
+<ul>
+<li>발표 일자: 2026년 12월 18일</li>
+<li>본문 분량 기준 읽기 시간: 4분 읽기 (4 minute read)</li>
+</ul>
+</li>
+<li><strong>모델 규격 및 메모리 수치</strong>:
+<ul>
+<li>파라미터 수: 300억 개 (30B) 밀도형 모델</li>
+<li>컨텍스트 길이: 100만 토큰 (1M tokens, 32 GB RAM 기준)</li>
+<li>양자화 메모리 및 성능 열화 지표:
+<ul>
+<li>INT4: 16개 벤치마크 평균 성능 열화율 2.0%, 가중치 및 1M KV 캐시 메모리 약 22.1 GiB</li>
+<li>NVFP4: 16개 벤치마크 평균 성능 열화율 1.3%, 가중치 및 1M KV 캐시 메모리 약 21.8 GiB</li>
+<li>런타임 연산 및 활성화 버퍼 제외 메모리: 약 2.5 GiB ~ 3.5 GiB</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>주요 벤치마크 평가 수치</strong>:
+<ul>
+<li>AA-Briefcase v1.1 Elo: 1,547점</li>
+<li>DeepSWE v1.1: 74.1점</li>
+<li>VideoMME v2: 66.0점</li>
+<li>HLE Diamond-AA: 24.7점</li>
+<li>Artificial Analysis Intelligence Index v5.0.2: 34점 (총 8,865만(88.65M) 출력 토큰 사용)</li>
+</ul>
+</li>
+<li><strong>하드웨어 호환성 메모리용량 수치 (4비트 양자화 배포 지원 대상 디바이스)</strong>:
+<ul>
+<li>24 GB: RTX 4090, RX 7900 XTX, Arc Pro B60</li>
+<li>32 GB: Mac M4/M5, RTX 5090, Radeon AI PRO R9700, Arc Pro B70</li>
+<li>80 GB: H100</li>
+<li>96 GB: RTX PRO 6000</li>
+<li>288 GB: B300</li>
+<li>1.1 TB: 8 × H200</li>
+<li>2.3 TB: 8 × B300</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="5-한계와-불확실성-limitations-and-uncertainties"><strong>5. 한계와 불확실성 (Limitations and Uncertainties)</strong></h5>
+<ul>
+<li><strong>소스 미언급 사항 (정보 없음)</strong>:
+<ul>
+<li>모델 훈련에 사용된 구체적인 데이터셋의 종류, 데이터 구성 비율, 전체 데이터 규모.</li>
+<li>모델 내부의 세부 아키텍처 레이어 수, 헤드 수 등 하위 기술 사양.</li>
+<li>개발 참여 연구진 및 구체적인 작성자 이름.</li>
+</ul>
+</li>
+<li><strong>평가상의 특이 지표 및 원인 미기재</strong>:
+<ul>
+<li>추론 벤치마크 중 하나인 <code>AA-Omniscience v1.1</code> 평가에서 기록된 음수 점수(-5.9점)에 대하여 해당 결과가 발생한 구체적인 원인이나 세부 설명이 소스 텍스트 내에 기재되어 있지 않음.</li>
+</ul>
+</li>
+<li><strong>하드웨어 및 배포/측정상의 제약 조건</strong>:
+<ul>
+<li><strong>Engram 룩업 테이블 제외 조건</strong>: 4비트 가중치가 GPU 메모리에 온전히 로드되는 단일 GPU(또는 단일 8-GPU 노드) 배포 기준은 Engram 룩업 테이블(excluding engram lookup tables)을 제외한 조건이며, 추가적인 CPU/SSD 오프로딩이 없음을 전제로 함.</li>
+<li><strong>AMD 하드웨어 대리 지표</strong>: AMD MI300X 데이터는 데스크톱 GPU의 대리(Proxy) 지표로 사용됨.</li>
+<li><strong>토큰 검증 조건 차이</strong>: DFlash-2 검증 시 Apple M5 Max는 스텝당 8개 토큰(앵커 1개 + 드래프트 7개)을 검증한 반면, 다른 디바이스는 스텝당 16개 토큰을 검증함.</li>
+<li><strong>24 GB GPU 메모리 한계</strong>: 24 GB GPU 환경에서는 100만 컨텍스트 구동 시 비전 인코더의 CPU 오프로딩이 필요하며, 오프로딩 미적용 시 512K 컨텍스트로 제한됨.</li>
+</ul>
+</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/decode/">Decode</a></li>
+<li><a href="../../concepts/kv-cache/">KV cache</a></li>
+<li><a href="../../concepts/quantization/">Quantization</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/artificial-analysis/">Artificial Analysis</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li></ul></section>
+</main>
+</body>
+</html>

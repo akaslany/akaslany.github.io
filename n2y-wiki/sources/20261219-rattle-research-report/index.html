@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rattle 심층조사 보고서: LLM 시대를 겨냥한 검증된 Rust-like 언어</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Rattle 심층조사 보고서: LLM 시대를 겨냥한 검증된 Rust-like 언어</h1>
+<p class="page-meta">문서 · 2026-12-19</p>
+<h2 id="요약">요약</h2>
+<p>Anthropic Rattle은 정형 검증을 수직 통합했지만 신뢰 경계와 명세 검토 한계로 연구용 참조에 적합하다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/document/">문서</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.youtube.com/watch?v=3STgCcOS1Bs">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/alpoge-b968d0403d/">알파게</a></li>
+<li><a href="../../entities/people/ben-driscoll/">Ben Driscoll</a></li>
+<li><a href="../../entities/people/kajiya/">Kajiya</a></li>
+<li><a href="../../entities/people/rohan-yadav/">Rohan Yadav</a></li>
+<li><a href="../../entities/people/sujay-jayakar/">Sujay Jayakar</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-safety-governance/">AI 안전·거버넌스</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="anthropic-rattle-심층-분석-보고서-llm-시대의-수직-통합-검증-언어와-그-한계">Anthropic Rattle 심층 분석 보고서: LLM 시대의 수직 통합 검증 언어와 그 한계</h3>
+<hr />
+<h4 id="1-보고서-개요-및-핵심-결론-overview-core-verdict">1. 보고서 개요 및 핵심 결론 (Overview &amp; Core Verdict)</h4>
+<h5 id="1-1-메타데이터-및-조사-범위">1.1 메타데이터 및 조사 범위</h5>
+<ul>
+<li><strong>분석 대상 저장소</strong>: <code>anthropics/rattle</code></li>
+<li><strong>특정 커밋</strong>: <code>3237c14</code> (상세 커밋 해시: <code>3237c1496bb7566637d2bacf51c67d8c984d4e56</code>, 커밋 메시지: &quot;Initial release&quot;)</li>
+<li><strong>기준 시각</strong>: 2026-12-19 03:20 KST (2026-12-18 18:20 UTC)</li>
+<li><strong>분석 방법</strong>: 1차 문서 및 메타데이터 정적 분석 (호스트 미실행, 독립 빌드 및 벤치마크 미수행)</li>
+</ul>
+<h5 id="1-2-한-문장-결론-core-summary">1.2 한 문장 결론 (Core Summary)</h5>
+<blockquote>
+<p><strong>Anthropic의 Rattle은 Rust 유사 표면 언어, 자체 큐비컬 의존 타입 증명기 AnTT, 검증된 최적화 x86-64 백엔드, 실행 가능한 x86·Linux 형식 모델을 단일 저장소에 수직 통합해 LLM 시대의 형식 검증 청사진을 실증했으나, 신뢰되는 소스→MIR 프런트엔드, 인간이 줄 단위로 읽지 않은 AI 작성 AnTT 커널·취약한 캐시, 다의적이고 확인 도구가 없는 명세 검토 병목, 그리고 미유지보수·무기여 연구 프리뷰라는 한계 때문에 현 시점에서 프로덕션이나 비신뢰 코드 검증에 채택할 수 없고 설계 참조 및 관찰 대상으로만 평가해야 한다.</strong></p>
+</blockquote>
+<hr />
+<h4 id="2-저장소-실태-및-코드-규모-분석-repository-facts-code-scale">2. 저장소 실태 및 코드 규모 분석 (Repository Facts &amp; Code Scale)</h4>
+<h5 id="2-1-메타데이터-및-공개-현황">2.1 메타데이터 및 공개 현황</h5>
+<ul>
+<li><strong>GitHub 공개 생성 일시</strong>: 2026-12-17 15:10:54 UTC (<code>pushed_at</code>: 18:59:46 UTC)</li>
+<li><strong>커밋 이력</strong>: Sujay Jayakar의 단일 커밋 <code>3237c14</code> (2026-12-17 10:59:25 -0800)</li>
+<li><strong>주요 통계 지표</strong> (2026-12-18 18:20:43 UTC 기준):
+<ul>
+<li><strong>Stars</strong>: 2,839개</li>
+<li><strong>Forks</strong>: 106개</li>
+<li><strong>Open Issues</strong>: 26개</li>
+<li><strong>Contributors</strong>: 1명</li>
+<li><strong>Releases</strong>: 0개</li>
+<li><strong>GitHub Size</strong>: 151,161 KB</li>
+<li><strong>Archived</strong>: false</li>
+<li><strong>주 언어</strong>: Rust</li>
+<li><strong>라이선스</strong>: Apache-2.0 (Copyright 2026 Anthropic PBC)</li>
+</ul>
+</li>
+<li><strong>커뮤니티 및 제작자 메타데이터</strong>: Hacker News(HN) 스레드(<code>item?id=50953345</code>, 178개 댓글, ~239–244 포인트)에서 사용자 <code>sujayakar</code>는 본인, Ben Driscoll, Rohan Yadav 3인이 제작했다고 진술함 (소속 및 세부 역할은 독립적으로 확인되지 않음).</li>
+<li><strong>저장소 경고 문구</strong>: 루트 <code>README.md</code> 3~6행에 <em>&quot;Research preview. Not maintained and not accepting contributions.&quot;</em> 및 *&quot;Rattle is not security audited, so it should not be used for deployment or verification of untrusted or malicious code.&quot;*라고 명시됨.</li>
+<li><strong>로컬 디스크 규모</strong>: Shallow clone 기준 850 MB (<code>.git</code> 폴더 158 MB), 추적 파일 총 59,151개.</li>
+</ul>
+<h5 id="2-2-폴더별-파일-수-및-코드-줄-수-상세">2.2 폴더별 파일 수 및 코드 줄 수 상세</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분 (폴더/확장자)</th>
+<th style="text-align:left">파일 수</th>
+<th style="text-align:left">크기 / 참고 줄 수</th>
+<th style="text-align:left">비고 (<code>mathlib/</code>, <code>third_party/</code> 제외 여부는 줄 수에만 적용)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>rattle/</code> 전체</td>
+<td style="text-align:left">33,725</td>
+<td style="text-align:left">215.1 MB</td>
+<td style="text-align:left">compiler 21,603, library 3,726, logic 2,148, examples 808, tests/programs 863</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>antt/</code> 전체</td>
+<td style="text-align:left">24,028</td>
+<td style="text-align:left">469.5 MB</td>
+<td style="text-align:left"><code>antt/mathlib/src</code> 11,160개 파일 포함</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>x86-model/</code> / <code>skills/</code></td>
+<td style="text-align:left">1,384 / 5</td>
+<td style="text-align:left">12.1 MB / 0.1 MB</td>
+<td style="text-align:left">Lean·AnTT 이중 모델 / 에이전트 스킬 (<code>skills/rattle/SKILL.md</code> 등)</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>rattle/</code> <code>*.rt</code> / <code>*.antt</code> (참고)</td>
+<td style="text-align:left">7,604 / 20,543</td>
+<td style="text-align:left">약 130만 줄 / 약 316만 줄</td>
+<td style="text-align:left">정확한 집계 1,301,042줄 / 3,163,617줄 (생성된 증명 항 포함)[^scale_note]</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>antt/</code> <code>*.antt</code> (참고)</td>
+<td style="text-align:left">8,157</td>
+<td style="text-align:left">약 35만 줄 (353,395줄)</td>
+<td style="text-align:left"><code>antt/*.rs</code> 1,528개 파일(1,193,594줄)도 대형 생성 아티팩트 포함</td>
+</tr>
+</tbody>
+</table>
+<p>[^scale_note]: <strong>참고사항 (코드 줄 수 집계 관련)</strong>: 제시된 코드 줄 수는 정적 분석 과정에서 산출된 참고치이다. <code>Wrappers.antt</code>(2,845,579 bytes) 또는 <code>profile.txt</code>(1,928,017 bytes)와 같이 수 MB 규모의 자동 생성된 증명 항 및 산출물이 포함되어 있어 코드 줄 수가 과도하게 부풀려져 있으므로, 이를 정밀한 공학적 투입량의 직접적 근거로 산정해서는 안 된다.</p>
+<hr />
+<h4 id="3-rattle의-3층-아키텍처-및-자가-호스팅-컴파일러-3-tier-architecture-self-hosting-compiler">3. Rattle의 3층 아키텍처 및 자가 호스팅 컴파일러 (3-Tier Architecture &amp; Self-Hosting Compiler)</h4>
+<h5 id="3-1-3층-수직-통합-구조-3-tier-layered-architecture">3.1 3층 수직 통합 구조 (3-Tier Layered Architecture)</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">계층 (폴더)</th>
+<th style="text-align:left">핵심 구성</th>
+<th style="text-align:left">정형 검증 대상</th>
+<th style="text-align:left">신뢰 vs 비신뢰 경계</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>1층: <code>rattle/</code></strong></td>
+<td style="text-align:left"><code>.rt</code>/<code>.rs</code>, Polonius, MIR 로직, dev/O3 백엔드, std</td>
+<td style="text-align:left">MIR 위 UB 부재, <code>#[total]</code>/<code>#[never_panics]</code>, 기능 계약, MIR→실행 파일 바이트 (<code>IsBuiltFrom</code>)</td>
+<td style="text-align:left">빌림 검사기·증명 생성기는 <strong>비신뢰</strong> (AnTT 검증). <strong>소스→MIR 프런트엔드</strong>·MIR 의미론·std 계약은 <strong>신뢰</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2층: <code>antt/</code></strong></td>
+<td style="text-align:left">Cubical 의존 타입, 전술 (<code>rw</code>/<code>simp</code>/<code>omega</code>/<code>grind</code>), 캐시, 이중 커널</td>
+<td style="text-align:left">정교화기 출력 증명 항 재검사, proofs/ 홀·미허용 공리 차단</td>
+<td style="text-align:left">Rust antt fast 커널·정교화기·캐시·산술 크레이트 <strong>신뢰</strong>. antt-core 일관성 증명은 미공개 (공리 제외)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3층: <code>x86-model/</code></strong></td>
+<td style="text-align:left">x86 (디코더/TSO/VM), x86-user (Linux), x86-run</td>
+<td style="text-align:left">백엔드·asm fn·exprc ELF가 모델 위에서 원 의미를 보존</td>
+<td style="text-align:left">Lean 모델만 실기계와 <strong>테스트</strong> (미증명). AnTT 복사본 동등성은 <strong>가정</strong></td>
+</tr>
+</tbody>
+</table>
+<h5 id="3-2-언어적-특성-및-세부-동작-메커니즘">3.2 언어적 특성 및 세부 동작 메커니즘</h5>
+<ul>
+<li><strong>타입 시스템 및 소유권</strong>: 기본 소유권 모델은 <strong>linear</strong> (1회 필수 소비)이며, <code>Drop</code> 트레이트 구현 시 affine(최대 1회 소비), <code>Copy</code> 구현 시 복제 가능으로 전환된다.</li>
+<li><strong>증명 의무 생성</strong>: 사칙연산 오버플로, 배열 인덱스 범위를 벗어난 접근, <code>as</code> 타입 캐스팅, 스칼라 <code>NaN</code> 발생 조건 등은 런타임 검사 대신 컴파일 타임 증명 의무를 생성한다. (단, <code>Simd&lt;T, N&gt;</code>은 래핑, <code>NaN</code>, 0 나눗셈에 대해 panic 예외를 허용한다.)</li>
+<li><strong>런타임 Panic 처리</strong>: Panic 발생 시 unwinding 메커니즘 없이 즉시 <code>SIGILL</code> 신호로 프로세스를 종료하며, 스택 오버플로 발생 시 <code>SIGTRAP</code>을 발생시킨다.</li>
+<li><strong>교착 자유 증명</strong>: <code>Mutex&lt;T, Leveled&gt;</code> 타입은 <code>#[total]</code> 어노테이션 환경에서 교착 상태(deadlock)가 발생하지 않음을 정형 검증한다.</li>
+<li><strong>제네릭 및 타입 레이아웃</strong>: Swift 방식의 런타임 레이아웃 계산 구조를 채택하고 있으며(기본 중첩 깊이 128 초과 시 프로세스가 중단될 수 있음), 선택적 단형화(monomorphization)를 병행한다.</li>
+<li><strong>Unsized 타입 제거</strong>: 동적 크기 타입(unsized type)을 배제하여, <code>&amp;[T]</code> 및 <code>Box&lt;dyn Trait&gt;</code>와 같은 슬라이스 및 다목적 트레이트 객체를 2워드(2-word) 구조체로 처리한다.</li>
+<li><strong>Rust 호환 모드</strong>: <code>#![dialect(Rust)]</code> 설정 또는 <code>.rs</code> 확장자를 사용할 경우 명시적 계약 선언 없이 메모리 안전성 증명부터 컴파일을 시작할 수 있다.</li>
+<li><strong><code>dependently-typed language</code> 표기의 형식 검증적 평가</strong>: <code>README.md</code> 8행에 명시된 &quot;의존 타입 언어&quot;라는 표현은 엄밀한 정형 검증 관점에서 신중하게 해석되어야 한다. Rattle의 표면 언어(surface language)는 값에 타입이 일급(first-class)으로 의존하는 의존 타입 시스템을 직접 갖추고 있지 않다. 실제 구현은 표면 코드와 분리된 외부 AnTT 계층(<code>.rt</code> 내 정제 절 및 <code>specs/</code>, <code>proofs/</code>)을 통해 정적 계약과 증명 의무를 부과하는 <strong>Rust-like 표면 언어 + 외부 AnTT 계약/증명 연동 아키텍처</strong>이다. HN 커뮤니티 비평에서도 본 체계는 의존 타입 언어라기보다 정적 정제 타입(Refinement Types) 및 계약 기반 검증 체계로 분류하는 것이 타당하다는 의견이 지배적이다.</li>
+</ul>
+<h5 id="3-3-6단계-자가-호스팅-부트스트랩-파이프라인-6-stage-self-hosting-pipeline">3.3 6단계 자가 호스팅 부트스트랩 파이프라인 (6-Stage Self-Hosting Pipeline)</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">Stage</th>
+<th style="text-align:left">주체</th>
+<th style="text-align:left">산출물</th>
+<th style="text-align:left">검증 및 신뢰 상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>Stage 0</strong></td>
+<td style="text-align:left">Cargo (Rust)</td>
+<td style="text-align:left">AnTT</td>
+<td style="text-align:left"><strong>미검증</strong> (<code>rustc</code>, <code>libc</code>, <code>num-bigint</code>, <code>mimalloc</code> 신뢰)</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>Stage 1</strong></td>
+<td style="text-align:left">AnTT 실행기</td>
+<td style="text-align:left">프로버 없는 초기 컴파일러</td>
+<td style="text-align:left">AnTT 참조 프런트엔드(<strong>미검증</strong>) + 단순 검증 백엔드 (MIR 무결함 가정)</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>Stage 2~4</strong></td>
+<td style="text-align:left">Stage 1 → 2 → 3</td>
+<td style="text-align:left">full → dev → O3 컴파일러</td>
+<td style="text-align:left">중간 산물. <code>build/rattle</code>은 AnTT+musl 정적 링크 및 무증명 빌드로 <strong>미검증</strong></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>Stage 5</strong></td>
+<td style="text-align:left">Stage 4 컴파일러</td>
+<td style="text-align:left">최종 O3 컴파일러</td>
+<td style="text-align:left">Stage 4와 <strong>바이트 일치 (Byte Identity)</strong> 필수. <code>bootstrap/recheck</code>를 통해 AnTT 단독 백엔드 재검증 가능 (async·어셈블리·FFI 제외)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-신뢰-경계-tcb-및-end-to-end-검증-한계-분석-trust-boundary-verification-limitations">4. 신뢰 경계(TCB) 및 End-to-End 검증 한계 분석 (Trust Boundary &amp; Verification Limitations)</h4>
+<h5 id="4-1-end-to-end-검증의-단절-구간">4.1 End-to-End 검증의 단절 구간</h5>
+<p>&quot;실행 파일 바이트까지 end-to-end 검증&quot;이라는 주장은 소스 코드 전체가 실제 물리적 하드웨어 동작까지 완벽히 검증되었다는 의미가 아니다. 외부 코드(FFI)가 배제된 정밀 검증 빌드라 할지라도 정형 정리(formal theorem)가 실제로 성립하는 구간은 <strong>MIR → x86-64/Linux 모델 실행 파일 (<code>IsBuiltFrom</code>)</strong> 영역으로 한정되며, 상단과 하단에 각각 심각한 정형적 단절 구간이 존재한다.</p>
+<blockquote>
+<p><strong>[ Rattle 컴파일 및 정형 검증 파이프라인 단절 도식 ]</strong></p>
+<pre><code>[ 소스 코드 ]
+     │
+     ▼ (1) 상단 단절: 미증명 프런트엔드 (TCB 전면 포함, 오컴파일 위험)
+[  MIR  ]
+     │
+     ▼ ═══════════════════════════════════════════════════════════════
+     ║  정형 검증 구간: IsBuiltFrom 정리 (MIR -&gt; x86-64/Linux 모델)  ║
+     ▼ ═══════════════════════════════════════════════════════════════
+[ x86-64 / Linux 모델 바이너리 ]
+     │
+     ▼ (2) 하단 단절: 단순 동적 테스트 의존 (실기계 형식 동치 미증명)
+[ 실제 x86-64 CPU / Linux 6.18 커널 ]
+</code></pre>
+</blockquote>
+<ol>
+<li><strong>상단 단절 (소스 → MIR)</strong>:
+<ul>
+<li>표면 언어에 대한 정형 의미론(formal semantics)이 존재하지 않아 소스 코드를 MIR로 낮추는(lowering) 컴파일러 프런트엔드가 <strong>TCB(Trusted Computing Base)에 전면 포함</strong>된다.</li>
+<li>프런트엔드는 메모리 안전성을 제외하고 변환의 정확성이 정형 증명되지 않았으며, <code>THREAT_MODEL_DETAILS.md</code> (286~349행) 분석 결과 오동작하는 다른 메서드를 조용히 선택하는 등 약 40건의 오컴파일(miscompilation) 버그가 적발되어 있다. 프런트엔드 오컴파일 발생 시 증명은 개발자가 작성한 소스가 아니라 잘못 변환된 MIR에 대해 성립한다.</li>
+</ul>
+</li>
+<li><strong>하단 단절 (모델 → 실기계)</strong>:
+<ul>
+<li>x86-model과 실제 CPU 및 Linux 6.18 커널 간의 일치성은 정형 증명이 아닌 <strong>단순 동적 테스트</strong>에 의존한다.</li>
+<li>실기계 비교 테스트는 Lean 모델(주로 에뮬레이션 환경)을 바탕으로 수행되었으며, AnTT 모델과 Lean 모델 간의 동등성은 정형 증명 없이 단순 가정을 바탕으로 한다. Linux 6.18 대조 검사 과정에서 동시성 스레드 프로그램 테스트의 약 절반이 스킵되었고 원인 불명의 거부(rejection) 트레이스가 관찰되는 등 모델의 정밀성에 명확한 한계가 존재한다.</li>
+</ul>
+</li>
+</ol>
+<h5 id="4-2-자원-고갈-및-오버플로로-인한-공허한-만족-vacuous-truth-문제">4.2 자원 고갈 및 오버플로로 인한 공허한 만족(Vacuous Truth) 문제</h5>
+<p>TCB가 올바르게 작동하더라도 정형 정리의 보증 범위는 엄격하게 제한된다. 검증된 빌드는 UB(Undefined Behavior)의 부재, main 계약의 준수, <code>#[total]</code> 함수의 종료성을 보장하지만, <strong>스택·힙·스레드·제네릭 테이블의 자원 고갈로 인한 비정상 종료(abort)는 막지 못한다.</strong></p>
+<ul>
+<li>백엔드의 정형 정리(formal theorem)는 모든 함수 호출 시 스택 오버플로가 발생할 가능성을 명시적으로 배제하지 않는다.</li>
+<li><code>std::vec::from_elem(0u8, !0)</code>과 같이 즉시 힙 메모리 부족(OOM)을 유발하는 코드는 함수 실행 과정에서 프로세스 abort를 발생시킨다. 정형 논리학 관점에서 실행이 비정상 종료되면 후조건(post-condition) 명제의 전제 조건(antecedent)이 거짓이 되므로, <strong><code>#[total]</code> 어노테이션 환경을 포함한 임의의 <code>ensures</code> 조건문이 공허하게(vacuously) 참으로 만족</strong>되는 결정적 허점이 발생한다 (<code>THREAT_MODEL_DETAILS.md</code> 27~34행).</li>
+<li>따라서 검증된 바이너리라 할지라도 실기계에서 직접 실행하여 연산의 진행(progress) 여부를 별도로 확인해야 한다. 실행 시간 상한, 메모리 사용량 상한, 타이밍 부채널(timing side-channel) 공격 방어, 파이프 및 <code>getdents</code> 미초기화 바이트 유출 방지, RELRO 등 바이너리 하드닝 메커니즘은 정형 보장 범위에서 제외된다.</li>
+</ul>
+<h5 id="4-3-tcb-구성요소별-위험-평가-마트릭스">4.3 TCB 구성요소별 위험 평가 마트릭스</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">TCB 구성요소</th>
+<th style="text-align:left">결함 시 붕괴 범위</th>
+<th style="text-align:left">현재 성숙도 및 핵심 위험</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>AnTT 커널·정교화기·캐시</strong></td>
+<td style="text-align:left">거짓 증명 수용 및 명세 오해석</td>
+<td style="text-align:left">2026년 12월 AI가 전면 작성 (<strong>인간의 줄 단위 검토 전무</strong>). 캐시에서 거짓 증명 수용 결함이 절반 이상 발생</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Rattle 프런트엔드</strong></td>
+<td style="text-align:left">잘못된 MIR 및 계약 변환</td>
+<td style="text-align:left">정확성 미증명. 약 40건의 오컴파일 결함 적발 (일부 미수정 및 미공개 상태)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>MIR 의미론·로직·std 계약</strong></td>
+<td style="text-align:left">힙 메모리 안전성 및 정리 의미 붕괴</td>
+<td style="text-align:left">표준 라이브러리(std) 대부분이 메모리 안전성만 증명되었으며 기능적 계약 부족</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>x86/Linux 모델·실행 가정</strong></td>
+<td style="text-align:left">실제 기계에서의 오작동 발생</td>
+<td style="text-align:left">스레드 관련 테스트 절반 스킵. <code>/proc</code>, 디버거, <code>seccomp</code>, <code>vDSO</code>(4088B) 미검사 가정</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>드라이버·rattle 바이너리</strong></td>
+<td style="text-align:left">검증 대상과 다른 바이너리 생성</td>
+<td style="text-align:left">rattle 바이너리 자체는 미검증 (AnTT+musl 정적 링크). <code>--unproved</code> 플래그 사용 시 안전 코드도 메모리 오염 가능</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Bazel·규칙·캐시·SHA-256</strong></td>
+<td style="text-align:left">과거의 유효하지 않은 증명 재사용</td>
+<td style="text-align:left">적대적 빌드 환경 및 파일 편집에 대한 방어 미흡. 캐시 공유 금지 지침 존재</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>FFI 및 사용자 공리 (<code>LEM</code>/<code>choice</code>)</strong></td>
+<td style="text-align:left">단 1개의 거짓 공리 유입 시 전체 시스템 붕괴</td>
+<td style="text-align:left">FFI는 MIR 단계까지만 적용 (링커 및 libc 신뢰). 배중률(<code>LEM</code>)은 표준 cubical 모델과 충돌하여 일관성 미증명</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="5-11대-핵심-주장-검증-및-판정표-verification-of-11-key-claims">5. 11대 핵심 주장 검증 및 판정표 (Verification of 11 Key Claims)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">번호</th>
+<th style="text-align:left">주장 내용</th>
+<th style="text-align:left">검증 근거</th>
+<th style="text-align:center">최종 판정</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>1</strong></td>
+<td style="text-align:left">Rattle·AnTT·x86 모델·에이전트 스킬을 단일 Apache-2.0 저장소로 공개하고 3층 구조를 구현함</td>
+<td style="text-align:left">로컬 clone 59,151개 파일 (<code>rattle/</code>, <code>antt/</code>, <code>x86-model/</code>, <code>skills/</code>) 및 가이드·위협 모델·예제 코드 확인</td>
+<td style="text-align:center"><strong>확인</strong></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>2</strong></td>
+<td style="text-align:left">일반 프로그램의 실행 파일 바이트까지 &quot;end-to-end&quot; 검증함</td>
+<td style="text-align:left">FFI가 없는 MIR → 실행 파일 (<code>IsBuiltFrom</code>) 구간은 증명되나, 소스 → MIR은 신뢰 영역이며 모델 → 실기계는 단순 테스트에 그침</td>
+<td style="text-align:center"><strong>부분 확인</strong></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>3</strong></td>
+<td style="text-align:left">Rust 대비 디버그 빌드 10배 빠름 및 증분 편집 → 바이너리 생성 &lt;100ms 달성</td>
+<td style="text-align:left">README.md 11행의 &quot;aims for&quot; 목표 서술이며, 저장소 내 독립 비교 벤치마크 부재 및 호스트 미실행</td>
+<td style="text-align:center"><strong>미검증</strong></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>4</strong></td>
+<td style="text-align:left">자체 호스팅 O3 백엔드가 LLVM O3와 경쟁 가능한 성능을 제공함</td>
+<td style="text-align:left">README.md 12행의 목표 서술. LLVM O3와의 직접 비교 벤치마크 미확인</td>
+<td style="text-align:center"><strong>미검증</strong></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>5</strong></td>
+<td style="text-align:left">검증된 zlib이 전체 파일 압축해제에서 libdeflate 대비 약 1.5배 빠름</td>
+<td style="text-align:left"><code>zlib/README.md</code> 예비 보고. 42개 held-out·raw deflate·AMD EPYC 9R45(Zen 5) 튜닝 조건이며, 호스트 미재현</td>
+<td style="text-align:center"><strong>미검증</strong></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>6</strong></td>
+<td style="text-align:left">검증된 ray tracer가 수백만 도형 장면에서 Intel Embree 4.4와 근접(0.9–1.0x)함</td>
+<td style="text-align:left"><code>ray_tracer/README.md</code> 예비 보고. 이전 컴파일러·12 vCPU Ice Lake·BVH 빌드 4–5배 느림. <strong>벤치마크 코드가 저장소에 미포함</strong>됨</td>
+<td style="text-align:center"><strong>미검증</strong></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>7</strong></td>
+<td style="text-align:left">AnTT가 Lean Mathlib 230,940개 중 88개 제외(6분) 및 GRH 1.4 GB 증명(10분) 검사</td>
+<td style="text-align:left"><code>antt/mathlib/README.md</code> 예비 보고. 호스트 미실행. Lean 의미 동등성 미증명, GRH 피어리뷰 전 및 공리 일관성 미증명</td>
+<td style="text-align:center"><strong>미검증</strong></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>8</strong></td>
+<td style="text-align:left">x86/Linux 모델 위에서 4코어 Linux 부팅·중첩 VM·GCC/Python/Java JIT/nginx/Doom/Lean 실행</td>
+<td style="text-align:left"><code>x86-model/README.md</code> 스크립트 기재. 호스트 미실행. Lean 모델만 실행·비교되었으며 스레드 테스트 절반 스킵</td>
+<td style="text-align:center"><strong>미검증</strong></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>9</strong></td>
+<td style="text-align:left">소스에서 4~6시간 무바이너리 부트스트랩 및 Stage 4/5 O3 바이트 일치 재현</td>
+<td style="text-align:left"><code>rattle/README.md</code> 및 <code>bootstrap/README.md</code> 절차 명시. 12코어·32 GiB 시스템 요구사항으로 호스트 미실행</td>
+<td style="text-align:center"><strong>미검증</strong></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>10</strong></td>
+<td style="text-align:left">AI가 작성한 새 AnTT 커널·정교화기·캐시의 신뢰성 및 작은 TCB</td>
+<td style="text-align:left">2026년 12월 AI 작성으로 인간 줄 단위 검토 전무. trunk 반영 후 거짓 증명 4건+ 등 오답 발생, 캐시 거짓 수용 절반+</td>
+<td style="text-align:center"><strong>과장 주의</strong></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>11</strong></td>
+<td style="text-align:left">&quot;증명을 읽지 않아도 프로그램을 신뢰할 수 있다&quot;</td>
+<td style="text-align:left">검증 비용이 명세 검토로 전이되나, 다의적 계약(<code>Some LIMIT</code> 등) 무경고 통과 및 체커 해석 명세 출력 CLI 도구 부재</td>
+<td style="text-align:center"><strong>과장 주의</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="6-주요-데모-및-실증-아티팩트-정형-검증-범위-분석-evaluation-of-main-demos">6. 주요 데모 및 실증 아티팩트 정형 검증 범위 분석 (Evaluation of Main Demos)</h4>
+<h5 id="6-1-데모별-증명-범위-및-미증명-제약-비교">6.1 데모별 증명 범위 및 미증명 제약 비교</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">데모명</th>
+<th style="text-align:left">정형 증명 범위 (What is Verified)</th>
+<th style="text-align:left">미증명 제약 및 한계 (What is NOT Verified)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>exprc</strong></td>
+<td style="text-align:left">컴파일 출력 ELF가 x86-model 상에서 인터프리터(<code>interpret</code>)와 동일 출력, 종료 코드 0, <code>#[total]</code> 달성. encode 및 디코더 정합성</td>
+<td style="text-align:left">CLI 드라이버 기능 계약 (안전성만 보장). <code>Ready</code>/<code>writes_succeed</code> 조건의 실제 Linux 성립 여부. 스택/힙 abort. twin 중복 필수 구조</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>zlib</strong></td>
+<td style="text-align:left">500줄 참조 디코더 스펙 하에 lean-zip·faster·assembly (AVX-512 asm fn 6개) 교체. plan 무계약 분리 및 출력 게이트 검증, <code>#[total]</code></td>
+<td style="text-align:left">참조 디코더의 RFC 일치성 (Bun+libz.so.1 테스트만 수행). 스트리밍, 사전 (preset dictionary), 후행 바이트 처리. CLI 종료성. &quot;1.5x libdeflate&quot; 미재현</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>ray_tracer</strong></td>
+<td style="text-align:left">Kajiya 1986 실수 방정식 → 170줄 확률 스펙 (<code>May ℝ</code>) → plain/fast (AVX2/AVX-512·BVH·스레드·프리페칭) 연결. SpecConverges·장면 버그 적발</td>
+<td style="text-align:left">개별 이미지 오차 상한 (편향 상한은 <code>Furnace.antt</code> 1개 장면만 적용). demo 드라이버 계약. Embree 4.4 비교 (이전 컴파일러 사용, <strong>벤치마크 미포함</strong>, BVH 4–5배 느림)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Mathlib / GRH</strong></td>
+<td style="text-align:left">230,940개 중 88개 제외 검사, 1.4 GB 증명 항 처리 속도 시연 (<code>antt/</code> 확장성 검증)</td>
+<td style="text-align:left">Lean 의미 동등성 (TRUST.md). GRH 수학적 피어리뷰. <code>LEM</code>/<code>choice</code> 공리 일관성. 호스트 독립 재현 미실행</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>x86-model</strong></td>
+<td style="text-align:left">4코어 Linux 부팅, 중첩 VM, GCC, Java JIT, Doom, Lean 실행 가능성 시연</td>
+<td style="text-align:left">실제 하드웨어 및 Linux 커널과의 형식적 동치성. 스레드 테스트 절반 스킵, 드문 실행 누락. AnTT 복사본 동등성 미증명</td>
+</tr>
+</tbody>
+</table>
+<h5 id="6-2-exprc-twin-비신뢰-설계-및-환경-가정">6.2 exprc: twin 비신뢰 설계 및 환경 가정</h5>
+<p><code>exprc</code>는 <code>evaluate</code> 및 <code>link</code> 과정을 조합하여 x86-user 모델 상에서 <code>Prints(Correct)</code> 계약을 증명한다. 계약 작성 시 Rattle 내부 함수를 직접 호출할 수 없어 코드 구조를 복제한 <code>twin</code> 모듈을 도입했으나, <code>interpret</code> 결과가 <code>twin.interpret</code>와 동일함을 명백히 증명함으로써 <code>twin</code> 코드를 TCB 영역에서 성공적으로 제외했다. 단, CLI 드라이버는 명시적인 기능 계약 없이 기본 메모리 안전성만 검증되어 있으며, OS 환경 가정이 실제 환경에서 충족되는지는 미증명 상태이다.</p>
+<h5 id="6-3-zlib-스펙-분리-설계와-기능적-미완성">6.3 zlib: 스펙 분리 설계와 기능적 미완성</h5>
+<p>레벨 6 이상의 경로 탐색기인 <code>plan</code> 모듈은 별도의 <code>ensures</code> 조건 없이 설계되었으며, 출력 게이트인 <code>Blocks::repeat</code>의 <code>requires</code> 조건만 충족하도록 구성되었다. 이를 통해 세 가지 세부 구현체(lean-zip, faster, AVX-512 6개 커널 어셈블리)가 500줄 분량의 동일한 디코더 스펙을 충족하도록 구조를 분리했다. 그러나 &quot;42개 held-out 파일에서 libdeflate 대비 약 1.5배 속도&quot;라는 성과 발표는 raw deflate 폼팩터 및 AMD EPYC 9R45(Zen 5) 환경에 국한된 예비 수치이며, 스트리밍 기능, 사전(preset dictionary) 설정, 후행 바이트 검증 기능이 누락되어 있다. CLI 필터 또한 입출력(IO) 블록 존재로 인해 <code>#[total]</code> 정리를 만족하지 못한다.</p>
+<h5 id="6-4-ray_tracer-실제-장면-버그-적발과-미포함-벤치마크">6.4 ray_tracer: 실제 장면 버그 적발과 미포함 벤치마크</h5>
+<p><code>ray_tracer</code>는 실수 방정식 기반 스펙, 허용 오차 범위 ($\epsilon = 3 \times 10^{-5}$), SIMD, 멀티스레딩, 소프트웨어 프리페칭 기법을 상호 연결하였다. 배중률(<code>LEM {1}</code>)을 사용하는 <code>SpecConverges</code> 정형화 과정에서 비퇴화 조건인 <code>IsOrdinary</code> 선언을 통해, 데모 장면 내부의 실제 버그(town 장면의 z-fighting 64곳, hall 장면의 100% 반사 구조 675개)를 정형적으로 적발하는 성과를 거두었다.
+그러나 Intel Embree 4.4와의 성능 비교 벤치마크 조건은 매우 제한적이다. 대규모 장면(도형 수 520만 ~ 1,140만 개)에서 0.9–1.0x, 소규모 장면(도형 수 27 ~ 6,251개)에서 1.2–1.6x, BVH 빌드 속도는 4–5배 느린 것으로 측정되었으며, 테스트 환경은 12 vCPU Ice Lake, 해상도 1280×720, 3회 이상 실행의 중앙값(변동 폭 10% 이하), 색상 오차 MAD 0.001 / 1.9/255 기준이다. 치명적으로 해당 벤치마크 비교는 이전 컴파일러 버전을 기준으로 측정되었으며, <strong>측정에 사용된 벤치마크 코드 자체가 저장소에 미포함</strong>되어 있어 독립적 재현이 불가능하다.</p>
+<h5 id="6-5-mathlib-grh-및-x86-model-확장성-시연">6.5 Mathlib / GRH 및 x86-model 확장성 시연</h5>
+<p>Mathlib 검사(230,940개 중 88개 제외, 16코어 기준 6분 소요)와 Alpöge+Claude의 GRH 1.4 GB 증명 항 번역 처리(16코어 기준 10분 소요, 26 GiB RAM 소비, 압축된 증명 아티팩트 크기 9 GB, Lean 개별 처리 시 1시간 추가 소요)는 AnTT 증명기의 성능 확장성을 입증하기 위한 시연이다. 그러나 Lean 언어와의 형식적 의미 동등성, 수학적 피어리뷰, <code>LEM</code>/<code>choice</code> 공리의 시스템 일관성은 담보되지 않았다. <code>x86-model</code> 상의 응용 프로그램 실행 시연(3분 ~ 50분 소요) 역시 모델 자체의 실행 가능성을 보여줄 뿐, 실제 물리적 x86 하드웨어과의 의미적 동치성을 증명하는 것은 아니다.</p>
+<hr />
+<h4 id="7-ai-작성-tcb의-역설-에이전트-스킬과-antt-커널-취약성-ai-agent-driven-architecture-tcb-vulnerabilities">7. AI 작성 TCB의 역설: 에이전트 스킬과 AnTT 커널 취약성 (AI-Agent Driven Architecture &amp; TCB Vulnerabilities)</h4>
+<h5 id="7-1-에이전트-스킬-워크플로우">7.1 에이전트 스킬 워크플로우</h5>
+<p>Rattle의 핵심 설계 목표 중 하나는 지능화된 LLM 에이전트가 복잡한 시스템 구현 및 증명 작성을 자동화할 수 있도록 컴파일러 환경을 제공하는 것이다. 저장소 내 <code>skills/rattle/SKILL.md</code> 문서는 에이전트의 작업 루프를 최적화하도록 구성되어 있다.</p>
+<ul>
+<li><strong>초단위 피드백 루프</strong>: <code>bazel run //PACKAGE:NAME.dev -- --only PREFIX</code> 명령을 수초 단위로 수행.</li>
+<li><strong>자동화 검증 조작 방지</strong>: <code>grep</code> 필터링, <code>date</code> 시간을 활용한 작업 체크, 계약 약화 금지, <code>proved = False</code> 처리 금지, 공리 우회 금지 지침을 강제하여 에이전트의 부정행위(shortcuts)를 차단하도록 설계됨.</li>
+<li>AnTT 증명기 역시 암묵적 인스턴스 해결기와 가변 상태가 없는 양방향 전술을 도입하여 AI 에이전트에 최적화된 구조를 취함.</li>
+</ul>
+<h5 id="7-2-ai-작성-antt-커널-및-정교화기-캐시-결함-분석">7.2 AI 작성 AnTT 커널 및 정교화기/캐시 결함 분석</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">AI 활용 및 감사 영역</th>
+<th style="text-align:left">작업 규모 및 세부 내용</th>
+<th style="text-align:left">결과 및 잔여 위험 요소 (<code>THREAT_MODEL_DETAILS.md</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>프런트엔드/트레이트/프로버 공격</strong></td>
+<td style="text-align:left">컴파일러 ~26,000+14,000줄, 트레이트 420개, 계약 190개, 프로버 230+1,000+줄</td>
+<td style="text-align:left">오컴파일, 불건전 수용, 거짓 <code>ensures</code> 1건, 모듈 한도 무시 1건, 다의적 계약 다수 발견</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>백엔드 차분 감사 (2026년 12월)</strong></td>
+<td style="text-align:left">수천 개 프로그램 대상 O3/인터프리터 대조 검사</td>
+<td style="text-align:left">외국 코드 미사용 MIR 거짓 verdict 및 백엔드 오컴파일 <strong>0건</strong>. (단 프런트엔드 ~40건, FFI ~10건, 계약 오도 12건+ 적발)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>AnTT 신규 커널 (AI 전면 작성)</strong></td>
+<td style="text-align:left">2026년 12월 AI가 작성 (<strong>인간의 줄 단위 검토 전무</strong>). 심은 결함 7,081개 중 4,710개 포착</td>
+<td style="text-align:left">자체 공격 11건 수정 후에도 <strong>main trunk 반영 후 오답 5건+ (거짓 증명 4건+)</strong> 발생. 출시 직전 32비트 오버플로 2건 (~50 GiB) 방어 가드 추가</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>AnTT 신규 정교화기·캐시</strong></td>
+<td style="text-align:left">2026년 12월 AI가 작성. 이전 버전과 수백만 개 항목 대조</td>
+<td style="text-align:left">초안 및 후속 ~380종×2 결함 발생, <strong>원인별 130건 이상 trunk 도달</strong>. 숨겨진 연산자 오독 미해결, 16 GiB 이상 메모리 사용 시 32비트 카운터 위험 (RSS 15 GiB 제한 권고). <strong>캐시의 거짓 수용 비율 절반 이상</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>결정적 역설(Paradox)</strong>: AI를 활용해 백엔드 버그 0건을 달성한 긍정적 결과에도 불구하고, 시스템 신뢰의 최상위 근간인 <strong>AnTT 커널과 정교화기·캐시 모듈을 인간의 세밀한 코드 리뷰 없이 2026년 12월 AI를 통해 전면 재작성함에 따라 거짓 증명 승인과 32비트 정수 오버플로 결함이 시스템 핵심 영역에 유입</strong>되었다. 특히 16 GiB 이상의 메모리 영역에서 32비트 카운터 오버플로 위험이 적발되어 <code>THREAT_MODEL_DETAILS.md</code>에서는 프로세스 RSS 메모리를 15 GiB 이하로 제한할 것을 강력히 권고하고 있다. 결과적으로 &quot;AI 시대의 형식 검증 언어&quot;라는 비전이 AI가 직접 작성한 TCB의 미성숙함으로 인해 신뢰성을 훼손받는 구조적 한계에 봉착했다.</p>
+<hr />
+<h4 id="8-명세-검토-병목-및-계약-다의성-위험-specification-review-bottleneck-contract-ambiguity">8. 명세 검토 병목 및 계약 다의성 위험 (Specification Review Bottleneck &amp; Contract Ambiguity)</h4>
+<h5 id="8-1-다의적-계약-패턴-및-명세-해독-맹점">8.1 다의적 계약 패턴 및 명세 해독 맹점</h5>
+<p>Rattle 구조는 증명 코드(<code>proofs/</code>)의 검토 부담을 줄이는 대신, <strong>계약 선언, <code>specs/</code>, <code>lemmas/</code>, <code>BUILD.bazel</code> 파일 검토로 검증 부담을 이전</strong>시킨다. 그러나 Rattle의 계약 해석 방식에는 인간 검토자가 의도한 바와 다르게 약하게(weakly) 해석되는 다의적 패턴이 다수 존재하며, 주석 파싱 규칙에서도 심각한 오류가 관찰된다 (<code>THREAT_MODEL_DETAILS.md</code> 110~202행).</p>
+<ul>
+<li><strong>무경고 패턴 바인딩 (Pattern Binding Ambiguity)</strong>:
+<ul>
+<li><code>Some LIMIT</code> 구문은 정수 상수 <code>LIMIT</code>과의 비교가 아니라, 새로운 식별자 <code>LIMIT</code>을 바인딩하는 패턴으로 해석되어 <strong>모든 <code>Some</code> 값을 무경고 통과</strong>시킨다. (올바른 표현: <code>result ≡ Some types.LIMIT</code>)</li>
+<li><code>Some 1u8</code>, <code>Some -1</code>, <code>Some 'a'</code>, <code>Option&lt;&amp;Color&gt;</code> 내 <code>Some Color::Red</code>, 공백 없는 <code>x∷[]</code>, <code>n+1</code>, 오타가 포함된 생성자 패턴 등이 경고 없이 모든 값에 매칭된다.</li>
+</ul>
+</li>
+<li><strong>주석 뒤 탭(Tab) 문자로 인한 무시 문제</strong>: <code>--</code> 주석 구문 뒤에 탭 문자가 들어갈 경우 정적 파서가 주석 영역 해석에 실패하거나 뒤따르는 제약 조건을 무시하고 무경고 통과시키는 해석 결함이 존재한다.</li>
+<li><strong>동등성($\equiv$) 맹점</strong>:
+<ul>
+<li><code>Cell</code>, <code>RefCell</code>, <code>Mutex</code>, <code>RwLock</code>, <code>Atomic</code>, <code>Weak</code> 내부 값, <code>MaybeUninit</code>의 <code>None</code>, C 함수 포인터, <code>Waker</code>, <code>dyn</code> 가드 등은 절 내부에서 <strong>상호 간에 모두 동등(equivalent)한 것으로 취급</strong>된다. 이로 인해 함수가 다른 메모리 셀을 반환하더라도 <code>result ≡ a</code> 정리 증명이 성립하는 맹점이 존재한다.</li>
+</ul>
+</li>
+<li><strong>범위·효과·공허성 누수</strong>:
+<ul>
+<li><code>specs/Allows.antt</code> 설정이 <code>main</code> 및 <code>async</code> 함수를 제대로 제한하지 못하거나 동명의 일반 함수/트레이트 함수를 동시에 허용하는 현상이 존재한다.</li>
+<li><code>always io</code> 없이 쓰인 <code>ensures io</code> 구문은 임의의 입출력 작업을 허용한다.</li>
+<li>즉시 OOM이나 스택 오버플로를 발생시키는 코드는 전제 조건을 무효화하여 모든 <code>#[total]</code> 계약을 통과한다.</li>
+</ul>
+</li>
+<li><strong>체커 해석 출력 도구 부재</strong>: Rattle 컴파일러에는 입력된 계약 절이 실제로 어떻게 해석되었는지 정제하여 보여주는 CLI 명령어가 존재하지 않는다.</li>
+</ul>
+<h5 id="8-2-github-issue-24의-5대-요구사항과-현재-rattle의-상태">8.2 GitHub Issue #24의 5대 요구사항과 현재 Rattle의 상태</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">GitHub Issue #24 핵심 요구사항</th>
+<th style="text-align:left">Rattle 현재 구현 상태 (2026-12-19 기준)</th>
+<th style="text-align:center">판정</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>1. 스펙의 단일 검토 지점 제공</strong></td>
+<td style="text-align:left">계약(<code>.rt</code>), <code>specs/</code>, <code>lemmas/</code>, <code>Allows.antt</code>, <code>Impls.antt</code>, <code>BUILD.bazel</code>에 분산됨</td>
+<td style="text-align:center"><strong>미충족</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2. 경고 없는 다의적 스펙 금지</strong></td>
+<td style="text-align:left"><code>Some LIMIT</code>, 공백 없는 <code>n+1</code>, 탭 뒤 <code>--</code> 주석 등 수십 건이 경고 없이 통과</td>
+<td style="text-align:center"><strong>미충족</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3. 체커가 실제로 해석한 명세 표시</strong></td>
+<td style="text-align:left">계약 절 해석 결과를 출력하는 CLI 기능 부재 (<code>antt-core --show</code>는 AnTT 전용)</td>
+<td style="text-align:center"><strong>미충족</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>4. 약한 명세 자동 탐지 (변이 테스트)</strong></td>
+<td style="text-align:left"><code>SKILL.md</code> 상의 수동 코드 깨뜨리기 지침만 존재, 자동 변이 검사기 없음</td>
+<td style="text-align:center"><strong>미충족</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>5. PR에서 스펙 변경 사항 강조 게이트</strong></td>
+<td style="text-align:left">Bazel 및 저장소 수준의 스펙 차이점(diff) 게이트 부재</td>
+<td style="text-align:center"><strong>미충족</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="9-실용화-장벽-및-기존-정형-검증-도구-비교-분석-practical-barriers-comparative-landscape">9. 실용화 장벽 및 기존 정형 검증 도구 비교 분석 (Practical Barriers &amp; Comparative Landscape)</h4>
+<h5 id="9-1-실용-도입-장벽">9.1 실용 도입 장벽</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">장벽 영역</th>
+<th style="text-align:left">구체적 제약 사항</th>
+<th style="text-align:left">실무 및 도입 시 영향</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>배포·빌드 비용</strong></td>
+<td style="text-align:left">공개 릴리스 0개. 소스 기반 부트스트랩 <strong>4~6시간 소요</strong> (12코어·32 GiB, 수정 후 재빌드 45분). 전체 테스트 파이프라인 총 135분 (90분 + 45분 분할 실행) 소요 및 <strong>100 GB 이상의 디스크 공간</strong> 요구 (격리된 샌드박스 환경 실행 권장)</td>
+<td style="text-align:left">개발자 온보딩 및 CI/CD 파이프라인 구축 비용 과다</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>플랫폼·패키지</strong></td>
+<td style="text-align:left"><strong>x86-64 Linux (AVX2 지원 필수)</strong> 환경으로 제한. glibc 미지원. Bazel 모노레포 구조이며 패키지 매니저 및 외부 레지스트리 부재</td>
+<td style="text-align:left">macOS, Windows, ARM64 환경 빌드 불가. 기존 Cargo 생태계 프로젝트에 점진적 도입 불가능</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>언어·std·디버깅</strong></td>
+<td style="text-align:left"><code>static mut</code>, <code>union</code>, <code>repr(packed)</code>, <code>enum repr(C)</code>, <code>asm!</code>, <code>core::arch</code>, <code>include_bytes!</code>, proc macro, <code>mmap</code>, <code>io_uring</code> 미지원. std 모듈 대부분 기능 계약 부재. 디버그 라인/언와인드 테이블 미생성</td>
+<td style="text-align:left">OS 커널, C FFI 통신, 프로덕션 운영 디버깅 및 프로파일링 수행 불가</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>거버넌스</strong></td>
+<td style="text-align:left"><em>&quot;Not maintained and not accepting contributions&quot;</em> 선언. 외부 보안 감사 미실시. 26개 오픈 이슈 방치</td>
+<td style="text-align:left">기업 차원의 장기적 기술 스택 채택 불가</td>
+</tr>
+</tbody>
+</table>
+<h5 id="9-2-기존-정형-검증-도구-대비-핵심-트레이드오프">9.2 기존 정형 검증 도구 대비 핵심 트레이드오프</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">도구 / 프로젝트</th>
+<th style="text-align:left">정형 검증 구간</th>
+<th style="text-align:left">증명 엔진</th>
+<th style="text-align:left">저수준 제어 및 성능</th>
+<th style="text-align:left">생태계 호환성</th>
+<th style="text-align:left">Rattle 대비 핵심 트레이드오프</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Rattle</strong></td>
+<td style="text-align:left">MIR → x86/Linux 실행 파일 (소스→MIR 신뢰)</td>
+<td style="text-align:left">AnTT (Cubical) + 분리 논리</td>
+<td style="text-align:left">linear 기본, SIMD, 인라인 asm fn 검증</td>
+<td style="text-align:left">극히 낮음 (독자 언어, Bazel, 단일 타깃)</td>
+<td style="text-align:left">컴파일러 수직 통합으로 백엔드 TCB를 축소하였으나, 프런트엔드·커널·표준 라이브러리를 독자 개발하는 리스크 부담</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>CompCert</strong> (+Concurrent)</td>
+<td style="text-align:left">C 소스 → 어셈블리</td>
+<td style="text-align:left">Rocq (Coq)</td>
+<td style="text-align:left">C 수준 제어 (현대적 SIMD 및 소유권 개념 부재)</td>
+<td style="text-align:left">높음 (기존 C 빌드 시스템 연동)</td>
+<td style="text-align:left">검증된 소스 의미론 확보 vs Rust 방식 소유권 모델 및 대규모 자동화 전술 부재</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RustBelt / RefinedRust</strong></td>
+<td style="text-align:left">Rust 타입 및 MIR 의미론</td>
+<td style="text-align:left">Rocq 위 Iris 프레임워크</td>
+<td style="text-align:left">unsafe Rust 기초 이론 정립</td>
+<td style="text-align:left">이론 및 검증 프레임워크 중심</td>
+<td style="text-align:left">높은 수학적 엄밀성 제공 vs O3 최적화 바이너리 컴파일 백엔드 미제공</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>MiniRust / Miri</strong></td>
+<td style="text-align:left">Rust MIR 명세 및 동적 검사</td>
+<td style="text-align:left">운영 의미론 / 인터프리터</td>
+<td style="text-align:left">실무 Rust UB 동적 탐지</td>
+<td style="text-align:left">매우 높음 (표준 Cargo 연동)</td>
+<td style="text-align:left">표준 Rust와의 완전한 정합성 vs 전 영역 정적 증명 및 컴파일러 자체 검증 미지원</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Lean / lean-zip</strong></td>
+<td style="text-align:left">순수 함수형 모델 → C 코드 추출</td>
+<td style="text-align:left">Lean 의존 타입</td>
+<td style="text-align:left">고수준 참조 알고리즘 정형 증명</td>
+<td style="text-align:left">Lean 생태계 내 높음</td>
+<td style="text-align:left">성숙한 커널 및 Mathlib 생태계 vs 저수준 메모리·스레드·x86 어셈블리 제어 한계</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Verus / Creusot / Kani / F*</strong></td>
+<td style="text-align:left">Rust/F* 소스 → SMT/CBMC/코드 추출</td>
+<td style="text-align:left">Z3/SMT, CBMC</td>
+<td style="text-align:left">rustc 기반 고성능 Rust 코드 검증</td>
+<td style="text-align:left">높음 (rustc 및 Cargo 생태계 호환)</td>
+<td style="text-align:left">실용적 코드 도입 용이성 vs <code>rustc</code> 컴파일러와 LLVM 전체를 TCB로 신뢰해야 함</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="10-향후-12-24개월-시나리오-분석-3-future-scenarios">10. 향후 12~24개월 시나리오 분석 (3 Future Scenarios)</h4>
+<h5 id="10-1-시나리오-요약-및-확률-분포">10.1 시나리오 요약 및 확률 분포</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">시나리오</th>
+<th style="text-align:center">발생 확률</th>
+<th style="text-align:left">핵심 트리거 조건</th>
+<th style="text-align:left">반증 (시나리오가 부정되는) 조건</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>A. 연구 아티팩트 동결</strong></td>
+<td style="text-align:center"><strong>50%</strong></td>
+<td style="text-align:left">90일간 업스트림 정지 및 Not maintained 상태 유지. 아이디어만 타 생태계 흡수</td>
+<td style="text-align:left">Anthropic의 공식 릴리스 발행, 유지보수 전환 발표, 또는 3인 이상의 활성 포크 정착</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>B. Anthropic 내부 기반화</strong></td>
+<td style="text-align:center"><strong>35%</strong></td>
+<td style="text-align:left">내부 보안/LLM 검증 파이프라인으로 전환 후 간헐적 논문 및 스냅샷 공개</td>
+<td style="text-align:left">6~12개월 내 후속 논문, 스냅샷 공개 전무 및 핵심 저자의 프로젝트 이탈 확인</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>C. 외부 생태계 확산</strong></td>
+<td style="text-align:center"><strong>15%</strong></td>
+<td style="text-align:left">바이너리 릴리스, 패키지 매니저, Issue #24 도구, 외부 감사, 타깃 확장 실현</td>
+<td style="text-align:left">2027년 상반기까지 바이너리 미릴리스, 단일 타깃 고착, 외부 감사 부재 상태 지속</td>
+</tr>
+</tbody>
+</table>
+<h5 id="10-2-시나리오별-세부-전개-양상">10.2 시나리오별 세부 전개 양상</h5>
+<h6 id="10-2-1-시나리오-a-연구-아티팩트로-동결-설계-개념만-기존-생태계로-흡수-확률-50">10.2.1 시나리오 A: 연구 아티팩트로 동결, 설계 개념만 기존 생태계로 흡수 (확률 50%)</h6>
+<ul>
+<li><strong>(a) 트리거</strong>: 저장소의 Not maintained 선언에 따라 2027-03-17까지 커밋 0건이 유지되고 오픈 이슈(#6, #18, #19, #24 등)가 방치됨.</li>
+<li><strong>(b) 기술·생태계 함의</strong>: Rattle 툴체인 자체는 동결되지만, zlib의 게이트 분리 설계 패턴, 에이전트 지향 증명기 아키텍처, x86-model의 Lean 구현체 등이 학계 및 Verus/Lean 생태계로 흡수됨.</li>
+<li><strong>(c) 반증 조건</strong>: 2027-03-17 이전에 Anthropic이 유지보수 재개를 선언하거나 독립적인 외부 커뮤니티 포크에서 바이너리 릴리스를 출하하는 경우.</li>
+</ul>
+<h6 id="10-2-2-시나리오-b-anthropic-내부-고신뢰-인프라-및-llm-검증-스택-기반화-확률-35">10.2.2 시나리오 B: Anthropic 내부 고신뢰 인프라 및 LLM 검증 스택 기반화 (확률 35%)</h6>
+<ul>
+<li><strong>(a) 트리거</strong>: 공개 저장소는 피드백 수집용 스냅샷으로 고정하고, 내부적으로 AnTT 커널 감사 및 명세 검토 도구를 보완하여 6~12개월 이내에 후속 논문 및 코드 싱크를 공개함.</li>
+<li><strong>(b) 기술·생태계 함의</strong>: 일반 범용 언어로 확산되지는 않으나, LLM 에이전트가 코드를 작성하고 검증기가 이를 통과시키는 Anthropic 내부의 고신뢰 샌드박스, 파서, 컴파일러 파이프라인의 핵심 인프라로 자리잡음.</li>
+<li><strong>(c) 반증 조건</strong>: 6~12개월 이내에 Anthropic의 후속 논문 발표, 모델 검증 인용, 내부 스냅샷 공개가 전혀 없고 핵심 저자가 타 프로젝트로 이동한 것이 확인되는 경우.</li>
+</ul>
+<h6 id="10-2-3-시나리오-c-외부-생태계-확산-및-고신뢰-시스템-언어군-편입-확률-15">10.2.3 시나리오 C: 외부 생태계 확산 및 고신뢰 시스템 언어군 편입 (확률 15%)</h6>
+<ul>
+<li><strong>(a) 트리거</strong>: 재현 가능한 바이너리 릴리스(Issue #13), 패키지 레지스트리 구축, AnTT 커널에 대한 외부 보안 감사, Issue #24 명세 검토 도구 구현, ARM64 및 macOS 타깃 확장이 연쇄적으로 이루어짐.</li>
+<li><strong>(b) 기술·생태계 함의</strong>: Verus, Kani, seL4, CompCert와 경쟁하는 최초의 AI-우선 수직 통합 정형 검증 언어로 고신뢰 시스템 소프트웨어 시장에 편입됨.</li>
+<li><strong>(c) 반증 조건</strong>: 공개 후 90~180일이 경과한 시점에도 바이너리 릴리스 0개, 단일 타깃 제한, 외부 감사 부재, Not maintained 경고문이 그대로 유지되는 경우.</li>
+</ul>
+<hr />
+<h4 id="11-실무-판단-체크리스트-및-관찰-지표-evaluation-checklist-operational-indicators">11. 실무 판단 체크리스트 및 관찰 지표 (Evaluation Checklist &amp; Operational Indicators)</h4>
+<h5 id="11-1-8대-핵심-관찰-지표">11.1 8대 핵심 관찰 지표</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">관찰 지표</th>
+<th style="text-align:left">현재 값 (2026-12-19 기준)</th>
+<th style="text-align:left">상향 평가 임계값 (Positive)</th>
+<th style="text-align:left">하향·경고 임계값 (Negative)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>1. 커밋·릴리스 빈도</strong></td>
+<td style="text-align:left">커밋 <code>3237c14</code> 1건, 릴리스 0개</td>
+<td style="text-align:left">30일 이내 후속 패치 등록 또는 최초 바이너리 릴리스 출하</td>
+<td style="text-align:left">90일(2027-03-17)까지 커밋 0건 유지 또는 저장소 archived 전환</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2. 이슈 응답 활동</strong></td>
+<td style="text-align:left">Open 26건 (Issue #24 댓글 0개), 기여 불가</td>
+<td style="text-align:left">저자 측에서 Issue #24, #9, #18에 대한 기술적 답변 및 수정안 제시</td>
+<td style="text-align:left">60일간 무응답 지속 또는 이슈 트래커 폐쇄</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3. 커널 외부 감사</strong></td>
+<td style="text-align:left">인간의 줄 단위 검토 전무, 보안 감사 0건</td>
+<td style="text-align:left">독립된 형식 검증 연구실의 AnTT 커널 감사 보고서 및 증명 공개</td>
+<td style="text-align:left">감사 없이 시스템 도입 시도 또는 미수정 치명적 결함 3건 이상 노출</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>4. 독립 재빌드·재검증</strong></td>
+<td style="text-align:left">0건 (호스트 미실행)</td>
+<td style="text-align:left">외부 2개 이상의 팀이 Stage 4/5 부트스트랩, zlib, Mathlib 재현 성공</td>
+<td style="text-align:left">다수의 팀이 OOM, 바이트 불일치, 문서 누락으로 부트스트랩 재현 실패</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>5. 패키지 매니저·타깃</strong></td>
+<td style="text-align:left">미지원 (x86-64 Linux, Bazel 전용)</td>
+<td style="text-align:left">macOS(Issue #6), ARM64, freestanding 중 1개 이상 지원 및 레지스트리 착수</td>
+<td style="text-align:left">180일 경과 후에도 단일 타깃 제한 및 <code>mmap</code>/<code>asm!</code> 미지원 상태 유지</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>6. 다운스트림 프로젝트</strong></td>
+<td style="text-align:left">Forks 106개, 실제 프로젝트 0개</td>
+<td style="text-align:left">복수 기여자가 참여하는 실동작 외부 검증 크레이트/포크 프로젝트 출현</td>
+<td style="text-align:left">포크 프로젝트 전체가 단순 미러링 상태에 정체</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>7. AnTT 사운드니스 기록</strong></td>
+<td style="text-align:left">캐시 거짓 수용 절반+, trunk 후 오답 5건+</td>
+<td style="text-align:left">캐시 및 연산자 오독 결함 근본 해결, 90일간 거짓 증명 발생 0건 달성</td>
+<td style="text-align:left">Bazel 정상 빌드 경로를 우회하는 신규 거짓 증명 추가 노출 및 방치</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>8. 명세 검토 도구</strong></td>
+<td style="text-align:left">해석 명세 출력 CLI 부재, 변이 테스트 수동</td>
+<td style="text-align:left">해석 명세 출력 CLI, <code>Some LIMIT</code> 차단, PR 스펙 디프 게이트 도입</td>
+<td style="text-align:left">명세 검토 도구 로드맵 부재 지속 및 실전 계약 오독으로 인한 오작동 발생</td>
+</tr>
+</tbody>
+</table>
+<h5 id="11-2-목적별-실무-채택-권고사항">11.2 목적별 실무 채택 권고사항</h5>
+<ul>
+<li><strong>① 프로덕션 시스템 개발</strong>: <strong>[채택 불가]</strong>
+<ul>
+<li>이유: 미유지보수 상태, 보안 감사 미실시, 4~6시간의 빌드 타임, 디버그 테이블 미제공, x86-64 Linux 단일 타깃 제약.</li>
+</ul>
+</li>
+<li><strong>② 비신뢰 / LLM 생성 코드 자동 검증기</strong>: <strong>[채택 불가]</strong>
+<ul>
+<li>이유: 저장소 자체에서 비신뢰 코드 검증 사용을 명시적으로 금지함. AnTT 커널 및 캐시 결함 존재, 15 GiB 이상 카운터 오버플로 위험, 다의적 계약 패턴을 통한 검증 우회 가능성 존재.</li>
+</ul>
+</li>
+<li><strong>③ R&amp;D 및 아키텍처 참조</strong>: <strong>[적극 권장]</strong>
+<ul>
+<li>이유: zlib의 게이트 분리 설계, ray_tracer의 확률적 스펙 정형화, <code>skills/rattle/SKILL.md</code> 기반의 에이전트 검증 루프, <code>THREAT_MODEL_DETAILS.md</code>에 기록된 실패 사례 연구 가치가 매우 높음 (단, 미재현된 성능 수치를 직접 인용하는 것은 금지함).</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="12-보고서-유효기간-및-즉시-철회-개정-조건-validity-period-revision-triggers">12. 보고서 유효기간 및 즉시 철회·개정 조건 (Validity Period &amp; Revision Triggers)</h4>
+<h5 id="12-1-단계별-점검-및-유효기간">12.1 단계별 점검 및 유효기간</h5>
+<ol>
+<li><strong>1차 점검일 (공개 30일 후 — 2027-01-16)</strong>: 업스트림 커밋 등록 여부, 이슈 응답 상태, 제3자 연구자의 부트스트랩·zlib·Mathlib 재현 보고서를 점검하여 본 보고서 5절의 미검증 항목을 1차 갱신한다.</li>
+<li><strong>기본 유효기간 만료일 (공개 90일 후 — 2027-03-17)</strong>: 본 보고서에서 제시한 시나리오 확률 분포(50% / 35% / 15%) 및 실무 평가 판정은 <strong>2027-03-17</strong>을 기점으로 효력이 만료되며, 해당 시점의 관측 지표를 바탕으로 전면 재평가를 실시해야 한다.</li>
+</ol>
+<h5 id="12-2-즉시-철회-및-전면-개정-조건">12.2 즉시 철회 및 전면 개정 조건</h5>
+<p>다음 조건 중 하나 이상이 발생할 경우, 본 보고서의 평가 내용을 즉시 철회하거나 전면 개정한다.</p>
+<ul>
+<li><strong>저장소의 장기간 활동 정지</strong>: 2027-03-17까지 신규 커밋 0건, 릴리스 0개, 이슈 무응답 상태가 지속되는 경우, 외부 생태계 확산 평가를 완전 철회하고 연구 아티팩트로 분류를 고정한다.</li>
+<li><strong>독립적 재현 또는 반박 보고서 공개</strong>: Stage 4/5 부트스트랩, zlib, ray_tracer, Mathlib/GRH 벤치마크에 대한 검증된 제3자의 재현 로그가 공개될 경우, 5절 및 6절의 미검증 판정을 즉시 수정한다.</li>
+<li><strong>TCB 보안 감사 결과 공개 또는 치명적 붕괴</strong>: AnTT 커널에 대한 외부 보안 감사 보고서가 공개되거나, Bazel 정상 빌드 경로에서 미수정된 거짓 증명 사례가 새로 발견될 경우, 4절 및 7절의 신뢰 경계 분석을 전면 개정한다.</li>
+<li><strong>구조적 병목 해소 도구 출시</strong>: 소스→MIR 프런트엔드에 대한 정형 의미론이 도입되거나, GitHub Issue #24에서 요구한 해석 명세 출력 CLI 및 다의적 계약 차단 도구가 컴파일러에 구현될 경우, 4절 및 8절의 비판적 평가 항목을 개정한다.</li>
+</ul>
+<hr />
+<h4 id="13-참고문헌-및-1차-출처-목록-primary-sources-references">13. 참고문헌 및 1차 출처 목록 (Primary Sources &amp; References)</h4>
+<ul>
+<li><strong>대상 저장소 루트</strong>: https://github.com/anthropics/rattle (커밋 <code>3237c14</code>, 2026-12-17 공개)</li>
+</ul>
+<h5 id="직접-열람한-1차-저장소-문서-14건">직접 열람한 1차 저장소 문서 (14건)</h5>
+<ul>
+<li><strong>루트 README</strong>: https://github.com/anthropics/rattle/blob/main/README.md</li>
+<li><strong>에이전트 안내</strong>: https://github.com/anthropics/rattle/blob/main/AGENTS.md</li>
+<li><strong>Rattle 문서</strong>: https://github.com/anthropics/rattle/blob/main/rattle/README.md</li>
+<li><strong>부트스트랩</strong>: https://github.com/anthropics/rattle/blob/main/rattle/bootstrap/README.md</li>
+<li><strong>위협 모델 요약</strong>: https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md</li>
+<li><strong>위협 모델 상세</strong>: https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL_DETAILS.md</li>
+<li><strong>언어 가이드</strong>: https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md</li>
+<li><strong>Rattle 스킬</strong>: https://github.com/anthropics/rattle/blob/main/skills/rattle/SKILL.md</li>
+<li><strong>AnTT 문서</strong>: https://github.com/anthropics/rattle/blob/main/antt/README.md</li>
+<li><strong>Mathlib/GRH</strong>: https://github.com/anthropics/rattle/blob/main/antt/mathlib/README.md</li>
+<li><strong>x86 모델</strong>: https://github.com/anthropics/rattle/blob/main/x86-model/README.md</li>
+<li><strong>zlib 데모</strong>: https://github.com/anthropics/rattle/blob/main/rattle/examples/zlib/README.md</li>
+<li><strong>ray tracer 데모</strong>: https://github.com/anthropics/rattle/blob/main/rattle/examples/ray_tracer/README.md</li>
+<li><strong>exprc 데모</strong>: https://github.com/anthropics/rattle/blob/main/rattle/examples/exprc/README.md</li>
+</ul>
+<h5 id="외부-인용-url-및-참조-자료">외부 인용 URL 및 참조 자료</h5>
+<ul>
+<li><strong>GitHub Issue #24</strong>: https://github.com/anthropics/rattle/issues/24</li>
+<li><strong>HN 스레드</strong>: https://news.ycombinator.com/item?id=50953345 (178개 댓글, ~239–244 포인트)</li>
+<li><strong>GRH Lean 원본</strong>: https://github.com/lsernau/grh-lean</li>
+<li><strong>lean-zip 발표</strong>: https://leodemoura.github.io/static/etaps2026/#/1</li>
+<li><strong>Aeneas</strong>: https://github.com/AeneasVerif/aeneas</li>
+<li><strong>Intel Embree</strong>: https://www.embree.org</li>
+<li><strong>로컬 원장 데이터</strong>: <code>evidence/facts_ledger.md</code>, <code>evidence/repo_stats.txt</code> (2026-12-19 03:20 KST 기준)</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/alpoge-b968d0403d/">알파게</a></li>
+<li><a href="../../entities/people/ben-driscoll/">Ben Driscoll</a></li>
+<li><a href="../../entities/people/kajiya/">Kajiya</a></li>
+<li><a href="../../entities/people/rohan-yadav/">Rohan Yadav</a></li>
+<li><a href="../../entities/people/sujay-jayakar/">Sujay Jayakar</a></li>
+<li><a href="../../kinds/document/">문서</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-safety-governance/">AI 안전·거버넌스</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></section>
+</main>
+</body>
+</html>
