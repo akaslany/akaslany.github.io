@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ParaTTT: Parallelizing Test-Time Training Layers with Deep Memories</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>ParaTTT: Parallelizing Test-Time Training Layers with Deep Memories</h1>
+<p class="page-meta">논문 · 2026-12-20</p>
+<h2 id="요약">요약</h2>
+<p>ParaTTT는 기울기 궤적의 반복 정제로 비선형 TTT를 병렬화해 학습 속도와 장문 리콜을 개선했다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/paper/">논문</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://arxiv.org/pdf/2610.38255">출처</a> · <a href="https://www.youtube.com/watch?v=P0uK5-VmNYM">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/alexander-amini/">알렉산더 아미니</a></li>
+<li><a href="../../entities/people/chizat/">Chizat</a></li>
+<li><a href="../../entities/people/daniela-rus/">다니엘라 루스</a></li>
+<li><a href="../../entities/people/mathias-lechner/">마티아스 레크너</a></li>
+<li><a href="../../entities/people/neehal-tumma/">니할 투마</a></li>
+<li><a href="../../entities/people/noel-loo/">노엘 루</a></li>
+<li><a href="../../entities/people/t-konstantin-rusch/">T. 콘스탄틴 루시</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="parattt-parallelizing-test-time-training-기술-심층-해설-보고서">ParaTTT(Parallelizing Test-Time Training) 기술 심층 해설 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 시퀀스 모델링에서 Softmax Attention의 연산·메모리 확장성 한계를 극복하고, 기존 비선형 TTT(Test-Time Training) 모델의 병렬화 난제를 해결하기 위해 제안된 <strong>ParaTTT(Parallelizing Test-Time Training, PTTT)</strong> 알고리즘을 심층 분석한다(§Abstract, §1).</p>
+<h5 id="기존-기술의-한계-및-문제-정의">기존 기술의 한계 및 문제 정의</h5>
+<ul>
+<li><strong>Softmax Attention의 확장성 한계 (Fact):</strong> 시퀀스 길이 $T$가 증가함에 따라 연산 복잡도는 $O(T^2)$으로 증가하며, Key-Value(KV) 캐시 메모리는 $O(T)$로 지속 증가하여 장문 컨텍스트(Long-context) 처리에 심각한 제약을 야기한다(§1).</li>
+<li><strong>선형 순환 모델의 표현력 한계 (Claim):</strong> Gated Linear Attention(GLA), Gated DeltaNet, Mamba-2 등과 같은 선형 순환(Linear Recurrence) 모델들은 청크 단위 병렬 형태(Chunkwise-Parallel Form)를 통해 높은 연산 속도를 달성하지만, 메모리 상태 전이가 선형 연산으로 제한되어 복잡한 시퀀스 패턴 추적 시 표현력(Expressivity)의 한계를 나타낸다(§1, §2.1).</li>
+<li><strong>기존 비선형 TTT의 병렬화 난제 및 상충 관계 (Claim &amp; Analysis):</strong> TTT-MLP, Titans, LaCT 등 소형 신경망 가중치를 순환 메모리로 사용하는 비선형 TTT 모델은 높은 표현력을 제공한다. 그러나 각 토큰의 기울기 단계(Gradient step)가 이전 모든 토큰에 의해 업데이트된 가중치에 비선형적으로 의존하기 때문에 순차적 의존성이 발생한다. 기존 연구들은 병렬성을 확보하기 위해 블록 단위 미니배치 근사(Block-wise Dual Approximation)를 적용했으나, 이는 블록 크기 $b$에 따라 순차적 학습 궤도의 충실도(Fidelity)와 연산 속도 간의 엄격한 상충 관계(Fidelity-Speed Trade-off)를 초래한다(§1, §2.2).</li>
+</ul>
+<h5 id="parattt-pttt-의-핵심-개념">ParaTTT(PTTT)의 핵심 개념</h5>
+<p>ParaTTT는 은닉층의 내부 루프 기울기 궤적(Inner-loop Gradient Trajectory)을 반복적으로 정제(Iterative Refinement)함으로써, 임의의 깊이를 갖는 비선형 메모리 아키텍처를 완벽하게 병렬화하는 알고리즘이다(§Abstract, §3.2).
+ParaTTT의 1회 정제 루프는 다음 3단계 청크 단위 병렬 패스(Chunkwise-Parallel Passes)로 구성된다(§Abstract, §3.2):</p>
+<ol>
+<li><strong>병렬 순방향 패스 (Parallel Forward Pass):</strong> 현재 추정된 은닉층 기울기(의사 라벨, Pseudo-labels)로부터 시퀀스 전체의 피처 궤적을 병렬 산출.</li>
+<li><strong>리드아웃 궤적 및 기울기 산출 (Readout &amp; Feature Gradient Pass):</strong> 정확한 Gated Delta Rule 및 <code>DELTARULEGRAD</code> 커널을 통해 리드아웃 궤적과 각 토큰의 피처 기울기 계산.</li>
+<li><strong>병렬 역방향 패스 (Parallel Backward Pass):</strong> 산출된 피처 기울기를 전치된 선형 순환(Shifted Transposed Scan)을 통해 은닉층으로 역전파하고 피카드(Picard) 감쇠 업데이트를 적용하여 기울기 추정치 정제.</li>
+</ol>
+<h5 id="주요-성과-및-검증-결과-fact">주요 성과 및 검증 결과 (Fact)</h5>
+<ul>
+<li><strong>궤도 연산 속도 향상:</strong> 4K 컨텍스트 및 동일 출력을 생성하는 근사 오차 조건에서, 2회 정제($N=2$)를 적용한 ParaTTT는 TTT-MLP의 블록 근사 대비 내부 루프 궤도 연산을 <strong>38배 빠르게</strong> 수행한다(§Abstract, §4.3).</li>
+<li><strong>학습 처리량 향상:</strong> 340M 파라미터 전체 모델 학습 시, AMD MI325X GPU 환경에서 TTT-MLP 대비 <strong>7.3배 빠른 학습 속도</strong>(56.9k vs 7.8k tokens/s)를 달성하였다(§Abstract, §4.2).</li>
+<li><strong>모델 성능 및 리콜 우수성:</strong> 340M 및 1.3B 파라미터 규모의 실증 평가에서 언어 모델링 Perplexity 및 롱 컨텍스트 리콜 평가(SWDE, FDA, RULER NIAH 등)를 진행한 결과, Gated DeltaNet 및 Mamba-2를 명확히 상회하며 동급 크기의 Transformer 모델과 경쟁 가능한 성능을 입증하였다(§Abstract, §4.1).</li>
+</ul>
+<hr />
+<h4 id="2-주요-논점-key-arguments-detailed-analysis">2. 주요 논점 (Key Arguments &amp; Detailed Analysis)</h4>
+<h5 id="2-1-기존-ttt-및-순환-아키텍처의-한계와-parattt의-제안-배경">2.1. 기존 TTT 및 순환 아키텍처의 한계와 ParaTTT의 제안 배경</h5>
+<h6 id="선형-순환-모델과-비선형-ttt-메모리의-비교">선형 순환 모델과 비선형 TTT 메모리의 비교</h6>
+<p>선형 순환 모델은 상태 $S_t$가 행렬 형태로 유지되며, 업데이트 연산이 선형적이다. 예를 들어 Gated DeltaNet은 다음과 같은 Delta Rule 업데이트를 수행한다(§2.1):
+$$S_t = S_{t-1}(I - \beta_t k_t k_t^\top) + \beta_t v_t k_t^\top$$
+이 연산은 입력 키 $k_t$ 방향의 기존 기억을 선택적으로 지우고(Erase) 새로운 값 $v_t$를 기록(Write)하는 구조로, 청크 내 행렬 곱셈과 청크 간 short scan을 통해 완벽한 병렬화(Chunkwise-Parallel Form)가 가능하다.</p>
+<p>반면, 비선형 TTT 메모리(TTT-MLP 등)는 순환 상태를 소형 MLP 가중치 $W_t$로 정의하며, 토큰 $t$에서의 손실 $\ell_t(W) = \frac{1}{2}|f_W(k_t) - v_t|^2$에 대해 온라인 기울기 강하법(Online Gradient Descent)을 수행한다(§2.2):
+$$W_j = W_{j-1} - \eta_j \nabla \ell_j(W_{j-1})$$
+이 때 기울기 $\nabla \ell_j(W_{j-1})$가 이전 가중치 $W_{j-1}$에 비선형적으로 의존하므로, 시퀀스 전체의 토큰별 순차 연산이 불가피해진다.</p>
+<h6 id="기존-블록-근사-block-wise-approximation-의-수학적-구조적-한계">기존 블록 근사(Block-wise Approximation)의 수학적·구조적 한계</h6>
+<p>TTT-MLP 및 Titans는 시퀀스를 크기 $b$의 블록으로 나누고, 블록 내 모든 토큰의 기울기를 블록 진입 시점의 진부한 가중치(Stale Weights) $W_s^{blk}$로 동결하여 평가한다(§2.2, §A, Eq. 9):
+$$W_t^{blk} = W_s - \sum_{j=s+1}^t \eta_j \nabla \ell_j(Ws), \quad s &lt; t \le s + b$$</p>
+<p>이 블록 근사 방식이 Delta Rule 메커니즘을 훼손하는 원인은 Appendix A(Eq. 10)의 대수적 구조 분석을 통해 명확히 드러난다. 리드아웃 가중치를 $W$라 할 때, 블록 진입 시점 가중치 $W_s$에서 평가된 잔여 오차는 $(W_s \phi_j - v_j)$가 된다. 이에 따른 출력 $o_t$는 다음과 같이 계산된다:
+$$o_t = W_t^{blk} \phi_{q,t} = W_s \phi_{q,t} - \sum_{j=s+1}^t \eta_j (W_s \phi_j - v_j) \phi_j^\top \phi_{q,t}$$</p>
+<p>정확한 온라인 기울기 강하에서는 이전 토큰의 업데이트가 가중치를 즉시 수정하므로, 이전 토큰이 유사한 키 공간에 쓴 기억을 지우는 Delta Rule의 소거(Erasing) 작용이 정상 작동한다. 하지만 블록 근사에서는 블록 내 모든 잔여 오차가 진부한 초깃값 $W_s$만을 참조한다. 결과적으로 블록 내부에서는 앞선 토큰의 쓰기가 후속 토큰의 참조 가중치를 전혀 변경하지 못하여, Delta Rule의 소거 작용이 상실되고 선형 주의(Linear Attention)와 같이 단순히 쓰기 연산이 가산적으로 누적(Additive Accumulation)되는 현상이 발생한다(§A, Eq. 10).</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">아키텍처 유형</th>
+<th style="text-align:left">메모리/상태 표현 방식</th>
+<th style="text-align:left">병렬화 방식 및 한계점</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>선형 순환 모델</strong>&lt;br&gt;(Gated DeltaNet, Mamba-2 등)</td>
+<td style="text-align:left">고정 크기 행렬/벡터 상태 ($S_t$)&lt;br&gt;선형 상태 전이 및 Delta Rule 적용</td>
+<td style="text-align:left"><strong>완벽한 청크 단위 병렬화 가능.</strong>&lt;br&gt;상태 전이가 선형 연산으로 제한되어 복잡한 패턴 추적 시 표현력 한계 존재.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>기존 비선형 TTT</strong>&lt;br&gt;(TTT-MLP, Titans, LaCT 등)</td>
+<td style="text-align:left">소형 신경망 가중치 ($W_t$)&lt;br&gt;온라인 기울기 강하 기반 비선형 메모리</td>
+<td style="text-align:left"><strong>블록 단위 미니배치 근사 ($W_s^{blk}$ 사용).</strong>&lt;br&gt;진부한 기울기(Stale Gradients)로 인해 Delta Rule 소거 기능이 상실되고 가산적 누적 발생. 블록 크기 $b$에 따른 충실도-속도 상충 문제 발생.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>ParaTTT (PTTT)</strong>&lt;br&gt;(본 보고서의 제안 기법)</td>
+<td style="text-align:left">임의 깊이의 MLP 가중치 ($W_t^{(l)}$)&lt;br&gt;기울기 궤적 정제 기반 비선형 메모리</td>
+<td style="text-align:left"><strong>3단계 청크 단위 병렬 패스 ($N$회 반복).</strong>&lt;br&gt;정확한 토큰별 순차 순환이 고정점(Fixed Point)으로 보장됨. 시퀀스 길이 $T$에 대해 $O(T)$의 선형 스케일링 달성.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="2-2-parattt-알고리즘의-3단계-반복-정제-iterative-refinement-메커니즘">2.2. ParaTTT 알고리즘의 3단계 반복 정제(Iterative Refinement) 메커니즘</h5>
+<p>ParaTTT는 가중치 궤적 자체를 순차적으로 계산하는 대신, 은닉층의 가상 pre-activation 기울기 추정치 $\mathbf{D} = (\delta z_{1:T}^{(l)})_{l &lt; L}$ (의사 라벨, Pseudo-labels)를 유지하고 이를 시퀀스 전체에 대해 병렬적으로 반복 정제한다(§3.2, Fig. 2).</p>
+<pre><code>[초기화: D[0] = 0] ──► [1. 병렬 순방향 패스 (Shifted Scan)] ──► [2. 리드아웃 궤적 &amp; e_t 산출]
+                              ▲                                             │
+                              │                                             ▼
+                      [D[n] 업데이트 (Picard)] ◄─── [3. 병렬 역방향 패스 (Shifted Transposed)]
+</code></pre>
+<h6 id="3단계-청크-단위-병렬-패스-상세-절차-3-2-algorithm-1">3단계 청크 단위 병렬 패스 상세 절차 (§3.2, Algorithm 1)</h6>
+<ol>
+<li>
+<p><strong>병렬 순방향 패스 (Parallel Forward Pass):</strong></p>
+<ul>
+<li>기울기 추정치 $\mathbf{D}$가 조건부 고정되면, 은닉층 가중치 업데이트 식(Eq. 3)은 스칼라 감쇠를 갖는 Gated Linear Attention 형태의 선형 순환으로 변환된다.</li>
+<li><strong>Shifted Scan의 물리적 직관:</strong> 토큰 $t$는 자신의 쓰기(Write) 이전 상태인 $\bar{W}<em>{t-1}^{(l)}$을 읽어야 하므로, 인덱스 조건 $j &lt; t$를 적용하는 Shifted Scan을 사용한다. 현재 토큰의 쓰기가 자신에게 영향을 미치지 않으므로, 토큰 간 순차 의존성이 제거되어 전체 $T$개 토큰의 피처 궤적 $\phi</em>{1:T}$를 순차 연산 없이 동시에 병렬 산출할 수 있다(§3.2, §C.1).</li>
+<li>역방향 패스를 위해 야코비안 $J_t^{(l)} = D\sigma(z_t^{(l)})$을 저장한다.</li>
+</ul>
+</li>
+<li>
+<p><strong>리드아웃 궤적 및 기울기 산출 (Readout &amp; Feature Gradient Pass):</strong></p>
+<ul>
+<li>피처 $\phi_{1:T}$가 고정되면, 마지막 리드아웃 레이어($L$)의 fast weight는 보정된 값 $\tilde{v}_t = v_t - W_0^{(L)}\phi_t$에 대해 정확한 Gated DeltaNet 순환을 따른다.</li>
+<li><strong><code>DELTARULEGRAD</code> 커널의 하드웨어 실행 메커니즘 (§C.3, §C.4):</strong> 본 커널은 순방향 Gated DeltaNet 커널의 WY 파형 분해($T, U_v, S_c$) 결과를 그대로 재활용한다. 출력 생성 패스에서 청크 내 연산에 사용되던 입력 텐서 조합 $(\Phi_q, \Phi, U_v)$을 피처 기울기 계산을 위해 $(U_v, U_v, \Phi)$로 교체(Operand Swapping)하고, 엄격한 하삼각 마스크(Shifted lower-triangular mask, $j &lt; t$)를 적용한다. 이를 통해 별도의 추가 가중치 생성 없이 단 1회의 Delta Rule 패스 연산 비용만으로 각 토큰의 피처 손실 기울기 $e_t = \eta_t^{(L)} \frac{\partial \ell_t}{\partial \phi_t} = -\bar{W}_{t-1}^{(L)\top} u_t$를 정확하게 산출한다.</li>
+</ul>
+</li>
+<li>
+<p><strong>병렬 역방향 패스 (Parallel Backward Pass):</strong></p>
+<ul>
+<li>피처 기울기를 $g_t = e_t / \eta_t^{(L)}$로 변환한 후, 은닉층으로 역전파하여 재계산된 기울기 궤적 $\hat{\mathbf{D}}$를 구한다.</li>
+<li>가중치 전치 연산은 전치된 선형 순환(<strong>Shifted Transposed Scan</strong>, Eq. 6)을 통해 전체 $T$개 토큰에 대해 병렬 수행된다:
+$$\hat{\delta z}<em>t^{(l)} = J_t^{(l)\top} g_t, \quad g</em>{j} \leftarrow W_0^{(l)\top} \hat{\delta z}<em>j^{(l)} - \sum</em>{t &gt; j} \alpha_{j,t} \eta_t^{(l)} (\hat{\delta z}<em>t^{(l)\top} \delta z_t^{(l)}) h</em>{j-1}^{(l-1)}$$</li>
+<li>감쇠 계수 $\lambda = 0.8$을 적용하여 피카드(Picard) 감쇠 업데이트를 수행한다(Eq. 7):
+$$\mathbf{D}^{[n]} = \mathbf{D}^{[n-1]} + \lambda \left( \hat{\mathbf{D}} - \mathbf{D}^{[n-1]} \right)$$</li>
+</ul>
+</li>
+</ol>
+<h6 id="최종-출력-생성-패스">최종 출력 생성 패스</h6>
+<p>$N$회 정제 완료 후, 최종 출력 생성 시 Key 피처는 감쇠된 가중치 $\bar{W}<em>{t-1}$을 읽기 위해 Shifted Scan으로, Query 피처는 당해 토큰의 업데이트가 반영된 가중치 $W_t$를 읽기 위해 <strong>Unshifted Scan</strong>($j \le t$)으로 각각 계산한다(§3.2, §C.1). 이후 보정된 값과 함께 Gated Delta Rule 커널을 실행하여 최종 출력 $o</em>{1:T}$를 얻는다.</p>
+<hr />
+<h5 id="2-3-수학적-수렴성-증명-및-고정점-fixed-point-성질">2.3. 수학적 수렴성 증명 및 고정점(Fixed Point) 성질</h5>
+<h6 id="명제-1-2-proposition-1-2-고정점-및-유한-단계-정확성-3-3-b">명제 1 &amp; 2 (Proposition 1 &amp; 2: 고정점 및 유한 단계 정확성) (§3.3, §B)</h6>
+<ul>
+<li><strong>고정점 성질 (Proposition 1):</strong> 임의의 메모리 깊이 $L$에 대해, 토큰별 순차적 온라인 기울기 강하(Sequential Recurrence)의 정확한 기울기 궤적 $\mathbf{D}^\star$는 ParaTTT 반복 매핑의 고정점(Fixed Point)이 된다.</li>
+<li><strong>유한 단계 정확성 (Proposition 2):</strong> 감쇠가 없는 경우($\lambda = 1$), 1회 반복마다 최소 1개 토큰의 기울기가 완벽히 정확해진다. 따라서 반복 횟수 $N \ge T$일 때 순차적 연산 결과와 수학적으로 완전히 동일(Exact)해진다.</li>
+</ul>
+<h6 id="정리-1-2-theorem-1-2-기하학적-수렴성-증명-3-3-b">정리 1 &amp; 2 (Theorem 1 &amp; 2: 기하학적 수렴성 증명) (§3.3, §B)</h6>
+<p>2층 MLP 메모리 구조($L=2$) 및 Smooth Soft Clip($n_{soft}(x) = x / \sqrt{1 + |x|^2}$) 수용 시, 매핑 $F: \mathbf{D} \mapsto \hat{\mathbf{D}}$의 수렴성이 이론적으로 증명된다.</p>
+<ul>
+<li>
+<p><strong>정리 1 (Linear Attention 은닉층 수렴성):</strong>
+$\epsilon = \bar{\eta}/(1-\bar{\alpha})$, $Q = V + w_0$ 라 할 때, $L_\infty$ 노름 상에서 축소 상수(Contraction Constant) $\rho$는 다음과 같다:
+$$\rho = \epsilon(1 + \epsilon) Q^2 \left[ c_\sigma^2 (1 + \epsilon)(5 + 4\epsilon) + h_\sigma (2 + \epsilon) \right]$$
+축소 조건 $\rho &lt; 1$ 충족 시, 임의의 초깃값 및 감쇠 계수 $\lambda \in (0, 1]$에 대해 기하학적 수렴(Geometric Convergence)이 보장된다:
+$$|\mathbf{D}^{[n]} - \mathbf{D}^\star|<em>\infty \le \left( 1 - \lambda(1 - \rho) \right)^n |\mathbf{D}^{[0]} - \mathbf{D}^\star|</em>\infty$$</p>
+</li>
+<li>
+<p><strong>정리 2 (Hidden-layer Delta Rule 수렴성):</strong>
+은닉층에 Delta Rule을 적용할 경우, 이전 정제 단계의 읽기 상태 $R_t = r_{1:T}$가 반복 간에 전달된다. 매핑 $\Psi: (\mathbf{D}, \tilde{\mathbf{R}}) \mapsto (\hat{\mathbf{D}}, \mathbf{R})$에 대해 결합 노름 $|(\mathbf{D}, \mathbf{R})|<em>\lambda = |\mathbf{D}|</em>\infty + \lambda |\mathbf{R}|_\infty$을 정의하면, 축소 조건은 다음과 같이 확장된다:
+$$\rho + \epsilon &lt; 1$$
+여기서 추가된 $\epsilon$ 항은 반복 간 전달되는 읽기 상태 $R_t$의 이득(Gain)을 의미하며, 해당 조건 하에서 결합 상태 $(\mathbf{D}, \mathbf{R})$ 역시 고정점 $(\mathbf{D}^\star, \mathbf{R}^\star)$으로 기하학적으로 수렴한다.</p>
+</li>
+</ul>
+<h6 id="이론적-조건과-실용적-모델-간의-차이-3-3-f-5-table-10">이론적 조건과 실용적 모델 간의 차이 (§3.3, §F.5, Table 10)</h6>
+<ul>
+<li><strong>이론적 전제:</strong> Soft Clip 사용, $\epsilon \le 1/4$ 이하의 매우 작은 학습률 및 큰 감쇠율 전제.</li>
+<li><strong>실증 모델의 동작 범위:</strong> 실전 모델은 Hard Projection($x / \max(1, |x|)$)을 사용하며, 실측된 median $\eta / (1 - \alpha)$ 값은 리드아웃 레이어에서 약 4, 은닉층에서 7.5~9.0(최대 100) 수준으로 이론적 축소 범위($\epsilon \ll 1$)를 크게 상회한다(Table 10).</li>
+<li><strong>결론:</strong> 실전 모델이 이론적 보장 범위를 벗어남에도 불구하고, 실증 실험에서는 2~5회의 적은 반복 횟수만으로도 순차 순환에 매우 뛰어난 정합성으로 수렴함이 확인되었다(§4.3, Fig. 5).</li>
+</ul>
+<hr />
+<h5 id="2-4-실용적-성능-향상을-위한-핵심-구조적-설계-선택-practical-design-choices">2.4. 실용적 성능 향상을 위한 핵심 구조적 설계 선택 (Practical Design Choices)</h5>
+<p>이론적 기본형을 실제 고성능 모델로 확장하기 위해 두 가지 핵심 구조가 도입되었다(§3.4).</p>
+<pre><code>1. 은닉층 Delta Rule ──► 이전 반복의 잔여 오차를 지움 (Stale Write Erasing) ──► Recall 성능 대폭 향상
+2. 센터링 (Centering) ──► f_W = W^{(L)}\phi_t - W_0^{(L)}\phi_{0,t} ──► 초기 출력 0 유지 + 비제로 야코비안 확보
+</code></pre>
+<ol>
+<li>
+<p><strong>은닉층 Delta Rule (Hidden-layer Delta Rule) (§3.4, §C.2):</strong>
+이전 반복의 읽기 값 $\tilde{r}<em>t$를 활용하여 업데이트 식을 구성한다(Eq. 17):
+$$\Delta W_t^{(l)} = \alpha_t \Delta W</em>{t-1}^{(l)} - \eta_t^{(l)} \delta z_t^{(l)} h_{t-1}^{(l-1)\top} + \beta_t (\tilde{r}_t - r_t) \hat{k}_t^\top$$
+이 구조는 고정점에서 $\tilde{r}_t = r_t$가 되어 타겟 순차 순환을 변경하지 않으면서, 정제 과정 중 이전 반복의 stale write를 지우는(Erase) 효과를 제공하여 리콜(Recall) 성능을 대폭 향상시킨다.</p>
+</li>
+<li>
+<p><strong>센터링 (Centering) (§3.4, §C.5):</strong>
+초깃값으로 $f_\theta - f_{\theta_0}$ 구조(Chizat et al., 2019 기반)를 도입하여 다음과 같이 파라미터화한다:
+$$f_W(k_t) = W^{(L)}\phi_t - W_0^{(L)}\phi_{0,t} = \Delta W^{(L)}\phi_t + W_0^{(L)}(\phi_t - \phi_{0,t})$$
+이에 따른 보정값은 $\tilde{v}<em>t = v_t - W_0^{(L)}(\phi_t - \phi</em>{0,t})$가 된다.</p>
+<ul>
+<li><strong>원리:</strong> 시퀀스 시작 시점($t=0$)에서는 $\phi_t = \phi_{0,t}$가 되어 초기 출력값이 정확히 0으로 유지(Bias 제거)된다. 동시에 초기 리드아웃 야코비안은 $W_0^{(L)} + \Delta W^{(L)}$로 비제로(Non-zero) 상태를 확보한다. 이를 통해 첫 번째 토큰부터 은닉층으로 유의미한 기울기 역전파가 가능해진다.</li>
+</ul>
+</li>
+</ol>
+<h6 id="센터링-및-아키텍처-아블레이션-정량-비교-340m-규모-table-7-기준">센터링 및 아키텍처 아블레이션 정량 비교 (340M 규모, Table 7 기준)</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">평가 항목</th>
+<th style="text-align:center">Gated DeltaNet (기준)</th>
+<th style="text-align:center">Zero-init Readout (미적용)</th>
+<th style="text-align:center">Learned Init (Uncentered)</th>
+<th style="text-align:center">Centered (ParaTTT 기본)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>WikiText-103 PPL</strong> ($\downarrow$)</td>
+<td style="text-align:center">26.57</td>
+<td style="text-align:center">26.06</td>
+<td style="text-align:center">26.13</td>
+<td style="text-align:center"><strong>25.46</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>LAMBADA PPL</strong> ($\downarrow$)</td>
+<td style="text-align:center">29.66</td>
+<td style="text-align:center">32.62</td>
+<td style="text-align:center">29.06</td>
+<td style="text-align:center"><strong>26.93</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>SWDE Recall (%)</strong> ($\uparrow$)</td>
+<td style="text-align:center">32.5</td>
+<td style="text-align:center">36.6</td>
+<td style="text-align:center">37.7</td>
+<td style="text-align:center"><strong>41.9</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>TriviaQA Recall (%)</strong> ($\uparrow$)</td>
+<td style="text-align:center">35.7</td>
+<td style="text-align:center">37.0</td>
+<td style="text-align:center">37.1</td>
+<td style="text-align:center"><strong>39.6</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RULER NIAH 32K (%)</strong> ($\uparrow$)</td>
+<td style="text-align:center">9.3</td>
+<td style="text-align:center">12.2</td>
+<td style="text-align:center">14.4</td>
+<td style="text-align:center"><strong>16.0</strong></td>
+</tr>
+</tbody>
+</table>
+<p><em>분석:</em> Zero-init은 초기 기울기 부재로 성능 향상이 제한되며, Uncentered 편향 방식은 편향 $W_0^{(L)}\phi_t$가 잔존한다. 센터링을 적용했을 때 Perplexity 및 장문 리콜 평가 전반에서 가장 뛰어난 성능을 기록하였다(Table 7).</p>
+<hr />
+<h5 id="2-5-실증-평가-성능-연산-효율성-및-수렴-정확도-분석">2.5. 실증 평가: 성능, 연산 효율성 및 수렴 정확도 분석</h5>
+<h6 id="언어-모델링-및-리콜-성능-4-1-table-1-table-5">언어 모델링 및 리콜 성능 (§4.1, Table 1, Table 5)</h6>
+<p>SlimPajama 데이터셋 기반 학습(340M: 15.7B 토큰, 1.3B: 100B 토큰) 결과:</p>
+<ul>
+<li><strong>Perplexity &amp; Zero-shot:</strong> ParaTTT($N=2$)는 340M 및 1.3B 규모 모두에서 Gated DeltaNet 및 Mamba-2 대비 우수한 Perplexity(340M: 25.46 vs 26.57/26.99; 1.3B: 15.21 vs 15.78/15.42)를 기록하였으며 Transformer 수준에 근접하였다.</li>
+<li><strong>Long-context Recall (SWDE, FDA, RULER):</strong> SWDE 및 FDA 리콜 평가에서 선형 순환 모델들을 크게 압도하였다(340M SWDE: 41.9% vs GDN 32.5%, Mamba-2 25.8%).</li>
+</ul>
+<h6 id="1-3b-스케일-변형-스케줄-심층-분석-4-1-f-4-table-1-table-5-table-8">1.3B 스케일 변형 스케줄 심층 분석 (§4.1, §F.4, Table 1, Table 5, Table 8)</h6>
+<ul>
+<li><strong>최종 단계 $N=5$ 미세조정 (Last 20k steps at $N=5$):</strong> 1.3B 학습 하반부(마지막 20k 스텝)에서 $N=5$로 전환하여 학습한 결과, SWDE 리콜이 67.8%로 대폭 향상되었으며(기본 $N=2$: 62.8%), LongBench 평가에서도 전체 영역 성능 향상을 달성하였다(Table 1, Table 5).</li>
+<li><strong>무작위 포아송 $N$ 스케줄 ($N \sim \text{Poisson}(2)$):</strong> 학습 시 정제 횟수를 포아송 분포로 무작위 샘플링한 모델은 최고 수준의 장문 안정성을 확보하였다. 32K RULER NIAH 평가에서 20.2%를 기록하여 Gated DeltaNet(17.5%) 및 Transformer(17.4%)를 모두 제쳤다(Table 1). 또한, 32K 컨텍스트에서의 Prefill-Decode 간 Perplexity 미스매치(Drift) 오차를 단 1.7%로 감소시켰다(Table 8).</li>
+</ul>
+<h6 id="연산-효율성-및-디코딩-특성-4-2-fig-4-table-11">연산 효율성 및 디코딩 특성 (§4.2, Fig. 4, Table 11)</h6>
+<ul>
+<li><strong>선형 스케일링 및 학습 처리량:</strong> 시퀀스 길이 $T$에 대해 $O(T)$ 연산량을 유지하며, MI325X GPU 8장 환경에서 340M 모델 학습 속도는 <strong>56.9k tokens/s</strong>로 TTT-MLP(7.8k tokens/s) 대비 <strong>7.3배 우수</strong>하다(Fig. 4c, Table 11).</li>
+<li><strong>디코딩 효율성:</strong> 디코딩 시에는 추가 정제 반복 없이 단일 토큰당 1단계의 정확한 단일 순환 업데이트(Single-step Exact Recurrence)만을 수행하므로, 디코딩 지연 시간이 컨텍스트 길이에 관계없이 일정하며 Gated DeltaNet 수준의 고속 처리가 가능하다(§3.2, §G.1).</li>
+</ul>
+<h6 id="순차-순환과의-근사-오차-분석-4-3-fig-5">순차 순환과의 근사 오차 분석 (§4.3, Fig. 5)</h6>
+<ul>
+<li>무작위 MLP 메모리($T=4096$) 환경에서, ParaTTT($N=2$)는 TTT-MLP의 블록 근사($b \approx 5$)와 동일한 출력 오차 수준을 달성하는 데 <strong>38배 빠른 연산 시간</strong>을 소요하였다(Fig. 5a).</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-persons-authors-roles">3. 등장 인물 및 화자 (Persons, Authors &amp; Roles)</h4>
+<p>본 논문의 저자진 및 소속 기관 정보는 다음과 같다(§Title Page).</p>
+<ul>
+<li><strong>노엘 루 (Noel Loo):</strong> 공동 제1저자 (Co-first Author). 소속: MIT CSAIL / Liquid AI. (세부 역할/발언 내용: <strong>확인 불가</strong>)</li>
+<li><strong>니할 투마 (Neehal Tumma):</strong> 공동 제1저자 및 교신저자 (Co-first Author &amp; Corresponding Author, <code>ntumma@mit.edu</code>). 소속: MIT CSAIL / Liquid AI. (세부 역할/발언 내용: <strong>확인 불가</strong>)</li>
+<li><strong>T. 콘스탄틴 루시 (T. Konstantin Rusch):</strong> 공동 저자. 소속: Liquid AI / Max Planck Institute for Intelligent Systems. (세부 역할/발언 내용: <strong>확인 불가</strong>)</li>
+<li><strong>마티아스 레크너 (Mathias Lechner):</strong> 공동 저자. 소속: Liquid AI. (세부 역할/발언 내용: <strong>확인 불가</strong>)</li>
+<li><strong>알렉산더 아미니 (Alexander Amini):</strong> 공동 저자. 소속: Liquid AI. (세부 역할/발언 내용: <strong>확인 불가</strong>)</li>
+<li><strong>다니엘라 루스 (Daniela Rus):</strong> 공동 저자. 소속: MIT CSAIL / Liquid AI. (세부 역할/발언 내용: <strong>확인 불가</strong>)</li>
+</ul>
+<hr />
+<h4 id="4-주요-수치-및-시점-분석-metrics-benchmarks-operational-specifications">4. 주요 수치 및 시점 분석 (Metrics, Benchmarks &amp; Operational Specifications)</h4>
+<p>소스 문서에 입각한 주요 정량 수치 및 운영 사양 요약 표는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">항목</th>
+<th style="text-align:left">세부 수치 및 사양</th>
+<th style="text-align:left">소스 근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>모델 아키텍처</strong></td>
+<td style="text-align:left">340M 모델 규격</td>
+<td style="text-align:left">24 레이어, $d_{model} = 1024$, 8 헤드 ($d_{head}=128$), 소형 MLP 128$\rightarrow$128$\rightarrow$128</td>
+<td style="text-align:left">§4, Table 2</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">1.3B 모델 규격</td>
+<td style="text-align:left">24 레이어, $d_{model} = 2048$, 16 헤드 ($d_{head}=128$), 소형 MLP 128$\rightarrow$128$\rightarrow$128</td>
+<td style="text-align:left">§4, Table 2</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>학습 데이터</strong></td>
+<td style="text-align:left">340M 학습 토큰</td>
+<td style="text-align:left">SlimPajama 15.7B 토큰 (30k 스텝)</td>
+<td style="text-align:left">§4.1, §D</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">1.3B 학습 토큰</td>
+<td style="text-align:left">SlimPajama 100B 토큰 (190k 스텝)</td>
+<td style="text-align:left">§4.1, §D</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>연산 성능</strong></td>
+<td style="text-align:left">궤도 연산 속도</td>
+<td style="text-align:left">TTT-MLP 대비 <strong>38배 향상</strong> ($T=4096$, 동일 오차 기준)</td>
+<td style="text-align:left">§Abstract, §4.3</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">340M 학습 처리량</td>
+<td style="text-align:left">ParaTTT ($N=2$): <strong>56.9k tokens/s</strong> (TTT-MLP: 7.8k tokens/s 대비 <strong>7.3배</strong>)</td>
+<td style="text-align:left">§Abstract, §4.2, Table 11</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Peak GPU 메모리</td>
+<td style="text-align:left">340M ($N=2$, 8 GPU): GPU당 <strong>125 GiB</strong> (TTT-MLP: 86 GiB)</td>
+<td style="text-align:left">Table 11</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>스케줄ing</strong></td>
+<td style="text-align:left">기본 정제 횟수 ($N$)</td>
+<td style="text-align:left">학습 및 Prefill 기본값: $N=2$, Picard $\lambda=0.8$, 청크 크기 $C=64$</td>
+<td style="text-align:left">§3.2, §4, §G</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">1.3B 포아송 스케줄</td>
+<td style="text-align:left">$N \sim \text{Poisson}(2)$ (평균 2.3회 반복), 32K NIAH <strong>20.2%</strong> 달성</td>
+<td style="text-align:left">§4.1, Table 1</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">1.3B 후반 미세조정</td>
+<td style="text-align:left">마지막 20k 스텝 $N=5$ 적용, SWDE Recall <strong>67.8%</strong> 달성</td>
+<td style="text-align:left">§4.1, Table 1</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>하드웨어 사양</strong></td>
+<td style="text-align:left">연산 가속기</td>
+<td style="text-align:left">AMD MI325X GPU (bf16 정밀도 사용)</td>
+<td style="text-align:left">§4.2, §G</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<p>본 기술 분석을 통해 확인된 ParaTTT의 한계점 및 소스 문서에서 다루지 않은 사항은 다음과 같다.</p>
+<ol>
+<li><strong>이론적 수렴 조건과 실제 학습 조건 간의 갭 (§3.3, §F.5):</strong>
+<ul>
+<li>기하학적 수렴 증명(Theorem 1 &amp; 2)은 Smooth Soft Clip 연산자 사용 및 엄격한 학습률/감쇠율 범위($\epsilon &lt; 1/4$)를 전제로 한다.</li>
+<li>하지만 실제 모델은 Hard Projection을 적용하고, 실측된 median $\epsilon$ 값이 리드아웃 4, 은닉층 7.5~9.0(최대 100) 수준으로 수렴 조건을 상회함에도 실증적 수렴을 달성하는 한계/갭이 존재한다.</li>
+</ul>
+</li>
+<li><strong>장문 컨텍스트에서의 Prefill-Decode 미스매치 (Drift) (§4.3, §F.4):</strong>
+<ul>
+<li>Prefill은 유한한 정제 횟수($N=2$)를 갖는 병렬 근사 연산을 사용하는 반면, 디코딩은 토큰별 Exact Recurrence를 수행한다.</li>
+<li>32K 등 대용량 장문 시퀀스에서는 유한 $N$ 상태와 디코딩 상태 간 정합성 저하(Drift)가 관찰되며, 포아송 스케줄링으로 이를 완화하였으나 완전히 제거되지는 않았다(Table 8, Table 9).</li>
+</ul>
+</li>
+<li><strong>정제 횟수 $N$에 따른 Peak Memory 증가 (§G, Table 11):</strong>
+<ul>
+<li>ParaTTT는 반복 패스의 역전파를 위해 중간 활성화 상태를 저장해야 하므로 $N$이 증가함에 따라 GPU Peak Memory 점유량이 증가한다(340M 기준 $N=1$: 103 GiB $\rightarrow$ $N=5$: 190 GiB).</li>
+</ul>
+</li>
+<li><strong>확인 불가능한 사항 (소스 미기술):</strong>
+<ul>
+<li><strong>타 하드웨어 성능 데이터:</strong> AMD MI325X 외 NVIDIA GPU 등 타 가속기에서의 절대적 비교 데이터는 <strong>소스에 미기술됨</strong>.</li>
+<li><strong>타 모달리티 확장성:</strong> 비전(Vision TTT)이나 음성 영역으로의 ParaTTT 적용 가능성 및 성능은 <strong>소스에 미기술됨</strong>.</li>
+<li><strong>저자별 세부 기여도:</strong> 저자 개인별 상세 연구 기여 내용 및 발언은 <strong>확인 불가</strong>.</li>
+</ul>
+</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/alexander-amini/">알렉산더 아미니</a></li>
+<li><a href="../../entities/people/chizat/">Chizat</a></li>
+<li><a href="../../entities/people/daniela-rus/">다니엘라 루스</a></li>
+<li><a href="../../entities/people/mathias-lechner/">마티아스 레크너</a></li>
+<li><a href="../../entities/people/neehal-tumma/">니할 투마</a></li>
+<li><a href="../../entities/people/noel-loo/">노엘 루</a></li>
+<li><a href="../../entities/people/t-konstantin-rusch/">T. 콘스탄틴 루시</a></li>
+<li><a href="../../kinds/paper/">논문</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></section>
+</main>
+</body>
+</html>

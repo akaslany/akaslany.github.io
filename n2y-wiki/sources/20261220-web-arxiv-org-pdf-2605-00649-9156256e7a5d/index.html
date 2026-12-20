@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Compression with Exact Budget Constraints via Riemannian Manifolds</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Model Compression with Exact Budget Constraints via Riemannian Manifolds</h1>
+<p class="page-meta">논문 · 2026-12-20</p>
+<h2 id="요약">요약</h2>
+<p>RCO는 리만 다양체 최적화로 연속 예산을 준수하며 신경망 양자화와 전문가 가지치기를 수행한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/paper/">논문</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://arxiv.org/pdf/2605.00649">출처</a> · <a href="https://www.youtube.com/watch?v=IDXai7i-nj8">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/dan-alistarh/">Dan Alistarh</a></li>
+<li><a href="../../entities/people/liu/">류</a></li>
+<li><a href="../../entities/people/michael-helcig/">Michael Helcig</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="리만-다양체-기반-정밀-예산-제약-모델-압축-rco-해설-보고서">리만 다양체 기반 정밀 예산 제약 모델 압축(RCO) 해설 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>신경망 모델 압축(혼합 정밀도 양자화, 비균일 가지치기, MoE 전문가 선택 등) 과정에서는 각 레이어 또는 블록과 같은 $N$개의 대상 그룹에 대해 $K$개의 이산적 옵션 중 하나를 할당하는 '예산 제약 하 이산적 할당 문제(budget-constrained discrete assignment)'가 핵심 과제로 부각된다. 이 문제의 근본적인 수리적 난제는 전체 모델의 손실(loss)이 레이어 간의 유기적 상호작용으로 인해 비분해성(non-decomposable)을 가진다는 점에 있다. 즉, 전체 손실은 각 그룹별 손실의 단순 가산적 합(additive sum)으로 분해되지 않는다. 이로 인해 다중 선택 배낭 문제(MCKP)에 적용되는 기존의 동적 계획법(DP)이나 레이어별 독립 점수에 기반한 감도(sensitivity) 측정 기법은 실제 모델 손실 대신 대리 목적함수(proxy objective)만을 최적화할 수밖에 없으며, 높은 압축률 조건에서는 실제 모델의 성능이 급격히 붕괴하는 한계를 보인다.</p>
+<p>본 연구에서는 소프트맥스 완화(softmax relaxation)를 적용할 경우, 로짓(logit) 공간에서 예산 제약 조건이 매끄러운(smooth) 리만 서브다양체(Riemannian submanifold)인 '예산 다양체(budget manifold)'를 형성한다는 기하학적 구조를 발견하고 이를 수학적으로 정립하였다. 확률 심플렉스(Probability Simplex) 상의 전통적 정보 기하학(Information Geometry) 기법들이 피셔 정보 측도(Fisher metric)를 사용함에 따라 피셔 정보 행렬의 역행렬($F^{-1}$) 계산 및 복잡한 지오데식(Geodesic) 추적으로 인해 극심한 연산 오버헤드를 유발했던 반면, RCO(Riemannian Constrained Optimization)는 <strong>유클리드 주변 공간 측도(Euclidean ambient metric)를 채택하되 소프트맥스 지수 족(Exponential Family)의 누적생성함수가 지닌 엄격한 볼록성 및 단조성(Strict Convexity/Monotonicity)을 활용하여 복잡한 지오데식 연산을 단일 스칼라 이분 탐색(Binary Search)으로 변환</strong>하는 연산적 혁신을 이뤄냈다. RCO는 접공간 투영(tangent projection), 이분 탐색 리트랙션(binary-search retraction), 모멘텀 수송(momentum transport) 연산을 표준 Adam 옵티마이저 단계에 결합하여, Gumbel-STE(Straight-Through Estimator) 및 이산 실행 가능성을 위한 DP 솔버와 연동함으로써 매 반복(iterate)마다 연속적 예상 예산(expected budget)을 정확히 준수하면서 실제 모델 손실에 대한 1차 그래디언트 최적화를 수행한다.</p>
+<p>RCO는 기존 제약 최적화 방식과 달리 벌점 계수(penalty multiplier)나 스케줄링과 같은 제약 관련 하이퍼파라미터가 전혀 필요하지 않다는 구조적 우위성을 지닌다. 또한 단일 예산 제약뿐만 아니라 다중 동시 예산 제약(multiple simultaneous constraints) 조건도 계수 추가 없이 유클리드 임베딩 공간의 기하학적 연산만으로 완벽하게 확장 처리한다. 합성 배낭 문제(MCKP) 및 실제 대규모 언어 모델(LLM; Qwen3-30B-A3B, OLMoE-1B-7B, Qwen3-8B, Qwen1.5-MoE-A2.7B 등) 압축 실험 결과, RCO는 최신 기존 기법(EvoPress, EvoESAP, MxMoE, HIGGS 등) 대비 3~16배 빠른 벽시계 시간(wall-clock time) 내에 동등하거나 이를 압도하는 최적화 성능을 달성함을 입증하였다.</p>
+<hr />
+<h4 id="2-주요-논점-key-arguments-technical-detail">2. 주요 논점 (Key Arguments &amp; Technical Detail)</h4>
+<h5 id="2-1-기존-제약-최적화-기법의-한계-및-대리-목적함수의-문제점-section-1-5">2.1. 기존 제약 최적화 기법의 한계 및 대리 목적함수의 문제점 (Section 1, 5)</h5>
+<p>기존의 예산 제약 하 신경망 압축 및 할당 기법들은 최적화 메커니즘에 따라 다음과 같은 명확한 수학적·실용적 한계를 지닌다.</p>
+<ul>
+<li><strong>감도 기반 기법 (Sensitivity Methods; HIGGS, IMPQ, MxMoE 등):</strong>
+<ul>
+<li><strong>근거 및 한계:</strong> 레이어별 또는 블록별 손실 감도를 독립적으로 측정한 후 DP나 정수 선형 계획법(ILP)을 통해 할당을 결정한다. 그러나 레이어 간 상호작용에 의한 비분해성 손실을 무시하고 독립 감도 합으로 구성된 대리 목적함수만을 최적화하므로, 높은 압축률(high compression rate) 조건에서 실제 모델 손실과의 갭이 벌어져 성능이 급격히 저하된다.</li>
+</ul>
+</li>
+<li><strong>벌점/라그랑주 기반 기법 (Penalty / Lagrangian Methods):</strong>
+<ul>
+<li><strong>근거 및 한계:</strong> 이차 벌점 $\lambda(C(\boldsymbol{\alpha})-B)^2$이나 라그랑주 승수를 도입하여 제약을 이완한다. 벌점 계수 $\lambda$가 너무 작으면 예산 제약을 위반하고, 너무 크면 제약 그래디언트가 손실 그래디언트를 압도한다. 난이도가 높은 문제에서는 반복 단계(iterate)가 제약 경계 주변에서 진동(oscillation)하며, 연속적 예상 예산을 정확히 만족시키지 못한다. 특히 다중 제약 조건에서는 제약별 계량 조절(coupled tuning)이 사실상 불가능하다.</li>
+</ul>
+</li>
+<li><strong>영차 최적화 및 진화 알고리즘 (Zero-order / Evolutionary Search; EvoPress, EvoESAP 등):</strong>
+<ul>
+<li><strong>근거 및 한계:</strong> 실제 모델 손실을 직접 평가하여 비분해성 문제를 회피하지만, 그래디언트 정보가 결여되어 있어 최적화 탐색에 수백 번 이상의 전체 모델 순전파(forward pass)가 요구된다. 이로 인해 벽시계 시간(wall-clock search time) 측면에서 지극히 과도한 계산 비용이 소모된다.</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-2-예산-다양체-budget-manifold-의-기하학적-성질-및-수학적-증명-section-2-appendix-a">2.2. 예산 다양체(Budget Manifold)의 기하학적 성질 및 수학적 증명 (Section 2, Appendix A)</h5>
+<p>$N$개 그룹에 대해 그룹 weight $w_i &gt; 0$, 옵션 비용 $c_k &gt; 0$, 로짓 $\boldsymbol{\alpha}<em>i \in \mathbb{R}^K$, 확률 distribution $\mathbf{p}<em>i = \text{softmax}(\boldsymbol{\alpha}<em>i)$로 정의할 때, 전체 expected cost는 다음과 같다.
+$$C(\boldsymbol{\alpha}) = \sum</em>{i=1}^N w_i \langle \mathbf{p}<em>i, \mathbf{c} \rangle = \sum</em>{i=1}^N w_i \sum</em>{k=1}^K p</em>{ik} c_k$$
+목표 예산 $B$에 대해 실행 가능 집합(feasible set)은 $\mathcal{M} = {\boldsymbol{\alpha} \in \mathbb{R}^{NK} : C(\boldsymbol{\alpha}) = B}$로 정의되는 예산 다양체(Budget Manifold)이다.</p>
+<ul>
+<li><strong>명제 1 (다양체 구조 - Proposition 1):</strong>
+$C$는 매끄러운 함수이다. 옵션 비용 $c_1, \dots, c_K$가 모두 동일하지 않다면 모든 $\boldsymbol{\alpha}$에 대해 $\nabla C(\boldsymbol{\alpha}) \neq 0$이 성립한다. 따라서 $\mathcal{M}$은 $\mathbb{R}^{NK}$의 매끄러운 $(NK-1)$차원 임베디드 리만 서브다양체(embedded Riemannian submanifold)를 형성한다 (Appendix A.1).</li>
+<li><strong>명제 2 (폐형식 법선 벡터 - Proposition 2):</strong>
+$\boldsymbol{\alpha}$에 대한 $C$의 그래디언트는 다음과 같이 닫힌 형태(closed form)로 주어진다 (Appendix A.1).
+$$(\nabla C(\boldsymbol{\alpha}))<em>{ik} = w_i p</em>{ik} (c_k - \mathbb{E}<em>{p_i}[c])$$
+여기서 $\mathbb{E}</em>{p_i}[c] = \sum_k p_{ik} c_k$이다. 이 법선 벡터 $\mathbf{n} = \nabla C(\boldsymbol{\alpha})$는 $\mathcal{M}$의 모든 지점에서 수직이며, 접평면(tangent plane)으로의 투영 연산 비용을 단 하나의 내적(inner product) 계산으로 단축시킨다.</li>
+<li><strong>명제 3 (단조 리트랙션 - Proposition 3):</strong>
+비용 벡터를 방송(broadcast)한 $\tilde{\mathbf{c}}<em>{ik} = c_k$에 대해, 로짓을 비용 벡터 방향 $(\boldsymbol{\alpha} + t\tilde{\mathbf{c}})$으로 이동시킬 때 expected cost의 $t$에 대한 미분은 다음과 같다 (Appendix A.2).
+$$\frac{d}{dt} C(\boldsymbol{\alpha} + t\tilde{\mathbf{c}}) = \sum</em>{i=1}^N w_i \text{Var}_{p_i(t)}[c] &gt; 0$$
+비용이 모두 동일하지 않은 한 variance는 엄격히 양수($&gt;0$)이므로 $C(\boldsymbol{\alpha} + t\tilde{\mathbf{c}})$는 $t$에 대해 엄격히 단조 증가(strictly monotonic)한다. 따라서 이분 탐색(binary search)을 수행하면 이론적으로 34회($\lceil \log_2(100/10^{-8}) \rceil$), 실증적으로 모든 Scenario에서 최대 45회 이내의 지수적 속도로 표면 복귀(retraction)를 완료할 수 있다.</li>
+<li><strong>유클리드 주변 측도(Euclidean ambient metric) 채택의 이점:</strong>
+정보 기하학의 표준적인 피셔 정보 측도(Fisher metric) 대신 유클리드 측도를 임베딩 측도로 채택함으로써, 투영 및 수송 시 피셔 정보 행렬의 역행렬($F^{-1}$) 계산을 완전히 배제하였다. 또한 지수 족(exponential family)의 단조성을 활용하여 복잡한 리만 지오데식(geodesic) 추적 연산을 단순 스칼라 이분 탐색으로 변환함으로써 최적화 연산량을 획기적으로 절감하였다.</li>
+</ul>
+<h5 id="2-3-rco-알고리즘-연산-구조-및-편향-강건성-section-3-appendix-a-6-algorithm-1">2.3. RCO 알고리즘 연산 구조 및 편향 강건성 (Section 3, Appendix A.6, Algorithm 1)</h5>
+<p>RCO 알고리즘은 매 최적화 단계마다 다음과 같은 순서로 실행된다.</p>
+<ol>
+<li><strong>순전파 (Forward Pass - Gumbel-STE &amp; DP):</strong>
+<ul>
+<li>Gumbel 노이즈 $G_{ik}^{(j)} \sim \text{Gumbel}(0, 1)$를 추출하여 변형된 로짓 $\hat{\alpha}<em>{ik}^{(j)} = (\alpha</em>{ik} + G_{ik}^{(j)})/\tau_t$를 생성한다.</li>
+<li>다중 선택 배낭 문제(MCKP) 형태의 DP Solver를 실행하여 이산 실행 가능 해 $\mathbf{z}^{<em>(j)}$를 구한다.
+$$\mathbf{z}^{</em>(j)} = \arg\max_{\mathbf{z}} \sum_{i,k} z_{ik} \hat{\alpha}<em>{ik}^{(j)} \quad \text{s.t.} \quad \sum</em>{i,k} w_i z_{ik} c_k \le B, \quad \sum_k z_{ik} = 1$$
+일반적인 비트 정밀격자($B' = 500 \times \text{target bits}$) 설정 시 CPU 기반 Pure-Python DP 실행 시간은 Qwen3-8B 기준 호출당 약 270~500ms로 전체 GPU step 시간의 약 8.3~14%를 차지한다. 반면 전문가 가지치기(Expert Pruning)에서는 비용이 0과 1로 제한되어 $O(N \log N)$ 시간 복잡도의 Top-$k$ 연산으로 전환되므로 이산 솔버 연산 오버헤드가 사실상 소멸한다.</li>
+<li>$g$개의 샘플에 대해 손실 $L$의 소프트 확률 $\hat{p}_{ik}^{(j)} = \text{softmax}(\hat{\boldsymbol{\alpha}}_i^{(j)})_k$ 기반 STE 그래디언트 $\mathbf{g}$를 계산 및 평균화한다.</li>
+</ul>
+</li>
+<li><strong>역전파 및 접공간 투영 (Backward Pass &amp; Tangent Projection):</strong>
+<ul>
+<li>현재 로짓에서 법선 벡터 $\mathbf{n} = \nabla C(\boldsymbol{\alpha})$를 계산한다.</li>
+<li>손실 그래디언트 $\mathbf{g}$에서 법선 방향 성분을 제거하여 접공간 그래디언트 $\mathbf{g}<em>{tan}$을 산출한다.
+$$\mathbf{g}</em>{tan} = \mathbf{g} - \frac{\langle \mathbf{g}, \mathbf{n} \rangle}{|\mathbf{n}|^2} \mathbf{n}$$</li>
+</ul>
+</li>
+<li><strong>Adam 업데이트 및 이분 탐색 리트랙션 (Optimizer Step &amp; Retraction):</strong>
+<ul>
+<li>$\mathbf{g}_{tan}$을 사용하여 Adam 옵티마이저로 로짓 $\boldsymbol{\alpha}$를 업데이트한다.</li>
+<li>업데이트된 로짓이 다양체 표면에서 이탈하므로, $C(\boldsymbol{\alpha} + t^* \tilde{\mathbf{c}}) = B$를 만족하는 $t^<em>$를 이분 탐색으로 찾아 $\alpha_{ik} \leftarrow \alpha_{ik} + t^</em> c_k$로 표면에 복귀시킨다.</li>
+</ul>
+</li>
+<li><strong>모멘텀 수송 (Momentum Transport):</strong>
+<ul>
+<li>새로운 위치에서의 법선 벡터 $\mathbf{n}' = \nabla C(\boldsymbol{\alpha})$를 계산한다.</li>
+<li>Adam의 1차 모멘텀 $\mathbf{m}$을 새 접공간으로 투영 수송한다.
+$$\mathbf{m} \leftarrow \mathbf{m} - \frac{\langle \mathbf{m}, \mathbf{n}' \rangle}{|\mathbf{n}'|^2} \mathbf{n}'$$</li>
+</ul>
+</li>
+</ol>
+<pre><code>[Forward Pass] -&gt; Gumbel Perturbation &amp; DP Solution (Discrete Assignment)
+       |
+[Backward Pass] -&gt; Compute STE Gradient (g)
+       |
+[Tangent Projection] -&gt; g_tan = g - (&lt;g, n&gt; / ||n||^2) * n  (Removes Normal Bias)
+       |
+[Adam Update] -&gt; alpha_new = Adam(alpha, g_tan)
+       |
+[Binary-Search Retraction] -&gt; Solve C(alpha_new + t*c) = B  (Restores Expected Budget)
+       |
+[Momentum Transport] -&gt; m = m - (&lt;m, n'&gt; / ||n'||^2) * n'   (Aligns Momentum to New Tangent Space)
+</code></pre>
+<ul>
+<li><strong>명제 6 (STE 기울기 편향에 대한 강건성 - Proposition 6):</strong>
+STE 기울기 추정치에 임의의 편향 벡터 $\mathbf{b}$가 존재하더라도 ($\tilde{\mathbf{g}} = \nabla L + \mathbf{b}$), 접공간 투영 연산 $P_T$는 편향의 제약-법선 성분 $b_n$을 완벽하게 제거한다 ($P_T(\tilde{\mathbf{g}}) = P_T(\nabla L) + b_T$). 경사하강법 1단계 후의 예산 위반량은 $O(\eta^2)$의 2차 항으로 제한되며 $b_n$에 독립적이다. 또한 Adam의 1차 모멘텀은 투영과 수송을 거쳐 모든 $t \ge 0$에 대해 $\langle \mathbf{m}_t, \mathbf{n}_t \rangle = 0$을 엄격히 유지하므로, 기울기 편향의 질과 무관하게 매 단계마다 예상 예산이 정확히 유지된다 (Appendix A.6).</li>
+<li><strong>Remark 7 (Adam의 요소별 스케일링과 법선 성분 누출):</strong>
+Adam의 대각 재조정 행렬 $D = \text{diag}(1/(\sqrt{\hat{v}<em>{ik}} + \epsilon))$과 그 평균 대각값 $\bar{d}$에 대해, 업데이트 방향 $\mathbf{d} = D\mathbf{m}$이 법선 방향으로 누출되는 양은 다음과 같이 정밀하게 표현된다.
+$$\langle \mathbf{n}, D\mathbf{m} \rangle = \mathbf{m}^\top (D - \bar{d}I) \mathbf{n} + \bar{d}\langle \mathbf{m}, \mathbf{n} \rangle$$
+접공간 투영에 의해 직접적인 편향 항 $\bar{d}\langle \mathbf{m}, \mathbf{n} \rangle = 0$이 완벽히 제거되므로, 남는 누출량은 오직 Adam 2차 모멘텀 추정치의 비균일성 $|D - \bar{d}I|</em>{\text{op}}$에 비례한다. 이 잔여 누출 오차 역시 매 step마다 수행되는 단조 리트랙션(Proposition 3)에 의해 오차 없이 완벽하게 표면으로 복원된다.</li>
+</ul>
+<h5 id="2-4-다중-제약-조건-multiple-constraints-및-불등식-제약-확장-section-2-appendix-a-7-a-8">2.4. 다중 제약 조건(Multiple Constraints) 및 불등식 제약 확장 (Section 2, Appendix A.7, A.8)</h5>
+<ul>
+<li><strong>다중 동시 제약 조건:</strong> $q$개의 동시 제약 조건 $C_j(\boldsymbol{\alpha}) = b_j \ (j=1, \dots, q)$이 존재하는 경우, 각 제약의 법선 벡터로 구성된 행렬 $\mathbf{N} = [\nabla C_1 \cdots \nabla C_q]$를 형성한다.
+<ul>
+<li><strong>투영 및 수송:</strong> $q \times q$ 행렬 연산 $\mathbf{g}_{tan} = \mathbf{g} - \mathbf{N}(\mathbf{N}^\top \mathbf{N})^{-1} \mathbf{N}^\top \mathbf{g}$를 사용하며, 추가 승수 tuning 없이 단 한 번의 $q \times q$ linear system 풀이로 처리된다.</li>
+<li><strong>뉴턴법 리트랙션 (Newton Retraction):</strong> 그룹이 분리된 경우 $q$개의 독립적 이분 탐색으로 귀결된다. 공유 그룹(shared groups)인 경우, 닫힌 형태의 자코비안 $J_{jl} = \sum_{i:w_{li}&gt;0} w_{ji} \text{Cov}_{p_i}[c_j, c_l]$을 이용한 뉴턴법으로 리트랙션을 수행한다. 이 자코비안 행렬은 $J = A M + D \succ 0$ ($A \succ 0$ 대각행렬, $M$ 공분산 양의 정부호 행렬, $D \succeq 0$ 대각행렬)의 구조를 가져 항상 가역적(non-singular)이며 양의 정부호(positive definite)임이 증명된다. 이에 따라 2차 뉴턴 리트랙션은 2~4회 반복 내에 지수적으로(quadratically) 완벽히 수렴한다.</li>
+</ul>
+</li>
+<li><strong>불등식 제약 (Inequality Constraint):</strong> $C(\boldsymbol{\alpha}) \le B$ 조건은 여유 변수(slack variable) $s$를 도입하여 증강 공간 $\mathbb{R}^{NK+1}$에서 $\hat{C}(\boldsymbol{\alpha}, s) = C(\boldsymbol{\alpha}) + s^2 = B$의 등식 제약 다양체 $\hat{\mathcal{M}}$으로 변환 처리한다.
+<ul>
+<li>증강 그래디언트는 $\nabla \hat{C}(\boldsymbol{\alpha}, s) = (\nabla_\alpha C, 2s)$로 주어지며, 증강 공간에서의 접공간 투영 연산자는 다음과 같다.
+$$\text{proj}(\mathbf{g}, 0) = (\mathbf{g}, 0) - \frac{\langle \mathbf{g}, \nabla_\alpha C \rangle}{|\nabla_\alpha C|^2 + 4s^2} (\nabla_\alpha C, 2s)$$</li>
+<li>경계점 $s=0$에서 제곱근 처리 $s' = \sqrt{B - C(\boldsymbol{\alpha}')}$로 인한 미분 불가능성(non-smoothness)이 존재하지만, 실제 최적화에서는 미세 단계 내에 $s&gt;0$ 영역이나 등식 다양체 경계로 빠르게 수렴하여 수치적 문제가 발생하지 않는다.</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-5-실험-결과-및-성능-검증-section-4-appendix-c-d-e-h">2.5. 실험 결과 및 성능 검증 (Section 4, Appendix C, D, E, H)</h5>
+<h6 id="가-합성-배낭-문제-mckp---section-4-1-appendix-h">가. 합성 배낭 문제 (MCKP - Section 4.1, Appendix H)</h6>
+<p>13개 시나리오(각 3개 임의 인스턴스, 5,000 단계) 평가 결과:</p>
+<ul>
+<li>$N=1000, K=32$ (<em>huge</em> 대규모 시나리오)에서 RCO는 594단계 만에 DP 최적값의 1% 이내에 도달하였으며, 최적화 전 과정 동안 예산 위반량 $|C(\boldsymbol{\alpha})-B| &lt; 10^{-8}$을 유지하였다. 반면 일반 라그랑주 방법은 37.6% 갭에서 정체되었고 위반량이 $10^{-1}$ 수준으로 지속 발생하였다.</li>
+<li>진래 최적 할당 비용이 목표 예산보다 적은 시나리오(<em>cheap optimal</em>, <em>mixed slack</em>)에서, 일반 등식 제약 다양체 및 라그랑주 방법은 불필요하게 예산을 모두 소모하느라 최적값의 ~50% 수준에 정체(gap 48.71% / 12.57%)되었다. 반면 여유 변수를 도입한 RCO(Slack)는 미사용 예산을 여유 변수 $s^2$로 완벽히 흡수하여 DP 최적값을 100% 복원(gap &lt; 0.01%)하였다.</li>
+</ul>
+<h6 id="나-moe-전문가-가지치기-moe-expert-pruning---section-4-2-appendix-c">나. MoE 전문가 가지치기 (MoE Expert Pruning - Section 4.2, Appendix C)</h6>
+<ul>
+<li><strong>OLMoE-1B-7B (25% 가지치기):</strong> RCO는 단 50단계(~10분 탐색) 만에 EvoESAP(5.8시간 탐색)의 성능을 초과(Avg 0.597 vs 0.581)하였으며, 300단계에서 Avg 0.608을 달성하여 5배 빠른 속도로 +2.7점 우위를 보였다.</li>
+<li><strong>Qwen3-30B-A3B (25% 가지치기):</strong> RCO는 ~85분 만에 미압축 모델 대비 96.3% 성능 복원(Avg 71.0)을 달성하여, EvoESAP(5.2시간 탐색, reported 70.4 / ours 70.0) 및 균일 REAP 할당(70.6)을 모두 상회하였다.</li>
+<li><strong>Qwen3-Coder-Next (512 experts/layer):</strong> 일반 텍스트(FineWeb-Edu)로 보정할 경우 코딩 능력(HumanEval)이 미압축 모델(74.4%) 대비 <strong>25% 가지치기 시 4.3%~6.1%, 50% 가지치기 시 0.0%~1.2%로 극단적으로 붕괴하는 파국적 비활성화 현상</strong>이 관찰되었다. 또한 50% 가지치기 조건에서 비균일(nonuniform) 할당은 72.0%의 HumanEval을 유지하여 균일(uniform) 할당(40.9%) 대비 <strong>+31.1%p라는 압도적 격차</strong>를 보였다. 이는 코딩 전문가가 특정 레이어에 집중되어 있어 레이어 간 손실 감도가 극도로 불균일하기 때문이다.</li>
+</ul>
+<h6 id="다-혼합-정밀도-양자화-mixed-precision-quantization---section-4-3-4-4-appendix-d">다. 혼합 정밀도 양자화 (Mixed-Precision Quantization - Section 4.3, 4.4, Appendix D)</h6>
+<ul>
+<li><strong>Qwen3-8B:</strong> 2.25 비트 설정에서 RCO(g=16, T=200)는 FineWeb-Edu 펄플렉서티(PPL) 20.47을 달성하였다. 이는 HIGGS(32.07) 대비 36% 저감된 수치이며, EvoPress(21.40)보다 우수하면서 탐색 시간을 10배 단축(62~215분 vs 11~14시간)한 결과이다.</li>
+<li><strong>Qwen1.5-MoE-A2.7B vs MxMoE:</strong> 모든 목표 비트(2.5, 3.0, 3.5 비트)에서 RCO 및 RCO*(Attention FP16 고정)가 MxMoE를 PPL 및 Zero-shot 정확도 전체 지표에서 능가하였다 (3.5 비트 RCO PPL Avg 8.76 vs MxMoE 8.84 / Uniform 4-bit 8.78).</li>
+</ul>
+<h6 id="라-다중-제약-및-벌점-비교-appendix-e">라. 다중 제약 및 벌점 비교 (Appendix E)</h6>
+<ul>
+<li><strong>OLMoE-1B-7B (가지치기 비율 0.25, 평균 비트 2.5 동시 제약):</strong> RCO는 두 제약의 오차를 $10^{-4}$ 이하로 정밀하게 유지하며 최저 KL divergence(0.910)를 달성하였다. 이차 벌점법($\lambda=0.1, 1, 10$)은 모두 제약 준수에 실패(가지치기 0.6%~14.6%만 수행)하였으며, KL 손실이 RCO 대비 1.11~3.41배 악화되었다.</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-persons-roles">3. 등장 인물 및 화자 (Persons &amp; Roles)</h4>
+<ul>
+<li><strong>Michael Helcig:</strong> 교신 저자 (Corresponding Author, 이메일: mhelcig@ethz.ch), 소속: ETH Zürich. 역할: RCO 이론 정립, 수학적 증명 유도, 알고리즘 설계 및 실험 전반 주도.</li>
+<li><strong>Dan Alistarh:</strong> 공동 저자, 소속: ISTA (Institute of Science and Technology Austria). 역할: 공동 연구 지도 및 논문 검토.</li>
+<li><strong>기타 인용 문헌 연구진 (Dong et al., Frantar &amp; Alistarh, Liu et al., Sieberling et al., Duanmu et al. 등):</strong> RCO와 성능 및 구조를 비교 평가한 기존 기법(HAWQ, GPTQ, EvoESAP, EvoPress, MxMoE, HIGGS 등)의 개발 저자군으로 본문 내 서지 정보로 확인됨. (구체적 개인 역할 구분: 확인 불가)</li>
+</ul>
+<hr />
+<h4 id="4-수치-및-시점-환경-데이터-metrics-timestamps">4. 수치 및 시점·환경 데이터 (Metrics &amp; Timestamps)</h4>
+<h5 id="4-1-하드웨어-실행-환경">4.1. 하드웨어 실행 환경</h5>
+<ul>
+<li><strong>RTX A6000 (48 GB):</strong> EvoPress 기법과의 mixed-precision 양자화 벽시계 시간 통제 비교 환경.</li>
+<li><strong>RTX 3090 (24 GB):</strong> 소형 실험, 아블레이션 스윕(Ablation sweeps) 및 스케일링 실험 수행.</li>
+<li><strong>L40S GPU / H200 GPU:</strong> EvoESAP 재현 및 전문가 가지치기 비교 수행 (EvoESAP: L40S 50/10 세대 탐색, Reproduction: H200 4.3h 보정 + 5.9h 탐색).</li>
+<li><strong>4x A100 GPU:</strong> DP 솔버 시간 측정 및 대규모 추론 벤치마크 평가.</li>
+</ul>
+<h5 id="4-2-핵심-모델-압축-성능-비교-데이터-요약">4.2. 핵심 모델 압축 성능 비교 데이터 요약</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">압축 대상 모델</th>
+<th style="text-align:left">압축 기법 (Method)</th>
+<th style="text-align:left">목표 비트 / 가지치기 비율</th>
+<th style="text-align:left">FineWeb-Edu PPL (↓)</th>
+<th style="text-align:left">Zero-Shot Avg (↑) / Gap (%)</th>
+<th style="text-align:left">벽시계 탐색 시간 (Wall-clock)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>MCKP (huge, N=1000)</strong></td>
+<td style="text-align:left"><strong>RCO (Manifold)</strong></td>
+<td style="text-align:left">N/A (DP 예산)</td>
+<td style="text-align:left">N/A</td>
+<td style="text-align:left"><strong>0.00% Gap (DP 1% 도달: 594 steps)</strong></td>
+<td style="text-align:left"><strong>&lt; 1m</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">MCKP (huge, N=1000)</td>
+<td style="text-align:left">Lagrangian</td>
+<td style="text-align:left">N/A (DP 예산)</td>
+<td style="text-align:left">N/A</td>
+<td style="text-align:left">37.56% Gap (정체)</td>
+<td style="text-align:left">&lt; 1m</td>
+</tr>
+<tr>
+<td style="text-align:left">MCKP (huge, N=1000)</td>
+<td style="text-align:left">Aug. Lagrangian</td>
+<td style="text-align:left">N/A (DP 예산)</td>
+<td style="text-align:left">N/A</td>
+<td style="text-align:left">4.28% Gap (5000 step 미도달)</td>
+<td style="text-align:left">&lt; 1m</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>OLMoE-1B-7B</strong></td>
+<td style="text-align:left"><strong>RCO (T=50)</strong></td>
+<td style="text-align:left">25% Expert Prune</td>
+<td style="text-align:left">N/A</td>
+<td style="text-align:left"><strong>0.597</strong></td>
+<td style="text-align:left"><strong>~10m</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>OLMoE-1B-7B</strong></td>
+<td style="text-align:left"><strong>RCO (T=300)</strong></td>
+<td style="text-align:left">25% Expert Prune</td>
+<td style="text-align:left">N/A</td>
+<td style="text-align:left"><strong>0.608</strong></td>
+<td style="text-align:left"><strong>~66m</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">OLMoE-1B-7B</td>
+<td style="text-align:left">EvoESAP</td>
+<td style="text-align:left">25% Expert Prune</td>
+<td style="text-align:left">N/A</td>
+<td style="text-align:left">0.581</td>
+<td style="text-align:left">5.8h</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Qwen3-30B-A3B</strong></td>
+<td style="text-align:left"><strong>RCO</strong></td>
+<td style="text-align:left">25% Expert Prune</td>
+<td style="text-align:left">N/A</td>
+<td style="text-align:left"><strong>71.0 (96.3% recovery)</strong></td>
+<td style="text-align:left"><strong>~85m (1.4h)</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">Qwen3-30B-A3B</td>
+<td style="text-align:left">EvoESAP (reported)</td>
+<td style="text-align:left">25% Expert Prune</td>
+<td style="text-align:left">N/A</td>
+<td style="text-align:left">70.4 (95.5% recovery)</td>
+<td style="text-align:left">5.2h</td>
+</tr>
+<tr>
+<td style="text-align:left">Qwen3-30B-A3B</td>
+<td style="text-align:left">REAP uniform</td>
+<td style="text-align:left">25% Expert Prune</td>
+<td style="text-align:left">N/A</td>
+<td style="text-align:left">70.6</td>
+<td style="text-align:left">&lt; 1m</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Qwen3-8B</strong></td>
+<td style="text-align:left"><strong>RCO (g=16, T=200)</strong></td>
+<td style="text-align:left">2.25 bit Quantization</td>
+<td style="text-align:left"><strong>20.47</strong></td>
+<td style="text-align:left">N/A</td>
+<td style="text-align:left"><strong>215m (3.6h)</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Qwen3-8B</strong></td>
+<td style="text-align:left"><strong>RCO (g=32, T=50)</strong></td>
+<td style="text-align:left">2.25 bit Quantization</td>
+<td style="text-align:left"><strong>20.66</strong></td>
+<td style="text-align:left">N/A</td>
+<td style="text-align:left"><strong>117m (~1.95h)</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">Qwen3-8B</td>
+<td style="text-align:left">EvoPress</td>
+<td style="text-align:left">2.25 bit Quantization</td>
+<td style="text-align:left">21.40</td>
+<td style="text-align:left">N/A</td>
+<td style="text-align:left">11~14h</td>
+</tr>
+<tr>
+<td style="text-align:left">Qwen3-8B</td>
+<td style="text-align:left">HIGGS</td>
+<td style="text-align:left">2.25 bit Quantization</td>
+<td style="text-align:left">32.07</td>
+<td style="text-align:left">N/A</td>
+<td style="text-align:left">~2h</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Qwen1.5-MoE-A2.7B</strong></td>
+<td style="text-align:left"><strong>RCO</strong></td>
+<td style="text-align:left">2.5 bit Quantization</td>
+<td style="text-align:left">Avg PPL <strong>9.53</strong></td>
+<td style="text-align:left"><strong>0.660</strong></td>
+<td style="text-align:left">-</td>
+</tr>
+<tr>
+<td style="text-align:left">Qwen1.5-MoE-A2.7B</td>
+<td style="text-align:left">MxMoE</td>
+<td style="text-align:left">2.5 bit Quantization</td>
+<td style="text-align:left">Avg PPL 10.21</td>
+<td style="text-align:left">0.653</td>
+<td style="text-align:left">-</td>
+</tr>
+</tbody>
+</table>
+<h5 id="4-3-rco-추천-하이퍼파라미터-및-아블레이션-미시-기전-table-24-appendix-f">4.3. RCO 추천 하이퍼파라미터 및 아블레이션 미시 기전 (Table 24, Appendix F)</h5>
+<ul>
+<li><strong>Gumbel 샘플 수 ($g$):</strong> $16 \sim 32$ (권장), $4 \sim 64$ (강건 범위). $g=1$에서 $g=4$로 증가 시 FW PPL이 0.85 저감되는 가장 큰 폭의 개선 발생.</li>
+<li><strong>최적화 단계 수 ($T$):</strong> $50 \sim 200$. 샘플 효율성이 단계 수보다 우세하여 $g=32, T=50$ 설정이 $g=16, T=200$과 동등한 품질을 절반의 연산량으로 달성.</li>
+<li><strong>최소 온도 ($\tau_{min}$):</strong> $0.01$ (최적). 너무 낮으면 조기 하드 결정(premature decision)으로 저하.</li>
+<li><strong>학습률 ($lr$):</strong> $0.1$ ($0.05 \sim 0.2$ 범위 강건).</li>
+<li><strong>Antithetic Sampling의 불이익 미시 기전 (Table 19):</strong> 균일 무작위 추출 $U$와 $1-U$를 쌍으로 묶는 antithetic 샘플링은 분산을 줄이려 하지만, step당 이산 할당 공간에서의 독립 탐색 조합 수를 4개에서 2개 대칭 쌍으로 축소시켜 오히려 성능을 악화시킴 (FW PPL 15.61 $\rightarrow$ 15.97).</li>
+<li><strong>Layer Grouping의 부작용 미시 기전 (Table 21):</strong> q/k/v 프로젝션을 묶는 구조적 레이어 그룹화는 탐색 공간을 줄이지만, 동일 구조 내 레이어라도 실제 손실 감도가 크게 다르므로 독자 최적화 대비 PPL이 0.3~1.1점 악화됨 (추천: None).</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<ul>
+<li><strong>이산 해 디코딩 오차 (Discrete Decoding Residual):</strong> RCO는 연속 로짓 공간상에서 expected budget을 정확하게 만족시키지만, 최종 이산 모델로 디코딩(DP 디코딩)될 때는 격자 반올림(grid rounding) 오차로 인해 미세한 비트 차이(예: 목표 2.25 비트 대비 실측 2.251 비트)가 발생한다 (Section 1, 3.1).</li>
+<li><strong>STE 기울기 편향의 국소적 접선 성분 한계 (Uncharacterized Tangential Bias):</strong> 명제 6에 의해 법선 방향 편향($b_n$)은 완벽히 제거되지만, 접선 방향 편향($b_T$)은 남아있다. 이로 인해 이산 공간에서의 최종 해의 엄밀한 최적성(optimality)을 이론적으로 증명하지는 못하며, 실증적 성과에 의존하는 휴리스틱적 성격을 지닌다 (Section 3, 6).</li>
+<li><strong>비가산적 비용 함수의 적용 한계 (Non-additive Costs):</strong> 융합 연산자 지연시간(fused-operator latency)과 같이 그룹 간 합산으로 표현되지 않는 비가산적 비용 함수는 본 보고서의 이분 탐색(binary search)으로 처리할 수 없으며, 비용이 훨씬 높은 비선형 루트 파인딩(nonlinear root-finding)을 필요로 한다 (Section 6).</li>
+<li><strong>보정 도메인 의존성 (Calibration Domain Dependence):</strong> RCO가 보정 데이터셋의 KL divergence를 최적화하므로, 보정 도메인(예: 코딩 전용 데이터 vs 일반 텍스트)의 특성에 따라 보존되는 모델의 능력이 극단적으로 변화한다 (Section 4.2, Table 1).</li>
+</ul>
+<hr />
+<h4 id="6-정보-유형별-서술-구분-distinction-of-fact-claim-interpretation">6. 정보 유형별 서술 구분 (Distinction of Fact, Claim, Interpretation)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">주요 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>객관적 사실 (Fact)</strong></td>
+<td style="text-align:left">- 예산 제약 수식 $C(\boldsymbol{\alpha}) = \sum w_i \langle \mathbf{p}_i, \mathbf{c} \rangle = B$ 및 명제 1, 2, 3, 4, 5, 6의 수학적 수식과 증명.&lt;br&gt;- MCKP 및 LLM 벤치마크 모델(Qwen3, OLMoE, Qwen1.5-MoE 등)의 정량적 측정 수치(PPL, Zero-shot accuracy, Wall-clock time).&lt;br&gt;- Remark 7 수식 $\langle \mathbf{n}, D\mathbf{m} \rangle = \mathbf{m}^\top (D - \bar{d}I) \mathbf{n} + \bar{d}\langle \mathbf{m}, \mathbf{n} \rangle$ 및 다중 제약 자코비안 $J = AM + D \succ 0$.&lt;br&gt;- Algorithm 1 연산 순서 및 하드웨어(RTX 3090, RTX A6000 등) 실행 조건 데이터.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>저자의 주장 (Source Claim)</strong></td>
+<td style="text-align:left">- RCO가 벌점 계수나 스케줄링 튜닝 없이 매 step마다 연속 예산을 정밀 준수함.&lt;br&gt;- 피셔 측도 대신 유클리드 주변 측도를 채택하여 역행렬 계산을 제거함으로써 연산 비용을 획기적으로 절감함.&lt;br&gt;- 접공간 투영이 STE의 제약-법선 편향을 제거하여 기울기 품질에 무관하게 예산 준수 정확성을 보장함.&lt;br&gt;- RCO가 기존 진화 탐색 및 라그랑주 기법 대비 비약적으로 빠른 벽시계 시간 내에 최적 성능을 달성함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>작성자 해석 (Interpretation)</strong></td>
+<td style="text-align:left">- 본 소스 context의 내용 구조 분석 및 핵심 논지 재구성 (소재 위치 표기 및 수식·실험 결과 간 논리적 연계 구조 정리).</td>
+</tr>
+</tbody>
+</table>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/dan-alistarh/">Dan Alistarh</a></li>
+<li><a href="../../entities/people/liu/">류</a></li>
+<li><a href="../../entities/people/michael-helcig/">Michael Helcig</a></li>
+<li><a href="../../kinds/paper/">논문</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></section>
+</main>
+</body>
+</html>

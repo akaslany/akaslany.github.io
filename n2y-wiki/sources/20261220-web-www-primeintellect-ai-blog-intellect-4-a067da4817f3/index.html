@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INTELLECT-4</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>INTELLECT-4</h1>
+<p class="page-meta">웹 · 2026-12-20</p>
+<h2 id="요약">요약</h2>
+<p>프라임 인텔렉트가 장기 에이전트 작업용 INTELLECT-4와 사후 훈련 스택을 공개하고 성능과 비용 효율성을 제시했다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.primeintellect.ai/blog/intellect-4">출처</a> · <a href="https://www.youtube.com/watch?v=RKmex-fyQaE">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/mixture-of-experts/">Mixture-of-Experts</a></li>
+<li><a href="../../concepts/recursive-language-models/">Recursive Language Models</a></li>
+<li><a href="../../concepts/reinforcement-learning/">Reinforcement Learning</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/hugging-face/">Hugging Face</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="intellect-4-모델-공개-및-기술-성과-해설-보고서">INTELLECT-4 모델 공개 및 기술 성과 해설 보고서</h3>
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 프라임 인텔렉트(Prime Intellect)가 2026년 12월 18일에 공개한 인공지능 모델인 INTELLECT-4의 기술적 특징, 사후 훈련 파이프라인, 벤치마크 성과 및 오픈소스 생태계 기여 내용을 분석·요약한 보고서이다.</p>
+<p>INTELLECT-4는 총 2,840억 개(284B)의 매개변수 중 130억 개(13B)의 활성 매개변수를 갖는 혼합 전문가(MoE, Mixture-of-Experts) 구조의 언어 모델이다. 이 모델은 100만(1M) 토큰의 컨텍스트 창을 지원하며, 장시간 지속되는 에이전트 작업(long-running agentic work)을 수행할 수 있도록 재귀 언어 모델(RLM, Recursive Language Model) 형태로 훈련되었다.</p>
+<p>프라임 인텔렉트는 딥시크-V4-플래시(DeepSeek-V4-Flash) 베이스 모델을 바탕으로 자체 사후 훈련 플랫폼인 '모델 팩토리(Model Factory)' 단일 스택에서 데이터 생성, 지도 미세조정(SFT), 비동기 강화학습(RL) 및 평가 등 사후 훈련 전 과정을 직접 수행하였다. 이와 함께 에이전트 실행 환경인 프라임 에이전트(Prime Agent)와 훈련 스택인 prime-rl, 검증 프레임워크인 verifiers를 모델 가중치(Hugging Face)와 함께 공개하였다.</p>
+<p>프라임 인텔렉트는 이번 공개를 통해 오픈 에이전트 사후 훈련(open agentic post-training)을 위한 재현 가능한 기반을 커뮤니티 전체에 제공하고자 하는 목표를 제시하고 있다.</p>
+<p><strong>[소스에서 직접 언급된 사실]</strong></p>
+<ul>
+<li>INTELLECT-4는 284B 총 매개변수 / 13B 활성 매개변수를 갖는 MoE 구조의 모델이며, 1M 토큰 컨텍스트 창을 지원하고 RLM 형태로 훈련되었다.</li>
+<li>DeepSeek-V4-Flash 베이스 모델을 활용하여 Prime Intellect가 단일 플랫폼(Model Factory)에서 SFT, RL, 평가 등 사후 훈련 전 과정을 완수했다.</li>
+<li>모델 가중치(Hugging Face)와 함께 prime-rl, verifiers, Prime Agent 오픈소스 스택이 동시에 공개되었다.</li>
+</ul>
+<p><strong>[소스가 주장하는 바 (목표 및 비전)]</strong></p>
+<ul>
+<li>INTELLECT-4 모델과 이를 생성한 오픈소스 훈련 스택을 함께 배포함으로써 누구나 재현 가능한 오픈 에이전트 사후 훈련(open agentic post-training)의 기반을 구축하고 커뮤니티 생태계를 확장하는 것을 목표로 한다.</li>
+</ul>
+<hr />
+<h4 id="2-주요-논점-key-technical-points-benchmarks">2. 주요 논점 (Key Technical Points &amp; Benchmarks)</h4>
+<h5 id="2-1-모델-아키텍처-및-에이전트-환경-rlm과-prime-agent-연동">2.1. 모델 아키텍처 및 에이전트 환경 (RLM과 Prime Agent 연동)</h5>
+<ul>
+<li>
+<p><strong>[논점]</strong>: DeepSeek-V4-Flash 베이스 기반의 284B/13B MoE 구조 채택 및 Prime Agent 하네스와의 동시 설계(co-design).</p>
+</li>
+<li>
+<p><strong>[근거]</strong>: 장시간 지속되는 에이전트 작업 처리를 위해 RLM 형태로 훈련되었으며, 멀티 에이전트 및 장기 실행(long-horizon) 환경인 Prime Agent와 긴밀히 연동되도록 설계됨.</p>
+</li>
+<li>
+<p><strong>[사례/데이터]</strong>:</p>
+<ul>
+<li>지속적 파이썬(Python) 커널 내 직접 코드 작성 기능.</li>
+<li>코드 수준에서의 툴 호출(call tools from code) 기능.</li>
+<li>하위 에이전트(sub-agent)로의 서브타스크 위임 기능.</li>
+<li>컨텍스트 창 한계에 도달 시 작업을 지속하기 위해 스스로 컨텍스트를 축소(compacting)하는 기능.</li>
+</ul>
+</li>
+<li>
+<p><strong>[소스 내 위치]</strong>: 'INTELLECT-4' 도입부 및 'How we built it' 섹션.</p>
+</li>
+<li>
+<p><strong>[사실]</strong>: INTELLECT-4는 DeepSeek-V4-Flash를 기반으로 훈련되었으며, Prime Agent 하네스 환경에서 최적의 작동을 보장하도록 동시 설계되었다.</p>
+</li>
+<li>
+<p><strong>[소스가 주장하는 바]</strong>: 모델이 스스로 컨텍스트를 압축(compacts its own context)함으로써 1M 토큰의 컨텍스트 창 상한을 넘어서는 장기 지속 에이전트 작업을 끊김 없이 계속 처리할 수 있다.</p>
+</li>
+<li>
+<p><strong>[작성자의 해석]</strong>: 단순히 문맥 창 크기만을 늘린 것이 아니라, 코드 기반 툴 실행, 서브 에이전트 위임, 동적 컨텍스트 압축 매커니즘을 결합하여 장기 수행 작업에서의 컴퓨팅 자원 소비 및 컨텍스트 손실 문제를 아키텍처 수준에서 해결하고자 한 시도로 평가된다.</p>
+</li>
+</ul>
+<hr />
+<h5 id="2-2-벤치마크-성능-평가-및-비용-효율성-benchmarks-cost-efficiency">2.2. 벤치마크 성능 평가 및 비용 효율성 (Benchmarks &amp; Cost-Efficiency)</h5>
+<ul>
+<li><strong>[논점]</strong>: 주요 비교 모델 대비 소프트웨어 엔지니어링, 지식 작업 및 비정형 벤치마크에서의 정량적 성과, 하네스 평가 방법론 및 영역별 파레토 전선(Pareto frontier) 분석.</li>
+<li><strong>[근거]</strong>: 오픈 웨이트 모델인 GLM-5.3 Flash, Inkling 2 Small/Mini, Beam 1.0, DeepSeek-V4-Flash-0731과 상호 비교 평가를 실시함. 타사 베이스라인 모델들은 프로덕션 하네스(Claude Code, Pi, DeepSeek Harness)에서 실행하였고, INTELLECT-4는 전용 RLM 하네스인 Prime Agent에서 평가를 진행함. 각 벤치마크 점수는 모델/벤치마크 원저자의 발표 점수와 자체 재평가 점수 중 더 높은 수치를 반영함.</li>
+<li><strong>[사례/데이터]</strong>:</li>
+</ul>
+<p><strong>주요 벤치마크 성능 비교 표</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">벤치마크 항목</th>
+<th style="text-align:left">INTELLECT-4</th>
+<th style="text-align:left">GLM-5.3 Flash</th>
+<th style="text-align:left">DS-V4-Flash-0731</th>
+<th style="text-align:left">Inkling 2 Small</th>
+<th style="text-align:left">Inkling 2 Mini</th>
+<th style="text-align:left">Beam 1.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>활성 / 총 매개변수</strong></td>
+<td style="text-align:left"><strong>13B/284B</strong></td>
+<td style="text-align:left">18B/320B</td>
+<td style="text-align:left">13B/284B</td>
+<td style="text-align:left">17B/594B</td>
+<td style="text-align:left">3.4B/26.4B</td>
+<td style="text-align:left">23.4B/501B</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>DeepSWE 1.1</strong></td>
+<td style="text-align:left">58.0</td>
+<td style="text-align:left">63.7</td>
+<td style="text-align:left">54.4</td>
+<td style="text-align:left"><strong>72.1</strong></td>
+<td style="text-align:left">48.2</td>
+<td style="text-align:left">44.4</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>SWE-sweep</strong></td>
+<td style="text-align:left"><strong>2.35</strong></td>
+<td style="text-align:left">0.76</td>
+<td style="text-align:left">0.47</td>
+<td style="text-align:left">2.24</td>
+<td style="text-align:left">0.54</td>
+<td style="text-align:left">0.47</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>ProgramBench (alm. res.)</strong></td>
+<td style="text-align:left"><strong>16.5</strong></td>
+<td style="text-align:left">16.0</td>
+<td style="text-align:left">6.5</td>
+<td style="text-align:left">14.5</td>
+<td style="text-align:left">1.0</td>
+<td style="text-align:left">2.0</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Terminal-Bench 2.1</strong></td>
+<td style="text-align:left">81.0</td>
+<td style="text-align:left"><strong>84.3</strong></td>
+<td style="text-align:left">82.7</td>
+<td style="text-align:left">81.3</td>
+<td style="text-align:left">71.6</td>
+<td style="text-align:left">80.2</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>AutomationBench v1.0.6</strong></td>
+<td style="text-align:left"><strong>74.5</strong></td>
+<td style="text-align:left">70.0</td>
+<td style="text-align:left">65.3</td>
+<td style="text-align:left">64.1</td>
+<td style="text-align:left">60.0</td>
+<td style="text-align:left">64.9</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>PI-AutomationBench</strong></td>
+<td style="text-align:left"><strong>89.5</strong></td>
+<td style="text-align:left">87.6</td>
+<td style="text-align:left">86.9</td>
+<td style="text-align:left">85.8</td>
+<td style="text-align:left">83.9</td>
+<td style="text-align:left">82.8</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>EnterpriseOps-Gym</strong></td>
+<td style="text-align:left">45.0</td>
+<td style="text-align:left">39.9</td>
+<td style="text-align:left">42.7</td>
+<td style="text-align:left"><strong>46.8</strong></td>
+<td style="text-align:left">42.0</td>
+<td style="text-align:left">43.3</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>APEX-Agents 1.1 (pass@1)</strong></td>
+<td style="text-align:left"><strong>64.3</strong></td>
+<td style="text-align:left">52.8</td>
+<td style="text-align:left">55.3</td>
+<td style="text-align:left">56.2</td>
+<td style="text-align:left">51.9</td>
+<td style="text-align:left">48.8</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>GDP.pdf 1.0</strong></td>
+<td style="text-align:left">16.3</td>
+<td style="text-align:left">15.4</td>
+<td style="text-align:left">11.0</td>
+<td style="text-align:left"><strong>25.2</strong></td>
+<td style="text-align:left">10.5</td>
+<td style="text-align:left">11.6</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>PI-OfficeQA v2</strong></td>
+<td style="text-align:left"><strong>76.3</strong></td>
+<td style="text-align:left">73.1</td>
+<td style="text-align:left">70.8</td>
+<td style="text-align:left"><strong>76.3</strong></td>
+<td style="text-align:left">49.0</td>
+<td style="text-align:left">58.7</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>HLE-Diamond (text only)</strong></td>
+<td style="text-align:left"><strong>68.3</strong></td>
+<td style="text-align:left">42.9</td>
+<td style="text-align:left">63.9</td>
+<td style="text-align:left">64.3</td>
+<td style="text-align:left">42.9</td>
+<td style="text-align:left">40.3</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RuneScapeBench (30m log-skill)</strong></td>
+<td style="text-align:left">5.19</td>
+<td style="text-align:left">3.83</td>
+<td style="text-align:left">4.20</td>
+<td style="text-align:left">5.01</td>
+<td style="text-align:left">3.93</td>
+<td style="text-align:left"><strong>5.26</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>FutureSim (Brier Skill)</strong></td>
+<td style="text-align:left">0.117</td>
+<td style="text-align:left">0.111</td>
+<td style="text-align:left">0.074</td>
+<td style="text-align:left"><strong>0.126</strong></td>
+<td style="text-align:left">0.024</td>
+<td style="text-align:left">0.111</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>GameDevBench</strong></td>
+<td style="text-align:left">58.1</td>
+<td style="text-align:left"><strong>60.4</strong></td>
+<td style="text-align:left">44.7</td>
+<td style="text-align:left">58.9</td>
+<td style="text-align:left">33.9</td>
+<td style="text-align:left">45.9</td>
+</tr>
+</tbody>
+</table>
+<p><strong>영역별 이론적 추론 비용(Log Scale) 및 평균 성능 파레토 전선 데이터</strong></p>
+<ul>
+<li>이론적 추론 비용 산출식: $(0.25 \times \text{입력 토큰} + \text{출력 토큰}) \times \text{활성 매개변수} \times \alpha$</li>
+</ul>
+<ol>
+<li><strong>전체(Overall) 영역</strong>:
+<ul>
+<li>INTELLECT-4: 평균 <strong>54.3%</strong> / 추론 비용 <strong>0.841357</strong> (파레토 최적 달성)</li>
+<li>Inkling 2 Small: 평균 54.0% / 추론 비용 1.617611</li>
+<li>GLM-5.3 Flash: 평균 49.3% / 추론 비용 1.025757</li>
+<li>DS-V4-Flash-0731: 평균 48.0% / 추론 비용 0.75217</li>
+<li>Beam 1.0: 평균 45.3% / 추론 비용 0.922972</li>
+<li>Inkling 2 Mini: 평균 40.9% / 추론 비용 0.708392</li>
+</ul>
+</li>
+<li><strong>코딩(Coding) 영역</strong>:
+<ul>
+<li>Inkling 2 Small: 평균 <strong>45.8%</strong> / 추론 비용 5.367682</li>
+<li>GLM-5.3 Flash: 평균 45.0% / 추론 비용 3.661885</li>
+<li>INTELLECT-4: 평균 43.2% / 추론 비용 <strong>1.758604</strong></li>
+<li>DS-V4-Flash-0731: 평균 37.8% / 추론 비용 1.433886</li>
+<li>Beam 1.0: 평균 34.6% / 추론 비용 1.248234</li>
+<li>Inkling 2 Mini: 평균 31.0% / 추론 비용 1.891225</li>
+</ul>
+</li>
+<li><strong>지식 작업(Knowledge work) 영역</strong>:
+<ul>
+<li>INTELLECT-4: 평균 <strong>62.0%</strong> / 추론 비용 <strong>0.402786</strong> (파레토 최적 달성)</li>
+<li>Inkling 2 Small: 평균 59.8% / 추론 비용 0.62097</li>
+<li>DS-V4-Flash-0731: 평균 56.6% / 추론 비용 0.401893</li>
+<li>GLM-5.3 Flash: 평균 54.5% / 추론 비용 0.357142</li>
+<li>Beam 1.0: 평균 50.1% / 추론 비용 0.53602</li>
+<li>Inkling 2 Mini: 평균 48.6% / 추론 비용 0.237171</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li>
+<p><strong>[소스 내 위치]</strong>: 'Benchmarks' 섹션.</p>
+</li>
+<li>
+<p><strong>[사실]</strong>: INTELLECT-4는 SWE-sweep(2.35), ProgramBench(16.5), AutomationBench v1.0.6(74.5), PI-AutomationBench(89.5), APEX-Agents 1.1(64.3), HLE-Diamond(68.3) 등 6개 항목에서 단독 1위를 달성했고, PI-OfficeQA v2(76.3)에서는 Inkling 2 Small과 동률 1위를 차지했다.</p>
+</li>
+<li>
+<p><strong>[소스가 주장하는 바]</strong>: INTELLECT-4는 자신보다 큰 체급의 모델과 동등하거나 이를 상회하는 성과를 내며, 지식 작업 및 종합 영역 파레토 전선에서 탁월한 비용 효율성을 증명한다.</p>
+</li>
+<li>
+<p><strong>[작성자의 해석]</strong>: INTELLECT-4는 2,840억 개의 전체 매개변수 중 130억 개만 활성화(13B/284B)하는 희소 MoE 아키텍처와 컨텍스트 축소 기술을 조화시켰다. 이를 통해 Inkling 2 Small(54.0%)과 거의 동일한 종합 성능(54.3%)을 내면서도 이론적 추론 비용은 절반 수준(0.84 대 1.62)으로 절감하여 대규모 에이전트 운용의 파레토 우위를 효율적으로 확보했음이 검증된다.</p>
+</li>
+</ul>
+<hr />
+<h5 id="2-3-model-factory-기반-강화학습-rl-및-파이프라인">2.3. Model Factory 기반 강화학습(RL) 및 파이프라인</h5>
+<ul>
+<li>
+<p><strong>[논점]</strong>: prime-rl 분리형 아키텍처 기반 강화학습 파이프라인 구축 및 대규모 비동기 롤아웃 환경.</p>
+</li>
+<li>
+<p><strong>[근거]</strong>: 단일 에이전트 롤아웃이 최대 48시간 동안 실행될 수 있으므로 추론, 훈련, 오케스트레이션을 독립적으로 분리 구조화함.</p>
+</li>
+<li>
+<p><strong>[사례/데이터]</strong>:</p>
+<ul>
+<li><strong>인프라 및 시스템 구조</strong>: vLLM 라우터(vLLM router)의 세션 고정형 프레필/디코드(session-sticky prefill decode), NIXL 기반 KV 전송(KV over NIXL), 적응형 동시성 오케스트레이션(adaptive concurrency orchestration), 샌드박스 격리 microVM 기반 환경 워커(env workers x N sandbox isolated microVM), FSDP2 / EP(Expert Parallelism) / CP(Context Parallelism)를 결합한 분산 트레이너, NCCL 기반의 가중치 동기화 구조 채택.</li>
+<li><strong>훈련 규모 및 하드웨어</strong>: 456개의 B200 GPU에서 9.5일간 1,130 스텝 동안 RL 진행. 총 롤아웃 수 500만(5M) 회 이상, 동시 진행 롤아웃(in flight) 20,000개 이상, 피크 시 60,000개 이상의 Prime Sandboxes microVM 동시 실행.</li>
+<li><strong>3단계 추론 노력(Reasoning effort) 동시 훈련</strong>: 단일 RL 실행 과정에서 Max, High, Low의 3가지 추론 노력을 동시에 학습시킴.</li>
+<li><strong>성능 및 토큰 변화 그래프 관측 수치</strong>: DeepSWE pass@1 기준 Max effort 성능이 초기 38.0%에서 스텝 진행에 따라 상승하여 마지막 5개 체크포인트 평균 56.6%를 기록함. Low effort 설정 모델은 초기 Max effort 점수를 상회하면서도 토큰 사용량을 33% 절감함.</li>
+</ul>
+</li>
+<li>
+<p><strong>[소스 내 위치]</strong>: 'How we built it - Model Factory' 섹션.</p>
+</li>
+<li>
+<p><strong>[사실]</strong>: RL 훈련은 456개 B200 GPU 환경에서 9.5일간 1,130 스텝 동안 수행되었으며, 피크 시 6만 개 이상의 microVM이 동시 구동되었다.</p>
+</li>
+<li>
+<p><strong>[소스가 주장하는 바]</strong>: prime-rl 기반의 비동기 모듈 분리를 통해 최대 48시간에 달하는 초장기 에이전트 롤아웃 훈련을 안정적으로 완수할 수 있었다.</p>
+</li>
+<li>
+<p><strong>[작성자의 해석]</strong>: 추론 노력을 계층화(Max, High, Low)하여 다단계 롤아웃을 동시에 학습시킨 방식은 모델이 복잡도에 따라 연산 자원을 효율적으로 배분하도록 유도하여 훈련 효율성을 극대화한 핵심 기술 요소로 분석된다.</p>
+</li>
+</ul>
+<hr />
+<h5 id="2-4-data-factory를-통한-합성-데이터-파이프라인">2.4. Data Factory를 통한 합성 데이터 파이프라인</h5>
+<ul>
+<li>
+<p><strong>[논점]</strong>: 자체 멀티 에이전트 파이프라인(Data Factory) 기반의 고품질 SFT 및 RL 데이터셋 합성.</p>
+</li>
+<li>
+<p><strong>[근거]</strong>: 과제 제안, 해결, 검토 단계를 거쳐 참조 모델에 대해 검인을 수행하는 교정 파이프라인 구축.</p>
+</li>
+<li>
+<p><strong>[사례/데이터]</strong>:</p>
+<ul>
+<li>훈련 인프라와 동일한 샌드박스 및 추론 환경에서 데이터 생성 파이프라인 작동.</li>
+<li>지도 미세조정(SFT) 시퀀스 520만(5.2M) 개 생성.</li>
+<li>소프트웨어 엔지니어링, 터미널 작업, 기업 지식 작업, 과학 분야를 아우르는 약 21,400개의 RL 과제 생성.</li>
+</ul>
+</li>
+<li>
+<p><strong>[소스 내 위치]</strong>: 'How we built it - Data Factory' 섹션.</p>
+</li>
+<li>
+<p><strong>[사실]</strong>: Data Factory는 Model Factory와 동일한 샌드박스 인프라상에서 작동하여 5.2M SFT 시퀀스와 약 21,400개 RL 과제를 생산했다.</p>
+</li>
+<li>
+<p><strong>[소스가 주장하는 바]</strong>: 자동화된 멀티 에이전트 검증 파이프라인을 통해 정교한 사후 훈련 데이터셋을 자체 조달함으로써 모델 성과를 극대화했다.</p>
+</li>
+<li>
+<p><strong>[작성자의 해석]</strong>: 에이전트 과제 해결 체계 자체를 데이터 생산 과정에 반영함으로써 SFT 및 RL 학습 과정에서의 데이터 품질 오류를 최소화한 전략으로 볼 수 있다.</p>
+</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-figures-and-speakers">3. 등장 인물 및 화자 (Figures and Speakers)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">대상 / 명칭</th>
+<th style="text-align:left">설명 및 출처 정보</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>보고서 작성 및 게시 팀</strong></td>
+<td style="text-align:left">Prime Intellect TeamX</td>
+<td style="text-align:left">기술 보고서 및 아티클의 저자(Authors)로 명시됨.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>소유 및 저작권 주체</strong></td>
+<td style="text-align:left">Prime Intellect, Inc.</td>
+<td style="text-align:left">플랫폼 제공 및 저작권 소유 주체 (© 2026 Prime Intellect, Inc.).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>개별 연구원 / 개발자 실명</strong></td>
+<td style="text-align:left">확인 불가</td>
+<td style="text-align:left">소스 내에 세부 연구진 개인의 실명은 명시되어 있지 않음.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-수치-및-시점-metrics-specifications-and-timestamps">4. 수치 및 시점 (Metrics, Specifications, and Timestamps)</h4>
+<h5 id="주요-시점-timestamps">주요 시점 (Timestamps)</h5>
+<ul>
+<li><strong>INTELLECT-4 공개일</strong>: 2026년 12월 18일 (DEC 18TH, 2026)</li>
+<li><strong>관련 기술 아티클 게재일</strong>:
+<ul>
+<li>2026년 12월 7일 (Wiring Global GPU Compute Into One Fabric)</li>
+<li>2026년 12월 1일 (Fusing Distributed Load Balancing Inside Mega MoE Kernel)</li>
+<li>2026년 11월 19일 (RL Residency: A Retrospective)</li>
+</ul>
+</li>
+</ul>
+<h5 id="기술적-정량-수치-metrics-specifications">기술적 정량 수치 (Metrics &amp; Specifications)</h5>
+<ul>
+<li><strong>모델 아키텍처 사양</strong>:
+<ul>
+<li>총 매개변수: 2,840억 개 (284B)</li>
+<li>활성 매개변수: 130억 개 (13B)</li>
+<li>컨텍스트 창 크기: 100만 토큰 (1M tokens)</li>
+</ul>
+</li>
+<li><strong>강화학습(RL) 인프라 및 규모</strong>:
+<ul>
+<li>사용 하드웨어: B200 GPU 456개</li>
+<li>훈련 기간 및 스텝: 9.5일간 1,130 스텝</li>
+<li>롤아웃 수행 규모: 총 롤아웃 수 500만(5M) 회 이상, 동시 진행(in flight) 20,000회 이상</li>
+<li>microVM 가상화: 피크 시 60,000개 이상의 Prime Sandboxes microVM 동시 실행</li>
+<li>단일 롤아웃 최대 지속 시간: 최대 48시간</li>
+</ul>
+</li>
+<li><strong>데이터 생산량</strong>:
+<ul>
+<li>SFT 시퀀스: 5,200,000개 (5.2M)</li>
+<li>RL 과제: 약 21,400개</li>
+</ul>
+</li>
+<li><strong>성능 및 효율성 지표</strong>:
+<ul>
+<li>DeepSWE pass@1 (Max effort): 초기 38.0%에서 최종 56.6%로 상승 (마지막 5개 체크포인트 평균)</li>
+<li>Low effort 토큰 절감률: Max effort 대비 33% 적은 토큰 사용</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-and-uncertainties">5. 한계와 불확실성 (Limitations and Uncertainties)</h4>
+<ul>
+<li><strong>개별 연구진 인적 사항</strong>: 보고서 저자가 'Prime Intellect TeamX'로만 명시되어 있어 개별 연구원 및 기여자의 실명과 인적 사항은 확인 불가함 (소스에서 다루지 않음).</li>
+<li><strong>사전 훈련(Pre-training) 정보</strong>: 베이스 모델인 DeepSeek-V4-Flash의 사전 훈련 데이터셋 구성, 사전 훈련에 소요된 구체적 하드웨어 비용 및 세부 수치는 확인 불가함 (소스에서 다루지 않음).</li>
+<li><strong>실시간 프로덕션 지연 시간(Latency)</strong>: 실제 서비스 배포 환경에서의 사용자 체감 응답 지연 시간, 초당 토큰 처리량(TPS)에 관한 구체적 정량 데이터는 확인 불가함 (소스에서 다루지 않음).</li>
+<li><strong>오픈소스 가중치 라이선스 세부 조건</strong>: Hugging Face 링크 표기 외에 모델 가중치 및 스택의 상용화 범위와 구체적인 법적 라이선스 조항은 본문 소스에 명시되지 않아 확인 불가함 (소스에서 다루지 않음).</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/mixture-of-experts/">Mixture-of-Experts</a></li>
+<li><a href="../../concepts/recursive-language-models/">Recursive Language Models</a></li>
+<li><a href="../../concepts/reinforcement-learning/">Reinforcement Learning</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/hugging-face/">Hugging Face</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></section>
+</main>
+</body>
+</html>
