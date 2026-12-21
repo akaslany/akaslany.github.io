@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>two_part_code</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>two_part_code</h1>
+<p class="page-meta">논문 · 2026-12-21</p>
+<h2 id="요약">요약</h2>
+<p>트랜스포머의 점근적 최적 설명 길이를 수학적으로 증명하고 경사하강법의 최적화 한계를 분석한 연구</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/paper/">논문</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://arxiv.org/pdf/2509.22445">출처</a> · <a href="https://www.youtube.com/watch?v=zq8jMR8vfgA">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/transformer/">Transformer</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/geoffrey-hinton/">제프리 힌튼</a></li>
+<li><a href="../../entities/people/jacob-eisenstein/">Jacob Eisenstein</a></li>
+<li><a href="../../entities/people/james-cohan/">James Cohan</a></li>
+<li><a href="../../entities/people/kristina-toutanova/">Kristina Toutanova</a></li>
+<li><a href="../../entities/people/peter-shaw/">Peter Shaw</a></li>
+<li><a href="../../entities/people/van-camp/">반 캠프</a></li>
+<li><a href="../../entities/people/zhu/">Zhu</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="콜모고로프-복잡도와-딥러닝의-결합-트랜스포머를-위한-점근적-최적-설명-길이-목표-함수-해설-보고서">콜모고로프 복잡도와 딥러닝의 결합: 트랜스포머를 위한 점근적 최적 설명 길이 목표 함수 해설 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<h5 id="1-1-보고서-목적-및-소스-범위">1.1 보고서 목적 및 소스 범위</h5>
+<p>본 보고서는 학술 연구 논문 <em>&quot;BRIDGING KOLMOGOROV COMPLEXITY AND DEEP LEARNING: ASYMPTOTICALLY OPTIMAL DESCRIPTION LENGTH OBJECTIVES FOR TRANSFORMERS&quot;</em> (Peter Shaw et al., Google DeepMind &amp; Google Research)의 이론적 정의, 수학적 정리, 부록 증명 및 실증 데이터만을 엄밀한 근거로 삼아 작성되었습니다. 본 보고서의 모든 서술은 제공된 소스 문서의 범위 내로 제한되며, 외부 지식이나 검증되지 않은 추측은 배제되었습니다.</p>
+<p>보고서 내 서술은 정밀성을 기하기 위해 객관적 규명 사실(Fact), 논문 저자들의 핵심 주장(Source Claim), 그리고 정보이론 및 AI 이론적 관점에서의 학술적 해석(Interpretation)으로 명확히 구별하여 제공됩니다.</p>
+<p>본 연구는 계산 이론의 핵심인 콜모고로프 복잡도(Kolmogorov Complexity) 및 최소 설명 길이(Minimum Description Length, MDL) 원칙을 딥러닝 트랜스포머(Transformer) 아키텍처와 통합하기 위한 이론적·실증적 프레임워크를 정립하는 것을 목적으로 합니다. 신경망 가중치에 적용되던 기존의 임의적 정규화 방식에서 벗어나, 데이터 내에 존재하는 모든 계산 가능한 정규성(Computational Regularity)을 포착할 수 있는 '점근적 최적 설명 길이(Asymptotically Optimal Description Length)' 목표 함수가 트랜스포머에 존재함을 수학적으로 증명하고, 이를 미분 가능한 가변적 목표 함수(Variational Objective)로 실현하는 방안과 최적화 수행 시 발생하는 구조적 과제를 종합적으로 분석합니다.</p>
+<h5 id="1-2-연구-배경-및-핵심-과제">1.2 연구 배경 및 핵심 과제</h5>
+<p>오캄의 면도날(Occam's razor) 정리는 '더 단순한 설명이 선호된다'는 머신러닝의 근본적 귀속 편향(Inductive Bias)을 형성합니다. 이를 데이터 압축 프레임워크로 정형화한 MDL 원칙은 모델 자체의 설명 길이와 해당 모델로 인코딩된 데이터의 설명 길이의 합을 최소화하는 모델이 최적의 일반화 성능을 제공한다고 봅니다. 즉, 데이터의 예측에 유용한 정규성은 곧 데이터 압축에 유용한 정규성과 정확히 일치합니다.</p>
+<p>그러나 가중치 수에 대한 단순한 나이브(Naive) 카운팅 방식은 과잉 파라미터화(Over-parameterized)된 대형 신경망이 보여주는 뛰어난 일반화 성능을 설명하지 못합니다. 기존 연구들은 양자화(Quantization), 하위공간 훈련(Subspace Training), 저순위 근사(Low-Rank Approximation/LoRA), 가변적 추론(Variational Inference) 등을 통해 신경망의 실질적 복잡도가 파라미터 수보다 훨씬 작을 수 있음을 보여주었습니다. 하지만 이들 기법은 특정한 가중치 표현 방식에 의존하는 개별적 설명 길이 척도를 정의할 뿐, 신경망 내에 존재할 수 있는 <em>모든</em> 정규성을 체계적이고 범용적으로 포착하는 프레임워크를 제공하지 못했습니다. 그 결과, 특정 패턴을 가중치 공간에서 효율적으로 인코딩하지 못할 경우 최적이 아닌 압축과 일반화 한계로 이어지는 구조적 문제점이 존재했습니다.</p>
+<hr />
+<h4 id="2-주요-논점-key-arguments-analysis">2. 주요 논점 (Key Arguments &amp; Analysis)</h4>
+<h5 id="2-1-논점-1-범용-2부-코드-universal-two-part-codes-및-점근적-최적성-정립">2.1 논점 1: 범용 2부 코드(Universal Two-Part Codes) 및 점근적 최적성 정립</h5>
+<h6 id="이론적-구조-및-명제-분석">이론적 구조 및 명제 분석</h6>
+<blockquote>
+<p><strong>[사실 (Fact)]</strong></p>
+<ul>
+<li><strong>2부 코드(Two-Part Code)의 정의 (Definition 1):</strong> 손실 없는 전송을 위해 송신자가 수신자에게 모델 가중치(가설 $h \in \mathcal{H}_M$)를 먼저 전송하고, 해당 가설에 기반해 데이터 라벨($Y \mid X$)을 전송하는 구조이다. 2부 코드 $M$의 총 설명 길이는 다음과 같이 정의된다:
+$$L^{\text{two-part}}_M(Y \mid X; h) = -\log_2 \alpha(h) - \log_2 p(Y \mid X; m_M(h))$$
+여기서 $\alpha(h)$는 가설에 대한 사전 확률(Prior)이며, 정보이론적 엄밀성에 따라 가설 공간 $\mathcal{H}_M$ 상의 하한 반계산 가능 반측도(Lower Semicomputable Semimeasure)로 정의된다. $-\log_2 p(Y \mid X; m_M(h))$는 음의 로그 우도(Negative Log-Likelihood, NLL)이다. 최소 달성 가능 설명 길이는 $L^{*, \text{two-part}}<em>M(Y \mid X) = \min</em>{h \in \mathcal{H}_M} L^{\text{two-part}}_M(Y \mid X; h)$이다.</li>
+<li><strong>범용 2부 코드(Universal Two-Part Code)의 존재 (Definition 2 &amp; Proposition 1):</strong> 모든 임의의 데이터셋 $(X, Y)$에 대해 다른 어떤 2부 코드 $M_2$보다 덧셈 상 수(Additive Constant) 범위 내에서 같거나 더 짧은 설명 길이를 달성하는 범용 2부 코드 $M_1$이 존재한다:
+$$L^{<em>, \text{two-part}}_{M_1}(Y \mid X) \le^+ L^{</em>, \text{two-part}}_{M_2}(Y \mid X)$$</li>
+<li><strong>최상위 경계 및 따름정리 (Corollary 1):</strong> 범용 2부 코드의 최소 설명 길이는 모델 함수 $f$의 콜모고로프 복잡도 $K(f)$를 이용한 하한선 $C^{\text{two-part}}(Y \mid X) := \min_{f \in \mathcal{F}} K(f) - \log_2 p(Y \mid X; f)$와 덧셈 상수 내에서 일치한다 ($L^{*, \text{two-part}}_M(Y \mid X) =^+ C^{\text{two-part}}(Y \mid X)$).</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>[소스 주장 (Source Claim)]</strong>
+콜모고로프 복잡도의 불변성 정리(Invariance Theorem)에 기반하여 정립된 범용 2부 코드는 임의의 도메인 전용 사전에 의존하지 않고도 데이터 내 모든 계산 가능한 정규성을 최적으로 인코딩할 수 있다. 그러나 엄격한 범용 코드를 구현하려면 튜링 머신과 같은 무한한 계산 자원이 필요하며, 정지 문제(Halting Problem)로 인해 이를 직접 최소화하는 것은 엄격히 계산 불가능(Uncomputable)하다.</p>
+</blockquote>
+<blockquote>
+<p><strong>[해석 (Interpretation)]</strong>
+계산 불가능성 문제를 극복하기 위해 저자들은 자원 경계 $R = (R_t, R_s) \in \mathbb{N}^2$ (시간 자원 $R_t$, 공간 자원 $R_s$)를 도입한 '점근적 최적(Asymptotically Optimal)' 코드 패밀리 개념(Definition 3 &amp; Proposition 2)을 제안합니다. 자원 경계 $R$이 확장됨에 따라 계산 가능한 자원 제한적 콜모고로프 복잡도 $K_{T,R}(f)$가 엄격한 복잡도 $K(f)$로 단조 감소하므로, 유한한 모델에서도 자원 한계를 확장함에 따라 범용 최적성에 점근적으로 수렴하는 설명 길이 목표 함수를 수립할 수 있습니다.</p>
+</blockquote>
+<hr />
+<h5 id="2-2-논점-2-트랜스포머의-계산적-범용성과-점근적-최적-2부-코드의-존재-증명">2.2 논점 2: 트랜스포머의 계산적 범용성과 점근적 최적 2부 코드의 존재 증명</h5>
+<p>소스 논문의 Section 4.1 및 Appendix B.5, B.6(Theorem 1)은 트랜스포머 인코더(Transformer Encoder)가 시퀀스 분류 환경에서 계산적 범용성(Computational Universality)을 가짐을 입증하고, 이를 통해 트랜스포머를 위한 점근적 최적 2부 코드 패밀리가 존재함을 증명합니다.</p>
+<h6 id="alta-컴파일러-기반-zmap-구조-및-텐서-자원-대응-체계">ALTA 컴파일러 기반 $zmap$ 구조 및 텐서-자원 대응 체계</h6>
+<ul>
+<li>
+<p><strong>ALTA 컴파일러 기반 매핑 함수 $zmap(T, R, z)$의 메커니즘:</strong></p>
+<ul>
+<li>저자들은 기호 프로그램(Symbolic Programs)을 트랜스포머 가중치로 변환하는 ALTA 컴파일러를 확장하여, 범용 프리픽스 튜링 머신 $T$, 자원 경계 $R=(R_t, R_s)$, 비트 프로그램 $z \in Z_{T,R}$를 입력받아 튜링 머신의 동작을 완벽히 모사하는 트랜스포머 파라미터 $h_z = zmap(T, R, z)$를 정밀히 구축했습니다.</li>
+<li>$zmap$이 생성하는 가중치 텐서 구조는 튜링 머신의 상태 전이 함수(Transition Function)를 하드 어텐션(Hard Attention) 및 MLP 규칙(MLP Rules)으로 직접 인코딩합니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>프롬프트 토큰(Prompt Tokens) 인코딩 및 미사용 영역의 사후 분포 설정:</strong></p>
+<ul>
+<li>입력 시퀀스 최전단에 $R_s$개(공간 자원 경계)의 학습 가능한 프롬프트 토큰 $(p_1, p_2, \dots, p_{R_s})$을 전치(Prepend)시킵니다.</li>
+<li>프롬프트 토큰 임베딩 테이블의 첫 번째 열 가중치 $b_{z_i}$가 프로그램 $z$의 비트 정보($z_i = 1 \to 1.0, z_i = 0 \to -1.0$)를 인코딩하며, 나머지 영역은 튜링 머신의 작업(Work) 및 출력(Output) 테이프 메모리로 동작합니다.</li>
+<li><strong>핵심 연결 메커니즘:</strong> 프로그램 길이 $|z|$를 초과하는 미사용 프롬프트 비트 영역($i &gt; |z|$)에는 $r = 0.0$을 할당합니다. 이 영역은 튜링 머신이 정지할 때까지 어텐션 헤드에 의해 전혀 읽히지 않으므로, 사후 분포를 사전 분포와 동일하게 설정하여 KL 다이버전스 비용 없이 &quot;공짜(For free)&quot;로 전송할 수 있습니다. 이는 Section 2.3의 Theorem 2 증명에서 KL 다이버전스 상한선 $|z| + c_T$를 도출하는 핵심 매개체가 됩니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>트랜스포머 메커니즘 개조 및 자원 경계 매핑:</strong></p>
+<ul>
+<li><strong>시간 자원 경계 ($R_t$):</strong> 튜링 머신의 단계별 실행을 모사하기 위해 유니버설 트랜스포머(Universal Transformer) 형태의 레이어 간 가중치 공유(Layerwise Weight Sharing)를 적용합니다. 모델의 깊이(또는 반복 레이어 수)가 $O(R_t)$로 확장되어도 전체 가중치 파라미터 수는 증가하지 않고 일정하게 유지됩니다.</li>
+<li><strong>공간 자원 경계 ($R_s$):</strong> 튜링 머신 테이프 용량 및 프롬프트 토큰 수 $O(R_s)$에 대응합니다. 파라미터 수의 증가 비율은 오직 프롬프트 임베딩 테이블의 행(Row) 수 확장에만 한정됩니다.</li>
+<li><strong>정규화 및 활성화 함수 개조:</strong> ALTA 컴파일러와의 호환성 및 수진동 방지를 위해 표준 레이어 정규화(LayerNorm) 대신 쇄빙 역할을 하는 Tanh Normalization(Zhu et al., 2025)을 적용하고, 부호화된 일핫(Signed One-Hot) 벡터 표현 및 상대 위치 임베딩(Relative Position Representations)을 결합했습니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>사전 확률 설정 및 정리 1 (Theorem 1):</strong></p>
+<ul>
+<li>$zmap(T, R, z)$로 매핑되는 가중치 $h_z$에 대해 $-\log_2 \alpha_{M_R}(h_z) = |z|$를 할당하고, 매핑 범위 밖의 가중치에는 0의 확률을 부여하는 사전을 정의함으로써 점근적 최적 2부 코드 패밀리 ${M_R}$의 존재를 증명하였습니다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-3-논점-3-가우시안-혼합-모델-gmm-기반-가변적-코드-variational-code-의-미분-가능성-및-점근적-최적성">2.3 논점 3: 가우시안 혼합 모델(GMM) 기반 가변적 코드(Variational Code)의 미분 가능성 및 점근적 최적성</h5>
+<p>Section 5, 5.1 및 Appendix B.8, B.9, B.10(Theorem 2)은 수학적 엄밀성을 유지하면서 경사하강법(Gradient Descent)으로 연속 최적화가 가능한 미분 가능한 가변적 코드(Variational Code) 체계를 다룹니다.</p>
+<h6 id="가변적-코드의-정보이론적-구조-및-bits-back-인코딩">가변적 코드의 정보이론적 구조 및 Bits-Back 인코딩</h6>
+<p>가변적 코드는 단일 가설 매핑 대신 가설 공간 상의 사후 분포 $\beta_M(h; \phi)$를 도입하여, 힌튼과 반 캠프(Hinton &amp; Van Camp, 1993)의 <strong>Bits-Back 인코딩 메커니즘</strong>에 따라 설명 길이를 정의합니다:
+$$\mathcal{L}^{\text{var}}_M(Y \mid X, \phi) = \text{KL}[\beta_M(\cdot; \phi) \parallel \alpha_M(\cdot; \psi)] - \log_2 p_M(Y \mid X; \phi)$$
+여기서 $\psi$는 적응형 사전(Adaptive Prior) 파라미터이며, 본 체계는 불확실성이 높은 파라미터일수록 수신자에게 전송하는 비용이 절감되는 정규화 효과를 제공합니다.</p>
+<h6 id="적응형-gmm-사전과-소프트-양자화-soft-quantization">적응형 GMM 사전과 소프트 양자화 (Soft Quantization)</h6>
+<ul>
+<li><strong>적응형 GMM 사전/사후 분포 파라미터화:</strong>
+가중치 그룹에 대해 $K$개의 성분을 갖는 가우시안 혼합 모델(GMM) 사전을 공유합니다:
+$$\text{GMM}(x; \omega) = \sum_{k=1}^K \pi_k \mathcal{N}(x; \mu_k, \sigma_k^2)$$</li>
+<li><strong>소프트 양자화 및 섀논 엔트로피 수렴:</strong>
+사후 분포의 분산이 0으로 수렴($\sigma_k^2 \to 0$, Dirac delta $\delta(x - \mu_k)$)함에 따라 가중치들은 GMM 사전의 특정 평균 $\mu_k$ 주변으로 클러스터링됩니다. 이 연속적 가중치 클러스터링(Soft Quantization)을 통해 파라미터 전송 비용은 이론적 하한선인 <strong>섀논 엔트로피(Shannon Entropy) 하한선 $N \cdot H(p)$</strong> ($p$는 클러스터별 임피리컬 빈도)로 정밀하게 수렴합니다.</li>
+<li><strong>미분 가능성 확보:</strong>
+사후 분포 샘플링 시 연속 변수에는 가우시안 재파라미터화(Reparameterization Trick)를, 이산 범주형 프롬프트 성분에는 ST Gumbel-Softmax 기법을 적용하여 역전파(Backpropagation) 가능한 가변적 손실 함수를 완성합니다.</li>
+</ul>
+<h6 id="theorem-2-핵심-증명-구조-사전-파라미터-비용을-포함한-엄밀한-상한선">Theorem 2 핵심 증명 구조 (사전 파라미터 비용을 포함한 엄밀한 상한선)</h6>
+<p>독립적인 GMM 사전/사후 분포 체계에서도 트랜스포머 인코더가 점근적 최적성을 만족함을 증명(Theorem 2)하기 위한 핵심 상한선 공식은 다음과 같습니다:</p>
+<p>$$\mathcal{L}^{\text{adaptive-var}}<em>{M_R}(Y \mid X; \psi^R, \phi^{R,z}) \le c</em>\Psi + |z| + c_T - \log_2 p(Y \mid X; f_T^z)$$</p>
+<ol>
+<li><strong>사전 파라미터 전송 비용 $c_\Psi$의 독립성 유도:</strong>
+적응형 사전을 전송하는 정수 비트 비용 $c_\Psi = L_{\Psi_{M_R}}(\psi)$가 존재합니다. 프롬프트 임베딩 테이블의 모든 행($R_s$)에 대해 임베딩 특성 열(Column) 단위로 GMM 사전을 공유하도록 설계함으로써, 사전 파라미터의 개수가 공간 자원 $R_s$ 및 시간 자원 $R_t$의 확장에 영향을 받지 않고 상수로 고정됩니다. 따라서 $c_\Psi$는 자원 경계 $R$에 철저히 독립적입니다.</li>
+<li><strong>프로그램 비트 인코딩 및 KL 상한선 도출:</strong>
+프로그램 $z$의 비트를 인코딩하는 첫 $|z|$개 프롬프트 비트의 사후 분포는 Delta 함수 형태로 지정되어 비트당 1비트(총 $|z|$ 비트)를 소모합니다. Section 2.2에서 정립한 바와 같이, 미사용 영역($(R_s - |z|)$ 비트)의 사후 분포는 사전 분포(Rademacher 분포)와 완전히 일치하도록 지정하여 KL 다이버전스를 정확히 0으로 만듭니다.</li>
+<li><strong>상수 $c_T$ 및 결론:</strong>
+프롬프트 외의 고정 가중치 텐서들이 소모하는 KL 비용은 튜링 머신 $T$의 구조에만 의존하는 상수 $c_T$로 제한됩니다. 이에 따라 전체 가변적 설명 길이는 최적의 2부 코드 경계 $C_{T,R}^{\text{two-part}}(Y \mid X)$에 상응하는 점근적 최적성을 완전히 입증합니다.</li>
+</ol>
+<hr />
+<h5 id="2-4-논점-4-패리티-parity-과제-실증-분석-및-최적화-한계">2.4 논점 4: 패리티(Parity) 과제 실증 분석 및 최적화 한계</h5>
+<p>Section 6.1, Appendix C.1 및 C.2의 수치를 인용하여 패리티(Parity) 알고리즘 과제에 대한 실증 결과 및 경사하강법 옵티마이저 간의 비교 분석을 정리합니다.</p>
+<h6 id="패리티-과제-실증-성과-비교-table-1-및-table-3-인용-종합">패리티 과제 실증 성과 비교 (Table 1 및 Table 3 인용 종합)</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">초기화 방식 (Init.)</th>
+<th style="text-align:left">학습 목표 (Objective)</th>
+<th style="text-align:left">최적화기 (Optimizer)</th>
+<th style="text-align:left">KL 다이버전스 (KL, bits)</th>
+<th style="text-align:left">학습 NLL (Train NLL, bits)</th>
+<th style="text-align:left">학습 정확도 (Train Acc.)</th>
+<th style="text-align:left">분포 외 정확도 (OOD Acc.)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Random</strong></td>
+<td style="text-align:left">MLE Baseline</td>
+<td style="text-align:left">Adam</td>
+<td style="text-align:left">—</td>
+<td style="text-align:left">$2.5 \times 10^1$ ($25.0$)</td>
+<td style="text-align:left">100%</td>
+<td style="text-align:left">56.4%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Random</strong></td>
+<td style="text-align:left">Variational</td>
+<td style="text-align:left">Adam</td>
+<td style="text-align:left">$2.81 \times 10^6$</td>
+<td style="text-align:left">$2.36 \times 10^2$</td>
+<td style="text-align:left">100%</td>
+<td style="text-align:left">60.4%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Random</strong></td>
+<td style="text-align:left">Variational</td>
+<td style="text-align:left">SGD</td>
+<td style="text-align:left">$2.44 \times 10^6$</td>
+<td style="text-align:left">$1.58 \times 10^5$</td>
+<td style="text-align:left">&lt; 100% (미달성)</td>
+<td style="text-align:left">49.6%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Manual (ALTA)</strong></td>
+<td style="text-align:left">Variational</td>
+<td style="text-align:left">Adam</td>
+<td style="text-align:left">$8.7 \times 10^2$</td>
+<td style="text-align:left">0.0</td>
+<td style="text-align:left">100%</td>
+<td style="text-align:left">100%</td>
+</tr>
+</tbody>
+</table>
+<p><em>참고: 표 내 지수 표기는 소스 부록 C.1의 정밀 측정 수치($2.81 \times 10^6$, $2.36 \times 10^2$ 등)와 본문의 정형 표기($2.8 \times 10^6$, $2.4 \times 10^2$)를 상호 참조하여 기재함.</em></p>
+<h6 id="최적화-실패-optimization-failure-원인-및-옵티마이저-차이-분석">최적화 실패(Optimization Failure) 원인 및 옵티마이저 차이 분석</h6>
+<ul>
+<li>
+<p><strong>수동 초기화와 무작위 초기화 간의 구조적 격차:</strong>
+ALTA 컴파일러를 통해 저복잡도 알고리즘 가중치로 수동 초기화(Manual Init)된 트랜스포머는 KL 다이버전스가 $8.7 \times 10^2$ 비트에 불과하며, 분포 외(OOD, 길이 21~40) 데이터에 대해 100% 완벽한 일반화 정확도를 달성했습니다. 반면, 무작위 초기화(Random Init) 후 Adam을 적용한 가변적 모델은 학습 데이터에는 오버피팅되었으나 KL 다이버전스가 $2.81 \times 10^6$ 비트로 폭증하며 OOD 정확도는 60.4%에 그쳤습니다.</p>
+</li>
+<li>
+<p><strong>Adam 대 SGD 옵티마이저의 최적화 붕괴 비교 (Table 3):</strong>
+SGD 옵티마이저를 적용할 경우 KL 다이버전스는 $2.44 \times 10^6$ 비트로 다소 감소하나, 학습 NLL이 $1.58 \times 10^5$ 비트로 심각하게 치솟으며 학습 데이터조차 적절히 맞추지 못했습니다(OOD 정확도 49.6%). 이는 가변적 목표 함수 최적화가 경사하강법의 종류에 따라 극도로 민감하게 반응하며, 일방적인 성능 저하 또는 최적화 붕괴로 이어짐을 보여줍니다.</p>
+</li>
+<li>
+<p><strong>단봉형(Unimodal) 사전으로의 붕괴 현상:</strong>
+Appendix C.2의 2레이어 MLP 식별 과제(Table 4 참조: Manual Init 시 KL $9.87 \times 10^1$, NLL 0.0 달성) 및 사후 분포 밀도 분석(Figure 10)에 따르면, 무작위 초기화 상태에서 경사하강법을 적용하면 손실 곡선의 경사 흐름이 다봉형(Multimodal) GMM 사전에 존재하는 개별 성분들을 적절히 활용하지 못합니다. 그 결과, 모든 사전 성분이 넓은 분산을 갖는 단봉형(Unimodal) 분포로 붕괴(Collapse)하게 됩니다. 이로 인해 사후 분포와 사전 분포 간의 KL 다이버전스 타격이 줄어들지 않고 고착화되어, 이론적으로 존재하는 저복잡도 최적점을 탐색하는 데 실패합니다.</p>
+</li>
+</ul>
+<hr />
+<h5 id="2-5-논점-5-대안적-2부-코드들의-점근적-경계-asymptotic-bounds-및-구조적-비교-분석">2.5 논점 5: 대안적 2부 코드들의 점근적 경계(Asymptotic Bounds) 및 구조적 비교 분석</h5>
+<p>Section 6.2, Table 2, Appendix B.11 및 B.12에 기반하여, 실용적 대안 코드들의 설명 길이 상한선(Description Length Bound)과 트랜스포머 아키텍처 확장 형태에 따른 세부 경계를 비교 분석합니다.</p>
+<h6 id="구성-요소-축소에-따른-설명-길이-상한선-비교-table-2-인용">구성 요소 축소에 따른 설명 길이 상한선 비교 (Table 2 인용)</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">양자화 (Quantization)</th>
+<th style="text-align:center">적응형 프롬프트 길이 (Adaptive Prefix Length)</th>
+<th style="text-align:center">레이어 간 가중치 공유 (Layerwise Weight Sharing)</th>
+<th style="text-align:center">설명 길이 상한선 (Description Length Bound)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>✓</strong></td>
+<td style="text-align:center"><strong>✓</strong></td>
+<td style="text-align:center"><strong>✓</strong></td>
+<td style="text-align:center">$</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>✗</strong></td>
+<td style="text-align:center"><strong>✓</strong></td>
+<td style="text-align:center"><strong>✓</strong></td>
+<td style="text-align:center">$O(</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>✗</strong></td>
+<td style="text-align:center"><strong>✗</strong></td>
+<td style="text-align:center"><strong>✓</strong></td>
+<td style="text-align:center">$O(R_s)$</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>✗</strong></td>
+<td style="text-align:center"><strong>✗</strong></td>
+<td style="text-align:center"><strong>✗</strong></td>
+<td style="text-align:center">$O(R_s) + O(R_t)$</td>
+</tr>
+</tbody>
+</table>
+<h6 id="대안적-기법-및-요소별-상한선-해석">대안적 기법 및 요소별 상한선 해석</h6>
+<ol>
+<li><strong>$|z| + \log_2 R_s$ 경계 (실용적 준최적선):</strong> GMM 기반 소프트 양자화, 동적 프롬프트 길이 탐색(하이퍼파라미터 스윕을 통해 $|z|$를 선택하고 $\log_2 R_s$ 비트 소모), 레이어 가중치 공유를 결합하면 이상적 경계인 $|z|$에 극도로 인접한 상한을 달성합니다. 이는 이산 프롬프트 최적화(Discrete Prompt Optimization) 기법에 강력한 이론적 정당성을 제공합니다.</li>
+<li><strong>양자화 제거 시 [$O(|z|) + \log_2 R_s$]:</strong> 연속적인 가중치 표현으로 인해 비트당 인코딩 비용에 1보다 큰 곱셈 계수가 추가됩니다.</li>
+<li><strong>적응형 길이 탐색 제거 시 [$O(R_s)$]:</strong> 프로그램의 실제 복잡도 $|z|$와 관계없이 전송 가능한 최대 공간 자원 $R_s$ 전체를 균일 인코딩해야 하므로 복잡도가 비효율적으로 비대해집니다.</li>
+<li><strong>가중치 공유 제거 시 [$O(R_s) + O(R_t)$]:</strong> 깊이 축에 따른 모든 레이어 파라미터를 개별 인코딩해야 하므로 설명 길이가 모델의 전체 파라미터 수에 비례하여 선형 증가하고, 점근적 최적성이 완벽히 상실됩니다.</li>
+</ol>
+<h6 id="대안적-트랜스포머-아키텍처-확장-분석-section-6-3-appendix-b-12">대안적 트랜스포머 아키텍처 확장 분석 (Section 6.3 &amp; Appendix B.12)</h6>
+<ul>
+<li><strong>차원 확장형 트랜스포머 (Scaling Transformer Dimensionality):</strong>
+<ul>
+<li>프롬프트 토큰 대신 MLP 파라미터 공간에 프로그램 $z$를 인코딩하고 차원($d_{\text{model}}, d_{\text{mlp}}$)을 $z$에 비례하여 확장하는 구조입니다.</li>
+<li>이 구조는 MLP 행렬 파라미터 수가 프로그램 길이에 대해 이차식 <strong>$O(|z|^2) + \log_2 R_s$</strong> 형태로 폭증하는 비효율성을 가집니다.</li>
+<li>특히 컴파일된 MLP 가중치 행렬은 계수(Rank)가 $O(|z|)$에 달하여 저순위 행렬 분해(LoRA 등) 방식으로 압축 불가능하므로, MLP 압축에 있어 기존 정규화 기법들의 구조적 한계를 시사합니다.</li>
+</ul>
+</li>
+<li><strong>디코더형 트랜스포머 (Transformer Decoders):</strong>
+<ul>
+<li>인코더의 레이어 확장 대신 디코더의 중간 디코딩 단계(Intermediate Decoding Steps)를 확장하여 시간 자원 $R_t$를 확보하는 방식입니다.</li>
+<li>인과적 어텐션 마스크(Causal Attention Mask) 하에서 테이프 갱신을 구현하는 기술적 난제가 존재하나, 디코더 모델 및 외부 도구(External Tools) 연동 환경으로 점근적 최적성을 확장할 수 있는 유용한 아키텍처 경로를 제공합니다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-key-figures-speakers">3. 등장 인물 및 화자 (Key Figures &amp; Speakers)</h4>
+<p>본 보고서의 소스가 되는 연구 논문의 저자진 및 소속 기관 정보는 다음과 같습니다.</p>
+<ul>
+<li><strong>Peter Shaw:</strong> Google DeepMind (주저자 및 연구 주도)</li>
+<li><strong>James Cohan:</strong> Google Research (공동 저자)</li>
+<li><strong>Jacob Eisenstein:</strong> Google DeepMind (공동 저자)</li>
+<li><strong>Kristina Toutanova:</strong> Google DeepMind (공동 저자)</li>
+<li><strong>기타 연구 발표자/진행자:</strong> 확인 불가 (본 소스 문서는 학술 회의 방송이나 구두 발표 녹취록이 아닌 정식 학술 논문 문서임)</li>
+</ul>
+<hr />
+<h4 id="4-수치-및-시점-data-points-figures-timeframes">4. 수치 및 시점 (Data Points, Figures &amp; Timeframes)</h4>
+<p>소스 본문 및 부록에 명시된 구체적 수치 조건 및 시점 데이터는 다음과 같습니다.</p>
+<h5 id="주요-수치-데이터">주요 수치 데이터</h5>
+<ul>
+<li><strong>패리티(Parity) 과제 데이터셋 파라미터:</strong>
+<ul>
+<li>훈련 데이터 세트: 총 100,000개 예시 (시퀀스 길이: 1 ~ 20)</li>
+<li>분포 외(OOD) 평가 데이터 세트: 시퀀스 길이 21 ~ 40</li>
+</ul>
+</li>
+<li><strong>실증 실험용 트랜스포머 아키텍처 파라미터:</strong>
+<ul>
+<li>레이어 수: 42개 (패리티 과제 실증 모델)</li>
+<li>어텐션 헤드 수: 2개</li>
+<li>모델 차원 ($d_{\text{model}}$): 128</li>
+<li>MLP 은닉 차원 ($d_{\text{mlp}}$): 512</li>
+<li>할당된 프롬프트 토큰 수 ($R_s$): 20개</li>
+<li>훈련 미니배치 크기: 128 (손실 계산 시 MC 가중치 샘플 2개 적용, 총 256회 병렬 패스)</li>
+</ul>
+</li>
+<li><strong>패리티 과제 정량적 성과 (Table 1 &amp; Table 3):</strong>
+<ul>
+<li>무작위 초기화 + MLE Baseline (Adam): Train NLL $2.5 \times 10^1$ ($25.0$) bits, OOD 정확도 56.4%</li>
+<li>무작위 초기화 + 가변적 목표 (Adam): KL $2.81 \times 10^6$ bits, Train NLL $2.36 \times 10^2$ bits, OOD 정확도 60.4%</li>
+<li>무작위 초기화 + 가변적 목표 (SGD): KL $2.44 \times 10^6$ bits, Train NLL $1.58 \times 10^5$ bits, OOD 정확도 49.6%</li>
+<li>수동 초기화 (ALTA) + 가변적 목표 (Adam): KL $8.7 \times 10^2$ bits, Train NLL 0.0 bits, OOD 정확도 100%</li>
+</ul>
+</li>
+<li><strong>MLP 항등 함수 식별 과제 성과 (Table 4):</strong>
+<ul>
+<li>입력 차원 4, 은닉 차원 16, 수동 초기화(Manual) 시 KL $9.87 \times 10^1$ bits, NLL 0.0 bits 달성</li>
+</ul>
+</li>
+</ul>
+<h5 id="시점-및-타임프레임-정보">시점 및 타임프레임 정보</h5>
+<ul>
+<li>소스 문서 내에 실험이 구체적으로 수행된 일자, 월, 연도 등의 타임프레임은 명시되어 있지 않음 (<strong>확인 불가</strong>). 단, 인용 문헌 목록을 통해 관련 연구들의 연도(1964년~2025년)를 확인할 수 있음.</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<p>논문의 본문(Section 4.2, 6.1, 8 등) 및 부록에서 저자들이 직접 명시한 연구의 한계점과 검증 불가능한 사항은 다음과 같습니다.</p>
+<ol>
+<li>
+<p><strong>유한한 자원 조건과 상수의 영향:</strong>
+이론적 증명은 자원 경계가 무한히 커지는 경계(In the limit) 및 데이터 크기가 커짐에 따라 덧셈 상수($c_T, c_\Psi$)가 무시되는 조건에 기반합니다. 그러나 현실의 유한한 트랜스포머 크기와 유한한 데이터셋 환경에서는 이 덧셈 상수가 무시할 수 없을 정도로 커서 실제 압축 및 일반화 성능에 부정적 영향을 미칠 수 있습니다.</p>
+</li>
+<li>
+<p><strong>경사하강법 기반 최적화 실패 (Optimization Failure):</strong>
+GMM 기반 가변적 코드 목표 함수가 이론적으로는 낮은 복잡도와 높은 일반화 성능을 가진 모델을 선택함에도 불구하고, 표준 무작위 초기화 상태에서 Adam, SGD 등 기존 경사하강법을 적용할 경우 사후/사전 분포가 단봉형(Unimodal)으로 붕괴하여 이론적 최적점(다봉형 GMM)을 찾지 못합니다.</p>
+</li>
+<li>
+<p><strong>디코더 및 외부 도구 연동 모델로의 확장성 미흡:</strong>
+본 연구의 정밀한 수학적 증명은 인코더 중심의 시퀀스 분류(Sequence Classification) 및 프롬프트 토큰 확장 방식에 집중되어 있습니다. 트랜스포머 디코더(Decoder)의 중간 디코딩 단계 확장 모델이나 외부 도구(External Tools)를 활용하는 모델에 대한 점근적 경계 정립은 향후 연구 과제로 남겨져 있습니다.</p>
+</li>
+<li>
+<p><strong>실험 환경의 소규모 합성 과제 한정:</strong>
+점근적 최적성의 이론적 경계는 무한한 데이터셋 및 대형 모델을 전제로 제시되었으나, 논문에서 제시된 실증 실험은 패리티 과제 및 4비트 identity 과제와 같은 소규모 합성(Synthetic) 과제에 한정되어 있어, 대규모 실제 언어 모델링(Language Modeling) 환경에서의 실용성 검증이 추가로 필요합니다.</p>
+</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/transformer/">Transformer</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/geoffrey-hinton/">제프리 힌튼</a></li>
+<li><a href="../../entities/people/jacob-eisenstein/">Jacob Eisenstein</a></li>
+<li><a href="../../entities/people/james-cohan/">James Cohan</a></li>
+<li><a href="../../entities/people/kristina-toutanova/">Kristina Toutanova</a></li>
+<li><a href="../../entities/people/peter-shaw/">Peter Shaw</a></li>
+<li><a href="../../entities/people/van-camp/">반 캠프</a></li>
+<li><a href="../../entities/people/zhu/">Zhu</a></li>
+<li><a href="../../kinds/paper/">논문</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li></ul></section>
+</main>
+</body>
+</html>

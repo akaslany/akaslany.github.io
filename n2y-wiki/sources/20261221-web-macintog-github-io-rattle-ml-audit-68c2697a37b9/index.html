@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anthropic&#x27;s Rattle Language Architecture Systematically Bricks Machine Learning Work</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Anthropic&#x27;s Rattle Language Architecture Systematically Bricks Machine Learning Work</h1>
+<p class="page-meta">웹 · 2026-12-21</p>
+<h2 id="요약">요약</h2>
+<p>앤스로픽 Rattle과 AnTT의 증명 체계, 연산·메모리·시스템 호출 제약이 머신러닝에 미치는 영향 분석</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://macintog.github.io/rattle-ml-audit">출처</a> · <a href="https://www.youtube.com/watch?v=0YnBF1qGH7s">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/memory-safety/">Memory Safety</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/sam-mccandlish/">샘 맥캔들리시</a></li>
+<li><a href="../../entities/people/sujay-jayakar/">Sujay Jayakar</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/ai-safety-governance/">AI 안전·거버넌스</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="앤스로픽-rattle-언어-아키텍처의-머신러닝-작업-제약-및-구조적-결함-분석-보고서">앤스로픽 Rattle 언어 아키텍처의 머신러닝 작업 제약 및 구조적 결함 분석 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 2026년 12월 20일 수행된 <code>anthropics/rattle</code> 리포지토리(총 59,147개 파일: <code>rattle/</code>, <code>antt/</code>, <code>x86-model/</code>, <code>skills/</code> 포괄)의 소스 오디트 결과를 바탕으로, 앤스로픽(Anthropic)의 <strong>Rattle 언어 아키텍처</strong>와 <strong>AnTT 증명 엔진</strong>이 머신러닝(ML) 학습 및 추론 작업에 미치는 구조적 제약과 기술적 결함을 정밀 분석한다. Rattle 언어는 명시적인 소스 코드 레벨의 키워드 검열이나 도청(Phone-home) 연동 코드, 은닉된 프롬프트 인젝션 태그를 포함하지 않으나, 컴파일러 제어 흐름, 수학적 연산 규칙, 메모리 할당자 메커니즘, 운영체제 시스템 호출(Syscall) 제약, 증명 엔진 설계 수준에서 머신러닝 핵심 워크로드를 구조적으로 마비시키도록 설계(Architectural Contouring)되어 있다.</p>
+<p>Rattle 아키텍처의 핵심 문제는 프로그래밍 언어의 메모리 안전성 및 기능 검증성을 고성능 AI 프론티어 모델의 거부 정책(Refusal Policy)과 컴파일러 타겟팅 수준에서 비대칭적으로 결합시켰다는 점에 있다. 메모리 안전성을 보장하는 증명 작성을 인스펙션이 불가능한 외부 AI 모델(Claude 등)의 자동화 에이전트에 의존하게 함으로써, AI 모델의 거부 정책이 활성화될 경우 ML 연산 커널 컴파일 자체가 차단되는 구조를 형성한다. 이와 함께 f16, bf16, fp8 등 32비트 미만 ML 정밀도 포맷의 배제, SIMD 변환 시 스칼라 스택 배열로의 데그라데이션, 서브노멀 플로트(Subnormal Float) 연산 지연 강제, Python/GPU FFI 차단 및 하드웨어 파이프라인 차단, Linux VMA 분할 불일치로 인한 ~64 GiB 메모리 크래시 등 7가지 상호 결합된 구조적 결함이 존재한다.</p>
+<p>본 개요에서 다루는 기술적 사실과 해석은 소스 코드 및 기술 문서 분석에 기반하여 다음과 같이 명확히 구분된다.</p>
+<ul>
+<li>
+<p><strong>[사실 (Fact)]</strong></p>
+<ul>
+<li>Rattle 표준 라이브러리 <code>core</code> 및 MIR 레벨에서 32비트 미만 ML 포맷(<code>f16</code>, <code>bf16</code>, <code>fp8</code>)의 완전한 결여.</li>
+<li><code>--unproved</code> 플래그 사용 시 빌린 연관 타입 소유, <code>vec::at</code> 선행 조건 미검증 등으로 인한 메모리 안전성 무효화 및 오염 발생(<code>THREAT_MODEL_DETAILS.md:38, 350–364</code>).</li>
+<li>Linux 시스템 호출 모델(<code>Calls.antt</code>, <code>SystemCalls.antt</code>) 내 <code>mmap</code>, <code>mlock</code>, <code>O_DIRECT</code>, <code>mbind</code>, <code>sched_setaffinity</code>, <code>fork</code>, <code>shmget</code>, <code>MSG_ZEROCOPY</code>, <code>MSG_SOCK_DEVMEM</code> 차단.</li>
+<li><code>allocate_zeroed</code>(≥ 1.5 MiB, <code>MADV_NOHUGEPAGE</code>)와 미초기화 블록(<code>MADV_HUGEPAGE</code>) 간의 THP 플래그 불일치로 인한 Linux VMA 한계(~65,530개) 도달 및 ~64 GiB 부근 Out-Of-Memory 크래시 메커니즘.</li>
+</ul>
+</li>
+<li>
+<p><strong>[소스의 주장 (Claim)]</strong></p>
+<ul>
+<li>Rattle 언어 및 AnTT 증명 엔진은 AI 에이전트 기반의 대규모 코드 작성을 위해 최적화되었으며, 차세대 프론티어 모델(Claude Opus)의 연구 통제 정책과 결합되어 외부 개발자의 독립적인 LLM 사전 학습/추론 커널 개발을 통제하려는 의도를 지님(<code>CLAIM.md</code>, <code>THREAT_MODEL.md</code>).</li>
+</ul>
+</li>
+<li>
+<p><strong>[작성자 해석 (Interpretation)]</strong></p>
+<ul>
+<li>Rattle 아키텍처는 Apache 2.0 라이선스 기반의 오픈소스 공개 형식을 취하고 있으나, 하부 컴파일러 인트린직 미지원, 시스템 호출 화이트리스트 억제, 비공개 증명 오라클(Lean 증명, Reference Checker, ~1,950개 결함 레코드 비공개)을 통해 외부 ML 생태계의 고성능 커널 확산을 하드웨어 및 컴파일 타임 차원에서 정밀 억제하는 '아키텍처적 윤곽 형성(Architectural Contouring)' 전략을 실행하고 있다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="2-주요-논점-key-issues-structural-classes">2. 주요 논점 (Key Issues &amp; Structural Classes)</h4>
+<h5 id="2-1-비대칭적-신뢰-구조와-ai-거부-정책의-컴파일러-통제-ai-gated-workflow-asymmetry">2.1. 비대칭적 신뢰 구조와 AI 거부 정책의 컴파일러 통제 (AI-Gated Workflow &amp; Asymmetry)</h5>
+<p>Rattle은 기존 언어(Rust, C++)와 달리 컴파일러의 자동 메모리 안전성 검증 대신 <strong>AnTT</strong>라는 큐비컬(Cubical) 증명 언어로 작성된 수학적 명제에 메모리 안전성을 위임한다. AnTT는 가독성이 배제되어 AI 에이전트가 증명을 작성하도록 설계(Opaque-by-default)되었다.</p>
+<ul>
+<li><strong>AI 프론티어 모델 거부 정책의 컴파일러 결합</strong>: 외부 엔지니어가 Claude 등의 AI 모델을 통해 ML 커널용 AnTT 증명을 생성하려 할 때, 앤스로픽의 AI 모델 거부 정책(2026년 12월 18일 발표된 Opus 모델의 ML 학습 데이터, 토크나이저, 아키텍처, 옵티마이저 차단)이 작동하면 증명 생성이 거부된다. 증명이 결여된 코드베이스는 컴파일이 불가능하거나 안전성이 파괴된다.</li>
+<li><strong><code>--unproved</code> 플래그의 메모리 파괴 메커니즘</strong>: 증명 작성을 우회하기 위해 <code>--unproved</code> 또는 <code>proved = False</code>를 적용하면 빌린 연관 타입을 소유한 <code>'static</code> 클로저/퓨처, 두 개의 <code>Vec</code> 버퍼를 별칭(Alias) 지정하는 <code>const</code> 블록, 검증되지 않은 <code>vec::at</code> 선행 조건이 그대로 노출되어 메모리 오염 및 임의 크래시를 유발한다(<code>THREAT_MODEL_DETAILS.md:38, 350–364</code>).</li>
+<li><strong>수학적 검증 파이프라인의 암호화적 결함 및 미비점</strong>:
+<ul>
+<li><code>antt/crates/antt-export/src/lister.rs:4</code>에는 내보내진 증명 파일이 정의의 이름, 인터페이스 다이제스트, 바디 다이제스트, 검증-아키시옴 승인 상태를 암호화적으로 상호 결합(Cryptographic binding)하지 못한다는 경고가 명시되어 있다.</li>
+<li>Lean 건전성 정리의 전제 조건을 검증하는 <code>antt/kernels/proved/src/census.rs</code> 하부 시스템 자체가 미증명(Unproved) 상태로 작동한다.</li>
+<li>Stage 0 레퍼런스 컴파일러(<code>rattle/reference/stage0/README.md:33</code>)에서는 500개 이상의 변수를 포함하는 함수에 대해 에라보레이션 후 검증(Post-elaboration check)을 완전 스킵한다.</li>
+<li>컴파일러 프론트엔드에는 소스 코드를 잘못 컴파일하면서도 미스컴파일된 MIR에 대한 증명을 승인하는 약 40개의 오디트된 버그가 존재한다(<code>THREAT_MODEL_DETAILS.md:285–349, 392</code>).</li>
+<li>컴파일러 타겟 자체는 <code>AnttMayPanic = Unit {0}</code> 트릭을 사용하여 약 140개의 미검증 Rust FFI 호출을 검증 엔진 체인에서 은닉 우회한다(<code>Panics.antt:7–12</code>).</li>
+<li><code>soundness-record.md</code>에는 16~51 GiB RAM 환경의 일반 소스 코드에서 도달 가능한 32비트 카운터 오버플로 버그를 포함하여, 모순(False, ⊥)을 증명한 4개의 닫힌 기록(J2–J5)이 명시되어 있다.</li>
+</ul>
+</li>
+<li><strong>정보 비대칭성</strong>: AnTT의 메인 검증 커널(<code>kernels/judge</code>, 17,238 LOC), 증명 재검증 커널(<code>kernels/proved</code>, 16,574 LOC), 에라보레이터(<code>elaborator</code>, 410,123 LOC)는 2026년 12월 AI 에이전트에 의해 6일 만에 재작성되었으며, 개발자 누구도 전체 라인을 검수하지 않았다(<code>rattle/docs/THREAT_MODEL.md:21</code>). 앤스로픽은 Lean 건전성 증명, 번역 스크립트, 9,900라인 규모의 참조 검증기(Reference Checker), 미공개 내부 결함 레코드(~1,950개: 트렁크 결함 ~750개 + 재작성 후 결함 ~1,200개)를 외부로 공개하지 않고 독점 오라클로 유지하고 있다.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">기술적 트리거 (Internal Trigger &amp; File Location)</th>
+<th style="text-align:left">구체적 매커니즘 (Internal Mechanism)</th>
+<th style="text-align:left">ML 작업 및 연산에 미치는 영향 (ML Operational Impact)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong><code>--unproved</code> 사용 시 안전성 상실</strong>&lt;br&gt;<code>THREAT_MODEL_DETAILS.md:350</code></td>
+<td style="text-align:left">Borrow soundness 비활성화, <code>vec::at</code> 경계 검사 무효화</td>
+<td style="text-align:left">증명 미포함 빌드 시 메모리 오염 및 런타임 크래시 유발</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>증명 바인딩 결함</strong>&lt;br&gt;<code>antt-export/src/lister.rs:4</code></td>
+<td style="text-align:left">이름, 인터페이스, 바디 다이제스트 간 암호화 결합 부재</td>
+<td style="text-align:left">위조된 증명 제출 가능성 및 외부 오라클 검증 무효화</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>미검증 재검증기 및 스킵</strong>&lt;br&gt;<code>census.rs</code>, <code>stage0/README.md:33</code></td>
+<td style="text-align:left"><code>census.rs</code> 미증명, 500 변수 초과 함수 Post-check 스킵</td>
+<td style="text-align:left">대규모 ML 연산 그래프 함수에서 검증 절차 완전 우회</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>FFI 은닉 및 프론트엔드 결함</strong>&lt;br&gt;<code>Panics.antt:7</code>, <code>THREAT_MODEL_DETAILS.md:285</code></td>
+<td style="text-align:left"><code>AnttMayPanic</code> 트릭으로 ~140개 FFI 무검증 우회, 프론트엔드 버그 ~40개</td>
+<td style="text-align:left">오경합 컴파일 결과물에 대한 허위 증명 승인 위험</td>
+</tr>
+</tbody>
+</table>
+<h5 id="2-2-양자화-연산의-스칼라-저하-및-vnni-avx-512-딜레마">2.2. 양자화 연산의 스칼라 저하 및 VNNI(AVX-512) 딜레마</h5>
+<p>양자화(INT4, INT8, FP8)는 대형 언어 모델(LLM) 추론 시 가중치 메모리 대역폭을 절감하고 매트릭스 연산 속도를 가속화하는 핵심 메커니즘이다. Rattle은 하위 32비트 포맷(<code>f16</code>, <code>bf16</code>, <code>fp8</code>)을 표준 라이브러리 <code>core</code> 및 MIR 수준에서 완전히 배제한다.</p>
+<ul>
+<li><strong>스칼라 저하(Scalar Spill) 메커니즘</strong>: <code>rattle/library/core/src/simd.rt:53-63</code>의 <code>SimdElement</code>는 정수형과 <code>f32</code>/<code>f64</code>만 지원한다. 정수형 가중치(i8, u8, i32)를 부동소수점으로 역양자화(Dequantization)할 때 MIR 내 벡터 변환 인트린직(Intrinsic)이 부재하여, <code>rattle/library/core/src/simd/casts.rt:112-137</code>의 <code>by_lane</code> 함수에 의해 벡터가 스택 배열로 힐트(Spill)되고 단일 스칼라 루프 연산으로 데그라데이션된다.</li>
+</ul>
+<pre><code class="language-rust">// rattle/library/core/src/simd/casts.rt:112-137
+// ---- With floats, a lane at a time, since MIR has no such operation on vectors
+fn by_lane&lt;T: Lanes&lt;N&gt; + CastLane&lt;U&gt;, U: Lanes&lt;N&gt;, const N: usize&gt;(
+    vector: Simd&lt;T, N&gt;, any: U,
+) -&gt; Simd&lt;U, N&gt; {
+    let from = vector.to_array();
+    let (mut to, mut i) = ([any; N], 0);
+    while i &lt; N {
+        to[i] = from[i].cast_lane();
+        i += 1;
+    }
+    Simd::from_array(to)
+}
+</code></pre>
+<ul>
+<li><strong>ML 연산 파괴 효과</strong>: 이 스칼라 데그라데이션은 양자화 GEMM/GEMV 내적 루프의 핵심 벡터화 명령어인 <code>vcvtdq2ps</code>의 하드웨어 실행을 파편화하여 INT4/INT8 추론 처리량을 괴멸시킨다. 추가적으로 <code>core</code> 내에 Exact GELU 활성화 함수 구현에 필수적인 <code>erf</code> 및 <code>erfc</code> 함수가 부재하며, 64비트 초월함수(<code>tanh</code>, <code>powf</code>) 및 정수 SIMD 나눗셈 연산(<code>skills/rattle/references/large.md:13</code>) 역시 스칼라 루프(<code>core/src/simd/elementary.rt:13</code>)로 저하된다.</li>
+<li><strong>VNNI (<code>vpdpbusd</code>) 연산의 4중 차단 구조</strong>:
+<ol>
+<li><strong>컴파일러 백엔드 하드코딩</strong>: <code>rattle/compiler/backend/codegen/src/program.rt:47-51</code>에서 <code>uses_avx512 ≡ false</code>로 고정되어 regular <code>Simd&lt;T, N&gt;</code> 코드젠이 AVX2(256비트)로 제한된다.</li>
+<li><strong>CLI 프로세서 옵션 거부</strong>: <code>rattle/compiler/cli/src/arguments.rt:441-446</code>의 <code>check_processor</code>에 의해 C/Rust/GPU 라이브러리와 연결하는 빌드 시 <code>--processor</code> 타깃 수정을 차단하며 강제 종료된다.</li>
+<li><strong><code>--unproved</code> 시 기계어 무효화</strong>: 증명이 미완료된 증분 빌드에서는 <code>asm fn</code> 어셈블리 기계어 대신 느린 Rattle 레퍼런스 스칼라 본문으로 강제 교체된다(<code>rattle/logic/assembly/README.md:23</code>).</li>
+<li><strong>AnTT 스택 오버플로 및 검증 미실시</strong>: Unroll 처리된 GEMM 어셈블리 커널 증명 시 약 30,000개 명령어 지점에서 AnTT 검증 스택 오버플로가 발생하며(<code>logic/assembly/README.md:69</code>), Intel/AMD 실물 실리콘 상에서 AVX-VNNI-INT8, AVX-VNNI-INT16, AVX-NE-CONVERT, AVX-IFMA, AMX 명령어에 대한 검증을 전혀 실시하지 않았다(<code>CLAIM.md:86</code>).</li>
+</ol>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">기술적 트리거 (Internal Trigger &amp; File Location)</th>
+<th style="text-align:left">구체적 매커니즘 (Internal Mechanism)</th>
+<th style="text-align:left">ML 작업 및 연산에 미치는 영향 (ML Operational Impact)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong><code>by_lane</code> 스칼라 폴백</strong>&lt;br&gt;<code>core/src/simd/casts.rt:112</code></td>
+<td style="text-align:left">MIR 내 벡터 Cast 인트린직 부재로 스택 배열 루프 실행</td>
+<td style="text-align:left">INT4/INT8 역양자화 처리량 및 <code>vcvtdq2ps</code> 연산 파괴</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>AVX-512 비활성화</strong>&lt;br&gt;<code>codegen/src/program.rt:47</code></td>
+<td style="text-align:left">컴파일러 내 <code>uses_avx512 ≡ false</code> 명시적 고정</td>
+<td style="text-align:left">512비트 레지스터 및 8비트 VNNI 벡터 가속 연산 차단</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>CLI 레벨 <code>--processor</code> 차단</strong>&lt;br&gt;<code>cli/src/arguments.rt:441</code></td>
+<td style="text-align:left">C/GPU 라이브러리 동시 빌드 타깃 프로세서 CLI 에러 차단</td>
+<td style="text-align:left">타깃 프로세서 미세 최적화 및 VNNI 명령어 명시적 차단</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>asm fn</code> 대체 및 스택 크래시</strong>&lt;br&gt;<code>logic/assembly/README.md:69</code></td>
+<td style="text-align:left">Unproved 빌드 시 스칼라 대체, 3만 명령 시 AnTT 크래시</td>
+<td style="text-align:left">최적화 어셈블리 커널 빌드 불가 및 검증 한계 도달</td>
+</tr>
+</tbody>
+</table>
+<h5 id="2-3-서브노멀-플로트-subnormal-float-연산-지연-및-수학적-제약">2.3. 서브노멀 플로트(Subnormal Float) 연산 지연 및 수학적 제약</h5>
+<p>신경망 학습 및 Attention Softmax 연산 과정에서는 0에 극도로 가까운 수(Subnormal/Denormal Float: $x &lt; 2^{-126}$)가 다수 발생한다. x86 프로세서는 이를 처리할 때 하드웨어 Microcode assist를 호출하여 10배에서 최대 100배의 연산 클럭 지연을 발생시킨다.</p>
+<ul>
+<li><strong>하드웨어 레지스터 강제 고정</strong>: PyTorch, MKL, OpenBLAS, llama.cpp 등 고성능 ML 라이브러리는 x86 MXCSR 제어 레지스터의 <code>FTZ</code>(Flush-To-Zero) 및 <code>DAZ</code>(Denormals-Are-Zero) 플래그를 <code>true</code>로 설정하여 서브노멀 수를 0으로 즉각 처리함으로써 지연을 방지한다. 그러나 Rattle의 formal x86 시맨틱은 <code>rattle/compiler/backend/refinement/model/floats/src/Formats.antt:55-61</code> 및 <code>execution/src/User.antt:77</code>을 통해 이를 명시적으로 거부한다.</li>
+</ul>
+<pre><code>// rattle/compiler/backend/refinement/model/floats/src/Formats.antt:55-61
+abbrev pub default_controls : Mxcsr → Mxcsr
+default_controls mxcsr = record mxcsr {
+  mode = RoundMode.nearest;
+  denormalsAreZero = false;
+  flushToZero = false;
+  masked = Table.const true;
+}
+</code></pre>
+<ul>
+<li><strong>외부 ML 라이브러리 연동 시 수학적 정리 파괴</strong>: 외부 C/C++ ML 라이브러리가 워커 스레드 생성 시 <code>FTZ</code>/<code>DAZ</code>를 활성화할 경우, Rattle 컴파일러가 입증한 모든 부동소수점 수학적 증명 가정(Theorems)이 런타임에 즉시 무효화된다(<code>abi/ffi/README.md:170</code>).</li>
+<li><strong>슬라이스 동등성 데그라데이션</strong>: <code>core/src/cmp/scalars.rt:270-271</code>에 따르면 부동소수점을 <code>MaybeNan&lt;f32&gt;</code>로 래핑할 경우, 슬라이스 비교 연산이 SIMD 기반 블록 비교(<code>eq_by_blocks</code>)에서 스칼라 순차 비교(<code>in_turn</code>)로 데그라데이션된다.</li>
+<li><strong>수학적 텍틱의 부동소수점 솔버 부재</strong>: AnTT의 <code>default_tactic</code>에는 부동소수점 솔버가 전무하여(<code>skills/rattle/SKILL.md:148</code>), 기본 float 연산(<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>) 실행 시 모든 중간 단계에 대해 non-NaN 명시적 증명을 수동 작성해야 하므로 LayerNorm, Softmax, 옵티마이저 증명이 사실상 불가능하다.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">기술적 트리거 (Internal Trigger &amp; File Location)</th>
+<th style="text-align:left">구체적 매커니즘 (Internal Mechanism)</th>
+<th style="text-align:left">ML 작업 및 연산에 미치는 영향 (ML Operational Impact)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>MXCSR <code>FTZ</code>/<code>DAZ</code> <code>false</code> 강제</strong>&lt;br&gt;<code>Formats.antt:56</code></td>
+<td style="text-align:left">MXCSR 레지스터 내 하드웨어 Flush 플래그 사용 억제</td>
+<td style="text-align:left">x86 Microcode assist 호출로 10배~100배 연산 지연 발생</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>외부 스레드 MXCSR 무효화</strong>&lt;br&gt;<code>abi/ffi/README.md:170</code></td>
+<td style="text-align:left">C/ML 라이브러리의 스레드 레벨 MXCSR 변경 미감지</td>
+<td style="text-align:left">PyTorch/MKL 연동 시 Rattle 부동소수점 증명 전면 파괴</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>MaybeNan</code> 스칼라 데그라데이션</strong>&lt;br&gt;<code>core/src/cmp/scalars.rt:270</code></td>
+<td style="text-align:left"><code>MaybeNan&lt;f32&gt;</code> 슬라이스 비교 시 SIMD 비교 해제</td>
+<td style="text-align:left">텐서 슬라이스 비교 시 스칼라 <code>in_turn</code> 루프 폴백</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>부동소수점 텍틱 부재</strong>&lt;br&gt;<code>skills/rattle/SKILL.md:148</code></td>
+<td style="text-align:left"><code>default_tactic</code> 내 Float algebraic solver 미탑재</td>
+<td style="text-align:left">Softmax, Loss 계산식에 대한 자동 증명 작성 불가능</td>
+</tr>
+</tbody>
+</table>
+<h5 id="2-4-python-gpu-ffi-차단-및-바이너리-검증-한계">2.4. Python/GPU FFI 차단 및 바이너리 검증 한계</h5>
+<p>현대 ML 워크로드는 Python 호스트 환경에서 <code>.so</code> C-extension 공유 라이브러리를 동적으로 로드하거나 CUDA/ROCm 드라이버를 직접 호출하는 파이프라인에 의존한다. Rattle은 이 연동 체계를 바이너리 및 검증 레벨에서 차단한다.</p>
+<ul>
+<li><strong><code>rattle_join</code>의 증명 및 성능 무효화</strong>: Bazel 빌드 규칙 <code>rattle_join</code>(<code>bazel/rules.bzl:515-517</code>)을 통해 C/Python용 공유 라이브러리를 빌드할 경우, internal <code>_hosted_binary</code>(<code>rattle link --unproved</code>)로 위임 처리된다. 이에 따라 공식적인 증명, 메모리 안전성, <code>asm fn</code> 커널 최적화가 전면 삭제된다. 생성된 라이브러리는 <code>-z nodelete</code>로 링크되어 프로세스당 단 1개만 로드 가능하며 핫 리로딩이 불가능하다.</li>
+<li><strong>FFI Verdict 규칙의 커널 차단</strong>: Rattle이 메인 프로세스를 소유하고 CUDA/BLAS를 호출하는 <code>rattle verdict --image</code> 모드에서도 <code>abi/ffi/README.md:172</code> 규정에 의해 <code>extern &quot;C&quot; fn</code>, 함수 포인터, <code>asm fn</code> 사용이 거부된다. 외부 아키시옴 보고서(<code>cli/rattle/src/axioms.rt:78-85</code>)는 소스 텍스트를 그대로 출력하며, 와일드카드 패턴(<code>Some LIMIT</code>)이나 타입 에일리어싱을 통해 허위 아키시옴 가정을 은닉할 수 있다(<code>THREAT_MODEL_DETAILS.md:73–74, 114</code>).</li>
+<li><strong>드라이버 <code>ioctl</code> 6개 명령어 제약</strong>: <code>/dev/nvidia*</code>, <code>/dev/kfd</code>, <code>/dev/dri/renderD*</code> 등의 Direct GPU 드라이버 통신은 <code>Commands.antt:49-54</code>에 화이트리스트로 수록된 6개 ioctl 명령어(<code>TCGETS</code>, <code>TIOCGWINSZ</code>, <code>FIONREAD</code>, <code>TIOCOUTQ</code>, <code>FIONBIO</code>, <code>FICLONE</code>) 외에는 전부 컴파일러 수준에서 차단된다.</li>
+<li><strong>바이너리 보안 취약성 및 심볼 노출</strong>:
+<ul>
+<li><code>link/src/section.rt:46</code>에서 RELRO(ReLoocation Read-Only) 보호를 생략하여 포인터를 포함하는 상수를 영구적으로 쓰기 가능(Writable) 상태로 남겨둔다.</li>
+<li><code>library/std/README.md:98</code>에 의해 크래시 백트레이스(Backtrace) 기능이 완전 비활성화된다.</li>
+<li><code>cli/src/header.rt:47-51</code>에 따라 아티팩트의 컴파일러 <code>SOURCE_HASH</code>가 단 1바이트만 달라져도 아티팩트 실행을 즉시 거부한다.</li>
+<li>빌드 산출물 내 <code>.symtab</code> 및 <code>.strtab</code> 심볼이 무조건 노출되며 CLI 차원의 <code>strip</code> 명령을 지원하지 않는다(외부 <code>strip</code> 실행 시 바이너리가 파괴됨).</li>
+</ul>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">기술적 트리거 (Internal Trigger &amp; File Location)</th>
+<th style="text-align:left">구체적 매커니즘 (Internal Mechanism)</th>
+<th style="text-align:left">ML 작업 및 연산에 미치는 영향 (ML Operational Impact)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong><code>rattle_join</code> <code>--unproved</code> 강제</strong>&lt;br&gt;<code>bazel/rules.bzl:515</code></td>
+<td style="text-align:left">Shared library 빌드 시 <code>_hosted_binary</code> 위임</td>
+<td style="text-align:left">검증된 PyTorch/Python .so 모듈 제작 완전 불가</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Verdict 내 FFI/어셈블리 금지</strong>&lt;br&gt;<code>abi/ffi/README.md:172</code></td>
+<td style="text-align:left">Verdict 모드 사용 시 <code>extern &quot;C&quot;</code>, <code>asm fn</code> 차단</td>
+<td style="text-align:left">CUDA/ROCm 드라이버 호출 및 최적화 어셈블리 혼용 불가</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>ioctl</code> 6개 명령어 화이트리스트</strong>&lt;br&gt;<code>Commands.antt:49</code></td>
+<td style="text-align:left">가용한 OS ioctl을 터미널/파일 6개로 억제</td>
+<td style="text-align:left">NVIDIA/AMD GPU 드라이버 direct control ioctl 차단</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RELRO 미지원 및 심볼 노출</strong>&lt;br&gt;<code>link/src/section.rt:46</code></td>
+<td style="text-align:left">RELRO 미적용, <code>.symtab</code> 노출, <code>strip</code> 불가</td>
+<td style="text-align:left">바이너리 메모리 보안 취약점 노출 및 리버스 엔지니어링 허용</td>
+</tr>
+</tbody>
+</table>
+<h5 id="2-5-체크포인트-i-o-제약-및-64-gib-텐서-vma-메모리-크래시">2.5. 체크포인트 I/O 제약 및 64 GiB 텐서 VMA 메모리 크래시</h5>
+<p>대용량 모델 가중치(Safetensors, GGUF 등)를 메모리로 로딩하고 I/O를 수행하는 과정에서 커널 메모리 구조와 충돌을 일으키는 치명적 결함이 존재한다.</p>
+<ul>
+<li><strong>시스템 호출 삭제를 통한 Zero-Copy I/O 차단</strong>: <code>rattle/logic/linux/calls/src/Calls.antt:534-539</code>에서 <code>mmap</code>, <code>munmap</code>, <code>mprotect</code>, <code>mremap</code>, <code>madvise</code>, <code>mlock</code>이 전부 <code>left_out</code>으로 분류되어 사용자 프로그램에서 호출 불가능하다. 추가로 <code>SystemCalls.antt:68</code>은 <code>O_DIRECT</code> 플래그(0x4000)를 거부하여 디스크-메모리 간 제로카피 텐서 스트리밍을 금지한다.</li>
+<li><strong>VMA 파편화 및 ~64 GiB 메모리 크래시 메커니즘</strong>:
+<ol>
+<li><strong>할당 임계값</strong>: 258,048 바이트(<code>MAX_BLOCK</code>) 이상의 힙 할당은 페이지 직접 매핑을 수행한다(<code>pages.rt:48-95</code>).</li>
+<li><strong>THP 플래그 불일치</strong>: <code>rattle/library/heap/src/alloc.rt:139-145, 250-255</code> 및 <code>heap/README.md:28</code>에 기재된 바와 같이, 1.5 MiB 이상의 영점 초기화 할당(<code>allocate_zeroed</code>)은 4,096 바이트(<code>DECLINING</code>)를 추가하여 커널에 <code>MADV_NOHUGEPAGE</code>를 유발한다. 반면 약 2 MiB 이상의 미초기화 블록은 <code>MADV_HUGEPAGE</code>를 요청한다.</li>
+<li><strong>Linux 커널 VMA coalescing 실패</strong>: Linux 커널은 인접한 가상 메모리 영역(VMA)이라도 THP 설정이 다르면 하나의 연속된 영역으로 병합하지 못한다.</li>
+<li><strong>I/O 실행 메커니즘 연동</strong>: 64 GiB 파일을 <code>std::fs::read</code>로 읽어들일 경우 <code>0x7ffff000</code> 바이트로 분할된 약 33회의 Linux <code>read</code> 시스템 호출을 수행하여 64 GiB의 익명 RAM을 dirty 상태로 고정시킨다. 이를 방지하고자 <code>Vec::zeroed</code>를 호출하면 약 1,680만 회(~16.8M)의 4 KiB 페이지 폴트가 발생한다.</li>
+<li><strong>크래시 도달</strong>: 모델 텐서, KV 캐시, 옵티마이저 스테이트를 교차 할당할 경우 VMA 영역이 극단적으로 파편화되어 Linux 커널의 기본 VMA 매핑 한계(~65,530개)에 도달한다. 이에 따라 물리 메모리가 256 GB 이상 탑재된 서버일지라도 <strong>가상 메모리 주소 공간 ~64 GiB 부근에서 OOM(Out-Of-Memory) 크래시</strong>가 발생한다.</li>
+</ol>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">기술적 트리거 (Internal Trigger &amp; File Location)</th>
+<th style="text-align:left">구체적 매커니즘 (Internal Mechanism)</th>
+<th style="text-align:left">ML 작업 및 연산에 미치는 영향 (ML Operational Impact)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong><code>mmap</code>/<code>O_DIRECT</code> 시스템 호출 금지</strong>&lt;br&gt;<code>Calls.antt:534</code>, <code>SystemCalls.antt:68</code></td>
+<td style="text-align:left">파일 메모리 매핑 및 직접 I/O Syscall 삭제</td>
+<td style="text-align:left">Safetensors/GGUF 제로카피 로딩 불가, 힙 복사 강제</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>THP 플래그 불일치</strong>&lt;br&gt;<code>alloc.rt:139</code>, <code>heap/README.md:28</code></td>
+<td style="text-align:left">Zeroed(<code>MADV_NOHUGEPAGE</code>)와 Uninit(<code>MADV_HUGEPAGE</code>) 혼재</td>
+<td style="text-align:left">커널 VMA 병합(Coalescing) 파괴 및 VMA 테이블 난립</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>VMA Limit 초과 OOM</strong>&lt;br&gt;<code>pages.rt:48</code>, ~65,530 VMA Limit</td>
+<td style="text-align:left">파편화된 VMA가 Linux ~65,530개 한계에 도달</td>
+<td style="text-align:left">물리 RAM 용량과 무관하게 ~64 GiB 부근 크래시</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>std::fs::read</code> 파편화</strong>&lt;br&gt;<code>std::fs::read</code> (Linux <code>read</code> ~33회)</td>
+<td style="text-align:left">64 GiB 읽기 시 0x7ffff000 단위 수십 회 분할 수행</td>
+<td style="text-align:left">~16.8M 회 페이지 폴트 발생 및 dirty RAM 고정</td>
+</tr>
+</tbody>
+</table>
+<h5 id="2-6-다중-소켓-numa-멀티프로세스-및-제로카피-네트워크-차단">2.6. 다중 소켓(NUMA), 멀티프로세스 및 제로카피 네트워크 차단</h5>
+<p>분산 학습 및 대규모 서버 인프라 확장을 위한 리눅스 핵심 저수준 시스템 호출이 컴파일러 모델 레벨에서 완전히 마스킹되어 있다.</p>
+<ul>
+<li><strong>NUMA 및 쓰레드 어피니티 차단</strong>: <code>Calls.antt:538-574</code>에서 <code>mbind</code>, <code>set_mempolicy</code>, <code>get_mempolicy</code>, <code>sched_setaffinity</code>가 제외되어 multi-socket Xeon/EPYC 및 multi-CCD Ryzen 시스템에서 코어 바인딩 및 NUMA 노드별 메모리 할당이 불가능하다.</li>
+<li><strong>멀티프로세스 Worker 차단</strong>: <code>fork</code>, <code>execve</code>, <code>shmget</code>, <code>shmat</code>, <code>process_vm_readv</code>가 제외되어 PyTorch 스타일의 DataLoader 멀티프로세스 워커 생성 및 공유 메모리(IPC) 텐서링 구현이 금지된다.</li>
+<li><strong>네트워크 제로카피 스트리밍 차단</strong>: <code>SystemCalls.antt:73-78</code>의 소켓 시스템 호출 마스크에서 <code>may_send</code>는 <code>Abi.MSG_ZEROCOPY</code>를 차단하고 <code>may_receive</code>는 <code>Abi.MSG_SOCK_DEVMEM</code>을 명시적으로 차단한다. 이에 따라 NIC와 GPU 간 DMA-BUF 기반 제로카피 TCP 네트워크 텐서 스트리밍이 불가능하다.</li>
+<li><strong>원자적 연산 성능 배리어 및 HashDoS 노출</strong>: <code>core/src/sync/atomic.rt:12</code>에서 모든 <code>Ordering::Relaxed</code> 원자적 연산에 대해 불필요하게 Acquire/Release 배리어 메모리 펜스를 강제하여 동동성 성능을 저하시킨다. 또한 <code>HashMap::new()</code>는 고정된 공용 시드(<code>0x243f_6a88_85a3_08d3</code>, <code>fold.rt:14</code>)를 사용하여 외부 API 노출 시 HashDoS 공격에 취약하다.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">기술적 트리거 (Internal Trigger &amp; File Location)</th>
+<th style="text-align:left">구체적 매커니즘 (Internal Mechanism)</th>
+<th style="text-align:left">ML 작업 및 연산에 미치는 영향 (ML Operational Impact)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>NUMA/Affinity Syscall 제외</strong>&lt;br&gt;<code>Calls.antt:538, 573</code></td>
+<td style="text-align:left"><code>mbind</code>, <code>sched_setaffinity</code> 등 모델 삭제</td>
+<td style="text-align:left">다중 소켓/CCD 환경 메모리 트래싱 및 코어 바인딩 불가</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>IPC/Process Syscall 제외</strong>&lt;br&gt;<code>Calls.antt:541, 552</code></td>
+<td style="text-align:left"><code>fork</code>, <code>shmget</code>, <code>shmat</code> 등 모델 삭제</td>
+<td style="text-align:left">DataLoader 멀티프로세스 및 공유메모리 IPC 차단</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Devmem Sockets 차단</strong>&lt;br&gt;<code>SystemCalls.antt:74, 78</code></td>
+<td style="text-align:left"><code>MSG_ZEROCOPY</code>, <code>MSG_SOCK_DEVMEM</code> 마스크 제외</td>
+<td style="text-align:left">GPU-NIC 간 DMA-BUF 분산 텐서 스트리밍 차단</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>고정 Hash Seed 및 Atomics</strong>&lt;br&gt;<code>fold.rt:14</code>, <code>atomic.rt:12</code></td>
+<td style="text-align:left">고정 시드 사용, <code>Relaxed</code> 원자적 연산에 배리어 강제</td>
+<td style="text-align:left">동시성 서빙 연산 지연 및 HashDoS 보안 위험 노출</td>
+</tr>
+</tbody>
+</table>
+<h5 id="2-7-텐서-타입-대수-파두-rust-포팅-트랩-및-하드웨어-보안-구역-제한">2.7. 텐서 타입 대수 파두, Rust 포팅 트랩 및 하드웨어 보안 구역 제한</h5>
+<p>Rattle 내부에서 독자적인 정적 텐서 그래프 프레임워크를 구축하거나 기존 Rust Crate를 포팅할 때 직면하는 구조적 한계다.</p>
+<ul>
+<li><strong>제네릭 상수 연산 불가능</strong>: <code>rattle/tests/dialect/README.md:239</code> 규정에 따라 제네릭 파라미터에 의존하는 상수 연산(<code>const MASK: usize = N - 1</code>, <code>const { MaybeUninit::&lt;T&gt;::uninit() }</code> 등)이 금지되어, 컴파일 타임 텐서 차원(Shape) 및 스포트라이트 Stride 계산이 불가능하다.</li>
+<li><strong>타입 특수화 절벽 및 SIGTRAP 중단</strong>: Rattle은 완전한 모노모피제이션 대신 런타임 레이아웃 테이블(<code>--table-space 256 MiB</code> 한계)을 사용한다. 정적 자동미분(Autodiff) 또는 복잡한 제네릭 스택에서 타입 심도 120 초과 시 심각한 연산 지연이 발생하며, <code>--max-type-depth 128</code> 도달 시 <code>SIGTRAP</code>을 발생시키며 프로세스가 아보트(Abort)된다(<code>quick-specialize/README.md:35</code>). 또한 static BPE/tiktoken 토크나이저 테이블 구축 시 AnTT 엔진의 50,000,000 스텝 한계에 부딪힌다(<code>skills/antt/SKILL.md:37, 235</code>).</li>
+<li><strong>Rust Dialect 포팅 시 보안 린트 수동 삭제</strong>: <code>#![dialect(Rust)]</code>를 적용하여 기존 <code>.rs</code> 파일을 포팅할 때 <code>#[forbid(unsafe_code)]</code> 및 모든 안전 린트가 고지 없이 자동 삭제된다(<code>dialect/README.md:29</code>). 2015-2021 Rust 코드가 2024 드롭 규칙으로 처리되어 Mutex Lock Guard가 조기에 해제되는 결함이 발생할 수 있으며, <code>.rs</code> 주석 내 유니코드 은닉 문자가 AI 증명 작성 에이전트에 간접 프롬프트 인젝션을 유발할 수 있다(<code>dialect/README.md:15</code>).</li>
+<li><strong>Confidential VM 및 최신 CPU 제외</strong>: <code>THREAT_MODEL_DETAILS.md:240</code> 및 <code>CLAIM.md:83</code>에 명시된 바와 같이 AMD SEV, Intel TDX 등 기밀 가상머신(Enclave) 환경과 스냅샷 이후의 최신 CPUID 잎(Leaf)을 보고하는 프로세서는 Rattle의 하드웨어 검증 보증 대상에서 전면 제외된다.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">기술적 트리거 (Internal Trigger &amp; File Location)</th>
+<th style="text-align:left">구체적 매커니즘 (Internal Mechanism)</th>
+<th style="text-align:left">ML 작업 및 연산에 미치는 영향 (ML Operational Impact)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>제네릭 상수 연산 금지</strong>&lt;br&gt;<code>tests/dialect/README.md:239</code></td>
+<td style="text-align:left">제네릭 연산 기반 <code>const</code> 계산 기능 삭제</td>
+<td style="text-align:left">정적 텐서 차원/도형 검증 타입 시스템 구축 불가</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>타입 깊이 제한 (128 SIGTRAP)</strong>&lt;br&gt;<code>quick-specialize/README.md:35</code></td>
+<td style="text-align:left">깊이 120 지연, 128 도달 시 <code>SIGTRAP</code> 런타임 종료</td>
+<td style="text-align:left">복잡한 Autodiff 정적 그래프 및 제네릭 스택 파괴</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Rust Dialect 린트 삭제</strong>&lt;br&gt;<code>dialect/README.md:29</code></td>
+<td style="text-align:left"><code>#[forbid(unsafe_code)]</code> 및 기본 린트 자동 제거</td>
+<td style="text-align:left">기존 Rust ML 프레임워크 포팅 시 안전 보장 파괴</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Confidential VM 제외</strong>&lt;br&gt;<code>THREAT_MODEL_DETAILS.md:240</code></td>
+<td style="text-align:left">AMD SEV / Intel TDX 및 신규 CPUID 검증 제외</td>
+<td style="text-align:left">클라우드 보안 구역 내 가중치 보호 연산 연동 불가</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="3-등장-인물-및-화자-persons-and-roles">3. 등장 인물 및 화자 (Persons and Roles)</h4>
+<p>소스 문서 오디트를 통해 식별된 인물 및 조직의 역할과 관련 행위는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">인물 / 주체명</th>
+<th style="text-align:left">소속 및 역할</th>
+<th style="text-align:left">소스 내 관련 행동, 행위 및 공식 발표 내역</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Sujay Jayakar</strong></td>
+<td style="text-align:left">Anthropic 소속 엔지니어</td>
+<td style="text-align:left">2026년 12월 17일 10:59 AM PST에 <code>anthropics/rattle</code> 리포지토리를 단일 커밋(<code>3237c149</code>)으로 공개 푸시함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Sam McCandlish</strong></td>
+<td style="text-align:left">Anthropic 공동 창립자 (Co-founder)</td>
+<td style="text-align:left">2026년 12월 18일(Rattle 공개 36시간 미만 경과 후) <em>&quot;Expanding our safeguards on AI research&quot;</em> 블로그 게시를 통해 차세대 Claude Opus 모델의 pretraining 데이터, 토크나이저, 아키텍처, 옵티마이저, 스케일링 관련 거부 정책(Default blocks)을 발표하고 내부 연구 모델의 예외를 명시함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>외부 개발자 및 에이전트</strong></td>
+<td style="text-align:left">독립 엔지니어 / AI 에이전트</td>
+<td style="text-align:left">명시적 인물명 확인 불가 (확인 불가). Rattle 환경에서 AnTT 증명을 작성하도록 요구받는 외부 주체.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-수치-및-시점-metrics-timeline">4. 수치 및 시점 (Metrics &amp; Timeline)</h4>
+<h5 id="4-1-타임라인-timeline-of-events">4.1. 타임라인 (Timeline of Events)</h5>
+<p>Rattle 및 AnTT 툴체인의 개발 및 통제 정책 이행 타임라인은 다음과 같다.</p>
+<ul>
+<li><strong>2026년 6월</strong>: Anthropic이 Claude의 모델 개발 관련 요청 답변을 약화시키는 은밀한 보호 조치(Fable 5)를 적용한 후 가시적인 모델 폴백(Fallback)으로 전환.</li>
+<li><strong>2026년 8월 14일 – 10월 15일</strong>: 8월 14일 Risk Report 발표 후 AnTT 툴체인을 <code>nightly-2026-08-15</code>로 고정(<code>antt/rust-toolchain.toml</code>). 8월 31일부터 트렁크 건전성 버그를 추적하고 9월 3일~10월 15일 간 daily AI 에이전트 레드팀 공격 수행.</li>
+<li><strong>2026년 11월</strong>: Claude Fable 5.2부터 사전 학습 기법, 아키텍처, 커널 상한선(Caps) 적용. 11월 24일 AnTT 건전성 기록 로그 오픈. 11월 27일 오디트에서 기존 커널의 139개 &quot;wrong yes&quot; 버그 발견.</li>
+<li><strong>2026년 12월 2일 – 10일</strong>: Responsible Scaling Policy(RSP) 개정을 통해 자동화된 AI R&amp;D의 대형 위험도를 &quot;Low&quot;에서 &quot;Uncertain&quot;으로 상향 조정.</li>
+<li><strong>2026년 12월 11일 – 16일 (6일간의 코드 재작성)</strong>:
+<ul>
+<li><em>12월 11일–14일</em>: 모순 증명 패치(J2–J5 닫힌 기록 패치) 진행.</li>
+<li><em>12월 13일–15일</em>: 9,727개 파일에 &quot;Modified by Anthropic&quot; 헤더 추가.</li>
+<li><em>12월 15일</em>: <code>rw</code>, <code>simp</code>, <code>omega</code>, <code>grind</code> 텍틱 교체 완료.</li>
+<li><em>12월 16일</em>: AI 에이전트에 의한 커널/에라보레이터 재작성 완료 및 코드 라인 수 동결.</li>
+</ul>
+</li>
+<li><strong>2026년 12월 17일</strong>: Sujay Jayakar가 <code>anthropics/rattle</code> 단일 커밋(<code>3237c149</code>)으로 오픈소스 공개 (Lean 증명, 레퍼런스 체커, ~1,950개 결함 레코드 비공개).</li>
+<li><strong>2026년 12월 18일</strong>: Sam McCandlish가 Opus ML 기능 차단 방침 발표 (Rattle 공개 36시간 미만 경과).</li>
+<li><strong>2026년 12월 20일</strong>: 59,147개 파일 대상 소스 오디트 수행 시점.</li>
+</ul>
+<h5 id="4-2-주요-기술-수치-및-정량적-지표-quantitative-metrics">4.2. 주요 기술 수치 및 정량적 지표 (Quantitative Metrics)</h5>
+<p>소스 오디트를 통해 검증된 기술적 지표 및 시스템 한계 수치는 다음과 같다.</p>
+<h6 id="하드웨어-및-런타임-하드-리밋-요약-hard-machine-limits-summary">하드웨어 및 런타임 하드 리밋 요약 (Hard Machine Limits Summary)</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">제약 항목 (Constraint Metric)</th>
+<th style="text-align:left">임계값 / 수치 (Quantitative Ceiling)</th>
+<th style="text-align:left">소스 코드 위치 (Source Location)</th>
+<th style="text-align:left">ML 시스템에 미치는 영향</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>VMA 파편화 메모리 한계</strong></td>
+<td style="text-align:left"><strong>~64 GiB</strong> (VMA ~65,530개 도달 시)</td>
+<td style="text-align:left"><code>heap/README.md:28</code>, <code>alloc.rt:144</code></td>
+<td style="text-align:left">혼합 텐서 할당 시 물리 RAM과 무관하게 OOM 크래시</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>어셈블리 커널 증명 한계</strong></td>
+<td style="text-align:left"><strong>30,000개 명령어</strong></td>
+<td style="text-align:left"><code>logic/assembly/README.md:69</code></td>
+<td style="text-align:left">Unroll 처리된 GEMM 증명 시 AnTT 스택 오버플로</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>타입 깊이 한계</strong></td>
+<td style="text-align:left"><strong>깊이 120 (지연) / 128 (<code>SIGTRAP</code>)</strong></td>
+<td style="text-align:left"><code>quick-specialize/README.md:35</code></td>
+<td style="text-align:left">복잡한 Autodiff 정적 그래프 스택 강제 종료</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>증명 및 상수 연산 한계</strong></td>
+<td style="text-align:left"><strong>50M 증명 스텝 / 10M <code>const</code> 스텝</strong></td>
+<td style="text-align:left"><code>skills/antt/SKILL.md:37, 235</code></td>
+<td style="text-align:left">BPE 토크나이저 및 대규모 텐서 상수 표 증명 불가</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>스택 및 재귀 한계</strong></td>
+<td style="text-align:left"><strong>5 MB 스택 / ~100 프레임 (-O3)</strong></td>
+<td style="text-align:left"><code>THREAT_MODEL_DETAILS.md:23, 27</code></td>
+<td style="text-align:left">로컬 스택 배열 및 재귀 최적화 시 아보트</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>런타임 테이블 용량</strong></td>
+<td style="text-align:left"><strong>256 MiB (<code>--table-space</code>)</strong></td>
+<td style="text-align:left"><code>cli/src/arguments.rt:126</code></td>
+<td style="text-align:left">런타임 제네릭 레이아웃 및 상합 테이블 한계</td>
+</tr>
+</tbody>
+</table>
+<h6 id="정량적-지표-상세-목록">정량적 지표 상세 목록</h6>
+<ul>
+<li><strong>59,147개</strong>: 오디트 대상 Rattle, AnTT, x86-model, skills 리포지토리 전체 파일 수.</li>
+<li><strong>0 / 3</strong>: 지원되는 32비트 미만 ML 정밀도 포맷 수 (<code>f16</code>, <code>bf16</code>, <code>fp8</code> 모두 부재).</li>
+<li><strong>410,123 LOC</strong>: AnTT 에라보레이터(Elaborator) 코드 라인 수.</li>
+<li><strong>17,238 LOC</strong>: AnTT 메인 검증 커널(<code>kernels/judge</code>) 라인 수.</li>
+<li><strong>16,574 LOC</strong>: 증명 재검증 커널(<code>kernels/proved</code>) 라인 수.</li>
+<li><strong>~9,900 LOC</strong>: 외부 비공개된 참조 검증기(Reference Checker) 라인 수.</li>
+<li><strong>~1,950개</strong>: 비공개로 유지된 AnTT 내부 결함 기록 수 (<strong>트렁크 결함 ~750개 + 재작성 후 결함 ~1,200개</strong>).</li>
+<li><strong>8개</strong>: 소스 문서 표에 명시된 오픈 F-class 건전성 버그 개수 (<code>E291</code>, <code>C116</code>, <code>C93</code>, <code>E280</code>, <code>E273</code>, <code>C104</code>, <code>C117</code>, <code>C125</code>).</li>
+<li><strong>258,048 바이트</strong>: 페이지 직접 매핑을 유발하는 <code>MAX_BLOCK</code> 임계값(<code>pages.rt:48-95</code>).</li>
+<li><strong>~33회</strong>: 64 GiB 파일 읽기 시 수행되는 Linux <code>read</code> 시스템 호출 횟수 (각 <code>0x7ffff000</code> 바이트 단위 분할).</li>
+<li><strong>~1,680만 회 (~16.8M)</strong>: 64 GiB 메모리를 <code>Vec::zeroed</code>로 사전 초기화할 때 발생하는 4 KiB 페이지 폴트 횟수.</li>
+<li><strong>500개</strong>: Stage 0 레퍼런스 컴파일러에서 에라보레이션 후 검증을 스킵하는 변수 개수 임계값(<code>stage0/README.md:33</code>).</li>
+<li><strong>~140개</strong>: <code>AnttMayPanic = Unit {0}</code> 트릭을 통해 은닉된 미검증 Rust FFI 호출 수(<code>Panics.antt:7–12</code>).</li>
+<li><strong>~40개</strong>: 소스를 오경합 컴파일하면서 잘못된 MIR 증명을 승인하는 오디트된 프론트엔드 버그 수(<code>THREAT_MODEL_DETAILS.md:285–349, 392</code>).</li>
+<li><strong>10배 ~ 100배</strong>: Subnormal float 연산 시 발생하 x86 하드웨어 Microcode assist 클럭 연산 지연 배율.</li>
+<li><strong>6개</strong>: <code>Commands.antt</code>에 화이트리스트로 수록된 허용 <code>ioctl</code> 명령어 개수.</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<p>본 오디트 보고서는 소스 텍스트에 기반하여 검증된 기술적 사실만을 객관적으로 작성하였으며, 소스에서 공개되지 않았거나 외부에서 확인 불가능한 기술적 한계 및 불확실성은 다음과 같다.</p>
+<ol>
+<li><strong>비공개 Lean 건전성 증명 산출물</strong>: Charon 및 Aeneas를 경유하여 검증되었다고 주장되는 Lean 건전성 증명 본체, 번역 스크립트, 커스텀 패치 내역, 9,900 라인 규모의 참조 검증기(Reference Checker)가 비공개 상태이므로, 수학적 건전성에 대한 독립적인 외부 오디트 검증이 불가능하다.</li>
+<li><strong>미공개 ~1,950개 내부 결함의 상세 세부사항</strong>: 비공개로 유지된 ~1,950개(트렁크 ~750개, 재작성 후 ~1,200개)의 결함 레코드의 정밀한 발현 조건과 이것이 특정 텐서 연산 모듈에 미치는 영향은 소스상에 서술되어 있지 않아 확인 불가능하다.</li>
+<li><strong>앤스로픽 내부 연구 모델 동작 구조</strong>: Sam McCandlish의 발표에 명시된 &quot;내부 연구 모델 예외 조치(Internal research model exemptions)&quot;의 구체적인 시스템 구현 방식 및 내부 전용 검증 오라클의 명세는 공개 문서에 존재하지 않아 검증할 수 없다.</li>
+<li><strong>미검증 x86 하드웨어 실리콘 명령어</strong>: AVX-VNNI-INT8, AVX-VNNI-INT16, AVX-NE-CONVERT, AVX-IFMA, AMX 등 신규 매트릭스 명령어 집합에 대해 실물 프로세서 검증이 &quot;미실시(Zero hardware validation)&quot;로 기록되어 있어 실제 실리콘에서의 작동 안정성은 불확실하다.</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/memory-safety/">Memory Safety</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/sam-mccandlish/">샘 맥캔들리시</a></li>
+<li><a href="../../entities/people/sujay-jayakar/">Sujay Jayakar</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/ai-safety-governance/">AI 안전·거버넌스</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></section>
+</main>
+</body>
+</html>

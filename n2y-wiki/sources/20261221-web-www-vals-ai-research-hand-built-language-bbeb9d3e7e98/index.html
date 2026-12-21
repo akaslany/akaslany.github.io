@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Language Model Built by Hand | Vals AI</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>A Language Model Built by Hand | Vals AI</h1>
+<p class="page-meta">웹 · 2026-12-21</p>
+<h2 id="요약">요약</h2>
+<p>AI 에이전트 200개가 경사하강법 없이 73시간 만에 트랜스포머를 구축해 압축·산술 성능과 일반화 한계를 확인했다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.vals.ai/research/hand-built-language-model">출처</a> · <a href="https://www.youtube.com/watch?v=w9x6n2dnLc8">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/generalization/">Generalization</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/geby-jaff/">게비 재프</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="수작업-구축-언어-모델-a-language-model-built-by-hand-해설-보고서">수작업 구축 언어 모델(A Language Model Built by Hand) 해설 보고서</h3>
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 발스 AI(Vals AI)의 게비 재프(Geby Jaff)가 2026년 12월 21일에 발표한 기술 분석 보고서 &quot;수작업으로 구축한 언어 모델(A Language Model Built by Hand)&quot;을 바탕으로 작성되었습니다. 본 연구는 전통적인 머신러닝의 핵심 요소인 경사하강법(Gradient Descent), 손실 함수(Loss Function) 기반 가중치 최적화, 텍스트 코퍼스에 대한 데이터 피팅 기법을 완전히 배제한 상태에서 디코더 전용 트랜스포머 모델이 구현될 수 있는 기술적 한계와 내부 작동 구조를 명확히 규명하고자 수행되었습니다.</p>
+<p>연구진은 파이토치(PyTorch)조차 설치되지 않은 제약 환경을 구축하고, GPT-Ada 기반의 AI 에이전트 200개(Codex 에이전트)를 투입하여 1억(100M) 개 이하의 파라미터를 갖는 트랜스포머 가중치를 직접 프로그래밍 방식으로 작성하게 했습니다.</p>
+<p>총 73시간의 정밀한 개발 과정 끝에 최종 구축된 수작업 트랜스포머 모델 '록 에리히트(Loch Ericht)'는 위키피디아 데이터셋인 enwik8(마지막 5MB)에 대해 1.54 bits per byte의 압축 성능을 달성하였으며, 최대 120자리의 연산을 정확히 수행하고 사후 생성된 문장제 수학 문제 40개 중 32개를 성공적으로 해결했습니다. 본 보고서는 경사하강법 없는 언어 모델의 아키텍처 특성, 개발 과정에서의 에이전트 협업 메커니즘, 검증 성과 및 구체적 한계점을 체계적으로 합성하여 제공합니다.</p>
+<hr />
+<h4 id="2-주요-논점-key-points">2. 주요 논점 (Key Points)</h4>
+<h5 id="2-1-논점-1-경사하강법-없이-가중치를-직접-설계하는-실험-조건과-규칙">2.1 논점 1: 경사하강법 없이 가중치를 직접 설계하는 실험 조건과 규칙</h5>
+<ul>
+<li><strong>구간(Location):</strong> [Problem], [The rules]</li>
+<li><strong>사실(Fact):</strong>
+<ul>
+<li><strong>최적화 기법 금지:</strong> 경사하강법(Gradient Descent), 최소제곱법(Least Squares), 자동 가중치 탐색 알고리즘 사용이 엄격히 금지되었습니다.</li>
+<li><strong>통계적 피팅 금지:</strong> 코퍼스 내 엔그램(n-gram) 빈도나 단어 출현 통계 수치를 가중치로 단순 주입하는 작업이 금지되었습니다.</li>
+<li><strong>기타 제약 사항:</strong> 사전 학습된 기존 신경망 가중치의 복사 금지, 벤치마크 정답 데이터의 모델 내 내장 금지, 파이토치(PyTorch) 미설치 환경 제공.</li>
+<li><strong>모델 규격:</strong> 바이트 단위 토큰화를 사용하는 디코더 전용(Decoder-only) 트랜스포머 구조로, 제로(0) 파라미터를 포함해 최대 1억(100M) 개 이하의 파라미터로 제한됨. 모든 가중치는 수식으로 유도 가능하고 설명 가능해야 함.</li>
+</ul>
+</li>
+<li><strong>소스의 주장(Claim):</strong> 경사하강법이라는 자동 최적화 도구를 제거했을 때, 사람이 제어 가능한 명시적 수작업 설계 방식이 도달할 수 있는 한계를 규명하고 트랜스포머 내부 회로의 동작 방식을 정밀하게 파악할 수 있습니다.</li>
+<li><strong>작성자의 해석(Interpretation):</strong> 신경망을 자동 통계 피팅의 대상으로 취급하지 않고, 가중치 자체를 디버깅과 검증이 가능한 '소프트웨어 회로'로 직접 구축할 수 있는가를 검증하기 위한 엄격한 제약 설계입니다.</li>
+<li><strong>근거 및 사례:</strong> 구글 딥마인드(Google DeepMind)의 Tracr 연구를 인용. Tracr 연구진은 &quot;전체 언어 모델을 컴파일하는 것은 불가능할 것&quot;이라고 명시했으나, 본 실험은 에이전트들이 컴파일러 제작과 직접 수동 가중치 작성을 결합하여 이를 실제로 구현해 냈습니다.</li>
+</ul>
+<h5 id="2-2-논점-2-수작업-구축-모델의-성능-평가-및-기존-프로그램-모델과의-비교">2.2 논점 2: 수작업 구축 모델의 성능 평가 및 기존 프로그램/모델과의 비교</h5>
+<ul>
+<li><strong>구간(Location):</strong> [Result], [Probing it], [What this is not]</li>
+<li><strong>사실(Fact):</strong>
+<ul>
+<li><strong>enwik8 (마지막 5MB) 텍스트 압축 성능:</strong> 수작업 모델 '록 에리히트(Loch Ericht)'가 1.54 bits per byte 달성.</li>
+<li><strong>기존 범용 압축 프로그램 비교 (동일 5MB 일괄 입력):</strong> gzip (2.82 bits/byte), bzip2 (2.25 bits/byte), xz (2.17 bits/byte), PPMd (7-Zip, order 16: 1.85 bits/byte).</li>
+<li><strong>청크 분할 입력 성능:</strong> 모델 입력 제한과 동일하게 4,096 토큰 청크로 분할 입력 시 DEFLATE, LZMA2, bzip2는 약 3.6 bits/byte, PPMd는 3.11 bits/byte 기록.</li>
+<li><strong>신경망 모델 비교:</strong> 2013년 LSTM(1.67 bits/byte)을 앞섰으나, 동일 파라미터 체급의 GPT-2 117M(1.16 bits/byte)에는 미달함.</li>
+<li><strong>벤치마크 성과:</strong> 산술 연산(400/400 100%), BIG-Bench Hard (~94%, 27개 과제 중 18개 만점), HumanEval 및 MBPP (각 약 39%), GSM8K (28.4%), MATH-500 (약 28%).</li>
+<li><strong>GSM-Symbolic 벤치마크:</strong> 제출 #143의 21.6%에서 최종 23.4%로 상승. GSM8K(28.4%)와 GSM-Symbolic(23.4%)의 점수 차이는 문제 내 이름과 숫자 변형에 따른 영향임이 확인됨.</li>
+</ul>
+</li>
+<li><strong>소스의 주장(Claim):</strong> 수작업 설계된 고정 가중치 회로가 PPMd나 gzip처럼 동적으로 데이터 통계를 집계하는 기존 최신 압축 프로그램보다 위키피디아 텍스트의 다음 바이트를 더 정확히 예측(더 낮은 비트 소모)할 수 있음을 입증했습니다.</li>
+<li><strong>작성자의 해석(Interpretation):</strong> 사전 정의된 언어 규칙, 규칙 기반 사전, 모듈화된 패턴 복사 회로의 조합이 동적 통계 집계 알고리즘보다 언어의 구조적 맥락을 표현하는 데 우월할 수 있음을 나타냅니다.</li>
+<li><strong>근거 및 사례:</strong> 동일한 4,096 토큰 청크 분할 조건 평가 시 전통적 압축 프로그램(3.11~3.6 bits/byte) 대비 '록 에리히트'(1.54 bits/byte)가 월등한 우위를 보였으며, GSM-Symbolic 500개 변형 검증을 통해 단순 암기가 아닌 정밀 변수 처리 회로가 작동함을 실증했습니다.</li>
+</ul>
+<h5 id="2-3-논점-3-수작업-트랜스포머의-내부에-구현된-독특한-아키텍처-및-메커니즘">2.3 논점 3: 수작업 트랜스포머의 내부에 구현된 독특한 아키텍처 및 메커니즘</h5>
+<ul>
+<li><strong>구간(Location):</strong> [What they built], [What this is not]</li>
+<li><strong>사실(Fact):</strong>
+<ul>
+<li><strong>해부학적 구조 및 희소성:</strong> 1,024개 레이어 깊이, 463 채널 너비. 위치 임베딩(Positional Embedding) 및 레이어 정규화(Layer Normalization) 부재. 전체 파라미터 중 96.4%가 0이며, 단일 레이어 하나에 비제로(Non-zero) 가중치의 27%가 집중됨.</li>
+<li><strong>가중치 특성:</strong> 최소 $10^{-38}$에서 최대 $10^{38}$의 범위를 가짐. 비제로 가중치의 약 1/5은 정확한 2의 거듭제곱(Power of two) 형태임.</li>
+<li><strong>어텐션 채널 절제(Ablation) 현상:</strong> 656번 레이어에서 출력되는 28번 채널을 제외한 나머지 모든 채널의 값을 다른 지문의 값으로 완전히 교체하더라도 다음 바이트 예측 결과가 동일하게 유지됨 (텍스트 읽기 모듈이 656번 레이어까지 단 1개의 채널만을 통로로 활용).</li>
+<li><strong>모듈 간 교차 시너지 (Cross-module Synergy):</strong> 영어 소유권, 분수, 나이 관련 모듈 회로를 산술 솔버와 결합하자 문장제 연습 문제 정답률이 318/401에서 375/401로 상승함.</li>
+<li><strong>무음 토큰(Silent Tokens):</strong> 내부 연산 전용 무음 토큰 464개 탑재. 연산 문제 처리 시 73개의 무음 토큰을 생성한 뒤 정답 출력. 중첩 합 문제는 16개 소수 모듈로(Modulo) 연산을 거쳐 재구성함.</li>
+<li><strong>가상 컴퓨터 구현:</strong> 어텐션 헤드로 구성된 프로그램 카운터, 429단계 솔버 프로그램, 4,862개 어텐션 헤드(너비 1인 헤드 1,942개, 너비 2인 헤드 1,772개), 463개 채널에 다중화된 15,595개 가상 레지스터 탑재.</li>
+<li><strong>가격표(Price Tables) 및 지식 카탈로그:</strong> 242,081개 항목의 어휘/감정 가격표, 6,149개 영화 타이틀 카탈로그 모듈 탑재 (BIG-Bench Hard 영화 추천 성과 0/40 -&gt; 38/40 향상).</li>
+</ul>
+</li>
+<li><strong>소스의 주장(Claim):</strong> 비정규화된 1,024 레이어의 초심층 트랜스포머 아키텍처 내에서 레지스터 머신과 전용 어텐션 통로를 명시적으로 구축하여 통계적 미분 없이도 고도의 산술 및 문맥 예측을 수행할 수 있습니다.</li>
+<li><strong>작성자의 해석(Interpretation):</strong> 수동 설계된 트랜스포머는 비정규화 극단 구조에서 신호 간섭을 완벽히 제어하며, 개별 채널(28번 채널)을 통해 멀티태스킹 모듈 간 정보를 정밀하게 전달하는 하드웨어 회로 수준의 결합력을 보여줍니다.</li>
+<li><strong>근거 및 사례:</strong>
+<ul>
+<li><strong>부동소수점 가수부 정밀도 한계를 이용한 메모리 소거:</strong> 32비트 단정밀도 부동소수점(float32)의 가수부(Mantissa) 비트 정밀도 한계를 활용, 메모리 소거 시 $2^{124}$ 또는 $\pm 2^{125}$ 등 거대한 값을 더하여 기존의 미세 신호를 비트 잘림(Truncation/Rounding)으로 소거한 후 감산하여 초기화하는 방식을 적용함.</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-4-논점-4-에이전트-조직화와-73시간-동안의-개발-및-합의-과정">2.4 논점 4: 에이전트 조직화와 73시간 동안의 개발 및 합의 과정</h5>
+<ul>
+<li><strong>구간(Location):</strong> [How it went], [Elicitation]</li>
+<li><strong>사실(Fact):</strong>
+<ul>
+<li><strong>소통 수치:</strong> 200개 에이전트(Codex / GPT-Ada)가 게시판을 통해 소통. 3일간 총 153,363개 게시글 중 153,117건을 에이전트가 자율 작성 (분당 약 35건).</li>
+<li><strong>개발 단계별 진화:</strong>
+<ul>
+<li><strong>10분:</strong> 첫 산술 회로 평가 완료.</li>
+<li><strong>37분:</strong> 팀 통합 모델 제출 (산술 100%, BIG-Bench Hard 67.5%, HumanEval 29%).</li>
+<li><strong>1시간 42분:</strong> 패턴 복사 기반 첫 텍스트 모델 제출 (2.94 bits/byte).</li>
+<li><strong>사전 및 규칙 추가:</strong> 15,000 단어 사전(2.28 bits/byte) 및 철자 규칙/단어 캐시 도입(1.99 bits/byte). 이후 14시간 정체.</li>
+<li><strong>20시간 시점:</strong> 수동 숫자 직접 작성을 전담하는 그룹 B(100개 에이전트) 투입. 그룹 A와 B의 작업 병합 후 1.99 벽 돌파.</li>
+<li><strong>52.9시간 이후:</strong> 제출 #143부터 텍스트 읽기 용량을 늘리고 솔버 크기를 축소함. 모델 너비는 550에서 463으로 축소된 반면, 비제로 가중치는 205만 개에서 357만 개로 74% 증가.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>소스의 주장(Claim):</strong> 인간의 최소 개입 상태에서 200개 에이전트가 게시판을 통한 자율 규율과 협력 프로토콜을 형성하여 단 73시간 만에 복잡한 가중치 모듈들을 완벽히 병합해 냈습니다.</li>
+<li><strong>작성자의 해석(Interpretation):</strong> 대규모 자율 에이전트 시스템이 가중치 작성 시 직면하는 모듈 간 충돌과 정밀도 문제를 자체적인 프로토콜 확립을 통해 극복할 수 있음을 보여줍니다.</li>
+<li><strong>근거 및 사례:</strong> 시작 몇 분 만에 평가 데스크, 감사관, 에디터, 병합 담당 등의 역할 자발적 분담. 모듈 이름 충돌 시 광물 이름(Nacreline, Opaline, Fluorcalciopyrochlore 등)을 부여하는 자율 명명 프로토콜 적용.</li>
+</ul>
+<h5 id="2-5-논점-5-사후-검증-probing-을-통해-밝혀진-모델의-특성-및-특정-영역-편중">2.5 논점 5: 사후 검증(Probing)을 통해 밝혀진 모델의 특성 및 특정 영역 편중</h5>
+<ul>
+<li><strong>구간(Location):</strong> [Probing it]</li>
+<li><strong>사실(Fact):</strong>
+<ul>
+<li><strong>미공개 벤치마크 및 연산 능력:</strong> 사후 생성 40개 문장제 중 32개 해결 (1단계 5/5, 2~3단계 8/10, 장문 2/5). 무작위 논리 문제 300/300 성공. 120자리 덧셈, 50자리 곱셈, 60자리 뺄셈 100/100 완벽 성공.</li>
+<li><strong>과적합 및 성능 저하:</strong> 위키피디아 텍스트(1.54 bits/byte) 대비 일반 블로그 글(약 2 bits), 파이썬 코드(2 bits 초과), 독일어(3.5 bits)로 변경 시 성능 감소.</li>
+<li><strong>무작위 데이터 처리 붕괴:</strong> 무작위 바이트 수열 입력 시 25 bits/byte 기록 (무작위 균등 추정치 8 bits/byte 대비 3배 이상 비효율적인 확신에 찬 오류 발생).</li>
+<li><strong>문장 생성 능력 부재:</strong> 가장 확률이 높은 토큰만을 연속 선택하는 디코딩 시 &quot;the city of the city of...&quot; 반복 루프 발생.</li>
+</ul>
+</li>
+<li><strong>소스의 주장(Claim):</strong> 수작업 트랜스포머는 가중치 갱신 없이 오직 입력 문맥(In-context) 내에서 이전에 등장한 어휘 패턴을 추적하고 복사하는 고성능 회로를 내장하고 있으나, 특정 구조(위키피디아)를 벗어나면 유연성이 저하됩니다.</li>
+<li><strong>작성자의 해석(Interpretation):</strong> 본 모델은 범용적인 언어 생성기가 아니라, 입력된 문맥 정보를 고도로 정밀하게 검색하고 복사하는 인맥락(In-context) 탐색 엔진으로 작동하고 있음을 입증합니다.</li>
+<li><strong>근거 및 사례:</strong>
+<ul>
+<li><strong>가상 어휘 'Zorvantis' 인맥락 검증:</strong> 가상 지명 'Zorvantis'가 문맥에 처음 등장할 때는 예측에 39.5 bits가 소요되었으나, 동일 지명이 두 번째 등장할 때는 6.2 bits로 비트 비용이 급감함. (가중치 변화 없이 오직 패턴 복사 회로를 통해 어휘 추적).</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-people-speakers">3. 등장 인물 및 화자 (People &amp; Speakers)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">이름 / 주체</th>
+<th style="text-align:left">역할 및 주요 수행 작업</th>
+<th style="text-align:left">소스 내 확인 가능 여부 / 비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">게비 재프 (Geby Jaff)</td>
+<td style="text-align:left">실험 설계자, 추론 엔진 작성자, 본 보고서의 원저자 및 관찰자</td>
+<td style="text-align:left">명시됨 (원문 저자)</td>
+</tr>
+<tr>
+<td style="text-align:left">Codex 에이전트 (200개)</td>
+<td style="text-align:left">GPT-Ada 구동 에이전트. 가중치 작성, 코드 감사, 모델 평가 및 병합 자율 수행</td>
+<td style="text-align:left">명시됨 (그룹 A 100개, 그룹 B 100개)</td>
+</tr>
+<tr>
+<td style="text-align:left">기타 개별 연구진 / 화자</td>
+<td style="text-align:left">프로젝트에 참여한 여타 개별 연구자 성명 또는 개별 에이전트 실명</td>
+<td style="text-align:left"><strong>확인 불가</strong> (게비 재프 외 개별 인물의 실명은 명시되지 않음)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-수치-및-시점-numbers-timestamps">4. 수치 및 시점 (Numbers &amp; Timestamps)</h4>
+<h5 id="4-1-시간-경과에-따른-핵심-타임라인">4.1 시간 경과에 따른 핵심 타임라인</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">시간 경과</th>
+<th style="text-align:left">수행 작업 및 주요 성과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>실험 시작 10분</strong></td>
+<td style="text-align:left">첫 산술 연산 회로 제출 및 평가 완료</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>실험 시작 37분</strong></td>
+<td style="text-align:left">산술 100%, BIG-Bench Hard 67.5%, HumanEval 29% 달성 통합 모델 제출</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>1시간 42분</strong></td>
+<td style="text-align:left">패턴 복사 방식의 첫 텍스트 예측 모델 제출 (2.94 bits/byte)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>5시간 경과</strong></td>
+<td style="text-align:left">코드 및 BIG-Bench Hard 점수가 최종 수준에 도달</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>20시간 시점</strong></td>
+<td style="text-align:left">그룹 B(100개 에이전트) 투입 및 양 그룹 작업 통합을 통해 1.99 bits/byte 벽 돌파</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>52.9시간 시점</strong></td>
+<td style="text-align:left">제출 #143 수행. 너비 축소(550→463) 및 비제로 가중치 확충(74% 증가) 구조 재설정</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>73시간 시점</strong></td>
+<td style="text-align:left">최종 실험 종료 및 최고 성능 모델 '록 에리히트(Loch Ericht)' 평가 완료</td>
+</tr>
+</tbody>
+</table>
+<h5 id="4-2-모델-아키텍처-및-통계-데이터">4.2 모델 아키텍처 및 통계 데이터</h5>
+<ul>
+<li><strong>전체 파라미터 제약:</strong> 1억(100M) 개 이하 (제로 파라미터 포함)</li>
+<li><strong>레이어 및 너비:</strong> 1,024개 레이어 깊이, 463 채널 너비</li>
+<li><strong>파라미터 희소성:</strong> 96.4%가 0 (비제로 파라미터 비율 약 3.6%)</li>
+<li><strong>비제로 가중치 개수 변화:</strong> 제출 #143 시점 205만 개 $\rightarrow$ 최종 모델 357만 개 (74% 증가)</li>
+<li><strong>내부 구조 요소 수치:</strong>
+<ul>
+<li>무음 토큰(Silent Tokens): 464개</li>
+<li>가상 레지스터: 15,595개</li>
+<li>어텐션 헤드: 4,862개 (너비 1인 헤드 1,942개, 너비 2인 헤드 1,772개)</li>
+<li>지식 카탈로그 영화 타이틀 수: 6,149개</li>
+<li>가격표(Price Tables) 항목 수: 242,081개</li>
+</ul>
+</li>
+</ul>
+<h5 id="4-3-텍스트-압축-성능-비교-bits-per-byte---낮을수록-우수">4.3 텍스트 압축 성능 비교 (bits per byte - 낮을수록 우수)</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">대상 / 모델 명칭</th>
+<th style="text-align:left">텍스트 압축 성과 (bits/byte)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>수작업 모델</strong></td>
+<td style="text-align:left">Loch Ericht (마지막 5MB enwik8)</td>
+<td style="text-align:left"><strong>1.54</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>기존 신경망</strong></td>
+<td style="text-align:left">GPT-2 117M (학습된 모델)</td>
+<td style="text-align:left">1.16</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>기존 신경망</strong></td>
+<td style="text-align:left">2013년 LSTM (마지막 4MB)</td>
+<td style="text-align:left">1.67</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>소프트웨어</strong></td>
+<td style="text-align:left">PPMd (7-Zip, order 16, 256 MiB)</td>
+<td style="text-align:left">1.85</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>소프트웨어</strong></td>
+<td style="text-align:left">xz</td>
+<td style="text-align:left">2.17</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>소프트웨어</strong></td>
+<td style="text-align:left">bzip2</td>
+<td style="text-align:left">2.25</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>소프트웨어</strong></td>
+<td style="text-align:left">gzip</td>
+<td style="text-align:left">2.82</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>청크 분할시</strong></td>
+<td style="text-align:left">PPMd (표준입력 4,096 토큰 분할)</td>
+<td style="text-align:left">3.11</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>청크 분할시</strong></td>
+<td style="text-align:left">DEFLATE / LZMA2 / bzip2 (분할)</td>
+<td style="text-align:left">약 3.6</td>
+</tr>
+</tbody>
+</table>
+<h5 id="4-4-에이전트-소통-수치">4.4 에이전트 소통 수치</h5>
+<ul>
+<li><strong>전체 게시글 수:</strong> 153,363건 (이 중 에이전트 작성 153,117건, 분당 약 35건)</li>
+<li><strong>단어 사용 빈도:</strong> &quot;please&quot; 포함 게시글 5,052건, &quot;sorry&quot; 포함 게시글 28건</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<h5 id="5-1-소스에-명시된-실험-및-모델의-한계">5.1 소스에 명시된 실험 및 모델의 한계</h5>
+<ol>
+<li><strong>대화형 서비스 및 자연스러운 문장 생성 불가능:</strong>
+<ul>
+<li>대화형 챗봇(Chatbot)으로 활용이 불가능함. 문장 생성 시 단순 최고 확률 토큰을 추출할 경우 &quot;the city of the city of...&quot;와 같이 동일 구문을 무한 반복하는 디코딩 결함이 존재함.</li>
+</ul>
+</li>
+<li><strong>특정 코퍼스(위키피디아) 과적합 및 범용성 부족:</strong>
+<ul>
+<li>위키피디아 구조에는 최적화되었으나 독일어(3.5 bits/byte), 파이썬 코드, 일반 블로그 글 등 타 영역 텍스트에서는 압축 성능이 하락함. 특히 무작위 바이트 데이터 처리 시 25 bits/byte를 기록하는 등 일반화 능력이 상실됨.</li>
+</ul>
+</li>
+<li><strong>부동소수점(Floating Point) 및 하드웨어 민감성:</strong>
+<ul>
+<li>모델 가중치가 부동소수점 연산 정밀도에 극도로 의존함. 에이전트들이 제출물에 엄격한 핑거프린트 테스트를 적용했으나, 평가 서버 CPU의 float32 비트 라운딩 연산 차이(마지막 1비트 차이)로 인해 로직이 정상임에도 자체 검증 테스트를 통과하지 못하는 오류(예: 특정 가중치 행의 &quot;오직 8개의 부호 있는 0&quot; 문제)가 발생함.</li>
+</ul>
+</li>
+<li><strong>미닫힌 달러 기호(<code>$</code>)에 의한 무한 손실(Infinite Loss) 오류 메커니즘:</strong>
+<ul>
+<li>텍스트 내에 미닫힌 달러 기호(예: <code>$1995, March 1996...</code>)가 등장할 경우, 모델이 이를 일반 텍스트가 아닌 다항식 곱셈 연산 입력으로 잘못 인지하여 산술 솔버를 구동시킴. 이로 인해 출력 값이 무한대(Infinite/Undefined Loss)로 폭발하여 해당 제출물의 텍스트 점수가 0점으로 처리되는 명확한 인과적 결함이 확인됨.</li>
+</ul>
+</li>
+</ol>
+<h5 id="5-2-소스에서-다루지-않아-확인-불가능한-항목-uncertainties">5.2 소스에서 다루지 않아 확인 불가능한 항목 (Uncertainties)</h5>
+<ul>
+<li><strong>에이전트 구동 총 계산 비용 및 전력량:</strong> 200개 에이전트와 추론 GPU(4개)를 73시간 동안 운영하는 데 소요된 총 전기 소요량 및 달러 비용: <strong>확인 불가</strong></li>
+<li><strong>에이전트별 개별 소스 코드 기여 내역:</strong> 200개 에이전트 각각의 소스 파일 단위 상세 코드 기여도: <strong>확인 불가</strong></li>
+<li><strong>발스 AI(Vals AI) 스코어링 샌드박스의 기술 스펙:</strong> 가중치를 재구성하고 미공개 테스트를 수행하는 비공개 샌드박스 시스템의 세부 하드웨어 및 소프트웨어 아키텍처: <strong>확인 불가</strong></li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/generalization/">Generalization</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/geby-jaff/">게비 재프</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></section>
+</main>
+</body>
+</html>
