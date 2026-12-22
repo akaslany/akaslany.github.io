@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LFM3-DFlash2: Hardware-Aware Draft Trees for Edge Devices | Blog | Liquid AI</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>LFM3-DFlash2: Hardware-Aware Draft Trees for Edge Devices | Blog | Liquid AI</h1>
+<p class="page-meta">웹 · 2026-12-21</p>
+<h2 id="요약">요약</h2>
+<p>Liquid AI의 DFlash2는 칩셋별 드래프트 트라이 최적화로 온디바이스 추론을 평균 3.01~4.50배 가속했다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.liquid.ai/blog/lfm3-dflash2">출처</a> · <a href="https://www.youtube.com/watch?v=8gljBSKQRPI">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/quantization/">Quantization</a></li>
+<li><a href="../../concepts/speculative-decoding/">Speculative Decoding</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/apple/">Apple</a></li>
+<li><a href="../../entities/orgs/liquid-ai/">Liquid AI</a></li>
+<li><a href="../../entities/people/chen/">Chen</a></li>
+<li><a href="../../entities/people/leviathan/">Leviathan</a></li>
+<li><a href="../../entities/people/li/">리</a></li>
+<li><a href="../../entities/people/shen/">Shen</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="lfm3-dflash2-엣지-디바이스를-위한-하드웨어-인지형-드래프트-트라이-기술-분석-보고서">LFM3-DFlash2: 엣지 디바이스를 위한 하드웨어 인지형 드래프트 트라이 기술 분석 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 2026년 12월 21일 Liquid AI가 발표한 <strong>LFM3-DFlash2</strong> 드래프트 모델과, 온디바이스(On-device) AI 추론 가속을 위한 하드웨어 인지형(Hardware-aware) 스펙큘러티브 디코딩(Speculative Decoding) 최적화 기술에 대한 상세 기술 분석을 제공합니다 [사실 (Fact)]. Liquid AI는 자사의 LFM3 2B 클래스 모델 시리즈인 텍스트 전용 모델 <code>LFM3-1.7B</code> 및 비전-언어 멀티모달 모델 <code>LFM3-VL-2B</code>에 적용 가능한 DFlash2 드래프트 모델을 공개하였습니다 [사실 (Fact)].</p>
+<p>이전 세대 모델인 LFM2.5 및 LFM2.5-VL에 적용되었던 DSpark 기술과 비교하여, DFlash2는 최신 엣지 프로세서에 존재하는 잉여 연산 자원(Spare compute)을 극대화하여 활용하도록 설계되었습니다 [사실 (Fact)]. 연산 여유분을 통해 더 큰 블록 단위의 드래프팅을 수행함으로써, 토큰 수용률(Acceptance rate)을 끌어올리고 최종 디코딩 처리량(Throughput)을 획기적으로 향상시키는 것을 핵심 목적으로 합니다 [주장 (Claim)]. 한편, Apple M4와 같이 상대적으로 연산 자원이 제약된 칩셋을 위해서는 DSpark 드래프터가 대안으로 제공됩니다 [사실 (Fact)].</p>
+<p>본 보고서의 모든 분석은 제공된 원본 문서의 명시적 내용만을 근거로 작성되었으며, 유추나 확인되지 않은 정보의 삽입을 엄격히 배제합니다 [해석 (Interpretation)]. 보고서 전반의 기술적 서술은 작성자의 분석적 시각과 소스의 사실 관계를 명확히 층위화하기 위해 다음과 같은 구분 태그를 적용합니다 [해석 (Interpretation)]:</p>
+<ul>
+<li><strong>[사실 (Fact)]</strong>: 소스 텍스트에 직접 기재된 객관적 데이터, 수치, 인용 문헌 및 측정된 실측값.</li>
+<li><strong>[주장 (Claim)]</strong>: 기술 개발사(Liquid AI) 또는 연구 논문 저자들이 제시하는 기술적 당위성, 목표 및 자체 평가.</li>
+<li><strong>[해석 (Interpretation)]</strong>: 제시된 하드웨어 제원 및 성능 데이터를 바탕으로 도출한 기술 분석가의 구조적·논리적 가치 평가.</li>
+</ul>
+<hr />
+<h4 id="2-주요-논점-main-points">2. 주요 논점 (Main Points)</h4>
+<blockquote>
+<p><strong>소스 위치</strong>: <em>How Tree DFlash2 Works</em></p>
+</blockquote>
+<h5 id="2-1-dflash2-드래프트-트라이의-동작-원리-및-검증-방식">2.1. DFlash2 드래프트 트라이의 동작 원리 및 검증 방식</h5>
+<ul>
+<li>
+<p><strong>스펙큘러티브 디코딩의 기본 개념 및 DFlash vs DFlash2 비교</strong>:</p>
+<ul>
+<li>스펙큘러티브 디코딩은 소형 드래프트 모델이 미래의 토큰 여러 개를 추측(Guess)하고, 대형 타겟 모델이 단일 순방향 패스(Single forward pass)에서 이를 일괄 검증함으로써 디코딩 속도를 향상시키는 기술입니다 [사실 (Fact)].</li>
+<li>1세대 DFlash는 토큰을 한 번에 하나씩 생성하는 대신 단일 패스에서 전체 블록을 추측하여 추론 속도를 가속화했습니다 [사실 (Fact)].</li>
+<li>반면 <strong>DFlash2</strong>는 각 위치(Position)마다 여러 후보(Candidates)를 유지하고, 경량 경로 선택기(Path selector)를 이용해 가장 확률이 높은 경로를 선별한 뒤 트라이(Trie, 트리 구조)를 구성합니다 [사실 (Fact)].</li>
+<li>타겟 모델은 단일 검증 패스 내에서 단일 경로뿐만 아니라 여러 대안 가지(Branches)를 동시에 검증하므로 병렬 검증 효율이 극대화됩니다 [해석 (Interpretation)].</li>
+</ul>
+</li>
+<li>
+<p><strong>출력 분포 유지 기법 (Greedy Decoding 및 Sampling)</strong>:</p>
+<ul>
+<li>스펙큘러티브 디코딩 기법을 적용하더라도 타겟 모델이 단독으로 생성하는 최종 출력 확률 분포는 완전히 동일하게 유지됩니다 [주장 (Claim)].</li>
+<li><strong>그리디 디코딩(Greedy Decoding)</strong> 환경에서는 타겟 모델이 직저 선택했을 토큰과 일치하는 드래프트 토큰만 엄격하게 수용됩니다 [사실 (Fact)].</li>
+<li><strong>샘플링(Sampling)</strong> 환경에서는 수정된 거부 샘플링(Modified rejection sampling) 기법을 적용하여 드래프트 모델의 개입 여부와 무관하게 타겟 모델 고유의 생성 확률 분포를 완벽하게 보장합니다 [사실 (Fact)].</li>
+<li>따라서 드래프터 모델의 성능은 모델의 생성 품질이나 정확도에는 영향을 미치지 않으며, 오직 토큰 생성 속도(Speed)만을 결정짓는 요인으로 작용합니다 [해석 (Interpretation)].</li>
+</ul>
+</li>
+<li>
+<p><strong>트라이 생성 2단계 및 검증 패스 구조</strong>:</p>
+<ol>
+<li><strong>드래프팅 1단계 (후보 제안)</strong>: 토큰이 선택되기 전, 드래프터가 단일 순방향 패스로 모든 위치에 대한 후보 토큰들을 제안합니다 [사실 (Fact)].</li>
+<li><strong>드래프팅 2단계 (경량 선택기 점수 매기기 및 트리 형성)</strong>: 직전 토큰이 주어지면 경량 선택기가 각 후보의 전체 경로 확률(Probabilities of the whole path)을 계산하여 점수를 부여합니다 [사실 (Fact)]. 드래프터 모델이 추정한 상위 $K$개의 최고 확률 후보들로 트라이 노드를 구성합니다 [사실 (Fact)]. 특정 노드의 점수는 부모 노드 점수에 자신 토큰의 조건부 확률을 곱한 값이므로 부모의 점수를 초과할 수 없습니다 [사실 (Fact)]. 이 수학적 특성에 따라 상위 $K$개 후보는 언제나 서로 연결된 트리(Connected tree) 형태를 구성하게 됩니다 [사실 (Fact)]. 드래프터의 확신도가 높을 때는 트리가 하나의 긴 직렬 경로 형태를 띠며, 불확실성이 높을 때는 여러 가지로 분기되는 가변적 구조를 갖습니다 [해석 (Interpretation)].</li>
+<li><strong>검증 패스 및 트라이 마스크 (Trie Mask)</strong>: 트리 구조를 단일 패스에서 검증하기 위해 어텐션 마스크(Attention mask)를 수정합니다 [사실 (Fact)]. 트리의 각 노드는 프롬프트와 자신의 조상(Ancestors) 노드만 주시(Attend)하도록 제약되며, 형제(Siblings) 노드나 다른 가지는 참조하지 않습니다 [사실 (Fact)]. 타겟 모델은 이 트라이 마스크를 활용해 단일 순방향 패스에서 전체 트리를 검증합니다 [사실 (Fact)]. 만약 트리의 모든 가지가 거부되더라도, 현재 토큰에 대한 타겟 모델 자체의 연산을 통해 최소 1개의 &quot;무료(Free)&quot; 토큰을 보장받게 됩니다 [사실 (Fact)].</li>
+</ol>
+</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>소스 위치</strong>: <em>Drafter Training</em></p>
+</blockquote>
+<h5 id="2-2-드래프터-학습-및-양산형-양자화-quantization-전략">2.2. 드래프터 학습 및 양산형 양자화(Quantization) 전략</h5>
+<ul>
+<li>
+<p><strong>드래프터 학습 환경 및 데이터셋</strong>:</p>
+<ul>
+<li><code>LFM3-1.7B</code> 및 <code>LFM3-VL-2B</code> 모델용 DFlash2 드래프터는 블록 크기 16(단일 패스로 향후 15개 토큰 드래프팅), 5개 레이어 구조로 설계되었습니다 [사실 (Fact)].</li>
+<li>학습 데이터는 SGLang 프레임워크 상에서 실행되는 BF16 정밀도의 원본 타겟 모델을 이용하여 다양한 태스크에 대해 생성된 롤아웃(Rollout) 데이터를 활용하였으며, 총 15개 에포크(Epochs) 동안 학습되었습니다 [사실 (Fact)].</li>
+</ul>
+</li>
+<li>
+<p><strong>4비트 양자화 타겟 기반 체크포인트 선택 전략</strong>:</p>
+<ul>
+<li>드래프터 모델은 BF16 원본 모델 상에서 학습을 진행합니다 [사실 (Fact)].</li>
+<li>그러나 실제 엣지 디바이스 추론 환경에서는 4비트 양자화된 타겟 모델이 사용됩니다 [사실 (Fact)].</li>
+<li>따라서 학습 검증 손실(Validation Loss) 곡선만으로는 최적의 체크포인트를 판정하기 어렵습니다 [해석 (Interpretation)].</li>
+<li>Liquid AI 연구진은 각 에포크가 종료될 때마다 4비트 양자화 타겟 모델 환경에서 실측한 패스당 수용 토큰 수(Accepted tokens per pass)를 직접적인 평가 기준으로 삼아 최종 체크포인트를 선정했습니다 [사실 (Fact)].</li>
+<li>이는 학습 단계와 실제 배치(Deployment) 단계 간의 정밀도 격차에서 발생하는 실증적 수용률 저하를 방지하기 위한 하드웨어 친화적 전략입니다 [해석 (Interpretation)].</li>
+</ul>
+</li>
+<li>
+<p><strong>칩셋 특화 양자화 포맷 및 호환성</strong>:</p>
+<ul>
+<li><strong>Apple M5 Max</strong>: 공개된 <code>LFM3 Q4_0 QAD</code> 체크포인트를 사용합니다 [사실 (Fact)]. QAD(Quantization-Aware Distillation) 기술을 적용하여 4비트 양자화 후에도 원본 BF16 모델과 거의 동일한 출력 특성을 유지합니다 [사실 (Fact)].</li>
+<li><strong>Samsung Galaxy S26 Ultra (Snapdragon 8 Elite Gen 5)</strong>: Snapdragon NPU 연산에 최적화된 4비트 가중치 × 8비트 활성화(4-bit weights × 8-bit activations) 포맷을 적용했습니다 [사실 (Fact)]. 캘리브레이션 기반(Calibration-based) 방식을 통해 BF16 체크포인트를 해당 전용 포맷으로 변환하였습니다 [사실 (Fact)].</li>
+<li>두 플랫폼 모두 양자화 모델이 원본 BF16 타겟 모델의 출력 분포를 정밀하게 모사하므로, BF16 롤아웃 데이터로 학습된 단일 드래프터를 재학습(Retraining) 없이 그대로 상호 호환하여 사용할 수 있습니다 [주장 (Claim)].</li>
+</ul>
+</li>
+<li>
+<p><strong>에포크별 토큰 수용률 데이터 (Apple M5 Max 그리디 디코딩 실측 기준)</strong>:</p>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">에포크 (Epoch)</th>
+<th style="text-align:center">LFM3-1.7B 패스당 수용 토큰 수</th>
+<th style="text-align:center">LFM3-VL-2B 패스당 수용 토큰 수</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>1</strong></td>
+<td style="text-align:center">5.48</td>
+<td style="text-align:center">5.16</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>2</strong></td>
+<td style="text-align:center">5.84</td>
+<td style="text-align:center">5.47</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>3</strong></td>
+<td style="text-align:center">6.04</td>
+<td style="text-align:center">5.51</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>4</strong></td>
+<td style="text-align:center">6.08</td>
+<td style="text-align:center">5.60</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>5</strong></td>
+<td style="text-align:center">6.18</td>
+<td style="text-align:center">5.68</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>6</strong></td>
+<td style="text-align:center">6.10</td>
+<td style="text-align:center">5.69</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>7</strong></td>
+<td style="text-align:center">6.13</td>
+<td style="text-align:center">5.67</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>8</strong></td>
+<td style="text-align:center">6.17</td>
+<td style="text-align:center">5.73</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>9</strong></td>
+<td style="text-align:center">6.19</td>
+<td style="text-align:center">5.71</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>10</strong></td>
+<td style="text-align:center">6.19</td>
+<td style="text-align:center">5.73</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>11</strong></td>
+<td style="text-align:center">6.22</td>
+<td style="text-align:center">5.72</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>12</strong></td>
+<td style="text-align:center">6.14</td>
+<td style="text-align:center">5.74</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>13</strong></td>
+<td style="text-align:center"><strong>6.24</strong> <em>(최고치)</em></td>
+<td style="text-align:center">5.69</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>14</strong></td>
+<td style="text-align:center">6.16</td>
+<td style="text-align:center">5.71</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>15</strong></td>
+<td style="text-align:center">6.23</td>
+<td style="text-align:center"><strong>5.70</strong></td>
+</tr>
+</tbody>
+</table>
+<p><em>(참고: 원본 소스 Figure 3에 제시된 텍스트/이미지/비디오 검증 손실(Validation Loss) 그래프 곡선은 축 수치 눈금이 기재되지 않아 정량 수치 <strong>확인 불가</strong>)</em> [사실 (Fact)]</p>
+<hr />
+<blockquote>
+<p><strong>소스 위치</strong>: <em>Faster Inference</em></p>
+</blockquote>
+<h5 id="2-3-하드웨어-인지형-추론-가속-및-성능-벤치마크-결과">2.3. 하드웨어 인지형 추론 가속 및 성능 벤치마크 결과</h5>
+<ul>
+<li>
+<p><strong>메모리 대역폭 병목과 드래프트 트라이 크기(15 vs 34)의 상관관계 분석</strong>:</p>
+<ul>
+<li><strong>Apple M5 Max (노트북 칩셋)</strong>: 실측 메모리 대역폭 <strong>585 GB/s</strong>, FP16 연산 성능 <strong>33 TMAC/s</strong>의 제원을 가집니다 [사실 (Fact)]. M5 Max의 GPU 행렬 연산 유닛은 16개 행(Tile of 16 rows) 단위로 타일링되어 동작합니다 [사실 (Fact)]. 따라서 15개의 드래프트 토큰과 1개의 현재 토큰(총 16개 행)을 단일 검증 패스에서 검증하는 비용이 고정되어 있으므로 <strong>트리 크기를 15</strong>로 설정하는 것이 하드웨어 효율상 최적입니다 [해석 (Interpretation)].</li>
+<li><strong>Snapdragon 8 Elite Gen 5 / Galaxy S26 Ultra (스마트폰 칩셋)</strong>: 실측 메모리 대역폭 <strong>75 GB/s</strong>, INT8 연산 성능 <strong>40 TMAC/s</strong>의 제원을 갖습니다 [사실 (Fact)]. M5 Max와 연산력은 유사하나 메모리 대역폭이 약 8배 낮아 명확한 메모리 대역폭 병목(Memory-bound) 특성을 보입니다 [해석 (Interpretation)]. 한 번의 검증 패스(약 20ms 소요) 동안 대부분의 시간을 NPU 가중치 로딩 대기에 사용하므로, 검증 패스에 행(Row)을 추가하더라도 연산 지연 시간이 거의 늘어나지 않습니다 [사실 (Fact)]. 이에 따라 연산 자원의 여유분을 활용하여 <strong>트리 크기를 34</strong>까지 크게 확대함으로써 패스당 토큰 수용률을 최대화하는 하드웨어 최적화 전략을 취했습니다 [해석 (Interpretation)].</li>
+</ul>
+</li>
+<li>
+<p><strong>칩셋 맞춤형 런타임 커널 및 어휘목록(Vocabulary) 최적화</strong>:</p>
+<ul>
+<li>범용 추론 엔진(llama.cpp 등)의 한계를 극복하기 위해 하드웨어 특화 커널과 스펙큘레이션 알고리즘을 결합한 커스텀 엔진을 자체 구현하였으며, Apple Silicon용 메탈(Metal) 참조 엔진을 오픈소스로 공개했습니다 [사실 (Fact)].</li>
+<li>드래프터 연산 중 가장 비용이 많이 드는 출력 헤드(Softmax Head, 전체 128k 어휘)의 연산 병목을 줄이기 위해 빈도수가 높은 어휘만 남기는 최적화를 수행했습니다 [사실 (Fact)].</li>
+<li>M5 Max에서는 텍스트 48k / 비전 96k 어휘로 축소하였고, Galaxy S26 Ultra에서는 72k 어휘로 축소 적용했습니다 [사실 (Fact)].</li>
+<li>타겟 모델은 항상 전체 128k 어휘를 대상으로 검증을 수행하므로, 희귀 토큰이 드래프터에 의해 직접 제안되지는 않더라도 타겟 모델에 의해 정확하게 생성됩니다 [사실 (Fact)].</li>
+</ul>
+</li>
+<li>
+<p><strong>벤치마크 평가 환경 세팅</strong>:</p>
+<ul>
+<li><strong>텍스트 모델 평가</strong>: SpecForge 5개 벤치마크 세트 (총 2,320개 프롬프트 - MATH-500, GSM8K, HumanEval, MBPP, MT-Bench) [사실 (Fact)].</li>
+<li><strong>비전 모델 평가</strong>: MMSpec 테스트 분할 6개 주제 (총 600개 샘플 - Text VQA, General VQA, Chart understanding, Image captioning, Complex reasoning, Multi-turn conversation) [사실 (Fact)].</li>
+<li><strong>권장 샘플링 설정</strong>: Temperature 0.1, top-k 50, Repetition Penalty 1.1 (LFM3 공식 모델 카드 권장값) [사실 (Fact)].</li>
+</ul>
+</li>
+<li>
+<p><strong>실측 성능 벤치마크 데이터 종합 표</strong>:</p>
+</li>
+</ul>
+<h6 id="표-1-apple-m5-max-성능-벤치마크-q4_0-qad-양자화-tree-size-15">[표 1] Apple M5 Max 성능 벤치마크 (Q4_0 QAD 양자화 / Tree Size 15)</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">모델</th>
+<th style="text-align:left">평가 세트 (Set / Topic)</th>
+<th style="text-align:left">추론 설정 (Setup)</th>
+<th style="text-align:center">디코딩 속도 (tok/s)</th>
+<th style="text-align:center">패스당 수용 토큰 수</th>
+<th style="text-align:center">베이스라인 대비 향상 배수</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>LFM3-1.7B</strong></td>
+<td style="text-align:left"><strong>MATH-500</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">1,711</td>
+<td style="text-align:center">6.44</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>1,482</strong></td>
+<td style="text-align:center"><strong>5.66</strong></td>
+<td style="text-align:center"><strong>3.75×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">396</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>GSM8K</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">1,730</td>
+<td style="text-align:center">6.22</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>1,443</strong></td>
+<td style="text-align:center"><strong>5.32</strong></td>
+<td style="text-align:center"><strong>3.56×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">406</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>HumanEval</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">1,562</td>
+<td style="text-align:center">5.84</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>1,335</strong></td>
+<td style="text-align:center"><strong>5.05</strong></td>
+<td style="text-align:center"><strong>3.36×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">398</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>MBPP</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">1,594</td>
+<td style="text-align:center">5.92</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>1,335</strong></td>
+<td style="text-align:center"><strong>5.04</strong></td>
+<td style="text-align:center"><strong>3.35×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">399</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>MT-Bench</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">1,382</td>
+<td style="text-align:center">4.99</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>1,172</strong></td>
+<td style="text-align:center"><strong>4.37</strong></td>
+<td style="text-align:center"><strong>2.91×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">402</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>5개 세트 평균</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">1,596</td>
+<td style="text-align:center">5.88</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><em>(Mean of 5 sets)</em></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>1,353</strong></td>
+<td style="text-align:center"><strong>5.09</strong></td>
+<td style="text-align:center"><strong>3.38×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">400</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>LFM3-VL-2B</strong></td>
+<td style="text-align:left"><strong>Text VQA</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">1,564</td>
+<td style="text-align:center">5.54</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>1,458</strong></td>
+<td style="text-align:center"><strong>5.24</strong></td>
+<td style="text-align:center"><strong>3.35×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">435</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>General VQA</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">1,509</td>
+<td style="text-align:center">5.04</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>1,401</strong></td>
+<td style="text-align:center"><strong>4.71</strong></td>
+<td style="text-align:center"><strong>3.06×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">458</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Chart understanding</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">1,454</td>
+<td style="text-align:center">5.36</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>1,300</strong></td>
+<td style="text-align:center"><strong>4.82</strong></td>
+<td style="text-align:center"><strong>3.12×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">417</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Image captioning</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">1,314</td>
+<td style="text-align:center">4.76</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>1,270</strong></td>
+<td style="text-align:center"><strong>4.60</strong></td>
+<td style="text-align:center"><strong>3.02×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">421</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Complex reasoning</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">1,270</td>
+<td style="text-align:center">4.68</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>1,170</strong></td>
+<td style="text-align:center"><strong>4.36</strong></td>
+<td style="text-align:center"><strong>2.82×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">415</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Multi-turn conv.</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">1,223</td>
+<td style="text-align:center">4.60</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>1,098</strong></td>
+<td style="text-align:center"><strong>4.21</strong></td>
+<td style="text-align:center"><strong>2.67×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">411</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>6개 주제 평균</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">1,389</td>
+<td style="text-align:center">5.00</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><em>(Mean of 6 topics)</em></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>1,283</strong></td>
+<td style="text-align:center"><strong>4.66</strong></td>
+<td style="text-align:center"><strong>3.01×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">426</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+</tbody>
+</table>
+<h6 id="표-2-samsung-galaxy-s26-ultra-성능-벤치마크-snapdragon-npu-4w8a-tree-size-34">[표 2] Samsung Galaxy S26 Ultra 성능 벤치마크 (Snapdragon NPU 4w8a / Tree Size 34)</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">모델</th>
+<th style="text-align:left">평가 세트 (Set / Topic)</th>
+<th style="text-align:left">추론 설정 (Setup)</th>
+<th style="text-align:center">디코딩 속도 (tok/s)</th>
+<th style="text-align:center">패스당 수용 토큰 수</th>
+<th style="text-align:center">베이스라인 대비 향상 배수</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>LFM3-1.7B</strong></td>
+<td style="text-align:left"><strong>GSM8K</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">236</td>
+<td style="text-align:center">6.95</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>190</strong></td>
+<td style="text-align:center"><strong>5.60</strong></td>
+<td style="text-align:center"><strong>4.62×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">41</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>MATH-500</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">222</td>
+<td style="text-align:center">6.92</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>188</strong></td>
+<td style="text-align:center"><strong>5.89</strong></td>
+<td style="text-align:center"><strong>4.92×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">38</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>MBPP</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">216</td>
+<td style="text-align:center">6.50</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>176</strong></td>
+<td style="text-align:center"><strong>5.34</strong></td>
+<td style="text-align:center"><strong>4.58×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">38</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>HumanEval</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">209</td>
+<td style="text-align:center">6.49</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>172</strong></td>
+<td style="text-align:center"><strong>5.34</strong></td>
+<td style="text-align:center"><strong>4.52×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">38</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>MT-Bench</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">188</td>
+<td style="text-align:center">5.44</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>164</strong></td>
+<td style="text-align:center"><strong>4.67</strong></td>
+<td style="text-align:center"><strong>3.87×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">42</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>5개 세트 평균</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">214</td>
+<td style="text-align:center">6.46</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><em>(Mean of 5 sets)</em></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>178</strong></td>
+<td style="text-align:center"><strong>5.37</strong></td>
+<td style="text-align:center"><strong>4.50×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">40</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>LFM3-VL-2B</strong></td>
+<td style="text-align:left"><strong>Text VQA</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">235</td>
+<td style="text-align:center">6.25</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>219</strong></td>
+<td style="text-align:center"><strong>5.78</strong></td>
+<td style="text-align:center"><strong>4.05×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">54</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>General VQA</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">226</td>
+<td style="text-align:center">5.67</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>216</strong></td>
+<td style="text-align:center"><strong>5.38</strong></td>
+<td style="text-align:center"><strong>3.88×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">56</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Chart understanding</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">224</td>
+<td style="text-align:center">5.96</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>201</strong></td>
+<td style="text-align:center"><strong>5.30</strong></td>
+<td style="text-align:center"><strong>4.04×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">50</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Image captioning</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">198</td>
+<td style="text-align:center">5.37</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>191</strong></td>
+<td style="text-align:center"><strong>5.18</strong></td>
+<td style="text-align:center"><strong>3.64×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">53</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Complex reasoning</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">199</td>
+<td style="text-align:center">5.26</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>183</strong></td>
+<td style="text-align:center"><strong>4.79</strong></td>
+<td style="text-align:center"><strong>3.60×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">51</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Multi-turn conv.</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">173</td>
+<td style="text-align:center">5.02</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>159</strong></td>
+<td style="text-align:center"><strong>4.54</strong></td>
+<td style="text-align:center"><strong>3.88×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">41</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>6개 주제 평균</strong></td>
+<td style="text-align:left">With DFlash2, greedy</td>
+<td style="text-align:center">209</td>
+<td style="text-align:center">5.59</td>
+<td style="text-align:center">n/a</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><em>(Mean of 6 topics)</em></td>
+<td style="text-align:left"><strong>With DFlash2, sampling</strong></td>
+<td style="text-align:center"><strong>195</strong></td>
+<td style="text-align:center"><strong>5.16</strong></td>
+<td style="text-align:center"><strong>3.85×</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"></td>
+<td style="text-align:left">Baseline, sampling</td>
+<td style="text-align:center">51</td>
+<td style="text-align:center">n/a</td>
+<td style="text-align:center">n/a</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="3-등장-인물-및-화자-key-entities-authors">3. 등장 인물 및 화자 (Key Entities &amp; Authors)</h4>
+<p>본 보고서의 소스 문서에서 확인 가능한 관련 기관, 기술 개발 주체 및 연구 인용 문헌의 화자 정보는 아래와 같습니다 [사실 (Fact)].</p>
+<ul>
+<li><strong>발표 주체 및 기술 개발 기관</strong>: Liquid AI (LFM3 시리즈 및 DFlash2 드래프트 모델 주관 개발사) [사실 (Fact)].</li>
+<li><strong>원문 인용 연구 논문 및 연구자 리스트</strong>:
+<ul>
+<li><strong>Inco AI (2026)</strong>: <em>&quot;DFlash 2: Keep drafting parallel&quot;</em> (DFlash2 병렬 드래프팅 알고리즘 제안) [사실 (Fact)].</li>
+<li><strong>Chen 등 (2026)</strong>: <em>&quot;DFlash: Block diffusion for flash speculative decoding&quot;</em> (DFlash 블록 디퓨전 스펙큘레이션 기초 연구) [사실 (Fact)].</li>
+<li><strong>Leviathan 등 (2022)</strong> 및 <strong>Chen 등 (2023)</strong>: 스펙큘러티브 디코딩 및 샘플링 분포 유지 알고리즘 원천 연구 [사실 (Fact)].</li>
+<li><strong>Li 등 (2026)</strong>: <em>&quot;SpecForge: A flexible and efficient open-source training framework for speculative decoding&quot;</em> (SpecForge 프레임워크 연구) [사실 (Fact)].</li>
+<li><strong>Shen 등 (2026)</strong>: <em>&quot;MMSpec: Benchmarking speculative decoding for vision-language models&quot;</em> (MMSpec 멀티모달 벤치마크 연구) [사실 (Fact)].</li>
+</ul>
+</li>
+<li><strong>개별 논문 작성자 개인명</strong>: 소스 원문에 개별 개인 저자명이 기재되어 있지 않으므로 <strong>확인 불가</strong> [해석 (Interpretation)].</li>
+</ul>
+<hr />
+<h4 id="4-수치-및-시점-정리-metrics-timestamps">4. 수치 및 시점 정리 (Metrics &amp; Timestamps)</h4>
+<p>소스 텍스트에 기재된 주요 수치 데이터 및 시점 관련 정보의 정밀 요약 목록입니다 [사실 (Fact)].</p>
+<ul>
+<li>
+<p><strong>발표 시점 및 타임라인 데이터</strong>:</p>
+<ul>
+<li><strong>공개일</strong>: 2026년 12월 21일 [사실 (Fact)].</li>
+<li><strong>Liquid AI 설립 연도</strong>: 2023년 [사실 (Fact)].</li>
+<li><strong>관련 행사</strong>: CES 2027 참석 연계 [사실 (Fact)].</li>
+</ul>
+</li>
+<li>
+<p><strong>하드웨어 자원 제원 (실측치 기준)</strong>:</p>
+<ul>
+<li><strong>Apple M5 Max</strong>: 메모리 대역폭 <strong>585 GB/s</strong>, FP16 연산 성능 <strong>33 TMAC/s</strong> [사실 (Fact)].</li>
+<li><strong>Qualcomm Snapdragon 8 Elite Gen 5 (Galaxy S26 Ultra)</strong>: 메모리 대역폭 <strong>75 GB/s</strong>, INT8 연산 성능 <strong>40 TMAC/s</strong> [사실 (Fact)].</li>
+</ul>
+</li>
+<li>
+<p><strong>성능 벤치마크 정량 수치 (범위 및 극단치 포함)</strong>:</p>
+<ul>
+<li><strong>Apple M5 Max (Tree Size 15, Q4_0 QAD)</strong>:
+<ul>
+<li><code>LFM3-1.7B</code> 디코딩 속도: 샘플링 <strong>1,353 tok/s</strong> (평균 3.38× 향상, 범위: MT-Bench 1,172 tok/s ~ GSM8K 1,443 tok/s / MATH-500 최대 3.75× 향상) / 그리디 <strong>1,596 tok/s</strong> (범위: 1,382 ~ 1,730 tok/s) / 베이스라인 평균 <strong>400 tok/s</strong> [사실 (Fact)].</li>
+<li><code>LFM3-1.7B</code> 패스당 수용 토큰 수: 샘플링 평균 <strong>5.09개</strong> (범위: 4.37 ~ 5.66개) / 그리디 평균 <strong>5.88개</strong> (범위: 4.99 ~ 6.44개) [사실 (Fact)].</li>
+<li><code>LFM3-VL-2B</code> 디코딩 속도: 샘플링 <strong>1,283 tok/s</strong> (평균 3.01× 향상, 범위: Multi-turn 1,098 tok/s ~ Text VQA 1,458 tok/s / Text VQA 최대 3.35× 향상) / 그리디 <strong>1,389 tok/s</strong> (범위: 1,223 ~ 1,564 tok/s) / 베이스라인 평균 <strong>426 tok/s</strong> [사실 (Fact)].</li>
+<li><code>LFM3-VL-2B</code> 패스당 수용 토큰 수: 샘플링 평균 <strong>4.66개</strong> (범위: 4.21 ~ 5.24개) / 그리디 평균 <strong>5.00개</strong> (범위: 4.60 ~ 5.54개) [사실 (Fact)].</li>
+</ul>
+</li>
+<li><strong>Samsung Galaxy S26 Ultra (Tree Size 34, NPU 4w8a)</strong>:
+<ul>
+<li><code>LFM3-1.7B</code> 디코딩 속도: 샘플링 <strong>178 tok/s</strong> (평균 4.50× 향상, 범위: MT-Bench 164 tok/s ~ GSM8K 190 tok/s / MATH-500 최대 4.92× 향상) / 그리디 <strong>214 tok/s</strong> (범위: 188 ~ 236 tok/s) / 베이스라인 평균 <strong>40 tok/s</strong> [사실 (Fact)].</li>
+<li><code>LFM3-1.7B</code> 패스당 수용 토큰 수: 샘플링 평균 <strong>5.37개</strong> (범위: 4.67 ~ 5.89개) / 그리디 평균 <strong>6.46개</strong> (범위: 5.44 ~ 6.95개) [사실 (Fact)].</li>
+<li><code>LFM3-VL-2B</code> 디코딩 속도: 샘플링 <strong>195 tok/s</strong> (평균 3.85× 향상, 범위: Multi-turn 159 tok/s ~ Text VQA 219 tok/s / Text VQA 최대 4.05× 향상) / 그리디 <strong>209 tok/s</strong> (범위: 173 ~ 235 tok/s) / 베이스라인 평균 <strong>51 tok/s</strong> [사실 (Fact)].</li>
+<li><code>LFM3-VL-2B</code> 패스당 수용 토큰 수: 샘플링 평균 <strong>5.16개</strong> (범위: 4.54 ~ 5.78개) / 그리디 평균 <strong>5.59개</strong> (범위: 5.02 ~ 6.25개) [사실 (Fact)].</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>학습 구성 수치</strong>: 블록 크기 16 (15 토큰 드래프팅), 5개 레이어, 15개 에포크 [사실 (Fact)]. 기타 세부 측정 환경 변수 수치는 <strong>확인 불가</strong> [해석 (Interpretation)].</p>
+</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<p>본 분석 보고서에서 소스 텍스트를 바탕으로 검증한 결과, 소스 자체의 정보 부재로 인해 발생하는 한계점 및 불확실성은 다음과 같습니다 [해석 (Interpretation)].</p>
+<ol>
+<li><strong>타 칩셋(Apple M4 등)에 대한 DFlash2 실측 데이터 부재</strong>:
+<ul>
+<li>소스 텍스트는 Apple M4 등 연산 성능이 적은 칩셋에 대해 DSpark 드래프터를 대안으로 제시하고 있으나, M4 환경에서 DFlash2를 적용했을 때의 직접적인 비교 실측 성능 데이터는 수록되어 있지 않습니다 [확인 불가].</li>
+</ul>
+</li>
+<li><strong>범용 추론 프레임워크 호환성 데이터 미기재</strong>:
+<ul>
+<li>SGLang(학습 시) 및 자체 공개한 참조 Metal 엔진 외에 llama.cpp, vLLM, TensorRT-LLM, ONNX Runtime 등 대중적인 범용 엣지/클라우드 추론 프레임워크에서의 세부 호환성 및 Benchmark 성능 수치는 명시되지 않았습니다 [확인 불가].</li>
+</ul>
+</li>
+<li><strong>전력 소비량 및 발열 억제 정량 데이터 부재</strong>:
+<ul>
+<li>Galaxy S26 Ultra 측정을 &quot;기기가 온열 상태(warm)를 유지하는 지속 실행 조건&quot;에서 수행했다고 명시했으나, 실제 소모 전력(Wattage), 배터리 방전율, 장기 쓰로틀링(Throttling) 방지 효과에 대한 정량 수치는 기재되지 않았습니다 [확인 불가].</li>
+</ul>
+</li>
+<li><strong>Galaxy S26 Ultra 베이스라인 측정 조건의 제한성</strong>:
+<ul>
+<li>M5 Max와 달리 Galaxy S26 Ultra의 베이스라인(DFlash2 미적용) 디코딩 속도는 전체 평가 셋이 아닌 <strong>텍스트 세트당 50개 프롬프트, 비전 주제당 2개 샘플의 서브셋으로 축소 측정</strong>되었습니다 [사실 (Fact)]. 이는 소스 텍스트 자체에서 명시한 실험 방법론적 한계입니다 [해석 (Interpretation)].</li>
+</ul>
+</li>
+<li><strong>드래프터 학습 손실(Validation Loss) 그래프 눈금 수치 미기재</strong>:
+<ul>
+<li>소스 텍스트의 Figure 3에는 15 에포크 동안의 텍스트, 이미지, 비디오 검증 손실(Validation Loss) 추이 곡선이 그래픽으로 제시되어 있으나, Y축에 구체적인 숫자가 표기되지 않아 정확한 정량적 Loss 값 산출이 불가능합니다 [확인 불가].</li>
+</ul>
+</li>
+<li><strong>기타 미언급 하드웨어 칩셋 데이터</strong>:
+<ul>
+<li>MediaTek Dimensity 시리즈, Intel/AMD NPU 등 소스 텍스트에 명시적으로 등장하지 않는 타사 엣지 AI 칩셋에 대한 성능 검증 결과는 <strong>없음</strong> [확인 불가].</li>
+</ul>
+</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/quantization/">Quantization</a></li>
+<li><a href="../../concepts/speculative-decoding/">Speculative Decoding</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/apple/">Apple</a></li>
+<li><a href="../../entities/orgs/liquid-ai/">Liquid AI</a></li>
+<li><a href="../../entities/people/chen/">Chen</a></li>
+<li><a href="../../entities/people/leviathan/">Leviathan</a></li>
+<li><a href="../../entities/people/li/">리</a></li>
+<li><a href="../../entities/people/shen/">Shen</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li></ul></section>
+</main>
+</body>
+</html>
