@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INTELLECT-5-mini: Automating Pretraining Research</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>INTELLECT-5-mini: Automating Pretraining Research</h1>
+<p class="page-meta">웹 · 2026-12-23</p>
+<h2 id="요약">요약</h2>
+<p>Prime Intellect의 3인 연구팀이 AI 에이전트와 협업해 INTELLECT-5-mini의 사전학습을 자동화하고 효율성을 검증했다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.primeintellect.ai/pretraining">출처</a> · <a href="https://www.youtube.com/watch?v=ZTKGKa3H_iI">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/ai-agent/">AI Agent</a></li>
+<li><a href="../../concepts/generalization/">Generalization</a></li>
+<li><a href="../../concepts/goodput/">Goodput</a></li>
+<li><a href="../../concepts/pretraining/">Pretraining</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/prime-intellect/">Prime Intellect</a></li>
+<li><a href="../../entities/people/edith-stein/">Edith Stein</a></li>
+<li><a href="../../entities/people/elie-bakouch/">Elie Bakouch</a></li>
+<li><a href="../../entities/people/garrett-goon/">Garrett Goon</a></li>
+<li><a href="../../entities/people/sebastian-muller/">Sebastian Müller</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="intellect-5-mini-사전학습-연구-자동화-해설-보고서">INTELLECT-5-mini 사전학습 연구 자동화 해설 보고서</h3>
+<h5 id="1-개요-overview">1. 개요 (Overview)</h5>
+<p>본 보고서는 Prime Intellect의 사전학습 연구 팀이 대규모 오픈 소스 베이스 모델 <code>INTELLECT-5-mini</code>를 개발하고 처음부터(from scratch) 사전학습을 완수한 성과 및 기술적 검증 결과를 종합적으로 분석한 기술 해설 보고서이다. Prime Intellect는 그동안 <code>INTELLECT-4</code> 등의 모델을 통해 사후 학습(Post-training) 인프라를 구축해 온 경험을 바탕으로, 모델 학습의 전체 스택을 직접 소유 및 제어하고 대규모 사전학습의 과학적 연구를 촉진하기 위해 <code>INTELLECT-5</code> 프로젝트에 착수하였다. <strong>[사실]</strong></p>
+<p><code>INTELLECT-5-mini</code>는 토큰당 3.6B(36억 개)의 활성(Active) 파라미터를 보유한 총 87B(870억 개) 파라미터 규모의 모델이다. 사전학습 팀은 결성된 지 2개월도 채 되지 않은 시점에서 1,024개의 H100 GPU 클러스터 인프라를 활용해 5.5일간 총 5.5조(5.5T) 토큰을 학습시켜 본 모델을 완성하였다. 이 모델은 사전학습 연산량(FLOPs) 대비 평가 손실(Loss)을 비교하는 파레토 경계(Pareto Frontier) 평가에서 기존 오픈 베이스 모델들을 상회하는 효율성을 달성하였다. <strong>[사실]</strong></p>
+<p>연구팀은 사람 연구원과 AI 에이전트 간의 자율적이고 밀접한 협업 프레임워크를 전격 도입하여 가설 검증, 커스텀 GPU 커널 개발, 클러스터 운영 자동화를 실현하였다. <strong>[소수의 주장]</strong> 이는 소규모 연구진(3명)만으로도 복잡한 사전학습 연구 개발의 파이프라인 전체를 고속으로 혁신하고 클러스터 안정성을 극대화할 수 있음을 입증한 기술적 전환점으로 평가할 수 있다. <strong>[작성자의 해석]</strong></p>
+<hr />
+<h5 id="2-주요-논점-key-points-arguments">2. 주요 논점 (Key Points &amp; Arguments)</h5>
+<h6 id="2-1-ai-에이전트와의-협업을-통한-사전학습-자동화">2.1. AI 에이전트와의 협업을 통한 사전학습 자동화</h6>
+<p>(원문 섹션: Training INTELLECT-5-mini)</p>
+<ul>
+<li><strong>주장:</strong> 3명의 사람 연구원으로 구성된 사전학습 팀은 높은 자율성을 부여받은 AI 에이전트와의 협업을 통해 단 수주 만에 사전학습 파이프라인의 거의 모든 구성 요소를 수차례 지속 개선하고 클러스터 운영을 무인화하였다. <strong>[소수의 주장]</strong></li>
+<li><strong>근거:</strong>
+<ul>
+<li>연구진과 에이전트는 다차원 스케일링 사다리(Multidimensional scaling ladder)를 기반으로 가설을 수립하고 실험을 설계하였다. 에이전트는 아이디어 구현, 베이스라인 튜닝, 실험 실행, 미지의 이상 동작 분석을 자율적으로 수행하였다. <strong>[사실]</strong></li>
+<li>모델 학습에 사용된 커스텀 GPU 커널의 대부분을 AI 에이전트가 직접 작성하고 최적화하였다. <strong>[사실]</strong></li>
+<li>운영 에이전트(Operator Agent)가 1,024개 H100 GPU의 상태 모니터링, 학습 지표 이상 탐지, 평가 및 장애 복구 프로세스를 지속적으로 제어하였다. <strong>[사실]</strong></li>
+</ul>
+</li>
+<li><strong>사례:</strong> 5.5일간의 전체 사전학습 수행 기간 동안 인프라 측면에서 인간 연구원의 개입이 단 한 차례도 발생하지 않았으며(0회), 전체 실행 기간 동안 91.6%의 유효 가동률(Goodput)을 기록하였다. <strong>[사실]</strong></li>
+</ul>
+<h6 id="2-2-사전학습-효율성의-파레토-경계-pareto-frontier-달성">2.2. 사전학습 효율성의 파레토 경계(Pareto Frontier) 달성</h6>
+<p>(원문 섹션: At the Pareto frontier of pretraining efficiency)</p>
+<ul>
+<li><strong>주장:</strong> <code>INTELLECT-5-mini</code>는 평가된 타 오픈 베이스 모델 대비 사전학습 연산 컴퓨트(FLOPs) 대비 손실(Loss) 수치에서 최적의 연산 효율성을 보이는 파레토 경계(Pareto Frontier)에 도달하였다. <strong>[소수의 주장]</strong></li>
+<li><strong>근거 및 방법론:</strong>
+<ul>
+<li>15개 영역의 최신 문서로 구성된 UncheatableEval 데이터셋(오염 제거 후 5,525개 문서)에서 학습 과정 중의 82개 체크포인트를 타 27개 오픈 베이스 모델과 비교 평가하였다. 5.5조 토큰 학습 완료 시점에서 <code>INTELLECT-5-mini</code>는 전체 손실 0.5540 BPB(bits per byte), 코드 손실 0.3485 BPB를 기록하였다. 전체 손실이 더 낮은 10개 모델 중 9개는 추정치 기준 12배 이상의 사전학습 연산량을 소비하였다. <strong>[사실]</strong></li>
+<li>사전학습 FLOPs 추정 공식은 $6 \times \text{active_parameters} \times \text{training_tokens}$ 기준을 적용하였다. 토큰 수가 비공개된 모델의 경우 <code>INTELLECT-5-mini</code>의 활성 파라미터당 토큰 수 비율(TPP, 약 1,528)을 동일하게 적용하는 보수적 방식을 사용하였다. 공개 문헌에 기반한 일부 모델의 하한 토큰 기준은 Ling 3.0 Flash 및 Laguna M.1 30T+, Nemotron 3.5 Super VL 21T, MiniCPM5 19T, Qwen3-Coder-Next 15T로 산정하였다. <strong>[사실]</strong></li>
+<li>다차원 스케일링 사다리를 통해 도출된 스케일링 법칙(Scaling laws) 기반 예측 효율성 배수(Predicted Multiplier)와 지수 이동 평균(EMA) 가중치 체크포인트 기반 실제 측정 배수(EMA Match Multiplier)를 산출하여 효율성을 다각도로 검증하였다. <strong>[사실]</strong></li>
+</ul>
+</li>
+<li><strong>사례 (주요 타 모델 대비 효율성 산출 분석):</strong>
+<ul>
+<li>코드 손실 평가에서 Marin Mochi 모델의 성능 수준에 도달하는 데 사용된 컴퓨트 비율을 비교한 결과, 스케일링 법칙에 따른 예측 배수는 <strong>32.9배</strong>였으며, 실제 EMA 가중치가 Marin Mochi의 손실에 최초 도달한 시점은 3.02조 토큰(Marin Mochi 추정 연산량의 2.6%)으로 관측 배수는 <strong>38.5배</strong>에 달했다. <strong>[사실]</strong></li>
+</ul>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">대비 대상 모델명 (Model Name)</th>
+<th style="text-align:left">예측 효율성 배수 (Predicted Multiplier)</th>
+<th style="text-align:left">실제 EMA 관측 배수 (EMA Match Multiplier)</th>
+<th style="text-align:left">연산량 비율 (FLOPs vs INTELLECT-5-mini)</th>
+<th style="text-align:left">비고 및 데이터 출처</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>DeepSeek-V4 Pro</strong></td>
+<td style="text-align:left">82.9×</td>
+<td style="text-align:left">88.1×</td>
+<td style="text-align:left">81.7×</td>
+<td style="text-align:left">공개 문헌 연산량 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>DeepSeek-V4 Flash</strong></td>
+<td style="text-align:left">44.0×</td>
+<td style="text-align:left">55.5×</td>
+<td style="text-align:left">21.0×</td>
+<td style="text-align:left">공개 문헌 연산량 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Marin Mochi</strong></td>
+<td style="text-align:left">32.9×</td>
+<td style="text-align:left">38.5×</td>
+<td style="text-align:left">21.1×</td>
+<td style="text-align:left">공개 문헌 연산량 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Nemotron 3 Ultra</strong></td>
+<td style="text-align:left">32.9×</td>
+<td style="text-align:left">미도달 (No EMA checkpoint)</td>
+<td style="text-align:left">55.6×</td>
+<td style="text-align:left">공개 문헌 연산량 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Step 3.5 Flash</strong></td>
+<td style="text-align:left">56.2×</td>
+<td style="text-align:left">61.6×</td>
+<td style="text-align:left">9.8×</td>
+<td style="text-align:left">공개 문헌 연산량 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Laguna M.1</strong></td>
+<td style="text-align:left">267.0×</td>
+<td style="text-align:left">317.0×</td>
+<td style="text-align:left">34.8×</td>
+<td style="text-align:left">부분 토큰 수 공개 연산량 <strong>[사실]</strong></td>
+</tr>
+</tbody>
+</table>
+<h6 id="2-3-내부-코드-벤치마크-internal-code-benchmark-성능-평가">2.3. 내부 코드 벤치마크(Internal Code Benchmark) 성능 평가</h6>
+<p>(원문 섹션: Performance on our internal code benchmark)</p>
+<ul>
+<li><strong>주장:</strong> 공용 및 비공개 코드베이스를 통합하여 독립 구성한 내부 코드 벤치마크 평가를 통해 데이터 오염 위험과 LLM 생성 코드의 개입을 차단하면서 모델의 실질적인 코드 예측 및 일반화 성능을 정밀히 검증하였다. <strong>[소수의 주장]</strong></li>
+<li><strong>근거 및 기술적 처리:</strong>
+<ul>
+<li>비공개 리포지토리의 전체 파일 예측과 공공 리포지토리의 최근 코드 변경사항 예측에 동일한 가중치를 부여하였으며, ML 인프라, 과학 연산, 현대 소프트웨어 개발 등 다채로운 영역의 리포지토리를 포함시켰다. 28개 비교 대상 모델 전체에 대해 동일한 바이트 단위를 평가하였다. <strong>[사실]</strong></li>
+<li><strong>Motif 3 토크나이저 예외 처리:</strong> 평가 수행 중 Motif 3 모델의 토크나이저가 시작 프롬프트와 평가 대상 첫 바이트를 결합하거나 줄바꿈(newline) 앞의 공백을 누락시키는 오류가 확인되었다. 이에 따라 해당 영향 구간을 별도로 인코딩하여 원본 텍스트 및 평가 바이트 경계를 엄밀히 보존 조치하였다. <strong>[사실]</strong></li>
+</ul>
+</li>
+<li><strong>사례 (내부 코드 벤치마크 평가 결과 - 28개 베이스 모델 전체 순위):</strong>
+<ul>
+<li><code>INTELLECT-5-mini</code>는 0.3467 BPB를 기록하여 활성 파라미터 3.6B, 전체 파라미터 87B의 소형 구조임에도 불구하고 전체 28개 베이스 모델 중 <strong>10위</strong>에 올랐으며, 연산 소요가 훨씬 큰 다수의 대형 모델들을 상회하였다. <strong>[사실]</strong></li>
+</ul>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">순위</th>
+<th style="text-align:left">베이스 모델명 (Base Model)</th>
+<th style="text-align:left">활성 파라미터 (Active)</th>
+<th style="text-align:left">전체 파라미터 (Total)</th>
+<th style="text-align:left">코드 손실 (BPB)</th>
+<th style="text-align:left">INTELLECT-5-mini 대비 편차 (Gap)</th>
+<th style="text-align:left">연산량 비율 (vs INTELLECT-5-mini)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">1</td>
+<td style="text-align:left"><strong>Hy4 Flash</strong></td>
+<td style="text-align:left">11.3B</td>
+<td style="text-align:left">220B</td>
+<td style="text-align:left">0.3201</td>
+<td style="text-align:left">-26.6</td>
+<td style="text-align:left">9.9× (추정 토큰) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">2</td>
+<td style="text-align:left"><strong>DeepSeek-V4 Pro</strong></td>
+<td style="text-align:left">49B</td>
+<td style="text-align:left">1,600B</td>
+<td style="text-align:left">0.3265</td>
+<td style="text-align:left">-20.2</td>
+<td style="text-align:left">81.7× (공개 문헌) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">3</td>
+<td style="text-align:left"><strong>ERNIE 5.5 Flash</strong></td>
+<td style="text-align:left">14B</td>
+<td style="text-align:left">280B</td>
+<td style="text-align:left">0.3280</td>
+<td style="text-align:left">-18.7</td>
+<td style="text-align:left">23.7× (공개 문헌) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">4</td>
+<td style="text-align:left"><strong>Nemotron 3 Ultra</strong></td>
+<td style="text-align:left">55B</td>
+<td style="text-align:left">550B</td>
+<td style="text-align:left">0.3322</td>
+<td style="text-align:left">-14.5</td>
+<td style="text-align:left">55.6× (공개 문헌) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">5</td>
+<td style="text-align:left"><strong>DeepSeek-V4 Flash</strong></td>
+<td style="text-align:left">13B</td>
+<td style="text-align:left">284B</td>
+<td style="text-align:left">0.3352</td>
+<td style="text-align:left">-11.5</td>
+<td style="text-align:left">21.0× (공개 문헌) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">6</td>
+<td style="text-align:left"><strong>MiMo-V2.5</strong></td>
+<td style="text-align:left">15B</td>
+<td style="text-align:left">310B</td>
+<td style="text-align:left">0.3398</td>
+<td style="text-align:left">-6.9</td>
+<td style="text-align:left">36.4× (공개 문헌) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">7</td>
+<td style="text-align:left"><strong>Marin Mochi</strong></td>
+<td style="text-align:left">23B</td>
+<td style="text-align:left">535B</td>
+<td style="text-align:left">0.3403</td>
+<td style="text-align:left">-6.4</td>
+<td style="text-align:left">21.1× (공개 문헌) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">8</td>
+<td style="text-align:left"><strong>GLM-4.5</strong></td>
+<td style="text-align:left">32B</td>
+<td style="text-align:left">355B</td>
+<td style="text-align:left">0.3405</td>
+<td style="text-align:left">-6.2</td>
+<td style="text-align:left">37.2× (공개 문헌) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">9</td>
+<td style="text-align:left"><strong>Inkling 2 Mini</strong></td>
+<td style="text-align:left">5.4B</td>
+<td style="text-align:left">26.4B</td>
+<td style="text-align:left">0.3461</td>
+<td style="text-align:left">-0.6</td>
+<td style="text-align:left">2.3× (추정 토큰) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>10</strong></td>
+<td style="text-align:left"><strong>INTELLECT-5-mini</strong></td>
+<td style="text-align:left"><strong>3.6B</strong></td>
+<td style="text-align:left"><strong>87B</strong></td>
+<td style="text-align:left"><strong>0.3467</strong></td>
+<td style="text-align:left"><strong>0.0</strong></td>
+<td style="text-align:left"><strong>1.0× (기준 모델, 5.5T)</strong> <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">11</td>
+<td style="text-align:left"><strong>Nemotron 3.5 Super VL</strong></td>
+<td style="text-align:left">12B</td>
+<td style="text-align:left">120B</td>
+<td style="text-align:left">0.3515</td>
+<td style="text-align:left">+4.9</td>
+<td style="text-align:left">12.7× (부분 토큰) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">12</td>
+<td style="text-align:left"><strong>Nemotron 3 Super</strong></td>
+<td style="text-align:left">12B</td>
+<td style="text-align:left">120B</td>
+<td style="text-align:left">0.3555</td>
+<td style="text-align:left">+8.8</td>
+<td style="text-align:left">15.2× (공개 문헌) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">13</td>
+<td style="text-align:left"><strong>Ling 3.0 Flash</strong></td>
+<td style="text-align:left">5.1B</td>
+<td style="text-align:left">124B</td>
+<td style="text-align:left">0.3572</td>
+<td style="text-align:left">+10.5</td>
+<td style="text-align:left">7.7× (부분 토큰) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">14</td>
+<td style="text-align:left"><strong>GLM-4.5 Air</strong></td>
+<td style="text-align:left">12B</td>
+<td style="text-align:left">106B</td>
+<td style="text-align:left">0.3583</td>
+<td style="text-align:left">+11.6</td>
+<td style="text-align:left">13.9× (공개 문헌) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">15</td>
+<td style="text-align:left"><strong>Step 3.5 Flash</strong></td>
+<td style="text-align:left">11B</td>
+<td style="text-align:left">196B</td>
+<td style="text-align:left">0.3605</td>
+<td style="text-align:left">+13.8</td>
+<td style="text-align:left">9.8× (공개 문헌) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">16</td>
+<td style="text-align:left"><strong>Gemma 4 31B</strong></td>
+<td style="text-align:left">30.7B</td>
+<td style="text-align:left">30.7B</td>
+<td style="text-align:left">0.3611</td>
+<td style="text-align:left">+14.4</td>
+<td style="text-align:left">72.7× (추정 토큰) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">17</td>
+<td style="text-align:left"><strong>Laguna M.1</strong></td>
+<td style="text-align:left">23B</td>
+<td style="text-align:left">225B</td>
+<td style="text-align:left">0.3664</td>
+<td style="text-align:left">+19.7</td>
+<td style="text-align:left">34.8× (부분 토큰) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">18</td>
+<td style="text-align:left"><strong>Qwen3-Coder-Next</strong></td>
+<td style="text-align:left">3B</td>
+<td style="text-align:left">80B</td>
+<td style="text-align:left">0.3686</td>
+<td style="text-align:left">+21.9</td>
+<td style="text-align:left">2.3× (부분 토큰) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">19</td>
+<td style="text-align:left"><strong>Gemma 4 26B-A4B</strong></td>
+<td style="text-align:left">3.8B</td>
+<td style="text-align:left">25.2B</td>
+<td style="text-align:left">0.3737</td>
+<td style="text-align:left">+27.0</td>
+<td style="text-align:left">1.11× (추정 토큰) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">20</td>
+<td style="text-align:left"><strong>Kimi Linear 48B-A3B</strong></td>
+<td style="text-align:left">3B</td>
+<td style="text-align:left">48B</td>
+<td style="text-align:left">0.3775</td>
+<td style="text-align:left">+30.9</td>
+<td style="text-align:left">0.86× (공개 문헌) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">21</td>
+<td style="text-align:left"><strong>Qwen3 30B-A3B</strong></td>
+<td style="text-align:left">3.3B</td>
+<td style="text-align:left">30.5B</td>
+<td style="text-align:left">0.3835</td>
+<td style="text-align:left">+36.8</td>
+<td style="text-align:left">6.0× (공개 문헌) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">22</td>
+<td style="text-align:left"><strong>Qwen3.5 35B-A3B</strong></td>
+<td style="text-align:left">3B</td>
+<td style="text-align:left">35B</td>
+<td style="text-align:left">0.3864</td>
+<td style="text-align:left">+39.7</td>
+<td style="text-align:left">0.69× (추정 토큰) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">23</td>
+<td style="text-align:left"><strong>MiniCPM5 15B-A2.5B</strong></td>
+<td style="text-align:left">2.5B</td>
+<td style="text-align:left">15B</td>
+<td style="text-align:left">0.3936</td>
+<td style="text-align:left">+46.9</td>
+<td style="text-align:left">2.4× (부분 토큰) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">24</td>
+<td style="text-align:left"><strong>Motif 3</strong></td>
+<td style="text-align:left">13.2B</td>
+<td style="text-align:left">314B</td>
+<td style="text-align:left">0.3962</td>
+<td style="text-align:left">+49.6</td>
+<td style="text-align:left">8.3× (공개 문헌) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">25</td>
+<td style="text-align:left"><strong>Nemotron 3.5 Lightning</strong></td>
+<td style="text-align:left">3B</td>
+<td style="text-align:left">30B</td>
+<td style="text-align:left">0.3966</td>
+<td style="text-align:left">+50.0</td>
+<td style="text-align:left">4.6× (부분 토큰) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">26</td>
+<td style="text-align:left"><strong>Nemotron 3 Nano</strong></td>
+<td style="text-align:left">3.5B</td>
+<td style="text-align:left">30B</td>
+<td style="text-align:left">0.3971</td>
+<td style="text-align:left">+50.4</td>
+<td style="text-align:left">4.4× (공개 문헌) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">27</td>
+<td style="text-align:left"><strong>Marin 32B</strong></td>
+<td style="text-align:left">32B</td>
+<td style="text-align:left">32B</td>
+<td style="text-align:left">0.4276</td>
+<td style="text-align:left">+80.9</td>
+<td style="text-align:left">10.4× (공개 문헌) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:center">28</td>
+<td style="text-align:left"><strong>Olmo 3 32B</strong></td>
+<td style="text-align:left">32B</td>
+<td style="text-align:left">32B</td>
+<td style="text-align:left">0.4379</td>
+<td style="text-align:left">+91.2</td>
+<td style="text-align:left">9.4× (공개 문헌) <strong>[사실]</strong></td>
+</tr>
+</tbody>
+</table>
+<h6 id="2-4-암기-현상-memorization-검증-및-오염-방지-조치">2.4. 암기 현상(Memorization) 검증 및 오염 방지 조치</h6>
+<p>(원문 섹션: Checking for memorization)</p>
+<ul>
+<li><strong>주장:</strong> 평가 데이터셋 내 오염 요소를 보수적으로 제거함으로써 암기 현상으로 인한 성능 과대평가를 방지하고 공정한 벤치마크 환경을 구축하였다. <strong>[소수의 주장]</strong></li>
+<li><strong>근거 및 종합 분석:</strong>
+<ul>
+<li>UncheatableEval 총 7,500개 문서 중 사전학습 코퍼스와의 정밀 중복이 탐지되었거나, 연속 체크포인트 평가 중 범주 평균 대비 손실이 5% 이상 급속히 떨어진 문서를 필터링하여 최종 5,525개 문서(코드 894개 포함)만 평가에 활용하였다. <strong>[사실]</strong></li>
+<li><strong>문서 유형별 연관 데이터 노출 시 손실 변화 경향성 종합:</strong>
+<ul>
+<li>동일 텍스트의 문자 그대로의(literal) 노출은 손실을 가장 강하게 감소시키나, 시간 경과에 따라 그 효과가 약화된다. <strong>[사실]</strong></li>
+<li><strong>GitHub 리포지토리:</strong> 동일 리포지토리의 다른 연관 파일에 노출된 경우 손실 감소 효과가 극히 미미하거나, 동일 리포지토리 내 타 평가 파일 노출 시 손실 변화율이 +0.3%로 소폭 상승(반전)하는 현상이 관찰되었다. <strong>[사실]</strong></li>
+<li><strong>논문(Papers) 및 일반 텍스트(General text):</strong> 동일 저자나 유사 주제의 연관 데이터 노출 시 손실 감소 효과가 매우 강하게 지속되는 특성을 보였다. <strong>[사실]</strong></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>사례 (Edith Stein 위키피디아 문서 사례):</strong>
+<ul>
+<li>&quot;Bibliography of Edith Stein&quot; 문서(8개 토큰 시퀀스의 약 75%가 이전 Edith Stein 관련 문서와 중복)의 경우, 사전학습 중 1차 읽기 직후 손실이 15.3% 급감하였고 2차 읽기 후 11.3% 추가 감소한 뒤 이전 손실 궤적으로 점차 복귀하는 암기 현상이 확인되어 오염 필터링을 통해 제거되었다. <strong>[사실]</strong></li>
+</ul>
+</li>
+</ul>
+<h6 id="2-5-펄플렉서티-perplexity-평가-해석-및-코드-일반화-성능">2.5. 펄플렉서티(Perplexity) 평가 해석 및 코드 일반화 성능</h6>
+<p>(원문 섹션: Interpreting perplexity evaluations)</p>
+<ul>
+<li><strong>주장:</strong> 펄플렉서티 지표는 포맷팅, 토크나이저 특성, 작성 시점 등에 민감하므로 단순 비교를 넘어 미지의 데이터에 대한 모델의 실질적 일반화 능력을 정밀히 평가해야 한다. <strong>[작성자의 해석]</strong></li>
+<li><strong>근거 및 사례:</strong>
+<ul>
+<li>동일한 17개 리포지토리를 대상으로 2025년 초 커밋과 2026년 후반 커밋의 손실을 비교한 결과, 평가 대상 모든 모델이 최신 코드(2026년)에서 더 높은 손실을 보였다. <strong>[사실]</strong></li>
+<li>그중 <code>INTELLECT-5-mini</code>와 <code>Inkling 2 Mini</code>는 타 모델 대비 손실 증가 폭이 상대적으로 작았다. 명시적인 AI 보조 생성 표식(AI assistance markers)을 필터링한 후에도 이러한 경향성은 지속되었다. <strong>[사실]</strong></li>
+<li>최신 코드는 반복성이 적고 압축 난이도가 높아 모델의 일반화 능력을 엄밀히 검증한다. <strong>[소수의 주장]</strong></li>
+<li>포스트 트레이닝이 완료된 모델의 베이스 손실을 역산하는 베이스 모델 복원(Base recovery) 기술(Thinking Machines 및 Reflection 제시)은 컴퓨트 자원 배분 우선순위에 따라 실행하지 않고 베이스 모델 중심 비교에 집중하였다. <strong>[사실]</strong></li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="3-등장-인물-및-화자-people-speakers">3. 등장 인물 및 화자 (People &amp; Speakers)</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">인물 / 조직명</th>
+<th style="text-align:left">역할 및 소속</th>
+<th style="text-align:left">원문 내 출처 및 비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Elie Bakouch</strong></td>
+<td style="text-align:left">공동 저자 / Prime Intellect 사전학습 팀 연구원</td>
+<td style="text-align:left">보고서 상단 저자 명단 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Sebastian Müller</strong></td>
+<td style="text-align:left">공동 저자 / Prime Intellect 사전학습 팀 연구원</td>
+<td style="text-align:left">보고서 상단 저자 명단 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Garrett Goon</strong></td>
+<td style="text-align:left">공동 저자 / Prime Intellect 사전학습 팀 연구원</td>
+<td style="text-align:left">보고서 상단 저자 명단 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Prime Intellect Team</strong></td>
+<td style="text-align:left">모델 개발 및 연구 주체 (전체 3인 사전학습 팀)</td>
+<td style="text-align:left">보고서 저자 명단 및 본문 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>NVIDIA</strong></td>
+<td style="text-align:left">타 연구팀 / Nemotron 시리즈 개발 및 기술 자료 제공</td>
+<td style="text-align:left">본문 인용 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Marin</strong></td>
+<td style="text-align:left">타 연구팀 / Marin Mochi 모델 개발 및 기술 공유 조직</td>
+<td style="text-align:left">본문 인용 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>DeepSeek</strong></td>
+<td style="text-align:left">타 연구팀 / DeepSeek-V4 시리즈 개발 및 기술 공유 조직</td>
+<td style="text-align:left">본문 인용 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Moonshot</strong></td>
+<td style="text-align:left">타 연구팀 / Kimi Linear 모델 개발 조직</td>
+<td style="text-align:left">본문 인용 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Thinking Machines</strong></td>
+<td style="text-align:left">타 연구팀 / Inkling 2 Mini 개발 및 베이스 모델 복원 방법론 인용</td>
+<td style="text-align:left">본문 인용 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Reflection</strong></td>
+<td style="text-align:left">타 연구팀 / Beam 2.0 포맷팅 영향 및 베이스 모델 복원 연구 인용</td>
+<td style="text-align:left">본문 인용 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">기타 미명시 연구원</td>
+<td style="text-align:left">세부 역할 및 개별 성명</td>
+<td style="text-align:left"><strong>확인 불가</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="4-수치-및-시점-figures-timelines">4. 수치 및 시점 (Figures &amp; Timelines)</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">항목 (Category)</th>
+<th style="text-align:left">수치 및 정량 데이터 (Data / Metric)</th>
+<th style="text-align:left">시점 및 관련 조건 (Timeline / Context)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>게시일 (Publication Date)</strong></td>
+<td style="text-align:left">2026년 12월 22일</td>
+<td style="text-align:left">연구 보고서 최초 공개 시점 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>사전학습 팀 결성 시점</strong></td>
+<td style="text-align:left">모델 완성 시점 기준 2개월 미만 전</td>
+<td style="text-align:left">팀 결성 및 연구 착수 시점 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>학습 기간 (Training Duration)</strong></td>
+<td style="text-align:left">5.5일 (Five and a half days)</td>
+<td style="text-align:left">연속 사전학습 수행 기간 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>사용 학습 토큰</strong></td>
+<td style="text-align:left">5.5조 개 (5.5 Trillion tokens)</td>
+<td style="text-align:left">사전학습에 투입된 전체 토큰 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>활성 파라미터 (Active Params)</strong></td>
+<td style="text-align:left">3.6B (토큰당 36억 개)</td>
+<td style="text-align:left">토큰당 활성화 파라미터 수 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>전체 파라미터 (Total Params)</strong></td>
+<td style="text-align:left">87B (870억 개)</td>
+<td style="text-align:left">모델 전체 파라미터 수 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>사용 컴퓨트 인프라</strong></td>
+<td style="text-align:left">1,024개 H100 GPU</td>
+<td style="text-align:left">학습 클러스터 수량 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>유효 가동률 (Goodput)</strong></td>
+<td style="text-align:left">91.6%</td>
+<td style="text-align:left">5.5일간 인프라 개입 0회 달성 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>UncheatableEval 정제 문서 수</strong></td>
+<td style="text-align:left">총 7,500개 중 5,525개 채택</td>
+<td style="text-align:left">오염 필터링 후 남아있는 최종 문서 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>UncheatableEval 정제 코드 수</strong></td>
+<td style="text-align:left">총 2,000개 중 894개 채택</td>
+<td style="text-align:left">오염 필터링 후 남아있는 최종 코드 파일 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>UncheatableEval 평가 대상</strong></td>
+<td style="text-align:left">28개 베이스 모델, 82개 체크포인트</td>
+<td style="text-align:left">전체 파레토 경계 비교 평가 대상 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>UncheatableEval 평가 손실</strong></td>
+<td style="text-align:left">전체: 0.5540 BPB / 코드: 0.3485 BPB</td>
+<td style="text-align:left">5.5T 토큰 최종 체크포인트 기준 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>내부 코드 벤치마크 평가 손실</strong></td>
+<td style="text-align:left">0.3467 BPB</td>
+<td style="text-align:left">28개 베이스 모델 중 10위 기록 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Marin Mochi 대비 관측 배수</strong></td>
+<td style="text-align:left">38.5배 (예측 배수: 32.9배)</td>
+<td style="text-align:left">3.02T 토큰 시점 (2.6% 컴퓨트 사용) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Edith Stein 문서 손실 감소율</strong></td>
+<td style="text-align:left">1차 노출: -15.3% / 2차 노출: -11.3%</td>
+<td style="text-align:left">중복 텍스트 학습 직후 손실 변화 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>기준 TPP 비율 (Tokens/Active)</strong></td>
+<td style="text-align:left">약 1,528 토큰/활성 파라미터</td>
+<td style="text-align:left">INTELLECT-5-mini TPP 기준값 <strong>[사실]</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h5>
+<p>본 연구의 저자들이 명시적으로 밝힌 기술적 한계 및 미해결 불확실성은 다음과 같다.</p>
+<ol>
+<li><strong>토큰 미공개 모델의 FLOPs 추정 편향 가능성:</strong>
+<ul>
+<li>토큰 수가 비공개된 모델(Gemma 4 시리즈, Qwen3.5, Hy4 Flash, Inkling 2 Mini 등)에 대해 <code>INTELLECT-5-mini</code>의 TPP 비율(1,528)을 보수적으로 일률 적용하였다.</li>
+<li>그러나 6B 미만 활성 파라미터를 갖는 7개 비교 모델 중 6개 모델이 해당 비율의 2배 이상을 학습에 소모했음을 고려할 때, 이 보수적 가정은 소형 타 모델의 실제 연산량과 그에 따른 효율성 관측 배수를 저평가(Underestimate)할 위험이 존재한다. <strong>[사실]</strong></li>
+</ul>
+</li>
+<li><strong>AI 생성 코드 표식(AI Assistance Markers)의 포착 한계:</strong>
+<ul>
+<li>최신 코드 커밋 평가 시 명시적인 AI 보조 표식을 필터링 조치하였으나, 이러한 표식이 실제 AI가 작성한 코드를 얼마나 완벽하게 제거할 수 있는지에 대한 기술적 불확실성이 존재한다. <strong>[사실]</strong></li>
+</ul>
+</li>
+<li><strong>베이스 모델 복원(Base Recovery) 미실행:</strong>
+<ul>
+<li>포스트 트레이닝이 진행된 타 모델들을 사전학습 포맷으로 파인튜닝하여 베이스 모델의 손실을 역산(Base recovery)할 수 있으나, 자원 배분 우선순위에 따라 해당 복원 작업을 수행하지 않고 베이스 모델이 직접 공개된 모델 중심으로만 평가를 한정하였다. 이는 차기 연구 과제로 남아있다. <strong>[사실]</strong></li>
+</ul>
+</li>
+<li><strong>TPP 차이에 따른 연산 효율성 민감도 분석:</strong>
+<ul>
+<li>학습 토큰 수 증가에 따른 수평적 수익 저하(diminishing returns)로 인해, 높은 TPP로 학습된 모델의 경우 연산 효율성 이점이 온전히 학습 레시피 자체에서 기인한 것인지에 대해 과대평가될 가능성이 존재한다. <strong>[사실]</strong></li>
+</ul>
+</li>
+<li><strong>기타 미공개 정보:</strong>
+<ul>
+<li>소스 텍스트에서 명시적으로 언급되지 않은 모델 내부 아키텍처 수치, 에이전트가 작성한 커스텀 GPU 커널 코드 전문, 세부 학습률 스케줄러 공식 등은 소스상에서 <strong>다루지 않음</strong> 또는 <strong>확인 불가</strong>하다. <strong>[사실]</strong></li>
+</ul>
+</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>16개 페이지</summary><ul><li><a href="../../concepts/ai-agent/">AI Agent</a></li>
+<li><a href="../../concepts/generalization/">Generalization</a></li>
+<li><a href="../../concepts/goodput/">Goodput</a></li>
+<li><a href="../../concepts/pretraining/">Pretraining</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/prime-intellect/">Prime Intellect</a></li>
+<li><a href="../../entities/people/edith-stein/">Edith Stein</a></li>
+<li><a href="../../entities/people/elie-bakouch/">Elie Bakouch</a></li>
+<li><a href="../../entities/people/garrett-goon/">Garrett Goon</a></li>
+<li><a href="../../entities/people/sebastian-muller/">Sebastian Müller</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></details></section>
+</main>
+</body>
+</html>

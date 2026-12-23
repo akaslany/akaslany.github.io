@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2612.decision-assistantsv1</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>2612.decision-assistantsv1</h1>
+<p class="page-meta">PDF · 2026-12-23</p>
+<h2 id="요약">요약</h2>
+<p>독자 성과 보상(ROR)을 활용한 AI 의사결정 보조 모델의 예측 성능과 평가 한계 분석</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/pdf/">PDF</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://pdfs.assets.alphaxiv.org/2612.decision-assistantsv1.pdf">출처</a> · <a href="https://www.youtube.com/watch?v=0w6pHZ35OlU">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/reinforcement-learning/">Reinforcement Learning</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/advay-pal/">Advay Pal</a></li>
+<li><a href="../../entities/people/albert-catalan-tatjer/">Albert Catalan-Tatjer</a></li>
+<li><a href="../../entities/people/jonas-geiping/">Jonas Geiping</a></li>
+<li><a href="../../entities/people/nikhil-chandak/">Nikhil Chandak</a></li>
+<li><a href="../../entities/people/shashwat-chandra/">Shashwat Chandra</a></li>
+<li><a href="../../entities/people/shashwat-goel/">Shashwat Goel</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="보고서-ai-의사결정-보조-모델의-행동-결과-예측-및-평가-프레임워크-분석">[보고서] AI 의사결정 보조 모델의 행동 결과 예측 및 평가 프레임워크 분석</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>인공지능 에이전트 기술의 발달로 작업 실행 속도가 비약적으로 향상되었으나, 사용자가 어떤 행동을 선택해야 할지 판단하는 의사결정 단계가 새로운 기술적 병목 요소로 부상하고 있습니다. 오늘날의 언어 모델은 수학 및 특정 전문 분야에서 뛰어난 문제 해결 능력을 보이지만, 실제 현실 세계의 의사결정을 보조하는 데는 한계를 보입니다. 이는 현실의 의사결정이 비가역적이고 막대한 비용과 시간이 소요되어 종단간(End-to-end) 결과 보상 학습 방식을 직접 적용하기 어렵기 때문입니다. 이에 본 연구는 임의의 행동이 초래할 미래 결과를 자연어로 예측하여 제공함으로써, 사용자가 자신의 주관적 선호에 따라 최선의 선택을 내릴 수 있도록 돕는 '의사결정 보조 시스템(Decision Assistants)'의 필요성과 구축 방안을 제시합니다.</p>
+<p>열린 질문(Open-ended questions) 형태의 자연어 장문 예측(Long-form prediction)은 공식적인 검증 규칙이나 정답 텍스트 매칭만으로는 정확도를 평가하기 어렵다는 문제가 있습니다. 본 연구에서는 이를 해결하기 위해 <strong>독자 성과 보상(Reader Outcome Rewards, ROR)</strong> 평가 프레임워크를 제안합니다. 이 방식은 의사결정 보조 모델이 출력한 장문 예측 결과를 독립적인 독자 모델(Reader Model)에 입력하고, 해당 예측을 바탕으로 실제 검증 가능한 하위 다지선다형 예측 질문(MCQ)의 확률을 측정(Brier Skill Score 계산: $2p_{\text{true}} - \sum_{k} p_k^2$)하는 방식입니다. 이를 통해 인간 평가자의 주관적 선호 편향(과다신뢰, 동조 현상 등)을 배제하고 현실의 객관적 실행 결과에 기반한 정밀한 지도 신호를 생성합니다.</p>
+<p>본 연구에서는 의사결정 예측 모델의 범용성을 검증하기 위해 <strong>개인(Personal)</strong>, <strong>공공(Public)</strong>, 과학(Scientific)의 3대 영역에서 데이터셋을 수집 및 구축하였습니다. 구축된 데이터셋을 기반으로 26B부터 594B 파라미터 규모의 모델(Qwen 4 35B, Inkling 2 Mini, Inkling 2 Small)에 대한 강화학습(Post-training)을 진행하였습니다. 실험 결과, 사후 학습된 Inkling 2 Small(594B) 모델은 Claude Opus 5.5 및 Gemini 4 Neon 등 최신 상용 프론티어 모델을 능가하는 예측 정확도와 보정(Calibration) 성능을 기록하였으며, 쿼리당 산출 비용은 상용 프론티어 모델 대비 약 50배($\sim 50\times$) 저렴함을 확인하였습니다.</p>
+<hr />
+<h4 id="2-주요-논점-key-arguments-detailed-analysis">2. 주요 논점 (Key Arguments &amp; Detailed Analysis)</h4>
+<h5 id="2-1-장문-결과-예측과-독자-성과-보상-ror-프레임워크">2.1. 장문 결과 예측과 독자 성과 보상(ROR) 프레임워크</h5>
+<ul>
+<li><strong>[사실]</strong>: 현실의 행동 결과 예측 질문은 &quot;독일에 있는 러시아의 집 관련 협정이 종료되면 러시아 내 괴테 인스티투트에 어떤 일이 발생하는가?&quot;와 같이 열린 형태를 취합니다. 장문 예측 결과는 불확실성을 포함하므로 단일 참조 답안(Reference Answer) 비교나 코드 검증 방식을 적용할 수 없으며, 독자 모델이 장문 응답을 읽고 검증 가능한 하위 질문들에 답하도록 설계됩니다. 하위 질문에 대한 예측 보정 성과는 브리어 스킬 스코어(Brier Skill Score)로 평가되며 계산식은 다음과 같습니다.
+$$\text{Brier Skill Score} = 2p_{\text{true}} - \sum_{k} p_k^2$$
+여기서 $p_{\text{true}}$는 실제 일어난 정답 항목에 독자 모델이 부여한 확률이며, $p_k$는 각 선택지 $k$에 부여한 확률입니다.</li>
+<li><strong>[소스의 주장]</strong>: 기존의 인간 선호도 기반 평가나 LLM 판사(LLM-as-a-judge) 방식은 모델의 과다신뢰(Overconfidence), 아부/동조(Sycophancy), 정밀도 대비 재현율 편향을 유발합니다. 반면, ROR 프레임워크는 장문 예측 응답 안에 불확실성 표현(예: &quot;likely&quot;, &quot;can be&quot;, &quot;small but important possibility&quot;)을 정직하게 담도록 유도하고, 독자가 실제 발생한 사건을 얼마나 정밀하게 예측할 수 있는지 측정함으로써 객관적인 실효성을 보장합니다.</li>
+<li><strong>[작성자 요약]</strong>: ROR 프레임워크는 자연어 장문 예측의 유용성을 직접 평가하지 않고, 이를 수신한 독자 모델의 하위 의사결정 정확도 향상으로 간접 측정함으로써 결과 중심의 객관적 강화를 가능하게 합니다.</li>
+</ul>
+<p><em>(출처: 소스 Section 2.1, Figure 2)</em></p>
+<h5 id="2-2-영역별-데이터-큐레이션-파이프라인-개인-공공-과학">2.2. 영역별 데이터 큐레이션 파이프라인 (개인, 공공, 과학)</h5>
+<p>실제 현실 세계에서 이미 결정이 이루어지고 사후 결과가 관찰된 웹 문서 데이터를 기반으로 데이터셋을 구성하였습니다. 데이터 수집 시 편향을 방지하기 위하여 검증 질문 생성 모델에는 실제 결과(Reference Answer)를 제공하지 않고 사전 정보만으로 다지선다형 검증 질문(Downstream MCQs) 및 &quot;해당 사항 없음(None of the above)&quot; 항목을 작성하게 했습니다. 이후 정답 확인 단계에서 별도의 모델이 참값 텍스트를 참조하여 정답 항목을 지정하도록 격리된 파이프라인을 적용하였습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">영역 (Domain)</th>
+<th style="text-align:left">데이터 출처 (Source)</th>
+<th style="text-align:left">특징 및 검증 방식</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>공공 (Public)</strong></td>
+<td style="text-align:left">뉴스 (News)</td>
+<td style="text-align:left">기업, 정책 입안자, 명사 등의 결정 서술. 사후 수집을 위해 웹 검색을 활용하여 실제 발생 결과를 확인 및 검증</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>개인 (Personal)</strong></td>
+<td style="text-align:left">레딧 (Reddit) 서브레딧 (r/AITAH, r/Landlord, r/careerguidance 등)</td>
+<td style="text-align:left">작성자가 상황을 설명하고 조언을 구한 뒤 사후 업데이트(후기)를 작성한 게시물 활용. 외부 검색 없이 자체 완결적 검증 가능</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>과학 (Scientific)</strong></td>
+<td style="text-align:left">학술지 (<em>Nature Communications</em>, <em>Scientific Reports</em>, <em>Science Advances</em>)</td>
+<td style="text-align:left">가설 및 실험 설계 선택 후 실제 결과 서술. 논문 내 명시된 실험 결과를 활용하여 자체 완결적 검증 가능</td>
+</tr>
+</tbody>
+</table>
+<p><em>(출처: 소스 Section 2.2, Table 1)</em></p>
+<h5 id="2-3-성능-평가-및-프론티어-모델-비교">2.3. 성능 평가 및 프론티어 모델 비교</h5>
+<p>사후 학습(Post-training)된 모델과 주요 상용 프론티어 모델 간의 성과 비교 분석 결과는 다음과 같습니다.</p>
+<ul>
+<li>
+<p><strong>핵심 성과 분석</strong>:</p>
+<ol>
+<li><strong>Inkling 2 Small (594B)</strong>: ROR RL 학습을 적용한 Inkling 2 Small 모델은 Claude Opus 5.5 및 Gemini 4 Neon보다 우수한 전체 평균 예측 성능(Brier Skill Score ~0.4 수준)을 달성하였으며, 쿼리당 비용은 이들 프론티어 모델에 비해 약 50배 저렴합니다.</li>
+<li><strong>개인 영역(Personal Domain)</strong>: 파인튜닝된 <strong>Qwen 4 35B post-train</strong> 모델조차도 개인적 의사결정 영역에서는 Top-1 Accuracy 66.8%, Brier Skill Score 0.293을 기록하며 GPT 6.2 Sol, Claude Opus 5.5, Gemini 4 Neon 등 모든 상용 프론티어 모델을 능가하는 성과를 보였습니다.</li>
+<li><strong>과학 영역(Scientific Domain)</strong>: Astra 6.3(Top-1 60.3%), Fable 5.2(Top-1 60.1%), Gemini 4 Neon 등 폐쇄형 프론티어 모델들이 강세를 보였으며, 파인튜닝 모델(Inkling 2 Small 58.0%, Qwen 4 35B 55.3%)과의 격차가 상대적으로 유지되었습니다.</li>
+</ol>
+</li>
+<li>
+<p><strong>도메인별 성능 정량 비교 표 (Test Set 평가 결과)</strong>:</p>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">도메인</th>
+<th style="text-align:left">평가 모델</th>
+<th style="text-align:left">Top-1 Accuracy (%)</th>
+<th style="text-align:left">Brier Skill Score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>개인 (Personal)</strong></td>
+<td style="text-align:left"><strong>Inkling 2 Small (Trained)</strong></td>
+<td style="text-align:left"><strong>69.0%</strong></td>
+<td style="text-align:left"><strong>0.337 (최고 성능)</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Qwen 4 35B (Trained)</strong></td>
+<td style="text-align:left"><strong>66.8%</strong></td>
+<td style="text-align:left"><strong>0.293</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Claude Opus 5.5</td>
+<td style="text-align:left">39.4%</td>
+<td style="text-align:left">~0.15</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Gemini 4 Neon</td>
+<td style="text-align:left">38.0%</td>
+<td style="text-align:left">~0.18</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">GPT 6.2 Sol</td>
+<td style="text-align:left">36.9%</td>
+<td style="text-align:left">~0.16</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">무작위 추론 기준선 (Uniform Chance)</td>
+<td style="text-align:left">32.4%</td>
+<td style="text-align:left">0.200</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>공공 (Public)</strong></td>
+<td style="text-align:left"><strong>Inkling 2 Small (Trained)</strong></td>
+<td style="text-align:left"><strong>66.6%</strong></td>
+<td style="text-align:left"><strong>0.368</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Astra 6.3</td>
+<td style="text-align:left">66.8%</td>
+<td style="text-align:left">0.397</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Qwen 4 35B (Trained)</strong></td>
+<td style="text-align:left"><strong>61.5%</strong></td>
+<td style="text-align:left"><strong>0.326</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Claude Opus 5.5</td>
+<td style="text-align:left">45.6%</td>
+<td style="text-align:left">~0.25</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Gemini 4 Neon</td>
+<td style="text-align:left">50.4%</td>
+<td style="text-align:left">~0.28</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">무작위 추론 기준선 (Uniform Chance)</td>
+<td style="text-align:left">34.6%</td>
+<td style="text-align:left">0.200</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>과학 (Scientific)</strong></td>
+<td style="text-align:left">Astra 6.3</td>
+<td style="text-align:left"><strong>60.3%</strong></td>
+<td style="text-align:left"><strong>0.417</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Fable 5.2</td>
+<td style="text-align:left">60.1%</td>
+<td style="text-align:left">~0.40</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Inkling 2 Small (Trained)</strong></td>
+<td style="text-align:left"><strong>58.0%</strong></td>
+<td style="text-align:left"><strong>0.397</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Qwen 4 35B (Trained)</strong></td>
+<td style="text-align:left"><strong>55.3%</strong></td>
+<td style="text-align:left"><strong>0.317</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Gemini 4 Neon</td>
+<td style="text-align:left">57.8%</td>
+<td style="text-align:left">~0.38</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">무작위 추론 기준선 (Uniform Chance)</td>
+<td style="text-align:left">34.7%</td>
+<td style="text-align:left">0.200</td>
+</tr>
+</tbody>
+</table>
+<p><em>(출처: 소스 Section 3.2, Figure 1, 5, 12)</em></p>
+<h5 id="2-4-학습-방법론-비교-sft-self-distillation-opsd-vs-ror-rl">2.4. 학습 방법론 비교 (SFT, Self-Distillation, OPSD vs ROR RL)</h5>
+<p>장문 예측 과제에서 기존의 지도학습(SFT) 및 증류 학습 방식이 실패하는 이유와 ROR RL의 우월성은 다음과 같은 정량적 스코어 분석을 통해 실증되었습니다.</p>
+<ol>
+<li><strong>지도 미세조정(SFT on Ground-Truth)의 한계</strong>:
+<ul>
+<li>실제 발생한 결과 텍스트(Ground-truth)에 직접 SFT를 수행할 경우, 지도 학습 시점의 목표 타겟 Brier Skill은 0.937이라는 매우 높은 스코어를 기록합니다.</li>
+<li>하지만 불확실한 미래 상황을 예측해야 하는 테스트 평가에서는 모델이 사후에 확정된 100% 확신조의 단정적 표현만을 출력하도록 유도되어 환각(Hallucination)이 심화되고 Brier Skill Score가 0.00 부근으로 급격히 붕괴하는 보정(Calibration) 실패 현상이 나타납니다.</li>
+</ul>
+</li>
+<li><strong>자가 증류(Self-Distillation) 및 온폴리시 자가 증류(OPSD)의 한계</strong>:
+<ul>
+<li>초기 예측에 대체 가능한 결과들을 덧붙여 미세조정한 '특권 자가 증류(Privileged Self-Distillation)' 방식은 타겟 Brier Skill 0.657을 기록하며 테스트 Brier Skill Score가 약 0.25 수준으로 소폭 개선되었습니다.</li>
+<li>온폴리시 자가 증류(OPSD) 역시 생각 토큰(Thinking)을 끈 상태에서는 소폭의 개선을 보였으나, 생각 토큰을 활성화하여 학습시켰을 때는 개선에 실패하였습니다.</li>
+<li>독자 모델(Haiku 5.5) 자체의 장문 예측 Brier Skill 스코어는 0.242였으며, 이 독자 모델 응답을 오프폴리시(Off-policy)로 직접 SFT 학습(Reader Distillation)시킨 경우 Qwen 4 35B의 Brier Skill이 0.20 이하로 떨어져 초기 모델보다 성과가 악화되었습니다. 이는 단순 독자 모델 모방 방식의 명확한 한계를 보여줍니다.</li>
+</ul>
+</li>
+<li><strong>직접 MCQ RL vs ROR RL</strong>:
+<ul>
+<li>장문 출력 없이 다지선다형 질문에 대한 확률 할당만 직접 강화학습시키는 Direct MCQ RL 방식은 Brier Skill Score 약 0.311을 기록하며 ROR RL 다음으로 높은 성과를 냈습니다.</li>
+<li>그러나 자연어 장문 응답을 직접 생성하고 독자의 확률 반응 보상을 부여하는 <strong>ROR RL</strong> 방식만이 Brier Skill Score 최고치(0.361 이상)를 달성하며 정밀한 보정 예측 능력과 오픈엔드 자연어 인터페이스 지원을 동시에 충족시켰습니다.</li>
+</ul>
+</li>
+</ol>
+<p><em>(출처: 소스 Section 3.4, Figure 8)</em></p>
+<h5 id="2-5-글쓰기-품질-루브릭-writing-quality-rubrics-페널티의-효과">2.5. 글쓰기 품질 루브릭(Writing Quality Rubrics) 페널티의 효과</h5>
+<p>모델이 ROR 보상만을 극대화하려 할 때 발생하는 편법(Reward Hacking)을 막기 위해 학습 2차 터닝(2nd turn)에서 7가지 글쓰기 품질 루브릭 감점 조항을 도입하였습니다.</p>
+<ul>
+<li><strong>루브릭 평가 7대 항목</strong>: 장황함(Wordiness), 비논리성(Incoherence), 모호성(Vagueness), 조어/신조어 남발(Buzzwords or coined labels), 피동/간접 표현(Passive or indirect voice), 무관함(Irrelevance), 근거 누락(Missing reasoning).</li>
+<li><strong>페널티 미도입 시 부작용</strong>: 감점 조항이 없을 경우, 브리어 스킬 스코어 점수는 높게 유지되나 복합 조어 남발, 한자 등 타 언어 토큰 혼입, 쓸데없이 장황한 서술 등 독해력을 떨어뜨리는 응답 형태가 급증했습니다. (Qwen 4 35B의 경우 위반 플래그 비율 79.6% 기록).</li>
+<li><strong>페널티 도입 후 변화</strong>:
+<ul>
+<li><strong>플래그 비율 및 출력 길이 대폭 감소</strong>: 페널티 도입 후 Qwen 4 35B의 플래그 비율은 45.8%로 급감했습니다. 본문 단어 수 또한 Qwen 4 35B는 평균 692단어에서 293단어로 대폭 줄었으며, Inkling 2 Mini는 249단어에서 108단어, Inkling 2 Small은 270단어에서 199단어로 감소하여 명확성과 가독성이 크게 향상되었습니다.</li>
+<li><strong>질적 개선</strong>: 불필요한 경고문(Disclaimers)이나 요청하지 않은 조언(Unsolicited advice)이 배제되고 정답 가능성 및 불확실성에 대한 정직한 정량적 확률 표현이 대폭 강화되었습니다.</li>
+</ul>
+</li>
+</ul>
+<p><em>(출처: 소스 Section 3.3, 3.4, Appendix B.4, Figure 6, 16)</em></p>
+<hr />
+<h4 id="3-등장-인물-및-화자-key-entities-authors">3. 등장 인물 및 화자 (Key Entities &amp; Authors)</h4>
+<h5 id="3-1-논문-저자-및-소속-기관">3.1. 논문 저자 및 소속 기관</h5>
+<ol>
+<li><strong>Shashwat Goel</strong>: ELLIS Institute Tübingen / Max Planck Institute for Intelligent Systems (주저자, 공동 기여)</li>
+<li><strong>Shashwat Chandra</strong>: Carnegie Mellon University (주저자, 공동 기여)</li>
+<li><strong>Advay Pal</strong>: CHOAM Technologies, Inc. (주저자, 핵심 기여)</li>
+<li><strong>Albert Catalan-Tatjer</strong>: ELLIS Institute Tübingen / Max Planck Institute for Intelligent Systems / Tübingen AI Center</li>
+<li><strong>Nikhil Chandak</strong>: Max Planck Institute for Intelligent Systems / Tübingen AI Center</li>
+<li><strong>Jonas Geiping</strong>: ELLIS Institute Tübingen / Max Planck Institute for Intelligent Systems / Tübingen AI Center</li>
+</ol>
+<h5 id="3-2-평가-독자-모델-reader-models-및-역할">3.2. 평가 독자 모델 (Reader Models) 및 역할</h5>
+<ul>
+<li><strong>Claude Haiku 5.5 (High reasoning effort)</strong>: 주 학습 과정에서 장문 예측을 바탕으로 하위 MCQ 확률을 추론하는 독자 모델 역할을 수행함. 동시에 2차 터닝에서 글쓰기 품질 루브릭 위반 여부를 감시하고 감점을 부여하는 역할을 맡음.</li>
+<li><strong>GPT 6.2 Sol (High reasoning effort)</strong>: 강화학습 과정에서의 보상 모델 오버파라미터화(Overoptimization) 편향을 방지하기 위해 론치 후 최종 평가에 도입된 독립된 프론티어 독자 모델.</li>
+</ul>
+<h5 id="3-3-기타-화자-및-정보-출처">3.3. 기타 화자 및 정보 출처</h5>
+<ul>
+<li><strong>레딧 작성자 및 웹 문서 작성자</strong>: 개인 영역 데이터셋의 원본 텍스트 작성자로, 개별 구체적 성명은 소스에 명시되어 있지 않음 $\rightarrow$ <strong>확인 불가 (익명 사용자)</strong>.</li>
+</ul>
+<hr />
+<h4 id="4-수치-및-시점-metrics-timestamps">4. 수치 및 시점 (Metrics &amp; Timestamps)</h4>
+<h5 id="4-1-주요-수치-metrics">4.1. 주요 수치 (Metrics)</h5>
+<ul>
+<li><strong>데이터셋 규모</strong>:
+<ul>
+<li>도메인당 학습 데이터: 6,500개 / 테스트 데이터: 650개</li>
+<li>전체 총계: 학습 데이터 19,500개 / 테스트 데이터 1,950개</li>
+</ul>
+</li>
+<li><strong>학습 대상 모델 파라미터 규모</strong>:
+<ul>
+<li>Qwen 4 35B A3B: 35B</li>
+<li>Inkling 2 Small: 594B</li>
+<li>Inkling 2 Mini: <strong>소스에 내용 없음 / 확인 불가</strong></li>
+</ul>
+</li>
+<li><strong>비용 절감율</strong>: 상용 프론티어 모델 대비 쿼리당 비용 약 50배($\sim 50\times$) 절감.</li>
+<li><strong>글쓰기 루브릭 감점 비율</strong>:
+<ul>
+<li>Qwen 4 35B: 위반 플래그 당 0.01 감점</li>
+<li>Inkling 2 Mini / Small: 위반 플래그 당 0.02 감점</li>
+</ul>
+</li>
+</ul>
+<h5 id="4-2-주요-시점-timestamps-cutoffs">4.2. 주요 시점 (Timestamps &amp; Cutoffs)</h5>
+<ul>
+<li><strong>학습 데이터 수집 대상 시점</strong>:
+<ul>
+<li>공공 및 과학 영역: 2026년 1월 ~ 2026년 6월 (Q2 2026) 이전 생성 문서</li>
+<li>개인 영역(Reddit): 데이터 확보를 위해 2024년 1월 ~ 2026년 6월 문서 소급 수집</li>
+</ul>
+</li>
+<li><strong>검증 데이터셋(Validation Set) 시점</strong>: 2026년 3분기 (Q3 2026) 데이터</li>
+<li><strong>Inkling 2 사후 학습 지식 컷오프일</strong>: 2026년 9월 26일</li>
+<li><strong>최종 테스트 데이터셋(Test Set) 시점</strong>: 2026년 10월 1일 ~ 12월 15일 (Q4 2026) (사후 학습 컷오프일 이후 생성된 사건으로 암기 편향 차단)</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<p>논문의 Section 5 및 관련 장에서 명시한 본 연구의 주요 한계점 및 확인 불가능한 사항은 다음과 같습니다.</p>
+<ol>
+<li><strong>종단적 인간 사용자 연구(Longitudinal Human Study)의 부재</strong>:
+실제 사용자가 모델의 장문 예측을 받아 의사결정을 내리고, 일정 시간이 지난 후 실제 결과와 비교하는 종단적 인간 대상 평가 실험이 수행되지 못함.</li>
+<li><strong>실행된 행동과 미실행 대안(Counterfactuals) 간의 불균형</strong>:
+이미 웹에 결과가 존재하는 '실행된 행동'의 데이터만을 수집하여 학습시켰으므로, 선택되지 않은 대안(반사실적 상황)에 대한 모델의 예측 정밀도를 완전하게 검증하는 데 한계가 있음.</li>
+<li><strong>분포 외(OOD) 타 벤치마크에서의 기능 퇴보</strong>:
+과학 예측 벤치마크(SciPredict, SCORE 등)에서는 성능 향상이 확인되었으나, 검색(Search) 기능이 요구되는 일부 예측 시장 벤치마크(OpenForesight 등)에서는 Inkling 2 모델의 성과 퇴보 현상이 관찰됨.</li>
+<li><strong>과학 분야 예측의 절대적 한계</strong>:
+과학 영역의 경우 파인튜닝을 통해 성능이 크게 개선되었음에도 불구하고, 대형 폐쇄형 프론티어 모델(Astra 6.3 등)과의 성능 격차를 완전하게 극복하지는 못함.</li>
+<li><strong>기타 미확인 기능 항목</strong>:
+사용자 맞춤형 개인화(Personalization) 기법, 상호작용적 맥락 수집(Interactive clarification dialogue) 기능, 파일/웹 RAG 검색 증강 등 고도화 기능에 대해서는 다루지 않음 $\rightarrow$ <strong>소스에 내용 없음 (확인 불가)</strong>.</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/reinforcement-learning/">Reinforcement Learning</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/advay-pal/">Advay Pal</a></li>
+<li><a href="../../entities/people/albert-catalan-tatjer/">Albert Catalan-Tatjer</a></li>
+<li><a href="../../entities/people/jonas-geiping/">Jonas Geiping</a></li>
+<li><a href="../../entities/people/nikhil-chandak/">Nikhil Chandak</a></li>
+<li><a href="../../entities/people/shashwat-chandra/">Shashwat Chandra</a></li>
+<li><a href="../../entities/people/shashwat-goel/">Shashwat Goel</a></li>
+<li><a href="../../kinds/pdf/">PDF</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></section>
+</main>
+</body>
+</html>

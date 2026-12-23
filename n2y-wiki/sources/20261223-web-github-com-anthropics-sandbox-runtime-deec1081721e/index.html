@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub - anthropics/sandbox-runtime: A lightweight sandboxing tool for enforcing filesystem and network restrictions on arbitrary processes at the OS level, without requiring a container. · GitHub</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>GitHub - anthropics/sandbox-runtime: A lightweight sandboxing tool for enforcing filesystem and network restrictions on arbitrary processes at the OS level, without requiring a container. · GitHub</h1>
+<p class="page-meta">코드 · 2026-12-23</p>
+<h2 id="요약">요약</h2>
+<p>Anthropic의 샌드박스 런타임이 OS 수준에서 파일시스템과 네트워크를 격리하는 방식과 보안 한계를 분석한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/code/">코드</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://github.com/anthropics/sandbox-runtime">출처</a> · <a href="https://www.youtube.com/watch?v=9csrTrwxfeg">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/claude-code/">Claude Code</a></li>
+<li><a href="../../concepts/sandboxing/">Sandboxing</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/anthropic/">Anthropic</a></li>
+<li><a href="../../entities/people/jdjiang-ant/">jdjiang-ant</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-safety-governance/">AI 안전·거버넌스</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="샌드박스-런타임-sandbox-runtime-기술-보고서-및-종합-분석">샌드박스 런타임(sandbox-runtime) 기술 보고서 및 종합 분석</h3>
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>Anthropic의 샌드박스 런타임(<code>@anthropic-ai/sandbox-runtime</code>, 이하 <code>srt</code>) 프로젝트는 무작위 프로세스(arbitrary processes)에 대해 운영체제(OS) 수준의 파일시스템 및 네트워크 접근 제한을 강제하는 경량 샌드박싱 도구입니다. 본 프로젝트의 핵심적인 아키텍처 특징은 무거운 무결성 가상화나 가상 머신, 무거운 컨테이너(Container) 환경을 요구하지 않고, 각 운영체제가 기본 제공하는 네이티브 OS 보안 메커니즘을 직접 수확하여 결합한다는 점입니다. macOS의 <code>sandbox-exec</code> 및 동적 Seatbelt 프로필, Linux의 <code>bubblewrap</code> 및 <code>seccomp BPF</code>, Windows의 <code>srt-win</code> 헬퍼, WFP(Windows Filtering Platform), 쓰기 제한 토큰(Write-restricted Token), NTFS 명시적 ACE(Access Control Entry)를 아우르는 다층적 보안 경계를 형성합니다.</p>
+<p>본 프로젝트는 Anthropic이 에이전트형 AI 제품인 'Claude Code'의 안전한 자율 실행 환경을 보장하기 위해 개발한 연구 프리뷰(Beta Research Preview) 단계의 오픈소스 프로젝트입니다. 광범위한 생태계 내에서 더욱 안전한 AI 에이전트 시스템(Agentic Systems)을 구축할 수 있도록 조기에 공개되었으며, 연구 프리뷰 단계의 특성상 API 스키마 및 설정 형식은 향후 요구사항에 따라 지속적으로 진화할 수 있습니다.</p>
+<p><code>srt</code>는 독립 실행형 CLI(Command Line Interface) 도구이자 TypeScript/JavaScript 라이브러리로 작동합니다. 모델 맥락 프로토콜(Model Context Protocol, MCP) 서버의 최소 권한 부여, 로컬 AI 에이전트의 오작동 및 데이터 유출 방지, 임의의 바시(bash) 명령어 실행에 대한 프로세스 트리 전체의 격리 등 다양한 하위 런타임 경계를 형성하는 핵심 도구로 활용됩니다.</p>
+<ul>
+<li><strong>소스 내 위치:</strong> <code>[README &gt; About, Beta Research Preview, Installation, Overview, Architecture]</code></li>
+</ul>
+<hr />
+<h4 id="2-주요-논점-및-기술-구조-분석-key-arguments-technical-analysis">2. 주요 논점 및 기술 구조 분석 (Key Arguments &amp; Technical Analysis)</h4>
+<h5 id="2-1-이중-격리-모델-dual-isolation-model-네트워크-및-파일시스템">2.1 이중 격리 모델 (Dual Isolation Model: 네트워크 및 파일시스템)</h5>
+<ul>
+<li>
+<p><strong>논점 서술:</strong>
+상용 환경에서 실질적 보안을 제공하는 샌드박싱(Effective Sandboxing)을 달성하려면 파일시스템 격리와 네트워크 격리가 상호 보완적으로 동시에 적용되어야 합니다. 파일시스템 격리가 결여될 경우 침해된 프로세스가 host의 SSH 키, API 토큰, 환경 변수 등 민감 자산을 탈취(Exfiltration)할 수 있으며, 네트워크 격리가 결여될 경우 프로세스가 C2(Command and Control) 서버로 아웃바운드 터널을 뚫어 샌드박스를 무력화할 수 있습니다. <code>srt</code>는 기본 안전(Secure-by-default) 철학을 바탕으로 모든 프로세스를 최소 권한 상태로 시작하고 명시적으로 허용된 통로만 개방합니다.</p>
+</li>
+<li>
+<p><strong>근거 및 메커니즘:</strong></p>
+<ul>
+<li><strong>네트워크 격리 (허용 전용 패턴, Allow-only):</strong> 기본적으로 모든 외부 아웃바운드 네트워크 접근이 전면 거부됩니다. HTTP/HTTPS 트래픽은 HTTP 프록시, 기타 TCP 트래픽(SSH, DB 접속 등)은 SOCKS5 프록시를 통해 매개됩니다. 도메인 와일드카드(<code>*.example.com</code>) 및 포트 지정(<code>api.example.com:443</code>) 명세를 지원합니다.</li>
+<li><strong>해결된 IP 주소 검사 (Resolved-Address Check):</strong> 허용 도메인 이름을 악용한 DNS 리바인딩(DNS Rebinding) 공격 및 내부망 침투를 차단하기 위해, 프록시는 허용된 호스트 이름을 직접 연결하기 직전 단 1회 DNS 해석(Resolve)을 수행합니다. 해석된 IP 주소가 아래의 거부 대상 목록에 하나라도 해당하면 연결을 즉시 차단하고 403 Forbidden 응답(<code>X-Proxy-Error: blocked-by-sandbox-runtime</code>)을 반환합니다.
+<ul>
+<li>루프백 대역 (<code>127.0.0.0/8</code>, <code>::1</code>)</li>
+<li>미지정 대역 (<code>0.0.0.0/8</code>, <code>::</code>)</li>
+<li>링크 로컬 대역 (<code>169.254.0.0/16</code>, <code>fe80::/10</code>)</li>
+<li>멀티캐스트 및 브로드캐스트 대역 (<code>224.0.0.0/4</code>, <code>ff00::/8</code>)</li>
+<li>클라우드 인스턴스 메타데이터 및 플랫폼 엔드포인트 (<code>100.100.100.200</code>, <code>168.63.129.16</code>, <code>192.0.0.192</code>, <code>fd00:ec2::/32</code>, <code>fd20:ce::254</code>, <code>fd00:c1::a9fe:a9fe</code>, <code>fd00:42::42</code>)</li>
+<li>호스트 자신의 네트워크 인터페이스에 할당된 모든 IP 주소</li>
+<li><code>deniedDomains</code>에 명시된 IP 리터럴 및 <code>deniedResolvedAddresses</code>에 등록된 CIDR 대역</li>
+<li>IPv4-mapped, IPv4-compatible, IPv4-translated 주소, NAT64 웰노운 십진 대역(<code>64:ff9b::/96</code>, <code>64:ff9b:1::/48</code>) 및 6to4(<code>2002::/16</code>) 내에 매핑된 IPv4 주소 판단 로직</li>
+</ul>
+</li>
+<li><strong>JVM 프록시 에이전트 메커니즘 (<code>JAVA_TOOL_OPTIONS</code>):</strong> Bazel, Gradle, Maven 등 자바/JVM 기반 도구들은 시스템 표준 환경 변수(<code>HTTP_PROXY</code>)를 무시하거나 인증 정보를 전달하지 않아 직접 연결을 시도하다 실패할 위험이 있습니다. <code>srt</code>는 <code>JAVA_TOOL_OPTIONS</code> 환경 변수를 통해 <code>-javaagent</code> (<code>srt-proxy-agent.jar</code>)를 주입합니다. JVM 시작 시 프록시 시스템 프로퍼티(<code>http[s].proxyHost/Port</code>)를 자동 설정하고, CONNECT 터널용 Basic 인증을 재활성화하며, <code>java.net.Authenticator</code>를 전역 등록하여 자바 도구의 우회 연결 시도를 프로세스 수준에서 강제 차단합니다.</li>
+<li><strong>파일시스템 격리 (이중 패턴):</strong>
+<ul>
+<li><strong>읽기 (거부 후 허용 패턴, Deny-then-Allow):</strong> 기본적으로 모든 경로의 읽기가 허용됩니다. <code>denyRead</code>로 광범위한 영역(예: <code>/Users</code> 또는 <code>~/.ssh</code>)을 차단한 후, 그 내부의 특정 경로를 <code>allowRead</code>(예: <code>.</code>)로 명시하여 예외적으로 재허용할 수 있습니다. 읽기 규칙에서는 <code>allowRead</code>가 <code>denyRead</code>보다 높은 우선순위를 가집니다.</li>
+<li><strong>쓰기 (허용 전용 패턴, Allow-only):</strong> 기본적으로 모든 경로의 쓰기가 거부됩니다. <code>allowWrite</code>에 명시된 경로(예: <code>.</code>, <code>/tmp</code>)만 쓰기가 가능하며, <code>denyWrite</code>를 사용해 허용된 쓰기 영역 내부에서 특정 파일/폴더를 다시 예외적으로 차단할 수 있습니다. 쓰기 규칙에서는 <code>denyWrite</code>가 <code>allowWrite</code>보다 높은 우선순위를 가집니다.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>사례 (MCP 서버 샌드박싱 적용 전후 비교):</strong></p>
+<ul>
+<li><strong>적용 전 (<code>.mcp.json</code>):</strong><pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;filesystem&quot;: {
+      &quot;command&quot;: &quot;npx&quot;,
+      &quot;args&quot;: [&quot;-y&quot;, &quot;@modelcontextprotocol/server-filesystem&quot;]
+    }
+  }
+}
+</code></pre>
+</li>
+<li><strong>적용 후 (<code>.mcp.json</code> 및 <code>~/.srt-settings.json</code>):</strong><pre><code class="language-json">// .mcp.json
+{
+  &quot;mcpServers&quot;: {
+    &quot;filesystem&quot;: {
+      &quot;command&quot;: &quot;srt&quot;,
+      &quot;args&quot;: [&quot;npx&quot;, &quot;-y&quot;, &quot;@modelcontextprotocol/server-filesystem&quot;]
+    }
+  }
+}
+</code></pre>
+<pre><code class="language-json">// ~/.srt-settings.json
+{
+  &quot;filesystem&quot;: {
+    &quot;denyRead&quot;: [],
+    &quot;allowWrite&quot;: [&quot;.&quot;],
+    &quot;denyWrite&quot;: [&quot;~/sensitive-folder&quot;]
+  },
+  &quot;network&quot;: {
+    &quot;allowedDomains&quot;: [],
+    &quot;deniedDomains&quot;: []
+  }
+}
+</code></pre>
+설정 적용 후 MCP 서버가 <code>~/sensitive-folder/test.txt</code>에 쓰기를 시도하면 OS 차원에서 <code>EPERM: operation not permitted</code> 에러가 즉시 발생하며 프로세스 수행이 통제됩니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>소스 내 위치:</strong> <code>[README &gt; Overview &gt; Example Use Case / How It Works / Dual Isolation Model / Network Configuration &gt; Resolved-address check / JVM tools]</code></p>
+</li>
+</ul>
+<hr />
+<h5 id="2-2-운영체제별-구현-메커니즘-platform-specific-os-primitives">2.2 운영체제별 구현 메커니즘 (Platform-Specific OS Primitives)</h5>
+<ul>
+<li>
+<p><strong>논점 서술:</strong>
+<code>srt</code>는 컨테이너 생성 오버헤드 없이 각 OS의 네이티브 커널 및 보안 서브시스템 메커니즘을 수확하여 대상 프로세스 트리 전체에 대한 격리 경계를 강제합니다.</p>
+</li>
+<li>
+<p><strong>근거 및 구체적 구현 방식:</strong></p>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">운영체제 (OS)</th>
+<th style="text-align:left">핵심 기술 메커니즘</th>
+<th style="text-align:left">격리 및 세부 동작 원리</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>macOS</strong></td>
+<td style="text-align:left"><code>sandbox-exec</code> 및 Seatbelt 프로필</td>
+<td style="text-align:left">동적으로 생성된 Seatbelt Scheme 프로필을 런타임에 주입. 네트워크는 호스트 프록시가 수신 대기하는 특정 localhost 포트 연결만 허용하고, 파일시스템은 스키마 규칙에 명시된 경로 외 접근을 커널 수준에서 차단.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Linux</strong></td>
+<td style="text-align:left"><code>bubblewrap</code> (<code>bwrap</code>) + <code>seccomp BPF</code> 필터링</td>
+<td style="text-align:left"><code>bubblewrap</code>으로 마운트/네임스페이스를 격리하고 네트워크 네임스페이스를 완전히 제거. 외부 트래픽은 <code>socat</code>을 거쳐 Unix 도메인 소켓 프록시로 유도. nested <code>seccomp BPF</code> 필터로 소켓 생성 및 네임스페이스 탈출 시스콜 전면 차단.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Windows</strong></td>
+<td style="text-align:left"><code>srt-win.exe</code> 헬퍼, 전용 <code>srt-sandbox</code> 계정, WFP, Write-restricted 토큰, NTFS 명시적 ACE</td>
+<td style="text-align:left">전용 <code>srt-sandbox</code> 로컬 계정 기반 2-hop 실행. WFP(Windows Filtering Platform) 나가는 트래픽 펜스(Egress Fence)로 아웃바운드 IP 통신 차단. NTFS 명시적 ACE 및 쓰기 제한 토큰(Write-restricted Token)으로 파일 접근 통제.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>
+<p><strong>Linux 및 Windows 환경의 세부 동작 메커니즘 및 탈출 방지 조치:</strong></p>
+<ul>
+<li><strong>Linux 시스콜 차단 및 네임스페이스 격리:</strong>
+샌드박스 내부 프로세스가 사용자 네임스페이스를 재창조(<code>unshare</code>, <code>clone</code>)하여 읽기 전용 바인드 마운트(Read-only bind mount)를 해제하는 것을 차단하기 위해, 2단계 <code>apply-seccomp</code> 필터를 적용합니다. 차단되는 시스콜 목록은 아래와 같습니다.
+<ul>
+<li><code>socket(AF_UNIX, ...)</code>: 새로운 유닉스 도메인 소켓 생성 차단 (<code>EPERM</code>)</li>
+<li><code>unshare</code>, <code>clone</code> (<code>CLONE_NEWUSER</code>, <code>CLONE_NEWNS</code> 플래그 포함): 네임스페이스 생성 차단 (<code>EPERM</code>)</li>
+<li><code>setns</code>, <code>mount</code>, <code>umount2</code>, <code>pivot_root</code>: 마운트 트리 조작 차단 (<code>EPERM</code>)</li>
+<li><code>clone3</code>: ENOSYS를 반환하여 standard libc의 <code>clone</code> 수정을 유도 후 차단</li>
+<li><code>io_uring_setup</code>, <code>io_uring_enter</code>, <code>io_uring_register</code>: Linux 5.19+의 <code>IORING_OP_SOCKET</code>을 통한 시스콜 우회 방지 (<code>EPERM</code>)</li>
+<li>헬퍼 네임스페이스 내부에서 <code>user.max_user_namespaces=0</code>을 강제 설정하여 네임스페이스 복제 차단</li>
+</ul>
+</li>
+<li><strong>Linux 커널 및 Root 실행 제약 사항:</strong>
+Ubuntu 24.04+ 환경에서는 <code>kernel.apparmor_restrict_unprivileged_userns=0</code> 커널 파라미터 설정이 필수적입니다. 또한 호스트에서 <code>euid 0</code>(root) 계정으로 <code>srt</code>를 실행하는 경우, 커널 5.12+ 제약으로 인해 호출 프로세스의 Capability Bounding Set 내에 <code>CAP_SETFCAP</code> 권한이 반드시 포함되어 있어야 uid 매핑 실패(<code>Operation not permitted</code>)를 방지할 수 있습니다.</li>
+<li><strong>Windows 2-Hop 프로세스 실행 및 Write-Restricted Token:</strong>
+Windows 환경에서는 브로커 프로세스가 <code>CreateProcessWithLogonW</code>를 호출하여 <code>srt-sandbox</code> 계정으로 런너(runner)를 1차 생성한 후, 런너가 Job Object 내부에서 쓰기 제한 토큰(Write-restricted Token)을 부여하여 대상 자식 프로세스를 2차 생성합니다.
+이 제한 토큰의 Restricting SID 목록에는 <code>srt-sandbox</code> SID, <code>Everyone</code>, <code>RESTRICTED</code>, 그리고 해당 세션의 <code>allowWrite</code> 루트 경로별 고유 식별자 SID만 포함됩니다. 따라서 <code>BUILTIN\Users</code> 계정이 대다수 폴더에 가지는 기본 쓰기 권한이 완전히 무효화되며, 명시적으로 허용된 루트 경로만 쓰기가 가능해집니다.
+네트워크 차단을 검증하기 위해 세션 시작 시 <code>verifyWindowsWfpEgress()</code> 프로브를 구동하여 anonymous/deny-only 토큰 상태의 패킷 유출 여부를 실시간 검사합니다.</li>
+<li><strong>Windows 실험적 MXC 백엔드 (<code>windows.backend: 'mxc'</code>):</strong>
+<code>@microsoft/mxc-sdk</code> 패키지의 <code>BaseContainer</code> 기술을 활용하는 백엔드입니다. 별도 계정 생성이나 ACL 변경 없이 OS가 개별 명령에 정책을 직접 적용합니다. 다만 MSYS2 기반 프로그램(Git Bash 등) 실행 시 <code>msys-2.0.dll</code>과의 충돌로 <code>0xC0000005</code> 크래시가 발생하는 한계가 있습니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>소스 내 위치:</strong> <code>[README &gt; How It Works, Platform Support &gt; Linux requires / The command stays in the namespaces made for it / Windows (alpha) / Security model / MXC backend]</code></p>
+</li>
+</ul>
+<hr />
+<h5 id="2-3-고급-기능-tls-종단-규칙-동적-업데이트-및-권한-관리">2.3 고급 기능: TLS 종단, 규칙 동적 업데이트 및 권한 관리</h5>
+<ul>
+<li>
+<p><strong>논점 서술:</strong>
+<code>srt</code>는 정적 샌드박싱에 그치지 않고 실행 중인 프로세스의 규칙을 실시간 주입받으며, 복호화된 트래픽 검사 및 자동으로 민감 자산을 보호하는 비대칭 제어 아키텍처를 제공합니다.</p>
+</li>
+<li>
+<p><strong>근거 및 기술적 내용:</strong></p>
+<ul>
+<li><strong>TLS Termination (<code>network.tlsTerminate</code> - 실험적 기능):</strong>
+MITM CA(자체 발급 또는 지정 CA)를 활용해 샌드박스 내부의 HTTPS CONNECT 통신을 프로세스 내부에서 복호화 및 종단합니다. 이를 통해 <code>filterRequest</code> 기반의 암호화 트래픽 검사, 요청/응답 헤더 수정(<code>setHeaders</code>, <code>removeHeaders</code>), credential(SigV4 등) 자격 증명 주입이 가능해집니다.
+<ul>
+<li><strong>제약 및 메모리 한계 수치:</strong> mTLS 및 Certificate Pinning 클라이언트는 <code>excludeDomains</code>에 등록해야 하며, 동시 터널 수 제한(<code>maxTunnels</code>, 기본 256개), 핸드셰이크 타임아웃(<code>handshakeTimeoutMs</code>, 기본 10,000ms), 터널 정체 타임아웃(300~360초)이 적용됩니다. 데이터 버퍼링 제어를 위해 동시 터널 전체 공유 메모리 캡(256 MiB), 클라이언트별 응답 버퍼 캡(1 MiB), Bun 환경 요청 바디 캡(4 MiB)이 강제됩니다.</li>
+</ul>
+</li>
+<li><strong>동적 설정 업데이트 (<code>--control-fd</code>)의 아키텍처적 비대칭성:</strong>
+샌드박스가 실행 중일 때 상위 프로세스는 파일 디스크립터(FD 3 이상) 파이프를 통해 JSON 라인 단위로 네트워크 허용/거부 목록, <code>excludeDomains</code>, credential 자격 증명 규칙을 실시간으로 주입할 수 있습니다.
+<ul>
+<li><strong>보안 아키텍처적 비대칭 대조:</strong> 네트워크 및 자격 증명 규칙은 프록시 요청 시마다 동적으로 평가되어 실시간 업데이트가 반영되는 반면, 파일시스템 규칙은 실행 시점(Seatbelt 프로필 / bubblewrap argv / Windows ACEs)에 커널 메모리 및 ACL에 완전 고정(Immutable)되므로 동적 변경이 전면 불가능합니다.</li>
+<li><strong>제어 채널 운용 규칙:</strong> control FD는 non-blocking 모드로 동작하며, 샌드박스 내부 자식 프로세스로는 전달되지 않도록 <code>/dev/null</code>로 맵핑되거나 닫힙니다. 스키마에 맞지 않는 불법 JSON 라인은 검증 후 즉시 버려지며 이전 정합 설정이 유지됩니다.</li>
+</ul>
+</li>
+<li><strong>자동 보호 파일 (Mandatory Deny Paths):</strong>
+사용자가 <code>allowWrite: [&quot;.&quot;]</code>를 설정하더라도 샌드박스 탈출 및 환경 오염을 막기 위해 아래 민감 경로들은 쓰기가 자동 차단됩니다.
+<ul>
+<li>쉘 설정 파일: <code>.bashrc</code>, <code>.bash_profile</code>, <code>.zshrc</code>, <code>.zprofile</code>, <code>.profile</code></li>
+<li>Git 설정 및 훅: <code>.gitconfig</code>, <code>.gitmodules</code>, <code>.git/config</code>, <code>.git/hooks/</code></li>
+<li>기타 민감 설정: <code>.ripgreprc</code>, <code>.mcp.json</code>, <code>.vscode/</code>, <code>.idea/</code>, <code>.claude/commands/</code>, <code>.claude/agents/</code></li>
+<li><strong>Linux 핀(Pinning) 및 검색 깊이:</strong> Linux에서는 <code>ripgrep</code>을 사용해 <code>mandatoryDenySearchDepth</code>(기본값 3, 범위 1~10) 깊이까지 민감 파일을 탐색합니다. 보호 파일이 위치한 상위 조상 디렉토리들은 마운트 탐색기에서 &quot;핀(Pinned)&quot; 처리되어, 샌드박스 내부에서 <code>mv</code>나 <code>rmdir</code> 시도 시 <code>EBUSY</code> 에러가 발생하며 삭제 및 이름 변경이 봉쇄됩니다.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>소스 내 위치:</strong> <code>[README &gt; Usage &gt; Updating the config while the command runs: --control-fd, Configuration &gt; TLS termination, Mandatory Deny Paths (Auto-Protected Files), Linux search depth]</code></p>
+</li>
+</ul>
+<hr />
+<h5 id="2-4-보안-한계-및-리스크-요소-security-limitations-risks">2.4 보안 한계 및 리스크 요소 (Security Limitations &amp; Risks)</h5>
+<ul>
+<li>
+<p><strong>논점 서술:</strong>
+<code>srt</code>는 무거운 가상화 대신 OS 경량 메커니즘을 지향하므로, 부적절한 설정이나 일부 OS 기능 허용 시 샌드박스의 격리 경계가 근본적으로 무력화되는 보안 위험이 존재합니다.</p>
+</li>
+<li>
+<p><strong>근거 및 사례:</strong></p>
+<ul>
+<li><strong>Unix 소켓 허용에 따른 권한 탈취:</strong> <code>allowUnixSockets</code> 설정으로 <code>/var/run/docker.sock</code>과 같은 호스트 IPC 소켓을 허용할 경우, 샌드박스 내부 프로세스가 도커 데몬을 조작하여 호스트 전체의 root 권한을 획득하는 샌드박스 탈출(Sandbox Escape)이 가능해집니다.</li>
+<li><strong>macOS <code>allowAppleEvents</code> 설정 시 코드 실행 격리 무력화:</strong> <code>allowAppleEvents: true</code> 설정 시 <code>open</code> 명령어나 AppleScript, Launch Services 요청이 허용됩니다. 이 경우 샌드박스 내부 프로세스가 사용자 프롬프트 없이 호스트 애플리케이션을 외부에서 실행할 수 있게 되므로, 코드 실행 격리(Code-execution Isolation) 경계 자체가 완벽히 소멸합니다.</li>
+<li><strong>Windows Schannel 미지원 및 공유 기기 읽기 권한 위험:</strong> Windows 제한 토큰(Write-restricted Token) 환경에서는 OS 내장 TLS 스택(Schannel)에 인증서를 전달할 수 없어 <code>curl.exe</code>, PowerShell <code>Invoke-WebRequest</code>, <code>.NET HttpClient</code> 등이 동작하지 않으며 OpenSSL 백엔드 기반 도구만 동작합니다. 또한 Windows 프로필 읽기 권한 부여(<code>windows-install</code>) 및 유지된 쓰기 권한(Kept write grants)은 기기 전체 단위의 <code>srt-sandbox</code> 로컬 그룹에 부여되므로, 다중 사용자(Shared machine) 환경에서는 타 계정 사용자가 해당 프로필 영역 및 프로젝트 폴더를 읽을 수 있는 리스크가 발생합니다.</li>
+<li><strong>보안 완화 옵션 위험:</strong> Linux의 <code>enableWeakerNestedSandbox</code>(Docker 내부 실행용) 설정 및 macOS의 <code>enableWeakerNetworkIsolation</code>(<code>com.apple.trustd.agent</code> 허용) 옵션은 TLS 검증을 돕지만, <code>trustd</code> 서비스 등을 통한 기밀 데이터 유출 경로(Exfiltration vector)를 개방하는 결과를 초래합니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>소스 내 위치:</strong> <code>[README &gt; Configuration &gt; Other Configuration, Security Limitations / Known limitations]</code></p>
+</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-people-key-entities">3. 등장 인물 및 화자 (People &amp; Key Entities)</h4>
+<p>오픈소스 기술 문서 및 저장소 커밋 로그 특성상, 본 소스 컨텍스트 내에는 서사적 인물이 등장하지 않으며 프로젝트 구성 및 개발 주체로서의 조직과 계정명이 표기되어 있습니다.</p>
+<ul>
+<li>
+<p><strong>Anthropic (<code>anthropics</code>):</strong></p>
+<ul>
+<li><strong>역할:</strong> 프로젝트 소유 조직이자 개발 주체. Claude Code의 자율 실행 안전성을 향상시키기 위해 <code>sandbox-runtime</code>을 개발하고 오픈소스로 공개함.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>jdjiang-ant</code>:</strong></p>
+<ul>
+<li><strong>역할:</strong> 최신 커밋 작성자 (<code>srt-proxy: add --basic-credential-class...</code> 커밋 수행).</li>
+</ul>
+</li>
+<li>
+<p><strong><code>ollie</code>:</strong></p>
+<ul>
+<li><strong>역할:</strong> 기술 문서(README) 예시 코드 블록 내 파일 경로 및 샌드박스 차단 에러 예시(<code>/Users/ollie/.ssh/id_rsa</code>, <code>/Users/ollie/sensitive-folder/test.txt</code>)에 등장하는 예시 사용자 계정명.</li>
+</ul>
+</li>
+<li>
+<p><strong>기타 등장인물/화자:</strong> 소스 컨텍스트가 기술 명세서 및 소스코드 저장소 텍스트로 제한되어 있어, 추가적인 개인 화자나 인물은 언급되지 않음.</p>
+</li>
+<li>
+<p><strong>소스 내 위치:</strong> <code>[README &gt; Main Repository Info, Commit Logs, Basic Usage Examples]</code></p>
+</li>
+</ul>
+<hr />
+<h4 id="4-수치-및-시점-정보-quantitative-data-timestamps">4. 수치 및 시점 정보 (Quantitative Data &amp; Timestamps)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">항목</th>
+<th style="text-align:left">수치 및 시점 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>프로젝트 주요 통계</strong></td>
+<td style="text-align:left">GitHub Stars / Forks / Watchers</td>
+<td style="text-align:left">7.7k Stars / 714 Forks / 28 Watchers</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Commits / Branches / Tags / Dependents</td>
+<td style="text-align:left">908 Commits / 274 Branches / 47 Tags / 1.2K Used by</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>언어 비중</strong></td>
+<td style="text-align:left">코드베이스 언어 구성</td>
+<td style="text-align:left">TypeScript 99.8%, 기타(Other) 0.2%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>최신 타임스탬프</strong></td>
+<td style="text-align:left">최신 커밋 및 릴리스</td>
+<td style="text-align:left">최신 커밋: 12시간 전 (해시 <code>47408b1</code>), 최신 릴리스: v0.0.84 (5일 전)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>의존성 버전 조건</strong></td>
+<td style="text-align:left">Bubblewrap 요구 버전</td>
+<td style="text-align:left">0.4.0+ (최소), 0.5.0+ (특수 바인드), 0.8.0+ (<code>--disable-userns</code>), 0.12.0+ (최신 연동)</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Node / Bun / Zod 버전</td>
+<td style="text-align:left">Node: 22.21+ / 24.5+, Bun: 1.4+, Zod: ^3.25.0</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>시스템 용량 및 타임아웃</strong></td>
+<td style="text-align:left">TLS 최대 터널 수 / 핸드셰이크 타임아웃</td>
+<td style="text-align:left">동시 터널: 최대 256개 (범위 1~65536), 핸드셰이크 타임아웃: 기본 10,000ms (범위 100~600000ms)</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">정체 트래픽 / 프로필 부여 타임아웃</td>
+<td style="text-align:left">정체 터널 차단: 300~360초, Windows 프로필 부여 타임아웃: 기본 30분 (30 * 60_000ms)</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">파이프 및 커맨드라인 제약</td>
+<td style="text-align:left"><code>mandatoryDenySearchDepth</code>: 기본 3 (범위 1~10), Linux <code>sh -c</code> 커맨드라인 캡: 128 KiB (32 페이지), bubblewrap 파라미터 한도: 9000개 (약 3000 마운트)</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">메모리 데이터 버퍼 제약</td>
+<td style="text-align:left">TLS 전체 공유 메모리 캡: 256 MiB, 클라이언트 응답 큐 캡: 1 MiB, Bun 업로드 바디 캡: 4 MiB</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>소스 내 위치:</strong> <code>[README &gt; Main Metadata, Platform Support, Configuration, Implementation Details &gt; TLS Termination]</code></li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<ul>
+<li>
+<p><strong>확인 불가 및 미기재 사항:</strong></p>
+<ul>
+<li><strong>내부 바이너리 저전력 구현체:</strong> README 및 공개 문서 텍스트 표면에 기술된 메커니즘 외에, C/Rust/TypeScript로 작성된 실제 내부 바이너리의 세부 시스콜 처리 스케줄링 알고리즘은 소스 컨텍스트만으로 확인할 수 없습니다.</li>
+<li><strong>Windows MXC 백엔드의 상용화 여부:</strong> Windows 환경의 MXC 백엔드(<code>windows.backend: 'mxc'</code>) 지원은 명시적으로 '실험적(experimental)' 단계로만 기재되어 있으며, 정식 상용화 전환 시점 및 상세 로드맵은 본문에 나와 있지 않습니다.</li>
+<li><strong>커스텀 프록시 구성 스크립트 미지원:</strong> mitmproxy 등 외부 프록시 도구 연동을 위한 커스텀 프록시 구성 스크립트 기능은 신규 설정 형식에서 현재 미지원 상태로 표기되어 있으며, 지원 예정 로드맵이 명시되지 않았습니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>소스의 불확실성 표시:</strong></p>
+<ul>
+<li>본 프로젝트는 명시적으로 &quot;Beta Research Preview&quot; 단계로 정의되어 있어, 향후 버전업에 따라 API 스키마, 설정 키 이름, CLI 옵션 명세가 예고 없이 변경될 가능성이 존재합니다.</li>
+<li>본 보고서는 소스 컨텍스트 내에 명시된 객관적 사실만을 엄격히 토대로 작성되었으며, 소스 외 외부 자료나 확인되지 않은 추측성 해석은 배제되었습니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>소스 내 위치:</strong> <code>[README &gt; Beta Research Preview, MXC backend, Bring Your Own Proxy]</code></p>
+</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/claude-code/">Claude Code</a></li>
+<li><a href="../../concepts/sandboxing/">Sandboxing</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/anthropic/">Anthropic</a></li>
+<li><a href="../../entities/people/jdjiang-ant/">jdjiang-ant</a></li>
+<li><a href="../../kinds/code/">코드</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-safety-governance/">AI 안전·거버넌스</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></section>
+</main>
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공유 문서 kupML2afVFB0</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>공유 문서 kupML2afVFB0</h1>
+<p class="page-meta">AI 대화 공유 · 2026-12-23</p>
+<h2 id="요약">요약</h2>
+<p>엔지니어링 소프트웨어의 분야별 API 구조와 4단계 공통 아키텍처, Python·MCP 연동 동향을 분석한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/ai-share/">AI 대화 공유</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://share.gemini.google/kupML2afVFB0">출처</a> · <a href="https://www.youtube.com/watch?v=4pnRkL2EciI">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/electronic-design-automation/">Electronic Design Automation</a></li>
+<li><a href="../../concepts/model-context-protocol/">Model Context Protocol</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="엔지니어링-도메인별-프로그래밍-인터페이스-및-아키텍처-분석-보고서">엔지니어링 도메인별 프로그래밍 인터페이스 및 아키텍처 분석 보고서</h3>
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 공학 전 분야(기계·제조, 건축·토목·플랜트, 전자·반도체·PCB, 물리 시뮬레이션·다중물리·광학, 화학 공정·분자 소재·생명공학 등 6개 도메인)에서 활용되는 대표적인 CAD, CAE, EDA 및 공정 시뮬레이션 소프트웨어의 프로그래밍 인터페이스 구조와 최신 기술 트렌드를 분석한 결과입니다. 엔지니어링 도구들은 설계 자동화, 맞춤형 솔버(Solver) 확장, 외부 시스템(PLM/AI) 연동을 목적으로 각 분야의 독자적인 데이터 구조와 개발 역사를 반영한 인터페이스 계층을 발전시켜 왔습니다.</p>
+<p>기계 분야의 C++/.NET 네이티브 SDK부터 건축 분야의 트랜잭션 기반 API, 전자·반도체 분야의 Lisp/Tcl 셸 언어, 물리 시뮬레이션의 스크립트-컴파일 언어 이원화 구조, 바이오·화학 분야의 CAPE-OPEN 및 Verilog 기반 컴파일 기법에 이르기까지 도메인별 요구사항에 따른 특화 기술이 적용되어 있습니다. 동시에 이러한 도구들의 프로그래밍 인터페이스는 분야를 막론하고 4단계 공통 아키텍처 패턴으로 수렴하고 있습니다.</p>
+<p>최근 엔지니어링 소프트웨어 생태계는 전통적인 도메인 특화 언어(DSL) 및 레거시 매크로 환경에서 벗어나 공식 Python API 표준화로 신속히 전환되고 있습니다. 이와 함께 Fusion 360, SOLIDWORKS, Onshape, Archicad 등 주요 도구에서는 기존 API 위에 MCP(Model Context Protocol) 서버를 구축하여 거대언어모델(LLM) 에이전트가 자연어로 직접 모델을 제어하는 고차원 통합 아키텍처로 진화하는 추세입니다.</p>
+<hr />
+<h4 id="2-주요-논점-key-points">2. 주요 논점 (Key Points)</h4>
+<h5 id="2-1-기계-제조-mcad-코드-기반-파라메트릭-cad">2.1. 기계·제조 (MCAD &amp; 코드 기반 파라메트릭 CAD)</h5>
+<p>기계 설계 분야는 경량 자동화를 위한 레거시 매크로 환경부터 고성능 네이티브 SDK, 그리고 최근의 클라우드 REST API 및 Python 기반 스크립팅 환경으로 계층 분화가 이루어져 있습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">도구명</th>
+<th style="text-align:left">핵심 프로그래밍 인터페이스 및 언어</th>
+<th style="text-align:left">특징 및 주 용도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">AutoCAD</td>
+<td style="text-align:left">AutoLISP / Visual LISP, .NET API (C#, VB.NET), ObjectARX (C++), ActiveX/COM (VBA), APS Design Automation</td>
+<td style="text-align:left">AutoLISP는 경량 명령 자동화, .NET API는 신규 플러그인 표준, ObjectARX는 커스텀 객체 및 고성능 제어용. 클라우드 헤드리스 배치 처리는 APS 활용</td>
+</tr>
+<tr>
+<td style="text-align:left">SOLIDWORKS</td>
+<td style="text-align:left">COM/OLE API (VBA, C#, VB.NET, C++), eDrawings API</td>
+<td style="text-align:left">SldWorks, ModelDoc2 등 Windows COM 객체 모델을 통해 기능에 직접 접근하며, PythonNET을 거쳐 외부 브리지로 연동 가능</td>
+</tr>
+<tr>
+<td style="text-align:left">CATIA / 3DEXPERIENCE</td>
+<td style="text-align:left">CAA (C++), CATIA Automation (CATScript/COM), VSTA (C#, VB.NET)</td>
+<td style="text-align:left">복잡한 곡면·대형 어셈블리 워크벤치 개발은 C++ 기반 CAA, 반복 매크로는 CATScript 및 3DEXPERIENCE VSTA 활용</td>
+</tr>
+<tr>
+<td style="text-align:left">Siemens NX / Solid Edge</td>
+<td style="text-align:left">NX Open (C++, Python, Java, .NET), Knowledge Fusion (KF) / Solid Edge API (.NET, VBA)</td>
+<td style="text-align:left">NX Open은 다중 언어를 지원하는 통합 엔터프라이즈 API이며 Journal 녹화를 코드로 전환 가능</td>
+</tr>
+<tr>
+<td style="text-align:left">PTC Creo</td>
+<td style="text-align:left">Creo Toolkit (C/C++), Creo Parametric Java API, Pro/PROGRAM</td>
+<td style="text-align:left">결정론적 파라메트릭 재생성 및 패밀리 테이블 제어에 특화된 C/C++ 커널 통합 제공</td>
+</tr>
+<tr>
+<td style="text-align:left">Autodesk Fusion / Onshape</td>
+<td style="text-align:left">Fusion: Python, C++ API, APS / Onshape: FeatureScript, REST API</td>
+<td style="text-align:left">클라우드 네이티브 계열. Onshape는 커스텀 3D 피처 생성 전용 언어(FeatureScript)와 브라우저·서버 간 REST API를 분리 제공</td>
+</tr>
+<tr>
+<td style="text-align:left">Rhino 3D</td>
+<td style="text-align:left">RhinoCommon (.NET C#, CPython 3), Grasshopper (비주얼 + Python/C#)</td>
+<td style="text-align:left">Rhino Script Editor와 Grasshopper 모두 CPython 3 환경에서 동일한 Rhino.Geometry 기하학 API 호출</td>
+</tr>
+<tr>
+<td style="text-align:left">오픈소스 / 코드 우선 CAD</td>
+<td style="text-align:left">FreeCAD (Python, C++), CadQuery / build123d (Python), OpenSCAD (전용 선언형 언어)</td>
+<td style="text-align:left">FreeCAD·CadQuery는 OpenCASCADE(B-Rep) 커널을 Python 코드로 직접 제어하며 OpenSCAD는 CSG 기반 스크립트로 형상 정의</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>[사실(Fact)]</strong>: 기계·제조 도메인의 인터페이스는 AutoLISP, COM, C++ SDK, Python, REST API 등 다양한 계층으로 제공되며, 언어 및 커널 결합 수준에 따라 성능과 자동화 범위가 상이하게 설정됩니다. (출처: 1. 기계·제조 문단)</li>
+<li><strong>[소스의 주장(Claim)]</strong>: Onshape는 3D 피처 생성 전용 언어인 FeatureScript와 외부 연동을 위한 REST API를 독립적으로 분리하여 제공합니다. (출처: 1. 기계·제조 문단)</li>
+<li><strong>[작성자 해석(Interpretation)]</strong>: 고정밀 기하 조작과 솔버 연산 속도가 극대화되어야 하는 커스텀 객체 확장에는 추상화 오버헤드가 없는 인프로세스 C++ 네이티브 SDK(ObjectARX, CAA 등)가 필수적이며, 시스템 간 통합 및 단기간 생산성 극대화가 필요한 자동화 워크플로우에는 Python 및 .NET 브리지 계층이 선택되는 트레이드오프 중심의 이원화 아키텍처가 정착되어 있습니다. (출처: 1. 기계·제조 문단)</li>
+</ul>
+<h5 id="2-2-건축-토목-플랜트-aec-bim-plant-3d">2.2. 건축·토목·플랜트 (AEC, BIM &amp; Plant 3D)</h5>
+<p>대규모 객체 데이터베이스 관리 및 메타데이터 처리가 핵심 요구사항인 분야로, 트랜잭션(Transaction) 기반 API와 도메인 특화 언어(DSL)가 주요 특징입니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">도구명</th>
+<th style="text-align:left">핵심 프로그래밍 인터페이스 및 언어</th>
+<th style="text-align:left">특징 및 주 용도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Autodesk Revit</td>
+<td style="text-align:left">Revit API (.NET C#, VB.NET), Dynamo (노드 기반 + Python), pyRevit (Python)</td>
+<td style="text-align:left">모델 변경 시 Transaction 단위 커밋 필요. 공식 언어는 C#이나 실무 자동화에서는 pyRevit·Dynamo Python이 널리 쓰임</td>
+</tr>
+<tr>
+<td style="text-align:left">Graphisoft Archicad</td>
+<td style="text-align:left">C++ API SDK, 공식 Python API (JSON 기반), GDL, PARAM-O, Grasshopper Live Connection</td>
+<td style="text-align:left">라이브러리 객체는 전용 스크립트 언어인 GDL로 작성하며 외부 자동화는 공식 JSON 기반 Python API 및 Tapir 확장 활용</td>
+</tr>
+<tr>
+<td style="text-align:left">Bentley MicroStation</td>
+<td style="text-align:left">C++ SDK, .NET API (C#), Python API (2024 도입), VBA, iTwin (iModel.js)</td>
+<td style="text-align:left">C++ SDK가 최고 권한을 가지며 2024년 공식 Python API 도입. 웹 디지털 트윈을 위한 iTwin 생태계 확장</td>
+</tr>
+<tr>
+<td style="text-align:left">BricsCAD</td>
+<td style="text-align:left">LISP, .NET, Python</td>
+<td style="text-align:left">AutoCAD 호환 LISP 루틴과 현대적 Python/.NET 스크립팅 동시 지원</td>
+</tr>
+<tr>
+<td style="text-align:left">AVEVA E3D (플랜트)</td>
+<td style="text-align:left">PML / PML2 (Programmable Macro Language), .NET API</td>
+<td style="text-align:left">대규모 플랜트 DB 쿼리, 커스텀 폼·메뉴 UI, 배관·구조 자동화 및 리포트 생성을 전용 PML 언어로 구현</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>[사실(Fact)]</strong>: 건축 및 플랜트 도구들은 모델 변경 시 안정성을 위해 Transaction 단위를 적용하며, MicroStation은 2024년에 Python API를 도입하였습니다. (출처: 2. 건축·토목·플랜트 문단)</li>
+<li><strong>[소스의 주장(Claim)]</strong>: Revit은 모델 수정 시 반드시 Transaction 단위로 커밋을 진행해야 하는 구성을 취하고 있습니다. (출처: 2. 건축·토목·플랜트 문단)</li>
+<li><strong>[작성자 해석(Interpretation)]</strong>: 대용량 건축 메타데이터의 데이터 정합성 유지와 동시성 제어를 위해 엔지니어링 변경 사항을 원자적(Atomic) 단위로 처리하는 트랜잭션 아키텍처가 동기화 오버헤드를 무릅쓰고 필수적으로 적용되어 있습니다. (출처: 2. 건축·토목·플랜트 문단)</li>
+</ul>
+<h5 id="2-3-전자-반도체-pcb-eda">2.3. 전자·반도체·PCB (EDA)</h5>
+<p>수억 개의 소자, 배선, 설계 규칙(DRC/LVS)을 대규모 배치 방식으로 검증 및 처리해야 하는 도메인 특성상, Lisp 계열과 Tcl 언어가 핵심 셸 인터페이스 역할을 담당합니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">도구명</th>
+<th style="text-align:left">핵심 프로그래밍 인터페이스 및 언어</th>
+<th style="text-align:left">특징 및 주 용도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Cadence (Virtuoso, Allegro)</td>
+<td style="text-align:left">SKILL / SKILL++ (Lisp/Scheme 방언)</td>
+<td style="text-align:left">아날로그·커스텀 IC 레이아웃, PCell(Parameterized Cell) 생성, 회로도·DB 직접 조작에 밀착된 전용 언어(.il, .ils)</td>
+</tr>
+<tr>
+<td style="text-align:left">Synopsys (DC, ICC II, PrimeTime, Custom Compiler)</td>
+<td style="text-align:left">Tcl / Tk, Python 글루 스크립트</td>
+<td style="text-align:left">디지털 합성·배치배선·타이밍 검증 배치 플로우 및 커스텀 컴파일러 바인드키·메뉴를 Tcl 컬렉션 필터로 제어</td>
+</tr>
+<tr>
+<td style="text-align:left">Siemens EDA (Calibre)</td>
+<td style="text-align:left">SVRF, TVF (Tcl 기반 규칙 생성기)</td>
+<td style="text-align:left">DRC/LVS 물리 검증 룰 덱은 SVRF로 작성하고 공정 옵션별 가변 룰 덱은 Tcl 기반 TVF로 동적 생성</td>
+</tr>
+<tr>
+<td style="text-align:left">Altium Designer (PCB)</td>
+<td style="text-align:left">DelphiScript (.pas), JScript, Altium Plug-in SDK</td>
+<td style="text-align:left">내장 스크립팅 시스템으로 회로도·PCB 객체 조작 및 규칙 생성을 자동화하고 전체 API 접근은 SDK 기반 플러그인 개발</td>
+</tr>
+<tr>
+<td style="text-align:left">KiCad (오픈소스 PCB)</td>
+<td style="text-align:left">IPC API (kicad-python)</td>
+<td style="text-align:left">KiCad 개발팀이 공식 유지보수하는 IPC 기반 Python 바인딩을 통해 외부 프로세스에서 안전하게 보드 제어</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>[사실(Fact)]</strong>: EDA 분야에서는 수억 개의 소자 및 배선 처리를 위해 SKILL, Tcl, SVRF 등의 셸 및 DSL이 주로 활용되며, KiCad는 IPC 기반 Python 바인딩(kicad-python)을 활용합니다. (출처: 3. 전자·반도체·PCB 문단)</li>
+<li><strong>[소스의 주장(Claim)]</strong>: Synopsys 도구 체인은 Tcl 컬렉션 필터를 중심으로 배치 플로우 제어를 수행합니다. (출처: 3. 전자·반도체·PCB 문단)</li>
+<li><strong>[작성자 해석(Interpretation)]</strong>: EDA 환경의 SKILL, Tcl, SVRF 계층은 단순한 레거시 언어가 아닙니다. 수억 개 단위의 회로 요소 탐색 시 구문 해석 오버헤드가 극도로 적고, 텍스트 파싱 기반 셸 인터페이스가 결정론적 제어 속도를 제공하므로 대규모 배치 플로우 처리에 최적화된 고유의 기술적 당위성을 유지하고 있습니다. (출처: 3. 전자·반도체·PCB 문단)</li>
+</ul>
+<h5 id="2-4-물리-시뮬레이션-다중물리-광학-cae-fea-cfd-optics">2.4. 물리 시뮬레이션·다중물리·광학 (CAE: FEA, CFD, Optics)</h5>
+<p>전·후처리와 워크플로우 제어를 위한 고수준 스크립트 언어(Python, Java, MATLAB)와 내부 물리 방정식 연산을 위한 저수준 컴파일 언어(Fortran, C++)가 엄격히 이원화된 구조를 가지고 있습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">도구명</th>
+<th style="text-align:left">핵심 프로그래밍 인터페이스 및 언어</th>
+<th style="text-align:left">특징 및 주 용도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Ansys (Mechanical, Fluent, AEDT 등)</td>
+<td style="text-align:left">PyAnsys (Python 통합 생태계), APDL</td>
+<td style="text-align:left">PyAnsys로 Workbench·Mechanical·Fluent·AEDT 등을 Python 환경에서 직접 제어해 PyTorch/TensorFlow 대리 모델(Surrogate Model)과 연동</td>
+</tr>
+<tr>
+<td style="text-align:left">COMSOL Multiphysics</td>
+<td style="text-align:left">COMSOL Java API, LiveLink for MATLAB</td>
+<td style="text-align:left">모델 구조 전체를 Java API로 제어하거나 MATLAB 루프 안에서 파라미터 최적화·전후처리를 직접 연동</td>
+</tr>
+<tr>
+<td style="text-align:left">SIMULIA Abaqus</td>
+<td style="text-align:left">Python 스크립팅 인터페이스, Fortran 사용자 서브루틴 (UMAT, VUMAT)</td>
+<td style="text-align:left">해석 작업 제출 및 .odb 결과 추출은 Python으로 자동화하고 사용자 정의 재료 구성 방정식은 Fortran 서브루틴으로 솔버 내 컴파일</td>
+</tr>
+<tr>
+<td style="text-align:left">Simcenter STAR-CCM+</td>
+<td style="text-align:left">Java API (Java 매크로)</td>
+<td style="text-align:left">GUI 내 모든 작업을 매크로로 기록한 뒤 Java API 코드로 편집해 메시·물리 설정·후처리를 자동화</td>
+</tr>
+<tr>
+<td style="text-align:left">OpenFOAM (오픈소스 CFD)</td>
+<td style="text-align:left">C++ 라이브러리 API (namespace Foam)</td>
+<td style="text-align:left">편미분방정식 해석용 C++ 클래스 라이브러리 구조. 난류 모델·경계조건·커스텀 솔버를 C++로 직접 작성 및 컴파일</td>
+</tr>
+<tr>
+<td style="text-align:left">Zemax OpticStudio (광학)</td>
+<td style="text-align:left">ZOS-API (COM/.NET 기반: Python, MATLAB, C#, C++, Mathematica)</td>
+<td style="text-align:left">광학계 에디터·해석·최적화 도구를 외부 독립 애플리케이션이나 스크립트에서 COM/.NET 인터페이스로 제어</td>
+</tr>
+<tr>
+<td style="text-align:left">Ansys Lumerical (포토닉스)</td>
+<td style="text-align:left">Lumerical Scripting Language, Python API (lumapi)</td>
+<td style="text-align:left">FDTD/MODE 등 파동광학 세션을 Python 객체(lumapi.FDTD())로 생성해 속성 조작 및 NumPy·Matplotlib 연동</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>[사실(Fact)]</strong>: CAE 도구는 Python, Java 등의 고수준 스크립트와 Fortran, C++ 등의 저수준 컴파일 언어로 역할이 분리되어 제공됩니다. (출처: 4. 물리 시뮬레이션 문단)</li>
+<li><strong>[소스의 주장(Claim)]</strong>: Abaqus는 Python을 통해 해석 작업을 제출하고 결과(.odb)를 추출하며, UMAT/VUMAT 등 Fortran 서브루틴으로 솔버 내부 재료 방정식을 연산합니다. (출처: 4. 물리 시뮬레이션 문단)</li>
+<li><strong>[작성자 해석(Interpretation)]</strong>: 고성능 수치 계산이 요구되는 수직 솔버 커널에는 캐시 효율과 컴파일 속도가 우수한 언어(C++/Fortran)를 배치하고, 오케스트레이션 및 머신러닝 생태계 연동 영역에는 스크립트 언어(Python)를 결합하는 이종 언어 하이브리드 아키텍처입니다. (출처: 4. 물리 시뮬레이션 문단)</li>
+</ul>
+<h5 id="2-5-화학-공정-분자-소재-생명공학-chemical-materials-bio-cad">2.5. 화학 공정·분자 소재·생명공학 (Chemical, Materials &amp; Bio-CAD)</h5>
+<p>공정 단위 조작(Unit Operation) 상의 이종 벤더 간 표준 규격 준수 및 원자·유전자 서열 수준의 자동화 스크리닝이 주된 목적으로 반영되어 있습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">분야 / 도구명</th>
+<th style="text-align:left">핵심 프로그래밍 인터페이스 및 언어</th>
+<th style="text-align:left">특징 및 주 용도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">화학 공정 (Aspen Plus / HYSYS, DWSIM)</td>
+<td style="text-align:left">CAPE-OPEN 표준 인터페이스 (COM 미들웨어), COM/ActiveX, Python (DWSIM, Python Unit Operation)</td>
+<td style="text-align:left">CAPE-OPEN 표준을 통해 서로 다른 벤더의 열역학 물성 패키지·반응기 모델(C++/Python)을 공정 시뮬레이터에 플러그인 형태로 연결</td>
+</tr>
+<tr>
+<td style="text-align:left">소재·고분자 설계 (BIOVIA Materials Studio)</td>
+<td style="text-align:left">MaterialsScript API (Perl + 2026 버전부터 Python 지원), Pipeline Pilot</td>
+<td style="text-align:left">분자 동력학·고분자 가교·커스텀 Forcefield 자동화를 기존 Perl 스크립트에서 최근 Python까지 확장 지원</td>
+</tr>
+<tr>
+<td style="text-align:left">분자·신약 설계 (Schrödinger Suite / Maestro)</td>
+<td style="text-align:left">Schrödinger Python API</td>
+<td style="text-align:left">Maestro GUI 패널 대부분의 내부 로직과 분자 모델링·가상 스크리닝 파이프라인을 Python 모듈로 제어</td>
+</tr>
+<tr>
+<td style="text-align:left">생명공학·합성생물학 (Cello 2.0, Benchling 등)</td>
+<td style="text-align:left">Verilog (유전자 회로 HDL) + Eugene 규칙 언어(Cello), REST API / Python 생태계 (Benchling, Biopython, RDKit)</td>
+<td style="text-align:left">Cello 2.0은 반도체 설계 언어인 Verilog 코드를 입력받아 논리 합성을 거쳐 실제 DNA 서열 회로로 자동 컴파일</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>[사실(Fact)]</strong>: 이 분야에서는 CAPE-OPEN과 같은 인터페이스 표준 규격이 활용되며, Cello 2.0은 Verilog 및 Eugene 규칙 언어를 입력받아 DNA 서열 회로로 컴파일하는 기능을 수행합니다. Materials Studio는 2026년 버전부터 Python을 지원할 예정입니다. (출처: 5. 화학 공정 문단)</li>
+<li><strong>[소스의 주장(Claim)]</strong>: CAPE-OPEN 표준을 통해 서로 다른 벤더의 열역학 패키지와 반응기 모델을 플러그인 인터페이스 형태로 상호 연결할 수 있습니다. (출처: 5. 화학 공정 문단)</li>
+<li><strong>[작성자 해석(Interpretation)]</strong>: 반도체 도메인의 HDL(Hardware Description Language) 아키텍처 및 이종 소프트웨어 표준 인터페이스 기술이 바이오 및 화학 분야로 이식되면서 원자 수준 수량화 데이터의 컴파일 자동화가 실현되고 있습니다. (출처: 5. 화학 공정 문단)</li>
+</ul>
+<h5 id="2-6-전-분야-공통-인터페이스-4단계-아키텍처-및-최신-트렌드">2.6. 전 분야 공통 인터페이스 4단계 아키텍처 및 최신 트렌드</h5>
+<p>엔지니어링 소프트웨어의 프로그래밍 인터페이스는 도메인과 관계없이 다음과 같이 고도화되는 4단계 계층 구조로 진화해 왔습니다.</p>
+<ol>
+<li><strong>도메인 특화 언어(DSL) &amp; 레거시 매크로 계층</strong>: AutoLISP, Cadence SKILL, Synopsys Tcl, Calibre SVRF, AVEVA PML, Archicad GDL, Onshape FeatureScript, Cello Verilog처럼 기하, 회로, 배관, 유전자 등의 공학 데이터 구조를 직접 표현하는 1차원적 인터페이스입니다.</li>
+<li><strong>인프로세스(In-process) 네이티브 SDK 계층</strong>: ObjectARX(C++), CATIA CAA(C++), Creo Toolkit(C/C++), OpenFOAM(C++), Abaqus Fortran 서브루틴 등 프로세스 경계를 넘어 메모리에 직접 결합함으로써 렌더링 및 물리 솔버 계산 속도를 극대화하는 2단계 고성능 계층입니다.</li>
+<li><strong>프로세스 간 통신(COM / .NET / Java / IPC) 브리지 계층</strong>: SOLIDWORKS COM, Revit .NET, STAR-CCM+ Java, CAPE-OPEN COM, KiCad IPC API 등 독립된 프로세스 간 인터페이스 통신을 통해 PLM/ERP 연동 및 외부 응용 프로그램 확장을 수행하는 3단계 관리 계층입니다.</li>
+<li><strong>Python 표준화 및 AI·MCP 연동 계층 (최신 트렌드)</strong>: 이종 도메인의 스크립팅 표준을 Python으로 일원화하고 머신러닝/대리 모델 파이프라인과 통합되며, LLM 에이전트 제어를 위한 MCP(Model Context Protocol) 서버 기반 아키텍처로 확장되는 최신 4단계 계층입니다.</li>
+</ol>
+<ul>
+<li><strong>[사실(Fact)]</strong>: 최근 PyAnsys, MicroStation Python, Archicad Python, Materials Studio 2026 Python, kicad-python 등 주요 상용 도구들이 공식 Python API를 도입했습니다. 또한 Fusion 360, SOLIDWORKS, Onshape, Archicad 등에서는 기존 API 위에 MCP 서버를 구축하고 있습니다. (출처: 6. 전 분야 공통 인터페이스 문단)</li>
+<li><strong>[소스의 주장(Claim)]</strong>: LLM 에이전트가 MCP를 기반으로 사용자의 자연어 명령을 해석하여 3D 모델을 직접 생성 및 수정하는 패러다임이 확산되고 있습니다. (출처: 6. 전 분야 공통 인터페이스 문단)</li>
+<li><strong>[작성자 해석(Interpretation)]</strong>: 개별 소프트웨어에 파편화되어 존재하던 1계층 DSL 및 매크로가 4계층 Python/AI 연동 체계로 수렴함에 따라, 엔지니어의 수동 코딩 방식에서 AI 기반 추상화 에이전트를 통합 제어하는 인터페이스 아키텍처로의 대전환이 이루어지고 있습니다. (출처: 6. 전 분야 공통 인터페이스 문단)</li>
+</ul>
+<h6 id="소스에서-제안하는-향후-심층-분석-주제">소스에서 제안하는 향후 심층 분석 주제</h6>
+<ul>
+<li>AI 에이전트(MCP)와 CAD API 연동 아키텍처 분석</li>
+<li>코드 우선(Code-First) CAD 라이브러리 심층 비교</li>
+<li>반도체 EDA와 다중물리 CAE 자동화 파이프라인 비교</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-people-speakers">3. 등장 인물 및 화자 (People &amp; Speakers)</h4>
+<p>본 보고서의 작성에 사용된 소스 context 내에서는 기술된 내용과 관련한 특정 인물, 발언자, 연구자 또는 세미나 발표자의 이름 및 구체적인 역할 정보가 기재되어 있지 않습니다.</p>
+<ul>
+<li><strong>확인 상태:</strong> <strong>확인 불가</strong></li>
+</ul>
+<hr />
+<h4 id="4-수치-및-시점-numbers-timeline">4. 수치 및 시점 (Numbers &amp; Timeline)</h4>
+<p>소스 context 내에 직접 명시된 수치 데이터, 버전 번호, 계층 체계 및 시점 정보 목록은 다음과 같습니다.</p>
+<ul>
+<li><strong>1~6</strong>: 소스 context에서 도메인 및 공통 인터페이스 아키텍처 분류에 사용된 섹션 번호 체계</li>
+<li><strong>6개</strong>: 엔지니어링 도메인 구분 (기계·제조, 건축·토목·플랜트, 전자·반도체·PCB, 물리 시뮬레이션·다중물리·광학, 화학 공정·분자 소재·생명공학, 전 분야 공통 아키텍처)</li>
+<li><strong>4단계</strong>: 엔지니어링 도구 프로그래밍 인터페이스 아키텍처 계층 수</li>
+<li><strong>수억 개</strong>: 전자·반도체·PCB(EDA) 분야에서 배치 처리되는 소자, 배선 및 설계 규칙(DRC/LVS) 데이터 수</li>
+<li><strong>3 / Python 3 / CPython 3</strong>: Rhino 3D 스크립트 환경 및 Script Editor에 적용된 CPython 3 버전 수치</li>
+<li><strong>2.0</strong>: 생명공학 유전자 회로 컴파일 도구 명칭 (Cello 2.0)</li>
+<li><strong>2</strong>: 외부 참조 출처 표기 <code>Snyk+ 2</code>에 포함된 수치</li>
+<li><strong>PML / PML2</strong>: AVEVA E3D 플랜트 설계 도구의 전용 매크로 언어 버전 명칭</li>
+<li><strong>3D</strong>: 3DEXPERIENCE, Plant 3D, Rhino 3D, Onshape 3D 피처 등 형상 정의 및 도구 명칭에 표기된 차원 수치</li>
+<li><strong>2024년</strong>: Bentley MicroStation에 공식 Python API가 도입된 시점</li>
+<li><strong>2026년</strong>: BIOVIA Materials Studio의 MaterialsScript API에서 Python 공식 지원이 예정된 버전/시점</li>
+<li><strong>기타 수치/시점</strong>: 소스 context에서 확인할 수 없거나 불명확한 세부 일자 및 정량 데이터는 <strong>확인 불가</strong></li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<ul>
+<li><strong>외부 참조 출처 검증 불가</strong>: 본 소스 context 하단 및 본문에 언급된 외부 참조 출처 표기(<code>EMUG Engineering Services</code>, <code>sckcenter.co.kr</code>, <code>Snyk</code>, <code>Snyk+ 2</code>, <code>YouTube</code> [STAR-CCM+ Java 자동화 웨비나], <code>Altium | Learning Hub</code>)의 경우, 해당 링크가 가리키는 원본 본문 텍스트, 세부 세미나 발표자의 인적 사항, 원문 데이터가 제공되지 않아 내용을 추가적으로 검증하는 것이 불가능합니다.</li>
+<li><strong>미다뤄진 정보의 불확실성</strong>: 도구별 커널 벤치마크 성능 수치, 상세 API 메서드 명세, 소프트웨어 라이선스 비용 정책 등 소스 context 내에 명시되지 않은 기술 요소는 <strong>정보 없음</strong> 또는 <strong>확인 불가</strong>로 처리합니다.</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/electronic-design-automation/">Electronic Design Automation</a></li>
+<li><a href="../../concepts/model-context-protocol/">Model Context Protocol</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../kinds/ai-share/">AI 대화 공유</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></section>
+</main>
+</body>
+</html>

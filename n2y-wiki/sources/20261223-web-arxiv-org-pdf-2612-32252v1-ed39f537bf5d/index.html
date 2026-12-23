@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riemann-8K: Mining a Riemann Hypothesis Formalization for High-Quality Verified Training Data</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Riemann-8K: Mining a Riemann Hypothesis Formalization for High-Quality Verified Training Data</h1>
+<p class="page-meta">논문 · 2026-12-23</p>
+<h2 id="요약">요약</h2>
+<p>Riemann-8K의 린 검증 증명 데이터로 오픈 가중치 모델 3종의 수학 정리 증명 성능을 개선한 연구</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/paper/">논문</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://arxiv.org/pdf/2612.32252v1">출처</a> · <a href="https://www.youtube.com/watch?v=XteXzIm4bRs">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/bernhard-riemann/">베른하르트 리만</a></li>
+<li><a href="../../entities/people/lai-wei/">위라이</a></li>
+<li><a href="../../entities/people/levent-alpoge-857e4f618b/">레벤트 알푀게</a></li>
+<li><a href="../../entities/people/linghe-kong/">Linghe Kong</a></li>
+<li><a href="../../entities/people/weiran-huang/">황웨이란</a></li>
+<li><a href="../../entities/people/xiangyu-zou/">Xiangyu Zou</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="riemann-8k-데이터셋-기반-수학적-정리-증명-모델-학습-및-성능-분석-보고서">Riemann-8K 데이터셋 기반 수학적 정리 증명 모델 학습 및 성능 분석 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<ul>
+<li>
+<p>[사실(Fact)] 2026년 11월 20일, 연구자 르방 알푀게(Levent Alpöge)는 인공지능 모델 클로드(Claude)와의 협업을 통해 167년간 미해결 상태였던 '리만 가설(Riemann Hypothesis)'의 린(Lean) 형식 검증(Formal Proof)을 완수하고 관련 라이브러리를 공개하였다. 이튿날인 11월 21일, Lean FRO와 매스립 이니셔티브(Mathlib Initiative)는 해당 증명이 매스립(mathlib)에 서술된 리만 가설 명제를 정확히 입증했음을 최종 공식 승인 및 인증하였다. 이 검증 라이브러리는 1,700만 줄(17 million lines) 이상의 린(Lean) 프로그래밍 언어 코드로 구성되어 있으며, 고등 수학적 추론과 결정 과정의 방대한 데이터 자산을 포함하고 있다. [위치: Abstract, Section 1]</p>
+</li>
+<li>
+<p>[사실(Fact)] 본 보고서가 다루는 연구는 리만 가설 형식 검증 라이브러리에서 수집된 수학적 지식을 기계학습용 고품질 데이터셋으로 전환하는 데이터 마이닝 기법과 그 효과를 분석한다. 본 연구진이 구축한 <strong>Riemann-8K</strong> 데이터셋은 린(Lean) 환경에서 증명 과정을 중간 단계까지 재실행(Replay)함으로써 확보된 조건과 가용한 사실(Fact)을 기반으로 미완성 증명 및 중간 정리를 학습용 문제(Exercise)로 재구성한 데이터베이스다. 총 70개 수학 분야, 4,139개 부모 정리(Parent Theorems)로부터 4,782개의 문제를 추출하였으며, 교사 모델(Teacher Models)이 생성하고 린 커널을 통해 검증을 마친 8,058개의 고품질 실증 데모 데이터(Demonstration)로 구성된다. [위치: Abstract, Section 1, Section 2]</p>
+</li>
+<li>
+<p>[소스의 주장(Claim)] Riemann-8K 데이터셋을 활용해 오픈 가중치 언어 모델인 Qwen3.8-27B, Muse-Glimmer-30B, Gemma-4-26B-A4B-it을 파인튜닝한 결과, 4개 공용 벤치마크(miniF2F, ProofNet, ProverBench, FATE-M)의 총 12가지 비교 조건 모두에서 파인튜닝 후 단 1회 시도(Pass@1)의 성공률이 파인튜닝 전 4회 시도(Pass@4)의 성공률을 능가하는 성과를 거두었다. [위치: Abstract, Section 4.1]</p>
+</li>
+<li>
+<p>[사실(Fact)] 특히 Qwen3.8-27B 모델의 경우 4개 벤치마크 평균 Pass@4 성능이 22.45%에서 46.38%로 2배 이상 증가하였으며, ProofNet 대학 수학 벤치마크에서는 Pass@4가 8.60%에서 22.04%로 상승하는 등 고등 수학 추론 영역에서 강력한 일반화 성능을 입증하였다. [위치: Abstract, Section 4.1, Table 2]</p>
+</li>
+</ul>
+<hr />
+<h4 id="2-주요-논점-key-points-arguments">2. 주요 논점 (Key Points &amp; Arguments)</h4>
+<h5 id="2-1-riemann-8k-데이터셋의-구축-체계-및-문제-구성">2.1. Riemann-8K 데이터셋의 구축 체계 및 문제 구성</h5>
+<ul>
+<li>
+<p><strong>부모 정리(Parent Theorem) 및 맥락 복원</strong> [위치: Section 2.1, Appendix A]</p>
+<ul>
+<li>[사실(Fact)] 부모 정리는 소스 라이브러리에 선언된 공식 정리다. 린(Lean) 파서(Parser)를 사용해 헤더(Header)까지의 소스 파일 내용을 유지하고, 증명 코드 및 이후의 모든 구문은 숨김 처리하여 문제 문맥을 추출한다.</li>
+<li>[사실(Fact)] 추출 경계의 유효성을 검증하기 위해 숨겨진 증명 구문을 재삽입하여 선언 끝까지 정확히 재구성되는지 확인한다.</li>
+<li>[사실(Fact)] 파일 앞부분에 도입된 변수에 의존하더라도 목표 명제의 의미가 변형되지 않도록 지역 매개변수(Local Parameters)를 결합한 닫힌 유형(Closed Type) 명제를 저장하여 사용한다.</li>
+<li>[사실(Fact)] 프로젝트 내 전체 175,187개 Lean 파일 중 외부 프로젝트 임포트가 없는 5,905개 모듈을 재실행하여 4,681개 모듈로부터 14,425개의 전체 증명 후보를 추출하였으며, 이 중 학습 스플릿에 10,637개의 부모 정리를 할당하였다.</li>
+<li>[사실(Fact)] 리만 가설 최종 증명 명제인 <code>riemannHypothesis</code>로부터 컴파일된 선언의 참조 관계를 의존성 그래프로 추적한 결과, 보존된 부모 정리의 74.24%(3,073개 부모 정리, 5,894개 데모)가 그래프 상에 연결되어 있음이 확인되었다.</li>
+<li>[사실(Fact)] 의존성 그래프 상에서 일치하는 부모 정리까지의 최단 경로 중앙값(Median shortest path)은 20개 참조(references) 단계를 거친다. 오일러 적(Euler products) 관련 무한곱 정리까지의 경로는 14단계, 고유값(eigenvalues) 관련 정수 거듭제곱 유계 정리까지의 경로는 30단계를 거쳐 도달한다.</li>
+</ul>
+</li>
+<li>
+<p><strong>문제 유형 구분 및 교사 모델 검증 체계</strong> [위치: Section 2.2, Section 2.3, Appendix A, Table 1, Table E.1, Table E.2]</p>
+<ul>
+<li>[사실(Fact)] 데이터셋의 문제 후보군 총 11,665개(전체 증명 10,637개, 과정 문제 1,028개) 중 최종적으로 4,782개의 문제(전체 증명 3,976개, 과정 문제 806개)가 정제 및 채택되어 8,058개의 검증된 데모를 형성하였다.</li>
+<li>[사실(Fact)] 문제 유형은 전체 증명(Whole-proof) 문제와 과정 문제(Process exercises)로 구분된다. 과정 문제는 이어쓰기(Continuation, 263개 문제 / 630개 데모), 징검다리(Bridge, 21개 문제 / 44개 데모), 힌트 제시 증명(Hinted proof, 514개 문제 / 1,186개 데모), 오류 수정(Repair, 8개 문제 / 22개 데모)의 4가지 하위 유형으로 나뉜다.</li>
+<li>[사실(Fact)] 전체 증명 문제는 3,976개 부모 정리에서 3,976개 문제가 추출되어 6,176개 데모(토큰 비중 74.60%)를 형성한다. 과정 문제는 574개 부모 정리에서 806개 문제가 추출되어 1,882개 데모(토큰 비중 25.40%)를 구성한다. 하위 비중은 힌트 제시 18.14%, 이어쓰기 6.10%, 징검다리 1.02%, 오류 수정 0.14% 순이다.</li>
+<li>[소스의 주장(Claim)] DeepSeek V4.1 Flash, HY4 Flash, HY4 Standard, MiMo V2.6 Pro의 4개 교사 모델이 자연어 추론 트레이스와 형식 증명 코드를 작성하며, 린(Lean) 커널이 제출된 전체 결합 코드를 수락하고 저장된 닫힌 유형 명제와 일치하는지 검증한다.</li>
+<li>[사실(Fact)] 징검다리(Bridge) 문제의 제어 검증 매커니즘: 검증기(Verifier)는 제안된 보조 정리(Lemma)가 실제 증명 과정에 사용되었는지 확인하기 위해 린 커널이 생성한 증명 용어(Proof term) 내의 의존성을 직접 검사한다. 예를 들어 목표가 <code>True</code>일 때 교사 모델이 제안된 보조 정리를 참조하여 증명한 경우에는 검사를 통과하지만, 보조 정리를 우회하고 <code>True.intro</code>를 직접 호출하여 증명한 경우에는 의존성 검과 단계에서 즉각 기각된다.</li>
+<li>[사실(Fact)] DeepSeek V4.1 Flash와 HY4 Flash는 각각 3,659개, 3,194개의 데모를 생성하여 전체 학습 토큰의 69.42%를 담당하며, HY4 Standard와 MiMo V2.6 Pro는 346개의 문제에 전적으로 독자적인 해법을 제공하여 부모 정리 커버리지를 282개 확장하였다.</li>
+</ul>
+</li>
+<li>
+<p><strong>Riemann-8K 데이터셋 구성 마크다운 테이블</strong> [위치: Table 1, Table E.1]</p>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">포맷 (Format)</th>
+<th style="text-align:left">부모 정리 수 (Parents)</th>
+<th style="text-align:left">문제 수 (Exercises)</th>
+<th style="text-align:left">실증 데모 수 (Demonstrations)</th>
+<th style="text-align:left">토큰 점유율 (Token share)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">전체 증명 (Whole proof)</td>
+<td style="text-align:left">3,976</td>
+<td style="text-align:left">3,976</td>
+<td style="text-align:left">6,176</td>
+<td style="text-align:left">74.60%</td>
+</tr>
+<tr>
+<td style="text-align:left">과정 문제 (Process)</td>
+<td style="text-align:left">574</td>
+<td style="text-align:left">806</td>
+<td style="text-align:left">1,882</td>
+<td style="text-align:left">25.40%</td>
+</tr>
+<tr>
+<td style="text-align:left">- 힌트 제시 증명 (Hinted proof)</td>
+<td style="text-align:left">-</td>
+<td style="text-align:left">514</td>
+<td style="text-align:left">1,186</td>
+<td style="text-align:left">18.14%</td>
+</tr>
+<tr>
+<td style="text-align:left">- 이어쓰기 (Continuation)</td>
+<td style="text-align:left">-</td>
+<td style="text-align:left">263</td>
+<td style="text-align:left">630</td>
+<td style="text-align:left">6.10%</td>
+</tr>
+<tr>
+<td style="text-align:left">- 징검다리 (Bridge)</td>
+<td style="text-align:left">-</td>
+<td style="text-align:left">21</td>
+<td style="text-align:left">44</td>
+<td style="text-align:left">1.02%</td>
+</tr>
+<tr>
+<td style="text-align:left">- 오류 수정 (Repair)</td>
+<td style="text-align:left">-</td>
+<td style="text-align:left">8</td>
+<td style="text-align:left">22</td>
+<td style="text-align:left">0.14%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>전체 합계 (Total)</strong></td>
+<td style="text-align:left"><strong>4,139</strong></td>
+<td style="text-align:left"><strong>4,782</strong></td>
+<td style="text-align:left"><strong>8,058</strong></td>
+<td style="text-align:left"><strong>100.00%</strong></td>
+</tr>
+</tbody>
+</table>
+<p><em>(참고: 전체 증명과 과정 문제는 411개의 부모 정리를 공유함)</em> [위치: Table 1 캡션]</p>
+<ul>
+<li>[작성자 해석(Interpretation)] Riemann-8K는 단순히 결론부의 증명 코드를 복제하는 방식에서 벗어나 중간 보조 정리(Lemma) 선택 및 이어쓰기 문제 등 다각화된 과정 문제 구조를 도입하였다. 또한 린 커널 단위의 Proof term 의존성 검증 메커니즘을 적용함으로써, 대형 언어 모델이 형식 전술(Tactic)의 단순 암기를 넘어 고등 수학적 의사결정 경로를 정밀하게 학습하도록 설계된 유치 형태의 고품질 데이터셋이다.</li>
+</ul>
+<hr />
+<h5 id="2-2-오픈-가중치-모델-파인튜닝-및-벤치마크-평가-성과">2.2. 오픈 가중치 모델 파인튜닝 및 벤치마크 평가 성과</h5>
+<ul>
+<li>
+<p><strong>학습 전후 성능 비교 (1회 시도 vs 4회 시도)</strong> [위치: Section 4.1, Figure 2a, Table 2]</p>
+<ul>
+<li>[소스의 주장(Claim)] Riemann-8K 데이터셋으로 파인튜닝된 오픈 가중치 모델의 단 1회 시도(Pass@1) 성공률이 학습 전 베이스 모델의 4회 시도(Pass@4) 성공률을 12개 비교 평가 조건(3개 모델 $\times$ 4개 벤치마크) 전범위에서 능가하였다.</li>
+<li>[사실(Fact)] 벤치마크별 세부 성과 수치 (Pass@1 / Pass@4 %):
+<ul>
+<li><strong>Qwen3.8-27B</strong>:
+<ul>
+<li>miniF2F: 학습 전 29.20 / 39.34 % $\rightarrow$ <strong>학습 후 53.89 / 70.49 %</strong> (Pass@1 격차: +14.55%p)</li>
+<li>ProofNet: 학습 전 5.38 / 8.60 % $\rightarrow$ <strong>학습 후 15.05 / 22.04 %</strong> (Pass@1 격차: +6.45%p)</li>
+<li>ProverBench: 학습 전 17.79 / 25.64 % $\rightarrow$ <strong>학습 후 34.78 / 42.31 %</strong> (Pass@1 격차: +9.14%p)</li>
+<li>FATE-M: 학습 전 9.29 / 16.22 % $\rightarrow$ <strong>학습 후 34.29 / 50.68 %</strong> (Pass@1 격차: +18.07%p)</li>
+<li>4개 평균(Avg. 4): 학습 전 15.41 / 22.45 % $\rightarrow$ <strong>학습 후 34.50 / 46.38 %</strong> (Pass@1 격차: +12.05%p)</li>
+</ul>
+</li>
+<li><strong>Muse-Glimmer-30B</strong>:
+<ul>
+<li>miniF2F: 학습 전 9.63 / 19.26 % $\rightarrow$ <strong>학습 후 42.93 / 61.48 %</strong> (Pass@1 격차: +23.67%p)</li>
+<li>ProofNet: 학습 전 1.75 / 4.30 % $\rightarrow$ <strong>학습 후 12.50 / 20.43 %</strong> (Pass@1 격차: +8.20%p)</li>
+<li>ProverBench: 학습 전 16.35 / 22.12 % $\rightarrow$ <strong>학습 후 29.73 / 37.82 %</strong> (Pass@1 격차: +7.61%p)</li>
+<li>FATE-M: 학습 전 8.45 / 17.57 % $\rightarrow$ <strong>학습 후 32.77 / 47.30 %</strong> (Pass@1 격차: +15.20%p)</li>
+<li>4개 평균(Avg. 4): 학습 전 9.04 / 15.81 % $\rightarrow$ <strong>학습 후 29.48 / 41.76 %</strong> (Pass@1 격차: +13.67%p)</li>
+</ul>
+</li>
+<li><strong>Gemma-4-26B-A4B-it</strong>:
+<ul>
+<li>miniF2F: 학습 전 14.65 / 20.49 % $\rightarrow$ <strong>학습 후 30.84 / 43.85 %</strong> (Pass@1 격차: +10.35%p)</li>
+<li>ProofNet: 학습 전 0.81 / 1.61 % $\rightarrow$ <strong>학습 후 6.32 / 12.37 %</strong> (Pass@1 격차: +4.70%p)</li>
+<li>ProverBench: 학습 전 8.17 / 13.78 % $\rightarrow$ <strong>학습 후 20.91 / 30.45 %</strong> (Pass@1 격차: +7.13%p)</li>
+<li>FATE-M: 학습 전 1.01 / 2.70 % $\rightarrow$ <strong>학습 후 16.72 / 27.70 %</strong> (Pass@1 격차: +14.02%p)</li>
+<li>4개 평균(Avg. 4): 학습 전 6.16 / 9.65 % $\rightarrow$ <strong>학습 후 18.70 / 28.59 %</strong> (Pass@1 격차: +9.05%p)</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>전문가 및 상용 API 모델과의 비교 평가</strong> [위치: Section 4.3, Table 3]</p>
+<ul>
+<li>[사실(Fact)] Riemann-8K로 파인튜닝된 Qwen3.8-27B의 4개 벤치마크 평균 <strong>Pass@1(34.50%)</strong> 성과는 32B 규모의 대표적 형식 증명 전문 모델인 Goedel-Prover-V2-32B의 평균 <strong>Pass@4(33.86%)</strong> 및 OProver-32B의 평균 Pass@4(22.66%)를 단 1회 시도만으로 능가하였다.</li>
+<li>[소스의 주장(Claim)] 이는 적절히 정제된 리만 가설 데이터셋 학습을 거칠 경우, 27B 규모 오픈 가중치 모델의 단 1회 추론 성과가 32B 규모 전문 모델의 4회 샘플링 추론 성과를 역전할 수 있음을 입증한다.</li>
+<li>[사실(Fact)] 상용 API 모델과의 성과 비교 (Pass@1 / Pass@4 %):
+<ul>
+<li>HY4 Flash (high): 43.08 / 54.72 % (4개 평균)</li>
+<li>DeepSeek V4.1 Flash (max): 37.76 / 49.77 % (4개 평균)</li>
+<li>MiniMax M3.1 Flash (high): 21.52 / 33.83 % (4개 평균)</li>
+<li><strong>Qwen3.8-27B + Riemann-8K</strong>: <strong>34.50 / 46.38 %</strong> (4개 평균)</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-3-증명-행동-변화-데이터-스케일링-및-비교-분석">2.3. 증명 행동 변화, 데이터 스케일링 및 비교 분석</h5>
+<ul>
+<li>
+<p><strong>새로 해결된 정리(Newly Solved Theorems)의 기여도</strong> [위치: Section 4.2]</p>
+<ul>
+<li>[사실(Fact)] 학습 전 4회 시도에서 모두 실패했던 문제 중 파인튜닝 후 최소 1회 이상 성공한 정리를 '새로 해결된 정리'로 정의할 때, 평균 Pass@1 전체 상승분 중 새로 해결된 정리가 기여한 비중은 Qwen 76.9%, Muse 79.7%, Gemma 84.0%에 달한다.</li>
+<li>[소스의 주장(Claim)] 모델의 성능 향상은 기존에 푸는 데 성공했던 문제를 반복 확인하는 수준에 그치지 않고, 이전에 전혀 해결하지 못했던 난제들을 새롭게 입증하는 능력이 확장된 것에 기인한다.</li>
+</ul>
+</li>
+<li>
+<p><strong>데이터 규모 스케일링 및 타 코퍼스 비교 평가</strong> [위치: Section 5.1, Section 5.2, Section 5.3, Appendix D, Table 4, Table 5, Table D.1, Figure 3]</p>
+<ul>
+<li>[사실(Fact)] Qwen 모델의 데이터 스케일링 실험 결과: 학습 데모가 2,000개에서 8,058개로 확대됨에 따라 4개 벤치마크 평균 Pass@1(21.20% $\rightarrow$ 34.50%)과 Pass@4(31.79% $\rightarrow$ 46.38%)가 일관되게 상승하였다. 4회 시도 모두 승인되는 정답 일관성 비율 역시 11.03%에서 21.64%로 약 2배 증가했다.</li>
+<li>[사실(Fact)] 타 데이터셋과의 비교: Riemann-8K(8,058개 데모) 학습 모델의 평균 Pass@1 / Pass@4(34.50 / 46.38%)는 분량이 더 많은 Agentic-Prover(35,112개, 24.02 / 33.78%) 및 Nemotron-Math-Proofs-v1 샘플(100,000개, 20.90 / 33.44%) 학습 모델을 큰 격차로 앞섰다.</li>
+<li>[사실(Fact)] 결합 학습(Joint Training) 및 앙상블 비교: Nemotron 1,000개 데이터에 Riemann-8K 1,000개 데이터를 결합하여 단일 모델로 결합 학습(2,000개)을 진행한 결과, miniF2F와 ProofNet 2개 벤치마크 평균 Pass@1은 27.20%에서 30.39%로, Pass@4는 38.28%에서 42.75%로 향상되었다.</li>
+<li>[사실(Fact)] 추론 시점 시도 분배(Pooled Allocation)와의 비교: 각 데이터셋으로 별도 학습된 두 모델 간에 4회 시도를 분배하는 모든 추론 앙상블 조합 중 최상위 성과(Nemotron 모델 4회 단독 배분: 평균 Pass@4 38.28%, 8회 시도 단순 통합 시 40.79%)보다 단일 모델 결합 학습(Joint model 4회 시도: 42.75%)이 +4.47%p 이상 높은 성과를 기록하였다.</li>
+</ul>
+</li>
+<li>
+<p><strong>증명 제출률, 토큰 비용 및 Lean 명칭 재사용 분석</strong> [위치: Section 5.4, Section 5.5, Table B.1, Table C.1]</p>
+<ul>
+<li>[사실(Fact)] 제출률 상승: 동일한 32,768 토큰 제한 하에서 miniF2F의 증명 코드 제출률은 42.8%에서 83.7%로, ProofNet은 22.6%에서 75.9%로 급증하였다.</li>
+<li>[사실(Fact)] 토큰 비용 절감: 시도당 평균 토큰 소모량이 miniF2F에서 37.9%, ProofNet에서 33.7% 감소하였으며, 첫 번째 성공 시 멈추는 정지 조건을 적용하면 문제당 예상 출력 토큰 비용이 각각 49.9%, 37.0% 절감되었다.</li>
+<li>[사실(Fact)] Lean 명칭/전술 일치율: 추론 초반 256단어 이내 언급된 Lean 정리 명칭 및 전술 키워드가 최종 제출 코드에 동일하게 등장하는 비율이 miniF2F 기준 학습 전 68.3%에서 학습 후 74.8%로 상승하였다.</li>
+</ul>
+</li>
+<li>
+<p>[작성자 해석(Interpretation)] 이질적 데이터 코퍼스를 추론 시점에 단순히 앙상블 분배하는 것보다 모델 내부 표현 공간에서 함께 학습시키는 결합 학습(Joint Training) 방식이 강력한 시너지 효과를 발휘함을 확인하였다. Riemann-8K 데이터의 결합은 증명 제출률 상승, 토큰 소모 효율화, 자연어 추론과 증명 코드 간 전술 명칭 일치율 향상을 동시에 유도하여 수학적 추론 메커니즘 전반을 최적화한다.</p>
+</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-key-figures-roles">3. 등장 인물 및 화자 (Key Figures &amp; Roles)</h4>
+<p>본 소스 문헌에서 확인되는 주요 인물, 저자진 및 기관의 역할은 다음과 같다. [위치: Abstract, Section 1, Page 1 주석]</p>
+<ul>
+<li>[사실(Fact)] <strong>르방 알푀게 (Levent Alpöge)</strong>: 2026년 11월 20일, 인공지능 모델 클로드(Claude)와 협업하여 167년 동안 미해결 과제였던 리만 가설의 린(Lean) 형식 검증 증명을 작성 및 공개한 핵심 연구자. [위치: Abstract, Section 1]</li>
+<li>[사실(Fact)] <strong>베른하르트 리만 (Bernhard Riemann)</strong>: 1859년 소수 분포 연구 중 제타 함수의 모든 비자명 영점이 실수부 1/2을 가진다는 가설을 최초로 제기한 수학자. [위치: Section 1]</li>
+<li>[사실(Fact)] <strong>논문 저자진 (Lai Wei, Xiangyu Zou, Linghe Kong, Weiran Huang)</strong>:
+<ul>
+<li><strong>Lai Wei (위라이)</strong>: 제1저자 (상하이 교통대학 컴퓨터학부 &amp; 중관촌 한림원 소속). [위치: Page 1 주석]</li>
+<li><strong>Xiangyu Zou</strong>: 연구 저자 (심천대학 소속). [위치: Page 1 주석]</li>
+<li><strong>Linghe Kong</strong>: 연구 저자 (상하이 교통대학 컴퓨터학부 소속). [위치: Page 1 주석]</li>
+<li><strong>Weiran Huang (황웨이란)</strong>: 교신저자 (상하이 교통대학 컴퓨터학부 &amp; 상하이 혁신연구원 소속). [위치: Page 1 주석]</li>
+</ul>
+</li>
+<li>[사실(Fact)] <strong>주요 기관 및 조직</strong>:
+<ul>
+<li><strong>Lean FRO &amp; Mathlib Initiative</strong>: 2026년 11월 21일 르방 알푀게의 증명이 매스립(mathlib) 명제에 정확히 부합함을 최종 공식 승인 및 인증한 기관. [위치: Section 1]</li>
+<li><strong>Clay Mathematics Institute (클레이 수학연구소)</strong>: 1859년 리만 가설 명제와 관련된 배경 맥락에서 언급된 기관. [위치: Section 1]</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="4-주요-수치-및-시점-key-metrics-timepoints">4. 주요 수치 및 시점 (Key Metrics &amp; Timepoints)</h4>
+<h5 id="4-1-주요-시점-timepoints">4.1. 주요 시점 (Timepoints)</h5>
+<ul>
+<li>[사실(Fact)] <strong>1859년</strong>: 베른하르트 리만이 소수 분포 연구 도중 리만 가설 제안. [위치: Section 1]</li>
+<li>[사실(Fact)] <strong>2026년 11월 20일</strong>: 르방 알푀게가 클로드와 제작한 리만 가설 린(Lean) 형식 검증 코드 최초 공개. [위치: Section 1]</li>
+<li>[사실(Fact)] <strong>2026년 11월 21일</strong>: Lean FRO 및 Mathlib Initiative가 리만 가설 형식 검증의 정합성을 공식 인증. [위치: Section 1]</li>
+</ul>
+<h5 id="4-2-데이터셋-및-증명-규모-수치">4.2. 데이터셋 및 증명 규모 수치</h5>
+<ul>
+<li>[사실(Fact)] <strong>리만 가설 증명 라이브러리 규모</strong>: 1,700만 줄(17 million lines) 이상의 린(Lean) 코드. [위치: Abstract, Section 1]</li>
+<li>[사실(Fact)] <strong>Riemann-8K 전체 구성</strong>: 70개 수학 분야, 4,139개 부모 정리, 4,782개 문제(Exercise), 8,058개 검증된 실증 데모(Demonstration). [위치: Abstract, Table 1]</li>
+<li>[사실(Fact)] <strong>파일 및 모듈 파싱 수치</strong>:
+<ul>
+<li>전체 175,187개 Lean 파일 분석.</li>
+<li>프로젝트 내부 임포트가 없는 5,905개 독립 모듈 재실행.</li>
+<li>4,681개 모듈에서 14,425개 전체 증명 후보 추출.</li>
+<li>최종 학습 스플릿에 10,637개 부모 정리 할당 (검증 스플릿 1,141개, 인-디스트리뷰션 테스트 1,324개, 헬드아웃 테스트 1,323개). [위치: Section 2.1, Appendix A]</li>
+</ul>
+</li>
+<li>[사실(Fact)] <strong>리만 가설 최종 증명과의 연결성 수치</strong>:
+<ul>
+<li><code>riemannHypothesis</code> 선언 의존성 그래프 추적 결과, 데이터셋 내 부모 정리의 74.24%(3,073개)가 직접 연결됨 (5,894개 데모 기여).</li>
+<li>일치하는 부모 정리까지의 최단 경로 중앙값은 20개 참조(references).</li>
+<li>무한곱 관련 정리까지는 14단계, 정수 거듭제곱 유계 정리까지는 30단계 경로 소요. [위치: Section 2.1]</li>
+</ul>
+</li>
+</ul>
+<h5 id="4-3-모델-학습-및-평가-환경-수치">4.3. 모델 학습 및 평가 환경 수치</h5>
+<ul>
+<li>[사실(Fact)] <strong>하드웨어 사양 및 최적화 설정</strong>:
+<ul>
+<li>8개의 80GB Nvidia H100 GPU 활용.</li>
+<li>BF16 정밀도, 코사인 학습률 감쇄(Cosine decay), 3% 워밍업(Warm-up) 적용. [위치: Appendix A, Table A.1]</li>
+</ul>
+</li>
+<li>[사실(Fact)] <strong>모델별 병렬화 처리 및 스케줄러 사양</strong>:
+<ul>
+<li>Qwen3.8-27B: DeepSpeed ZeRO-3 기반 4방향 시퀀스 병렬화(4-way sequence parallelism) 및 동결된 비전 컴포넌트 활용. 에포크마다 옵티마이저와 스케줄 재시작.</li>
+<li>Muse-Glimmer-30B: Megatron 기반 8방향 텐서 병렬화(8-way tensor parallelism) 활용. 연속 스케줄(Continuous schedule) 적용.</li>
+<li>Gemma-4-26B-A4B-it: Megatron 기반 8방향 텐서 병렬화(8-way tensor parallelism) 활용. 에포크마다 옵티마이저와 스케줄 재시작. [위치: Appendix A, Table A.1]</li>
+</ul>
+</li>
+<li>[사실(Fact)] <strong>모델별 블록 컨텍스트 길이 및 피크 학습률</strong>:
+<ul>
+<li>Qwen3.8-27B 및 Muse-Glimmer-30B: 131,072 토큰 (피크 학습률 $2 \times 10^{-5}$).</li>
+<li>Gemma-4-26B-A4B-it: 139,264 토큰 (피크 학습률 $2 \times 10^{-5}$). [위치: Table A.1]</li>
+</ul>
+</li>
+<li>[사실(Fact)] <strong>학습 토큰 수 (Qwen 기준 에포크당)</strong>:
+<ul>
+<li>총 1억 7,731만 토큰 (177.31 million tokens).</li>
+<li>손실 계산 대상 감독 토큰(Supervised tokens): 1억 6,076만 개 (160.76 million tokens). [위치: Section 3.1, Table E.1]</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<p>본 소스 문헌에서 명시적으로 지적하고 있는 연구의 기술적 한계 및 불확실 요소는 다음과 같다.</p>
+<ul>
+<li>
+<p>[사실(Fact)] <strong>내부 임포트 모듈 재실행 방법론의 한계</strong>: 본 연구의 문제 추출 방식은 타 모듈의 내부 임포트 없이 독립적으로 재실행 가능한 5,905개 모듈을 중심으로 설계되었다. 프로젝트 내부 임포트가 존재하는 나머지 모듈로 데이터 마이닝 방식을 확장하기 위해서는 증명을 재실행하기 전에 의존성 순서에 따라 임포트된 선언들을 순차적으로 복원해야 하는 기술적 제한 사항이 존재한다. [위치: Limitations]</p>
+</li>
+<li>
+<p>[사실(Fact)] <strong>자연어 추론 트레이스(Reasoning Trace)의 오류 가능성</strong>: 린(Lean) 증명 도우미 커널이 최종 제출된 형식 증명 코드의 수용 여부 및 유효성을 엄격하게 구문 검증하지만, 형식 코드 전반부에 교사 모델에 의해 작성된 자연어 추론 트레이스에는 논리적 오류나 부정확한 설명이 포함되어 있을 수 있다. [위치: Impact Statement]</p>
+</li>
+<li>
+<p>[소스의 주장(Claim)] 형식 증명이 정합성을 얻었더라도 자연어 추론 설명 부분이 완벽함을 보증하지는 않으므로 연구자 및 이용자의 주의가 요구된다. [위치: Impact Statement]</p>
+</li>
+<li>
+<p>[사실(Fact)] <strong>불확실성 및 소스 미기재 항목 (확인 불가)</strong>: 소스 문헌에 구체적 프롬프트 구조나 내부 파라미터가 공개되지 않은 일부 비공개 항목 및 평가에 포함되지 않은 외부 데이터셋 성과는 소스 내용만으로 &quot;확인 불가&quot; 또는 &quot;내용 없음&quot;으로 처리한다. [위치: 문서 전반]</p>
+</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/bernhard-riemann/">베른하르트 리만</a></li>
+<li><a href="../../entities/people/lai-wei/">위라이</a></li>
+<li><a href="../../entities/people/levent-alpoge-857e4f618b/">레벤트 알푀게</a></li>
+<li><a href="../../entities/people/linghe-kong/">Linghe Kong</a></li>
+<li><a href="../../entities/people/weiran-huang/">황웨이란</a></li>
+<li><a href="../../entities/people/xiangyu-zou/">Xiangyu Zou</a></li>
+<li><a href="../../kinds/paper/">논문</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li></ul></section>
+</main>
+</body>
+</html>
