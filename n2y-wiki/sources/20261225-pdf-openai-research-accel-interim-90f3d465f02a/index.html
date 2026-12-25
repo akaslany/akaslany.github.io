@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가속의 증거, 자기개선의 증명은 아니다</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>가속의 증거, 자기개선의 증명은 아니다</h1>
+<p class="page-meta">문서 · 2026-12-25</p>
+<h2 id="요약">요약</h2>
+<p>OpenAI 12월 업데이트는 에이전트 확대와 OECI 가속을 보고하나, 자율 RSI는 미입증이고 인간 검증이 병목으로 남는다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/document/">문서</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.youtube.com/watch?v=SUMqFYkdM-A">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/agent/">Agent</a></li>
+<li><a href="../../concepts/jevons-paradox/">Jevons Paradox</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/ai-safety-governance/">AI 안전·거버넌스</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="openai-research-acceleration-the-jagged-frontier-12월-중간-업데이트-대조-분석-보고서">OpenAI 『Research Acceleration: The Jagged Frontier』 12월 중간 업데이트 대조 분석 보고서</h3>
+<hr />
+<h4 id="1-보고서-개요-및-판본-변경-감사-version-audit">1. 보고서 개요 및 판본 변경 감사 (Version Audit)</h4>
+<h5 id="1-1-3대-시점-및-감사-경로">1.1 3대 시점 및 감사 경로</h5>
+<p>본 보고서는 OpenAI가 최초 공개한 연구 보고서와 12월에 실시한 중간 업데이트(Interim Update) 데이터를 정밀 대조하여 기술적·정책적 함의를 분석한다. 분석에 사용된 핵심 시간적 축은 다음 3가지 시점으로 정의된다.</p>
+<ul>
+<li><strong>최초 게시일 (Original Publication):</strong> 2026년 11월 18일 (UTC)</li>
+<li><strong>중간 업데이트일 (Interim Update):</strong> 2026년 12월 23일</li>
+<li><strong>분석 기준일 (Audit Date):</strong> 2026년 12월 25일 (KST)</li>
+</ul>
+<p>판본 변경 감사는 인터넷 아카이브(Internet Archive)에 저장된 최초 게시 시점의 아카이브 스냅샷(2026-11-18 23:33:52 UTC)과 분석 기준일 현재 공개 웹페이지에 내장된 Vega-Lite 차트 명세(Chart Specifications)를 1:1 교차 검증하는 방식으로 진행되었다.</p>
+<p>12월 23일 자 업데이트는 기존 보고서의 기본 골격이나 결론을 구조적으로 대체하는 신규 논문이나 새 설문 조사가 아니다. 이는 관측 기간을 11월 말까지 확장한 '데이터 연장 및 증부(Data Extension)'와 자사 능력 평가 지표인 'OpenAI ECI(OECI) 산정 방법론의 v1.3.1 개편'을 골자로 하는 중간 경과 보고(Interim Update)의 성격을 명확히 갖는다.</p>
+<h5 id="1-2-11개-지표군-변경-지도">1.2 11개 지표군 변경 지도</h5>
+<p>11월 최초 공개 버전과 12월 중간 업데이트 버전 간의 지표별 변경 범위, 관측 창(Observation Window)의 변동 및 시계열 비교가능성(Comparability)을 정리한 변경 지도는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">영역</th>
+<th style="text-align:left">지표명</th>
+<th style="text-align:left">관측 창의 변화</th>
+<th style="text-align:left">핵심 변경 및 방법론 수정 사항</th>
+<th style="text-align:left">비교가능성 평가</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Inputs</strong></td>
+<td style="text-align:left">내부 에이전트 사용량 (API 환산비용 · 블렌디드 토큰)</td>
+<td style="text-align:left">10/18 → 11/24</td>
+<td style="text-align:left">비용 및 토큰 차트를 단일 토글 내에 병치. 과거 비용 데이터 소폭 재산정, 블렌디드 토큰 시계열 신설, 상위 10%(P90) 구간 추가 공개.</td>
+<td style="text-align:left"><strong>높음</strong> (단, 비용은 실제 원가가 아닌 API 정가 환산 그림자 가격임)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Inputs</strong></td>
+<td style="text-align:left">에이전트 작업일 (Agent Workdays)</td>
+<td style="text-align:left">10/18 → 11/24</td>
+<td style="text-align:left">데이터 연장. 승인 표면 추가 및 과거 오분류 수정으로 10/18 기존 값도 소폭 상향 조정 (전체 기준 5.7일 → 5.8일).</td>
+<td style="text-align:left"><strong>높음</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Inputs</strong></td>
+<td style="text-align:left">동시 에이전트 사용 분포 (Concurrency)</td>
+<td style="text-align:left">10/18 → 11/24</td>
+<td style="text-align:left">전 구간 재계산. 기존 Codex 단독 집계에서 ChatGPT Work 및 Dots 포함, 모집단을 Research 로스터 및 미국 근무 달력으로 전면 재정의.</td>
+<td style="text-align:left"><strong>낮음</strong> (정의 및 모집단 변경으로 구버전과 직접 대조 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Inputs</strong></td>
+<td style="text-align:left">인건비 대비 에이전트 가치 비율</td>
+<td style="text-align:left">1~9월 → 1~11월</td>
+<td style="text-align:left">월별 시계열 연장. 산출 방법론 유지.</td>
+<td style="text-align:left"><strong>높음</strong> (단, 분모는 주식 보상을 제외한 현금성 보상임)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Inputs</strong></td>
+<td style="text-align:left">연구자 시간 배분 비율</td>
+<td style="text-align:left">1~9월 (미갱신)</td>
+<td style="text-align:left">12월 업데이트 시 갱신되지 않음. 11월 최초 공개 데이터 유지.</td>
+<td style="text-align:left"><strong>해당 없음</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Process</strong></td>
+<td style="text-align:left">무개입 작업 성공률 (기간별)</td>
+<td style="text-align:left">3월~10/1–18 → 3월~11/1–24</td>
+<td style="text-align:left">10월 전체 및 11월 1~24일 추정치 추가. 10월 이후 표본을 기존 대비 4배로 확대하고 Codex 표면 집계 포함 범위 확장.</td>
+<td style="text-align:left"><strong>낮음</strong> (10월 전체 값 및 불확실성 구간이 재추정됨)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Process</strong></td>
+<td style="text-align:left">O*NET 분야 및 과제별 성공률</td>
+<td style="text-align:left">8/1–10/18 → 8/1–11/24</td>
+<td style="text-align:left">27개 세부 과제 구조 유지. 관측 기간 연장에 따른 과제별 성공률 및 순위 재산정.</td>
+<td style="text-align:left"><strong>중간</strong> (수치는 변동했으나 구버전 신뢰구간 범위 내 포함)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Process</strong></td>
+<td style="text-align:left">추정 연구 과제 시작 수</td>
+<td style="text-align:left">10/18 → 11/24</td>
+<td style="text-align:left">성공률 지표와 동일한 표본 4배 확대 적용. 28일 이동평균 적용.</td>
+<td style="text-align:left"><strong>중간</strong> (분류기 및 표본 변화에 민감)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Outputs</strong></td>
+<td style="text-align:left">코드 변경 줄 수 (Lines of Code)</td>
+<td style="text-align:left">10/18 → 11/24</td>
+<td style="text-align:left">활성 기여자 모집단 산정 방식 소폭 수정. 10/18 기준 이전 시점 값 재산정 (6.69배 → 6.83배).</td>
+<td style="text-align:left"><strong>높음</strong> (단, 코드 품질이나 기능적 가치는 미측정)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Outputs</strong></td>
+<td style="text-align:left">기록된 실험 수 (Experiments)</td>
+<td style="text-align:left">10/18 → 11/22</td>
+<td style="text-align:left">시계열 연장. 일일 상한(Daily Cap) 적용에 따라 제외된 비중 증가를 방법론 모달에 명시.</td>
+<td style="text-align:left"><strong>중간</strong> (조건부 강도 지표의 한계 존재)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Outputs</strong></td>
+<td style="text-align:left">OpenAI ECI (OECI) 점수</td>
+<td style="text-align:left">v1.1 (10월) → v1.3.1 (12/21)</td>
+<td style="text-align:left">내부 모델 7개 및 최신 공개 모델 추가. 피팅 규모 확대, 단일 추론 노력 설정 적용, 벤치마크 구성 및 보정 재설계 (차트 표시 모델 48개 → 41개).</td>
+<td style="text-align:left"><strong>낮음</strong> (구버전 v1.1과 직접 대조 불가, v1.3.1 내부 대조만 가능)</td>
+</tr>
+</tbody>
+</table>
+<h5 id="1-3-커뮤니케이션-특징-및-비교가능성-한계">1.3 커뮤니케이션 특징 및 비교가능성 한계</h5>
+<p>웹페이지 본문 텍스트는 11월 최초 발표 당시의 문장을 대부분 변경 없이 유지한 채, 상단 및 개별 단락에 갱신 문단과 차트 토글(Toggle) 버튼을 추가하는 방식을 취했다. 이로 인해 '옛 본문 텍스트'와 '새 갱신 차트'가 동존하는 이중 상태(Dual-state)가 발생했다.</p>
+<p>대표적으로 웹페이지 본문은 10월 1~18일 초기 수치(2~4시간 성공률 46%, 4~8시간 35%, 특정 과제 성공률 79%, 25% 등)를 계속 인용하고 있으나, 차트 토글을 'Dec 2026 update'로 전환하면 10월 전체 재추정치(2~4시간 40.5%, 4~8시간 30.5%) 또는 11월 1~24일 수치(2~4시간 45.2%, 4~8시간 34.2%)로 다르게 표시된다.</p>
+<p>시계열적 비교가능성을 제약하는 주요 방법론 변경 사항은 다음 5가지로 요약된다.</p>
+<ol>
+<li><strong>동시성 모집단 전면 재정의:</strong> Codex 단독 집계 방식에서 ChatGPT Work 및 Dots를 집계 대상에 합산하고, 모집단을 Research 로스터의 근무일 기준으로 변경하였으며 6월 28일~7월 4일 휴무 기간을 집계에 새로 포함했다.</li>
+<li><strong>성공률 표본 4배 확대 및 Codex 표면 추가:</strong> 10월 표본을 4배로 늘리고 집계 대상 상호작용 표면을 확장함에 따라 10월 전체 값이 하향 재추정되었다.</li>
+<li><strong>OECI 척도 구조 재설계:</strong> 추론 노력(Effort) 적용 방식과 외부 기준 모델 보정 체계가 전면 개편되어 11월 버전(v1.1)과 12월 버전(v1.3.1) 간 단순 수치 비교가 완전히 불가능해졌다.</li>
+<li><strong>과거 시점 수치의 누적적 소폭 재산정:</strong> 작업일(5.7일 → 5.8일), 코드 변경량(6.69배 → 6.83배) 등 과거 관측 지점이 정밀화 과정에서 소폭 상향 조정되었다.</li>
+<li><strong>상호작용 표면의 엄격한 경계 설정:</strong> 모든 사용량 지표는 연구자가 직접 접속하는 '승인된 상호작용 표면(Approved interactive surfaces)'으로 한정되며, Codex exec, 자율 플릿(Autonomous Fleet), 백그라운드 자동화 추론은 집계에서 제외되었다.</li>
+</ol>
+<hr />
+<h4 id="2-능력-지수-oeci-v1-3-1-재구축과-최전선-가속-분석">2. 능력 지수(OECI v1.3.1) 재구축과 최전선 가속 분석</h4>
+<h5 id="2-1-oeci-재구축-v1-1-v1-3-1-변경점">2.1 OECI 재구축(v1.1 → v1.3.1) 변경점</h5>
+<p>OpenAI ECI(OECI)는 Epoch AI의 ECI 문항반응모형(IRT) 방법론을 준용하여 다양한 벤치마크 난이도와 모델 평가 점수를 단일 척도상에 적합(Fitting)시키는 자사 종합 능력 지수다. 12월 업데이트에서는 기존 v1.1에서 v1.3.1로 재구축되었으며 핵심 변경 사항은 다음과 같다.</p>
+<ul>
+<li><strong>피팅 데이터 및 모델 규모 확장:</strong> 피팅에 투입된 데이터가 758개 결과·48개 공개 모델·96개 벤치마크 버전(v1.1)에서 2,804개 결과·198개 모델×노력 조합·95개 모델·179개 벤치마크 버전(v1.3.1)으로 대폭 확대되었다. 최신 시각화 차트에는 최고 기록 위주의 41개 모델(OpenAI 공개 20개, OpenAI 내부 7개, 타사 14개)이 선택 표시되었다.</li>
+<li><strong>단일 추론 노력(Single Effort) 설정 적용:</strong> 벤치마크별로 최적의 노력 수준을 다르게 적합하던 v1.1과 달리, v1.3.1은 전 벤치마크에 걸쳐 모델당 단일한 추론 노력 설정을 통일 적용하여 평가의 일관성을 확보했다.</li>
+<li><strong>외부 기준 모델 보정 체계 개편:</strong> 선형 보정에 사용되는 Epoch 기준 모델을 35개에서 단일 노력 수준 추정이 가능한 11개로 재선정하였고, 정렬(Alignment) 및 안전 관련 내부 벤치마크를 제외했으며 채점 오류 재채점 및 백필(Backfill)을 수행했다.</li>
+</ul>
+<h5 id="2-2-내부-모델-7개-공개-및-계단식-경신">2.2 내부 모델 7개 공개 및 계단식 경신</h5>
+<p>v1.3.1 재구축과 함께 2026년에 등장한 OpenAI 내부 미배포 모델 7개의 OECI 평가 점수와 90% 부트스트랩 신뢰구간이 최초로 공개되었다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">모델 별칭 (원문)</th>
+<th style="text-align:left">기준일</th>
+<th style="text-align:left">평가 기준 시점</th>
+<th style="text-align:left">OECI 점수 (v1.3.1)</th>
+<th style="text-align:left">90% 부트스트랩 신뢰구간</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Altair</strong></td>
+<td style="text-align:left">2026-01-19</td>
+<td style="text-align:left">최초 기록 평가</td>
+<td style="text-align:left"><strong>155.7 점</strong></td>
+<td style="text-align:left">153.7 – 157.2 점</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Bellatrix</strong></td>
+<td style="text-align:left">2026-04-14</td>
+<td style="text-align:left">최초 기록 평가</td>
+<td style="text-align:left"><strong>160.6 점</strong></td>
+<td style="text-align:left">158.8 – 161.9 점</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Capella</strong></td>
+<td style="text-align:left">2026-06-15</td>
+<td style="text-align:left">최초 기록 평가</td>
+<td style="text-align:left"><strong>167.6 점</strong></td>
+<td style="text-align:left">161.8 – 169.4 점</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Deneb</strong></td>
+<td style="text-align:left">2026-07-22</td>
+<td style="text-align:left">내부 배포 시점</td>
+<td style="text-align:left"><strong>167.6 점</strong></td>
+<td style="text-align:left">164.1 – 172.8 점</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Electra</strong></td>
+<td style="text-align:left">2026-08-02</td>
+<td style="text-align:left">내부 배포 시점</td>
+<td style="text-align:left"><strong>169.9 점</strong></td>
+<td style="text-align:left">163.8 – 174.2 점</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Fomalhaut</strong></td>
+<td style="text-align:left">2026-10-08</td>
+<td style="text-align:left">최초 기록 평가</td>
+<td style="text-align:left"><strong>172.4 점</strong></td>
+<td style="text-align:left">167.8 – 174.3 점</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Gacrux</strong></td>
+<td style="text-align:left">2026-11-09</td>
+<td style="text-align:left">최초 기록 평가</td>
+<td style="text-align:left"><strong>176.3 점</strong></td>
+<td style="text-align:left">170.8 – 179.2 점</td>
+</tr>
+<tr>
+<td style="text-align:left"><em>(참고: GPT-Ada)</em></td>
+<td style="text-align:left"><em>2026-11-09</em></td>
+<td style="text-align:left"><em>최종 공개 모델</em></td>
+<td style="text-align:left"><em><strong>176.9 점</strong></em></td>
+<td style="text-align:left"><em>171.1 – 180.2 점</em></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Capella와 Deneb은 반올림 기준 167.6점으로 점수상 동률을 기록했으며, 최종 공개 모델인 GPT-Ada가 176.9점으로 최고점을 경신했다.</li>
+</ul>
+<h5 id="2-3-점수-상승-폭-대조-및-가속-신호">2.3 점수 상승 폭 대조 및 가속 신호</h5>
+<p>동일한 v1.3.1 척도 내에서 연도별 최고 점수 변동을 대조하면 다음과 같다.</p>
+<ul>
+<li><strong>2024년 말 (o1):</strong> 145.2 점</li>
+<li><strong>2025년 말 (GPT-5.2):</strong> 154.6 점 (2025년 연간 상승 폭: <strong>+9.4 점</strong>)</li>
+<li><strong>2026년 12월 1일 (GPT-Ada):</strong> 176.9 점 (2026년 연간 상승 폭: <strong>+22.3 점</strong>)</li>
+</ul>
+<p>2026년의 명목 점수 상승 폭(+22.3점)은 2025년 상승 폭(+9.4점)의 약 2.37배(약 2.4배)에 달한다. 실제 경과일(2025년 344일, 2026년 371일)을 반영하여 단순 연율화(Annualized)하더라도 2025년 약 10.0점/년에서 2026년 약 21.9점/년으로 <strong>약 2.2배 가속</strong>된 것으로 계산된다. 2026년 최고점의 90% 신뢰구간 하한(171.1점)이 2025년 최고점의 상한(156.1점)을 완전히 상회하므로 최고 점수의 통계적 상승 자체는 입증된다.</p>
+<h5 id="2-4-외부-교차-검증-epoch-공개-eci-대조를-통한-척도-민감성-진단">2.4 외부 교차 검증: Epoch 공개 ECI 대조를 통한 척도 민감성 진단</h5>
+<p>OpenAI 자사 지표 내에서의 2.2배 가속 주장을 제3자 외부 데이터와 교차 검증하면 가속의 크기가 평가 척도와 기준 모델 선택에 매우 민감하다는 사실이 드러난다.</p>
+<p>2026년 12월 24일 The Next Web 및 Epoch AI의 공개 ECI(Epoch Capabilities Index) 데이터 대조 분석에 따르면, Epoch의 공개 ECI 척도를 적용하여 동일한 세 모델(o1, GPT-5.2, GPT-Ada)을 평가할 경우 2025년 이득은 +13.4점, 2026년 이득은 +22.9점으로 관측된다.</p>
+<p>특히 OpenAI가 자사 차트에서 제외한 <strong><code>GPT-5.2 Pro</code>를 2025년의 실제 최고점 모델로 포함할 경우</strong>, 2025년 이득은 <strong>+16.2점</strong>, 2026년 이득은 <strong>+20.0점</strong>으로 재산정된다. 이 경우 2025년 대비 2026년의 가속 격차는 명목상 2.37배에서 <strong>약 1.23배 수준으로 대폭 축소</strong>된다. 이는 OECI상의 가속 신호가 척도 개편과 기준 모델 전선 설정 방식에 크게 의존하고 있음을 증명하는 결정적 통계 단서다.</p>
+<h5 id="2-5-해석의-약한-고리">2.5 해석의 약한 고리</h5>
+<p>수치적 상승 폭 확대에도 불구하고 이를 'AI 능력의 무제한적 자율 가속'으로 확대 해석하는 데는 다음과 같은 엄밀한 방법론적 한계가 존재한다.</p>
+<ul>
+<li><strong>재척도 효과 (Rescaling Effect):</strong> v1.3.1 개편 과정에서 동일 모델의 점수도 재조정(27개 공통 모델 대조 시 중앙값 +1.1점 변동)되었으므로, v1.3.1의 '+22.3점'을 11월 보고서의 과거 척도 지표('연 16.4점 추세' 등)와 단순 합산하거나 직접 혼용할 수 없다.</li>
+<li><strong>내부 모델 신뢰구간의 광폭성:</strong> 내부 모델 7개의 90% 부트스트랩 신뢰구간 폭은 중앙값 7.6점으로 공개 모델(3.9점) 대비 약 2배 넓다 (Electra 10.4점, Deneb 8.7점 등). 따라서 내부 모델 간 서열이나 미세한 점수 차이에 의미를 부여하기 어렵다.</li>
+<li><strong>자사 내부 벤치마크 의존성 및 선택 편향:</strong> 평가 피팅에 외부 검증이 불가능한 자사 내부 벤치마크가 포함되어 있으며, 포화(Saturation) 상태에 도달한 벤치마크의 교체 및 선택 권한이 자사에 독점적으로 귀속되어 있다.</li>
+<li><strong>상관관계와 인과관계의 미식별:</strong> 에이전트 사용량, 실험 수, OECI 점수가 동시에 증가했다는 사실이 '에이전트 활용이 OECI 상승을 인과적으로 이끌었다'는 것을 입증하지 않는다. 컴퓨트 자원 투입 확대, 인력 확충, 기저 모델 자체의 체급 향상 등 혼란변수(Confounding variables)가 통제되지 않았다.</li>
+<li><strong>내부 피팅 한계:</strong> 제공된 신뢰구간은 지정된 과제 혼합(Task mix) 내에서의 표집 변동성만 반영하며, 모델·날짜·방법론 선택에 따른 구조적 불확실성은 포함하지 않는다.</li>
+</ul>
+<hr />
+<h4 id="3-입력의-역설-api-환산비용-하락과-사용량-확대-더-싸게-더-많이">3. 입력의 역설: API 환산비용 하락과 사용량 확대 ('더 싸게, 더 많이')</h4>
+<h5 id="3-1-api-환산비용-vs-블렌디드-토큰-대조">3.1 API 환산비용 vs 블렌디드 토큰 대조</h5>
+<p>12월 중간 업데이트에서는 연구자들의 에이전트 사용에 대해 'API 환산비용 하락'과 '토큰 사용량 급증'이라는 입력 측면의 역설적 현상이 관측되었다. 10월 18일 대비 11월 24일(28일 이동평균 기준)의 대조 결과는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">지표명</th>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">10/18 갱신 기준값</th>
+<th style="text-align:left">11/24 최신값</th>
+<th style="text-align:left">변화율</th>
+<th style="text-align:left">비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>API 환산 사용비</strong></td>
+<td style="text-align:left">중앙값 (Median)</td>
+<td style="text-align:left">$2,453 / 일</td>
+<td style="text-align:left">$1,365 / 일</td>
+<td style="text-align:left"><strong>−44.4%</strong></td>
+<td style="text-align:left">10/23 피크 ($2,690) 대비 하락</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>API 환산 사용비</strong></td>
+<td style="text-align:left">상위 10% (P90)</td>
+<td style="text-align:left">$23,266 / 일</td>
+<td style="text-align:left">$16,751 / 일</td>
+<td style="text-align:left"><strong>−28.0%</strong></td>
+<td style="text-align:left">10/28 피크 ($26,542) 대비 하락</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>블렌디드 토큰</strong></td>
+<td style="text-align:left">중앙값 (Median)</td>
+<td style="text-align:left">126.8 배</td>
+<td style="text-align:left">131.1 배</td>
+<td style="text-align:left"><strong>+3.4%</strong></td>
+<td style="text-align:left">2/5 중앙값(=1) 대비 배수</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>블렌디드 토큰</strong></td>
+<td style="text-align:left">상위 10% (P90)</td>
+<td style="text-align:left">733.2 배</td>
+<td style="text-align:left">892.1 배</td>
+<td style="text-align:left"><strong>+21.7%</strong></td>
+<td style="text-align:left">2/5 중앙값(=1) 대비 배수</td>
+</tr>
+</tbody>
+</table>
+<p><strong>분포 꼬리(P90)와 리바운드 효과 (Jevons Paradox) 심화 진단:</strong>
+중앙값 연구자는 단가 하락의 수혜로 환산비용이 -44.4% 대폭 절감되는 동안 토큰을 +3.4% 소폭 더 소비한 반면, 에이전트를 극도로 활용하는 상위 10%(P90) 파워 유저는 비용 절감 폭이 -28.0%에 그친 대신 토큰 사용량을 <strong>+21.7% 폭증</strong>시켰다.</p>
+<p>이는 기술 단가 하락이 단순한 조직 예산 절감으로 이어진 것이 아니라, 파워 유저 계층에서 절감된 단가를 바탕으로 병렬 탐색 폭을 폭발시키는 리바운드 효과(Rebound Effect / 제번스의 역설 초입 현상)를 강력히 유발했음을 보여준다.</p>
+<h5 id="3-2-환산비용-하락의-메커니즘과-그림자-가격의-본질">3.2 환산비용 하락의 메커니즘과 그림자 가격의 본질</h5>
+<p>API 환산비용의 급격한 하락은 실제 재무적 예산의 소진 감소가 아닌 다음 4가지 구조적 요인이 복합 작용한 결과다.</p>
+<ol>
+<li><strong>가격 구조 개선 및 토큰 효율성 향상:</strong> Fast/Ultrafast 가격 단가를 가진 GPT-6.2 Astra의 내부 도입 및 동일 과제 처리 시 필요 토큰 수의 구조적 절감.</li>
+<li><strong>저렴한 모델로의 이동:</strong> 연구 수행 과정에서 단가가 상대적으로 낮은 모델 채택 비중 증가.</li>
+<li><strong>연구 조직 구성 변화:</strong> 신규 채용 및 부서 이동에 따른 연구자 1인당 평균 사용 패턴의 평균화.</li>
+<li><strong>서브에이전트 기본값 변경:</strong> 시스템 기본 설정 변경에 따른 에이전트 간 호출 구조 효율화.</li>
+</ol>
+<p><strong>핵심 개념 규정:</strong> 본 보고서의 'API 환산비용'은 내부 및 미배포 프런티어 모델의 사용량을 상용 API 정가표에 매핑하여 산출한 그림자 가격(Shadow Price)이다. 이는 OpenAI 내부의 실제 인프라 원가나 재무적 현금 지출을 전혀 의미하지 않으므로, 이를 '연구 개발비 44% 절감'으로 환정해서 해석해서는 안 된다.</p>
+<h5 id="3-3-에이전트-작업일-및-동시성-현황">3.3 에이전트 작업일 및 동시성 현황</h5>
+<p>에이전트 활성 실행 시간 8시간을 1 작업일(Workday)로 환산한 28일 후행평균 수치는 연구 조직 전반에서 강한 상승세를 유지했다.</p>
+<ul>
+<li><strong>전체 Research:</strong> 5.8일 → 6.9일 (<strong>+19.0%</strong>)</li>
+<li><strong>Pretraining 팀:</strong> 8.4일 → 9.8일 (<strong>+16.7%</strong>)</li>
+<li><strong>Posttraining 팀:</strong> 7.9일 → 9.7일 (<strong>+22.8%</strong>)</li>
+<li><strong>Scaling / Infrastructure 팀:</strong> 4.3일 → 5.1일 (<strong>+18.6%</strong>)</li>
+<li><strong>Other 팀:</strong> 2.8일 → 2.0일 (<strong>−28.6%</strong>)</li>
+</ul>
+<p>달력상 하루(24시간) 동안 연구자 1인당 약 10 작업일에 달하는 에이전트 노동이 투입되는 현상은 병렬 스레드의 동시 실행 결과다. 11월 24일 기준, <strong>조사 대상 연구자의 72.4%가 하루 4개 이상의 에이전트 세션을 동시 운용</strong>했으며, 16개 이상을 동시 운용하는 파워 유저 비중도 12.9%에 달했다. (4개 미만은 27.7%).</p>
+<h5 id="3-4-인건비-대비-사용가치-비율-변동">3.4 인건비 대비 사용가치 비율 변동</h5>
+<p>API 환산 에이전트 가치를 현금성 인건비(주식 보상을 제외한 급여·초과근무수당·보너스·복리후생·고용주 세금의 이전 3개월 평균)로 나눈 월별 트렌드는 다음과 같다.</p>
+<ul>
+<li><strong>전체 (인원 가중):</strong> 9월 2.0배 → 10월 4.5배 (급등) → 11월 2.6배 (하락 조정)</li>
+<li><strong>Pretraining 팀:</strong> 9월 2.3배 → 10월 6.9배 → 11월 3.7배</li>
+<li><strong>Posttraining 팀:</strong> 9월 3.1배 → 10월 6.5배 → 11월 3.9배</li>
+</ul>
+<p>10월의 급등은 신규 모델 도입에 따른 초기 사용량 폭증에 기인하며, 11월의 하락 조정은 모델 환산 가격 인하 효과가 반영된 결과다. 연구자 목표 보상의 70~80%를 차지하는 주식 보상을 분모에 포함할 경우 이 비율은 1 미만으로 현저히 낮아진다. 이는 경제적 노동 대체의 완성도를 나타내는 지표가 아니라 가격 단가 변동에 민감하게 반응하는 부분적 단면 지표다.</p>
+<hr />
+<h4 id="4-과정-및-산출-지표의-불균형-분석-process-outputs-imbalance">4. 과정 및 산출 지표의 불균형 분석 (Process &amp; Outputs Imbalance)</h4>
+<h5 id="4-1-3대-활동량-지표의-방향성-이질성-및-구조적-편향">4.1 3대 활동량 지표의 방향성 이질성 및 구조적 편향</h5>
+<p>투입된 활동량 지표들은 단일한 방향으로 가속되지 않고 지표별로 뚜렷한 이질성을 보였다.</p>
+<ul>
+<li><strong>기록된 실험 수 (Experiments):</strong> 활성 실험자 1인당 기록된 실험 수는 2025년 평균 대비 1.68배(10/18)에서 2.83배(11/22)로 <strong>+68.5% 급증</strong>했다. 그러나 이는 네임스페이스당 하루 100건의 일일 상한(Daily Cap)을 적용하고 남은 기록을 측정한 '조건부 강도 지표'다. 상한 적용으로 제외된 적격 실험 비중은 2025년 56%에서 2026년 11월 69%로 커졌다.
+<ul>
+<li><strong>양방향 편향 구조:</strong> (1) 상한선에 걸려 제외된 실험 비중이 급증했으므로 제출된 전체 실험 총량의 증가 폭은 2.83배보다 클 수 있다 (<strong>상향 편향 가능성</strong>). (2) 동시에 실험을 수행한 연구자만을 분모로 취하는 조건부 지표이므로, 저활성 연구자가 분모에서 탈락할 경우 평균이 상승하는 선택 편향(하향/착시 편향)이 존재한다.</li>
+</ul>
+</li>
+<li><strong>코드 변경 줄 수 (Lines of Code):</strong> 2025년 이전 평균 대비 6.83배(10/18)에서 7.15배(11/24)로 <strong>+4.7% 완만히 증가</strong>했다. 10월 초 정점(7.67배) 이후 고수준을 유지하는 형태이며, 가속이 아닌 <strong>'고수준에서의 정체 및 고원(Plateau) 형성'</strong> 양상이다. 봇 커밋과 테스트 코드가 제외되어 있어 코드 검증 노력이나 코드 품질을 직접 대변하지 않는다.</li>
+<li><strong>연구 과제 시작 수 (Task Starts):</strong> 연구자 1인당 하루 과제 시작 건수는 10월 18일 25.1건에서 11월 24일 23.9건으로 <strong>−4.8% 감소</strong>했다 (10월 7일 정점 25.6건 대비 −6.6%). 이는 연구자들이 단발성 과제를 반복 시작하기보다 에이전트에게 더 긴 단위의 복합 과제를 맡기는 방식으로 연구 스타일이 전환되고 있음을 시사한다.</li>
+</ul>
+<h5 id="4-2-무개입-성공률-추세-및-10월-재추정치-후퇴">4.2 무개입 성공률 추세 및 10월 재추정치 후퇴</h5>
+<p>인간의 개입 없이 과제를 완수하는 '무개입 성공률(Unassisted Success Rate)'의 소요시간별 추정치는 장기 과제 영역에서 지속적인 성능 향상을 보여준다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">추정 소요 시간</th>
+<th style="text-align:left">3월</th>
+<th style="text-align:left">6월</th>
+<th style="text-align:left">9월</th>
+<th style="text-align:left">10월 전체 (재추정)</th>
+<th style="text-align:left">11월 1~24일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>2 – 4 시간</strong></td>
+<td style="text-align:left">23.0%</td>
+<td style="text-align:left">32.9%</td>
+<td style="text-align:left">41.5%</td>
+<td style="text-align:left"><strong>40.5%</strong></td>
+<td style="text-align:left"><strong>45.2%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>4 – 8 시간</strong></td>
+<td style="text-align:left">12.8%</td>
+<td style="text-align:left">20.0%</td>
+<td style="text-align:left">34.9%</td>
+<td style="text-align:left"><strong>30.5%</strong></td>
+<td style="text-align:left"><strong>34.2%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>8시간 이상</strong></td>
+<td style="text-align:left">9.6%</td>
+<td style="text-align:left">24.7%</td>
+<td style="text-align:left">14.8%</td>
+<td style="text-align:left"><strong>22.5%</strong></td>
+<td style="text-align:left"><strong>27.7%</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>10월 재추정치 후퇴 정밀 점검:</strong>
+12월 갱신 차트의 10월 전체 재추정치(2~4시간 40.5%, 4~8시간 30.5%)는 11월 보고서 본문이 계속 인용하는 10월 1~18일 초기 수치(45.7% ≈ 46%, 35.1% ≈ 35%)보다 확연히 낮다. 이는 성능의 퇴보가 아니라 <strong>표본 규모를 기존 대비 4배로 확대하고 Codex의 추가 상호작용 표면을 집계 대상에 포함하여 재산정</strong>했기 때문이다. 성공률 지표는 단순 단조 증가(Monotonic increase)를 하지 않으며 분류기 산정 방식에 민감하게 반응한다.</p>
+<h5 id="4-3-o-net-영역-및-27개-세부-과제별-성공률-격차">4.3 O*NET 영역 및 27개 세부 과제별 성공률 격차</h5>
+<p>Epoch AI의 AI R&amp;D 직무 분류 기준에 따른 6대 영역 및 27개 세부 과제별 성공률(8/1~11/24 관측 창 기준)은 과제 성격에 따른 극심한 불균형(Jagged Frontier)을 입증한다.</p>
+<ul>
+<li>
+<p><strong>6대 영역별 성공률:</strong> Communicate (68.4%) &gt; Decide (61.0%) &gt; Analyze (54.3%) &gt; Design (49.9%) &gt; Run (48.9%) &gt; Build (43.9%).</p>
+<ul>
+<li>최상위(Communicate)와 최하위(Build) 간 격차는 <strong>24.5%p</strong>에 달한다.</li>
+</ul>
+</li>
+<li>
+<p><strong>27개 과제 극단 사례 대조 및 변동 분석:</strong></p>
+<ul>
+<li><strong>최상위 과제:</strong> 1위 Monitor runs for issues (<strong>75.4%</strong>), 2위 Answer a technical question (<strong>71.7%</strong>), 3위 Review code (<strong>66.0%</strong>)</li>
+<li><strong>최하위 과제:</strong> 27위 Launch training, RL, or eval runs (<strong>32.7%</strong>), 26위 Build training framework infrastructure (<strong>33.1%</strong>), 25위 Write code for inference and serving stacks (<strong>36.2%</strong>)</li>
+<li>최상위와 최하위 과제 간 격차는 <strong>42.7%p</strong>에 달한다.</li>
+<li><strong>과제별 극단적 변동 사례:</strong> '추론·서빙 스택 코드 작성(25위)'은 구버전 25.0%에서 36.2%로 <strong>+11.2%p 상승</strong>하여 가장 큰 기술적 진전을 보인 반면, '통계적 차이 검정(14위)'은 65.6%에서 51.8%로 <strong>-13.8%p 하락</strong>, '합성 및 RL 데이터 생성(23위)'은 51.9%에서 39.8%로 <strong>-12.1%p 하락</strong>했다.</li>
+</ul>
+</li>
+</ul>
+<p>모니터링, 질의응답, 코드 리뷰 등 소통·분석 영역은 자율 수행 비율이 높은 반면, 훈련 실행·평가 환경 구축, 파이프라인 인프라 작성, 서빙 스택 코드 구현 등 <strong>구축(Build) 및 실행(Run) 단계가 여전히 AI R&amp;D 자율화의 핵심 병목</strong>으로 남아있다.</p>
+<hr />
+<h4 id="5-미갱신-데이터-및-인간-역할의-지속성">5. 미갱신 데이터 및 인간 역할의 지속성</h4>
+<h5 id="5-1-12월-미갱신-지표-목록">5.1 12월 미갱신 지표 목록</h5>
+<p>12월 23일 중간 업데이트에서는 정량적 추론 수치 중심으로 데이터 연장이 이루어졌으며, 정질적 조사 및 인간 조직 관련 항목들은 11월 최초 보고서의 데이터(1~9월 기준)가 그대로 유지되었다.</p>
+<ul>
+<li><strong>연구원 설문조사 데이터:</strong> 연구자 101명 대상 설문 (8월 25일 ~ 9월 11일 수행) 미갱신.</li>
+<li><strong>연구자 심층 인터뷰:</strong> 연구자 10명 대상 질적 인터뷰 (9월 29일 ~ 10월 30일 수행) 미갱신.</li>
+<li><strong>연구자 업무 시간 배분 비율:</strong> 1~9월 관측 시계열 미갱신.</li>
+<li><strong>안전 및 정렬(Safety &amp; Alignment) 인력 증가율:</strong> 1~9월 관측 데이터 미갱신.</li>
+</ul>
+<h5 id="5-2-인간-연구자의-필연적-역할과-아이디어-창안-주도권">5.2 인간 연구자의 필연적 역할과 아이디어 창안 주도권</h5>
+<p>에이전트 활용도 증가에도 불구하고 연구 과정 전체에서 인간 연구자는 대체 불가능한 핵심 통합 임무를 수행하고 있음이 수록된 정질 데이터를 통해 확인된다.</p>
+<ol>
+<li><strong>문제 설정 및 연구 취향 (Research Taste):</strong> 풀고자 하는 연구 문제의 우선순위를 정하고 탐색 방향을 결정하는 고차원적 판단력 제공.</li>
+<li><strong>엄밀한 검증 및 환각 통제:</strong> 에이전트가 생성한 코드 내 버그, 'AI Slop'(저품질 방대 코드), 데이터 분석 과정에서의 환각적(Hallucinatory) 가정을 통제.</li>
+<li><strong>아이디어 창안의 주도권:</strong> 프런티어 모델 개발 사례 조사 결과, 포스트트레이닝 및 안전 모니터링의 모든 핵심 아이디어는 인간 연구자가 100% 독점 창안함.
+<ul>
+<li><em>프리트레이닝 영역의 미세 이동:</em> GPT-6 Astra의 경우 프리트레이닝 아이디어 전수가 인간 주도였으나, GPT-6.2 Astra에서는 인간 연구자가 방향을 주도하는 가운데 Codex와의 대화 과정에서 통찰을 얻거나 아이디어의 작동 로직을 수정 보조받은 사례가 일부 보고됨. 아이디어 창안의 문턱이 미세하게 이동하고 있으나 핵심 방향 설정은 여전히 인간의 몫임.</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h4 id="6-종합-판단-능력-가속과-자기개선-rsi-폐쇄-루프의-명확한-분리">6. 종합 판단: 능력 가속과 자기개선(RSI) 폐쇄 루프의 명확한 분리</h4>
+<h5 id="6-1-연구-가속의-증거-사다리-evidence-ladder">6.1 연구 가속의 증거 사다리 (Evidence Ladder)</h5>
+<p>수집된 수치적 증거가 AI의 자율적 자기개선(Recursive Self-Improvement, RSI) 명제를 어디까지 지지하는지 6단계 사다리로 평가한 결과는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">계단</th>
+<th style="text-align:left">핵심 질문</th>
+<th style="text-align:left">이번 업데이트의 증거</th>
+<th style="text-align:left">판단 수준</th>
+<th style="text-align:left">결정적 한계 및 분석적 공백</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>1. 도구 채택 확대</strong></td>
+<td style="text-align:left">에이전트를 더 많이, 더 병렬로 쓰는가?</td>
+<td style="text-align:left">토큰 +3.4%/+21.7%, 작업일 +19.0%, 동시성 ≥4개 72.4%</td>
+<td style="text-align:left"><strong>강함</strong></td>
+<td style="text-align:left">API 환산비용은 −44.4% 감소 (그림자 가격).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2. 작업 처리 효율 향상</strong></td>
+<td style="text-align:left">시간과 비용을 아끼고 시도를 늘리는가?</td>
+<td style="text-align:left">환산비용 감소, 기록 실험 수 +68.5% (2.83배), 코드량 7배 유지</td>
+<td style="text-align:left"><strong>중간</strong></td>
+<td style="text-align:left">일일 상한 적용 조건부 지표이며 산출물 품질 미측정.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3. 작업 자율성 확대</strong></td>
+<td style="text-align:left">인간 개입 없이 더 긴 과제를 완수하는가?</td>
+<td style="text-align:left">2~4h 45.2%, 4~8h 34.2%, 8h+ 27.7% (11월 1~24일)</td>
+<td style="text-align:left"><strong>중간</strong></td>
+<td style="text-align:left">10월 전체 값 하향 재추정(40.5%), 분류기 추론치임.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>4. 연구 생산성 향상</strong></td>
+<td style="text-align:left">동일 자원 대비 더 훌륭한 산출을 내는가?</td>
+<td style="text-align:left">실험 수 증가 vs 과제 시작 수 감소(−4.8%)</td>
+<td style="text-align:left"><strong>불충분</strong></td>
+<td style="text-align:left">활동량이 연구 산출 품질을 보장하지 않으며 검토 비용 미반영.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>5. 능력 최전선의 가속</strong></td>
+<td style="text-align:left">모델 능력이 과거보다 빠르게 향상되는가?</td>
+<td style="text-align:left">OECI v1.3.1 2025년 +9.4점 → 2026년 +22.3점 (2.37배)</td>
+<td style="text-align:left"><strong>지표 내 강함 / 일반화 중간</strong></td>
+<td style="text-align:left">자사 내부 벤치마크 포함, 척도 개편 효과 동반, 외부 감사 부재.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>6. 자율적 RSI 돌입</strong></td>
+<td style="text-align:left">AI가 스스로 다음 세대를 개선하는 폐쇄 루프인가?</td>
+<td style="text-align:left">현상적 동시 상승(상관관계)만 관측됨</td>
+<td style="text-align:left"><strong>낮음 / 미입증</strong></td>
+<td style="text-align:left">인과 식별 부재. 문제 설정, 검증, 배포는 인간이 독점.</td>
+</tr>
+</tbody>
+</table>
+<h5 id="6-2-안전성-문서-addendum-to-gpt-6-3-astra-system-card-gpt-ada-의-판정-기준">6.2 안전성 문서(<code>Addendum to GPT-6.3 Astra System Card: GPT-Ada</code>)의 판정 기준</h5>
+<p>OpenAI가 공식 발행한 <strong><code>Addendum to GPT-6.3 Astra System Card: GPT-Ada</code></strong> (GPT-Ada 안전성 문서 부록)에 따르면, GPT-Ada는 'AI 자기개선(AI Self-Improvement)' 위험 평가 항목에서 <strong>High 수준 기준은 충족하지만 Critical 수준 기준은 충족하지 못하는 것</strong>으로 명시되어 있다.</p>
+<p>해당 모델은 프런티어 규모의 컴퓨트 자원이 주어지더라도 자율적으로 프런티어 모델을 사전학습(Pre-train)할 능력을 갖추지 못했다고 평가되었다. 이 문서에서 OECI v1.3.1 점수(176.9점)는 위험 판정의 직접적 기준이 아닌 <strong>'추가 정보 평가(Additional informational assessment)'</strong> 항목으로 분류되어 위험 평가 체계와 엄격히 분리 취급된다.</p>
+<h5 id="6-3-3가지-경쟁적-해석-평가">6.3 3가지 경쟁적 해석 평가</h5>
+<p>현재 수집된 데이터를 설명하는 3가지 경쟁적 해석 프레임워크는 다음과 같다.</p>
+<ul>
+<li><strong>해석 A (능력 주도 가속):</strong> 더 강력한 기저 모델이 에이전트와 연구자의 생산성을 동시에 높여 전체 개발 속도를 가속했다. (OECI 상승과 부합하나 반사실 식별 불가).</li>
+<li><strong>해석 B (배포·효율 주도 확대):</strong> 가격 인하와 토큰 효율화로 연구자들이 더 많은 병렬 실험을 수행하게 되었다. (비용·토큰·작업일 데이터와 일관되나 연구 품질 미증명).</li>
+<li><strong>해석 C (병목 이동과 측정의 재구성):</strong> 코딩 및 디버깅 속도는 빨라졌으나 문제 설정, 연구 취향, 엄밀한 검증, 안전성 배포 결정이 새로운 병목으로 작동하여 전체 루프의 가속이 제한된다. (과제 시작 수 감소, O*NET 과제 간 42.7%p 성과 격차, 인간 인터뷰 결과, 백그라운드 플릿 제외 사실과 가장 부합함).</li>
+</ul>
+<p><strong>최종 결론:</strong> 현재 데이터는 '해석 C(병목 이동 및 인간 감독 하의 병렬 수행)'에 가장 높은 부합도를 보인다. 가속은 연구 전선 전체에서 일률적으로 일어나는 것이 아니라 뾰족한 봉우리와 깊은 골짜기가 공존하는 'Jagged Frontier' 형태를 유지하고 있다.</p>
+<h5 id="6-4-거버넌스-및-정책적-제언">6.4 거버넌스 및 정책적 제언</h5>
+<p>12월 중간 업데이트는 Past-data 수정과 방법론적 한계를 공개하여 투명성을 일부 제고했으나, 거버넌스 관점에서는 원자료(Raw Data) 미공개, 산출 품질 및 인과성 미측정, RSI 징후 판별을 위한 외부 독립 감사 부재라는 한계를 여전히 안고 있다.</p>
+<p><strong>향후 공시 및 정책 점검 체크리스트:</strong></p>
+<ul>
+<li>[ ] <strong>자동화 플릿 독립 공시:</strong> 백그라운드 자동화 플릿(Autonomous Fleet)의 추론량 및 과제 성공률의 별도 독립 공시 여부</li>
+<li>[ ] <strong>시계열 소급 재산정:</strong> OECI 평가 시 동일 방법론(v1.3.1)을 과거 시점에 동일 적용한 소급 시계열 및 민감도 표 제공 여부</li>
+<li>[ ] <strong>인간 검토 오버헤드 정량화:</strong> 인간의 검토 시간, AI Slop 수정 재작업률, 버그 발생률을 포함한 정량적 오버헤드 지표 포함 여부</li>
+<li>[ ] <strong>과제 시작 수 추이 추적:</strong> 과제 시작 수 감소(-4.8%)의 지속성 여부 및 실험 수 상한 제외 비중(현 69%)의 변동 추이</li>
+<li>[ ] <strong>안전 통제성 동시 갱신:</strong> 능력 지수 상승과 정렬·모니터링·통제 가능성 평가의 동일 시점 동시 갱신 여부</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/agent/">Agent</a></li>
+<li><a href="../../concepts/jevons-paradox/">Jevons Paradox</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../kinds/document/">문서</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/ai-safety-governance/">AI 안전·거버넌스</a></li></ul></section>
+</main>
+</body>
+</html>

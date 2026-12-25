@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to make flash models even faster: optimizing DeepSeek V4.1 Flash 1017</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>How to make flash models even faster: optimizing DeepSeek V4.1 Flash 1017</h1>
+<p class="page-meta">웹 · 2026-12-25</p>
+<h2 id="요약">요약</h2>
+<p>DeepSeek V4.1 Flash 1017의 커널 퓨전·PDL·CUDA 그래프 최적화로 991 tokens/s 달성</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.baseten.co/blog/how-to-make-flash-models-even-faster-optimizing-deepseek-v41-flash-1017-fast">출처</a> · <a href="https://www.youtube.com/watch?v=G9_GNmWkIU4">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/decode/">Decode</a></li>
+<li><a href="../../concepts/mixture-of-experts/">Mixture-of-Experts</a></li>
+<li><a href="../../concepts/prefill/">Prefill</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/artificial-analysis/">Artificial Analysis</a></li>
+<li><a href="../../entities/orgs/deepseek/">DeepSeek</a></li>
+<li><a href="../../entities/people/alex-ker/">알렉스 케어</a></li>
+<li><a href="../../entities/people/alex-korte/">알렉스 코르테</a></li>
+<li><a href="../../entities/people/joyjit-daw/">조이지트 다우</a></li>
+<li><a href="../../entities/people/philip-kiely/">필립 키엘리</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="deepseek-v4-1-flash-1017-추론-최적화-기술-해설-보고서">DeepSeek V4.1 Flash 1017 추론 최적화 기술 해설 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 Baseten 기술 블로그에 게시된 &quot;How to make flash models even faster: optimizing DeepSeek V4.1 Flash 1017&quot; 문서를 바탕으로, 오픈소스 LLM인 DeepSeek V4.1 Flash 1017 모델의 추론 속도 및 비용 최적화 기법을 인프라 및 추론 최적화 관점에서 기술적으로 분석한 보고서입니다.</p>
+<p>플래시(Flash) 모델군은 저비용 파레토 최우선선(Pareto frontier)을 형성하며, 개발 작업 및 토큰 사용량이 많은 다중 턴(multi-turn) 서브에이전트 실행에 적합한 성능과 경제성을 제공합니다. DeepSeek V4.1 Flash 1017은 네이티브 정밀도 기준 552B 파라미터를 가진 MoE(Mixture of Experts) 구조로, 프리필(Prefill) 단계에서 8B, 디코드(Decode) 단계에서 16B 파라미터를 활성화하면서도 프론티어 상위 모델에 대등한 지능 수치(Artificial Analysis V5.0 Index 32점)를 제공합니다.</p>
+<p>Baseten 연구진은 이러한 플래시 모델의 잠재력을 극대화하기 위해 하드웨어 레이어에 근접한 세 가지 핵심 최적화 기법을 적용하였습니다. VRAM 데이터 이동 병목을 제거하는 <strong>커널 퓨전(Kernel Fusion)</strong>, GPU 실행 타임라인의 대기 시간을 줄이는 <strong>프로그래밍 방식 의존적 실행(PDL: Programmatic Dependent Launch)</strong>, 그리고 CPU 측 파이썬 스케줄러의 오버헤드를 줄이는 호스트 루프 최적화(Host Loop Minimization &amp; CUDA Graphs)가 이에 해당합니다.</p>
+<p>이러한 최적화를 통해 80개 이상의 커널 및 병목 지점을 개선하였으며, 그 결과 Artificial Analysis 벤치마크 기준 초당 991개의 출력 토큰(991 output tokens/s) 및 작업당 최저 시간(lowest time per task)을 달성하여 가성비와 지연 시간(Latency) 측면 모두에서 파레토 최우선선을 확보하였습니다.</p>
+<hr />
+<h4 id="2-주요-논점-및-기술-분석-key-points-technical-analysis">2. 주요 논점 및 기술 분석 (Key Points &amp; Technical Analysis)</h4>
+<h5 id="2-1-플래시-모델의-가성비-및-파레토-효율성-pareto-frontier-model-economics">2.1. 플래시 모델의 가성비 및 파레토 효율성 (Pareto Frontier &amp; Model Economics)</h5>
+<ul>
+<li><strong>본문 위치:</strong> &quot;TLDR&quot; 섹션 및 도입부 문단</li>
+</ul>
+<h6 id="세부-분석-내용">세부 분석 내용</h6>
+<ul>
+<li><strong>[사실(Fact)]</strong> DeepSeek V4.1 Flash 1017은 네이티브 정밀도(Native precision) 기준 총 552B 파라미터의 MoE 모델이며, 프리필 단계에서 8B, 디코드 단계에서 16B 파라미터가 활성화됩니다.</li>
+<li><strong>[사실(Fact)]</strong> Artificial Analysis V5.0 Index에서 DeepSeek V4.1 Flash 1017은 32점을 기록하여 대형 모델인 GLM-5.3과 동일한 점수를 달성했습니다.</li>
+<li><strong>[사실(Fact)]</strong> Cline의 테스트 결과에 따르면, Terminal-Bench 4.0에서 해당 모델은 5.6 Sol 모델보다 우수한 성과를 내면서 비용은 약 17배 절감(~17x cheaper)되었습니다.</li>
+<li><strong>[소스의 주장(Claim)]</strong> 플래시 모델은 저비용 파레토 최우선선을 점유하고 있으며, 메인 에이전트가 위임하는 토큰 집약적 작업(subagents)을 처리하기에 가장 균형 잡힌 선택입니다. 또한, 최적화 하네스(Harness)를 적용함으로써 모델의 가성비를 증폭시킬 수 있습니다.</li>
+<li><strong>[작성자 해석(Interpretation)]</strong> 활성화 파라미터(8B/16B) 대비 전체 파라미터(552B)의 차이가 큰 MoE 구조 특성상, 추론 최적화 하네스가 결합될 때 동일 정밀도 대비 정량적으로 비용 절감(약 1/3)과 속도 향상(약 4배)을 동시에 달성함으로써 파레토 최우선선에서의 경제성을 크게 강화함을 보여줍니다.</li>
+</ul>
+<h6 id="모델-성과-및-가성비-비교-데이터">모델 성과 및 가성비 비교 데이터</h6>
+<ul>
+<li><strong>Artificial Analysis V5.0 Index 점수:</strong> 32점 (GLM-5.3과 동일)</li>
+<li><strong>GLM-5.3 대비 경제성 및 속도:</strong> 비용 약 $\frac{1}{3}$ 수준, 속도 약 4배 향상</li>
+<li><strong>Terminal-Bench 4.0 성과 (Cline 테스트):</strong> 5.6 Sol 대비 성과 우수 및 비용 약 17배 절감 (~17x cheaper)</li>
+<li><strong>추론 속도 지표:</strong> 991 output tokens/s (Artificial Analysis 측정 기준)</li>
+</ul>
+<hr />
+<h5 id="2-2-커널-퓨전-최적화-kernel-fusion">2.2. 커널 퓨전 최적화 (Kernel Fusion)</h5>
+<ul>
+<li><strong>본문 위치:</strong> &quot;Kernel fusion&quot; 섹션</li>
+</ul>
+<h6 id="세부-분석-내용-2">세부 분석 내용</h6>
+<ul>
+<li><strong>[사실(Fact)]</strong> CUDA 환경에서 한 커널의 출력이 다음 커널의 입력으로 들어갈 때, 중간 결과가 VRAM을 왕복(Write $\rightarrow$ Read)하면서 메모리 대역폭 병목 및 커널 런처 오버헤드가 발생합니다. 커널 퓨전은 여러 커널을 하나로 결합하여 중간 데이터를 온칩(On-chip) 메모리에 유지시킵니다.</li>
+<li><strong>[사실(Fact)]</strong> 소스에서는 총 80개 이상의 커널과 병목 지점을 반복 최적화하였습니다.</li>
+<li><strong>[소스의 주장(Claim)]</strong> LLM의 순수 커널 실행 속도 자체보다 커널 간 I/O 데이터 이동이 주요 병목이 되는 경우가 많으며, 융합된 커널을 사용하면 수치 정밀도를 유지하면서 지연 시간을 대폭 줄일 수 있습니다.</li>
+<li><strong>[작성자 해석(Interpretation)]</strong> 연산 중심(Compute-bound) 작업이 아닌 메모리 대역폭 중심(Memory-bound) 작업이 주를 이루는 LLM 추론 특성상, VRAM 대역폭 접근 횟수를 줄이는 커널 퓨전이 임계 경로(Critical path) 지연 시간 단축의 핵심 요소로 작용합니다.</li>
+</ul>
+<h6 id="주요-커널-퓨전-적용-예시-3가지">주요 커널 퓨전 적용 예시 (3가지)</h6>
+<ol>
+<li><strong>QK-norm 커널 퓨전:</strong>
+<ul>
+<li><em>기존 방식:</em> Q 정규화, K 정규화, RoPE 적용을 개별 커널로 실행하여 단계마다 Q, K 데이터를 VRAM에 입출력함.</li>
+<li><em>퓨전 방식:</em> Q와 K를 단 한 번 읽어 들여 온칩 메모리에서 정규화 및 RoPE 적용을 동시에 수행한 후 최종 텐서만 VRAM에 작성함.</li>
+</ul>
+</li>
+<li><strong>MoE 레이어 라우터 커널 퓨전:</strong>
+<ul>
+<li><em>작동 방식:</em> 토큰 라우팅(Scatter), 전문가 선형 투영(Expert linear projections), 활성화 함수(Activation), 결합(Gather) 과정을 단일 퓨전 함수로 통합함.</li>
+<li><em>효과:</em> 동일한 수치 정밀도를 유지하면서 디코드 시간을 2.7ms 감소시킴.</li>
+</ul>
+</li>
+<li><strong>mHC (Manifold-Constrained Hyper-Connection) 커널 퓨전:</strong>
+<ul>
+<li><em>이론적 배경 및 작동 방식:</em> Residual 연결을 다중 스트림으로 확장한 Hyper-Connection은 표현력을 높이나 학습 불안정성(기울기 소실/폭주)을 유발할 수 있습니다. mHC는 연결 공간을 특정 매니폴드(Manifold)로 투영하여 기울기 안정성을 확보하는 구조입니다.</li>
+<li><em>개선 내용 및 효과:</em> Baseten 연구진은 DeepInfer 프로젝트에 공개되어 있던 기존 mHC 메가커널(Megakernel)을 배치 크기 1(Batch size 1) 환경에 맞게 개선하여 지연 시간을 낮추고 처리 속도를 30% 향상시켰습니다.</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h5 id="2-3-프로그래밍-방식-의존적-실행-pdl-programmatic-dependent-launch">2.3. 프로그래밍 방식 의존적 실행 (PDL: Programmatic Dependent Launch)</h5>
+<ul>
+<li><strong>본문 위치:</strong> &quot;PDL (Programmatic Dependent Launch)&quot; 섹션</li>
+</ul>
+<h6 id="세부-분석-내용-3">세부 분석 내용</h6>
+<ul>
+<li><strong>[사실(Fact)]</strong> 직렬로 실행되어야 하는 커널 관계에서 커널 A가 완료되어 VRAM에 결과를 플러시하기 전까지 커널 B가 시작되지 못하는 유휴 시간(Idle time)이 발생합니다.</li>
+<li><strong>[사실(Fact)]</strong> PDL 기술은 커널 A가 <code>cudaTriggerProgrammaticLaunchCompletion()</code>을 호출하여 신호를 보내면, 커널 B가 시작되어 A의 출력과 무관한 서문(Preamble/Prologue, 버퍼 초기화 및 VRAM 가중치 로드 등) 작업을 먼저 수행하고, 이후 <code>cudaGridDependencySynchronize()</code>를 통해 A의 글로벌 메모리 결과가 준비될 때까지 대기하는 메커니즘을 가집니다.</li>
+<li><strong>[소스의 주장(Claim)]</strong> PDL은 에이전트 워크로드의 길고 연속적인 디코드 루프에서 초당 토큰 수를 향상시키며, 타임라인 활용도를 극대화합니다.</li>
+<li><strong>[작성자 해석(Interpretation)]</strong> GPU 내부 자원이 이전 커널의 정리 단계와 다음 커널의 데이터 전처리 단계에서 겹치도록(Overlap) 설계함으로써 GPU 파이프라인 유휴율(Stall)을 하드웨어 레벨에서 최소화합니다.</li>
+</ul>
+<h6 id="엔비디아-아키텍처별-pdl-세분성-비교-및-mhc-적용-사례">엔비디아 아키텍처별 PDL 세분성 비교 및 mHC 적용 사례</h6>
+<ul>
+<li><strong>Blackwell (B200):</strong> 그리드 세분성(Grid-granular) 지원. 커널 B의 쓰레드 블록(CTA: Cooperative Thread Array)이 시작될 수 있으나, 의존성이 있는 연산 부분은 커널 A의 <em>모든</em> 쓰레드 블록이 글로벌 메모리에 결과를 플러시할 때까지 대기함 (DeepSeek-R1에서 처리량 2.8배 향상에 기여).</li>
+<li><strong>Vera Rubin:</strong> 차세대 세분성(Finer-grained) 지원. 소비자 쓰레드 블록(Consumer CTA)은 전체 그리드가 끝날 때까지 기다리지 않고, 필요한 데이터가 도착하는 즉시 의존 연산을 시작하여 커널 간 지연 시간을 단축함.</li>
+<li><strong>mHC 커널 내 PDL 적용 사례:</strong> mHC 블록 투영 시 고정 가중치(<code>hc_fn</code>)와 이전 커널(<code>fused all-reduce + post-processing kernel</code>)의 잔차(Residual) $x$ 결과값이 필요함. PDL을 적용하여 프롤로그(Prologue) 단계에서 잔차 $x$의 완료 여부와 관계없이 쓰레드 블록(CTA)이 <code>hc_fn</code> 가중치 슬라이스를 L2 캐시로 미리 가져옴(Prefetch).</li>
+</ul>
+<hr />
+<h5 id="2-4-호스트-루프-최적화-host-loop-minimization-cuda-graphs">2.4. 호스트 루프 최적화 (Host Loop Minimization &amp; CUDA Graphs)</h5>
+<ul>
+<li><strong>본문 위치:</strong> &quot;Host Loop Minimization&quot; 섹션</li>
+</ul>
+<h6 id="세부-분석-내용-4">세부 분석 내용</h6>
+<ul>
+<li><strong>[사실(Fact)]</strong> 호스트 루프는 GPU 작업을 관리하고 커널을 비동기적으로 스케줄링하는 CPU 측 제어 루프입니다. SGLang 환경에서 파이썬 스케줄러가 호스트 루프 역할을 수행합니다.</li>
+<li><strong>[사실(Fact)]</strong> CUDA 그래프(CUDA Graphs)는 GPU 연산 시퀀스를 기록하여 호스트 드라이버가 개별 커널을 매번 검증하지 않고 단일 실행(Single launch)으로 전체 시퀀스를 재생할 수 있게 합니다.</li>
+<li><strong>[소스의 주장(Claim)]</strong> 대형 모델은 개별 커널 실행 시간이 길어 CPU 스케줄러가 앞서나갈(Run ahead) 수 있는 반면, 활성화 파라미터가 적고 고성능 하드웨어에서 실행되는 소형 플래시 모델은 커널 실행 시간이 극도로 짧아 파이썬 스케줄러의 커널 큐잉 속도가 GPU 실행 속도를 따라가지 못해 GPU 유휴(Idle) 상태가 발생하는 병목이 초래됩니다.</li>
+<li><strong>[작성자 해석(Interpretation)]</strong> 파이썬 언어 자체의 느린 실행 속도로 인한 CPU-bound 병목을 CUDA Graphs 기반의 단일 런처 묶음 기법으로 해결하여 임계 경로(Critical path) 상의 CPU-GPU 인터페이스 병목을 제거했습니다.</li>
+</ul>
+<h6 id="디코드-및-프리필-단계별-cuda-그래프-적용-기법">디코드 및 프리필 단계별 CUDA 그래프 적용 기법</h6>
+<ul>
+<li><strong>디코드(Decode) 단계:</strong> 매 단계마다 텐서 형상이 일정하며 시퀀스당 토큰 수가 고정되어 있으므로(배치 크기만 변함), 배치 크기당 단일 CUDA 그래프로 전체 패스(Pass)를 캡처하여 파이썬 오버헤드를 제거함.</li>
+<li><strong>프리필(Prefill) 단계:</strong> 사용자 입력 길이가 가변적이어서 청크 경계 설정, 패딩, 어텐션 메타데이터 생성 등 CPU 개입이 필요함. SGLang 내 <strong>Breakable CUDA Graphs</strong>를 활성화하여 백여 개의 커널을 최소한의 그래프 세트로 그룹화함으로써 파이썬 스케줄러의 개별 커널 호출 비용을 임계 경로에서 제거함.</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-key-figures-authors">3. 등장 인물 및 화자 (Key Figures &amp; Authors)</h4>
+<p>본 소스 텍스트에 명시된 작성자 목록은 다음과 같습니다. 세부 직책 및 소속 정보는 소스 상에 서술되어 있지 않습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">한글 표기명</th>
+<th style="text-align:left">로마자 원문 (Original Name)</th>
+<th style="text-align:left">소스 내 명시된 역할</th>
+<th style="text-align:left">세부 직책 및 소속</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">알렉스 코르테</td>
+<td style="text-align:left">Alex Korte</td>
+<td style="text-align:left">공동 작성자 (Author)</td>
+<td style="text-align:left"><strong>확인 불가</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">알렉스 케어</td>
+<td style="text-align:left">Alex Ker</td>
+<td style="text-align:left">공동 작성자 (Author)</td>
+<td style="text-align:left"><strong>확인 불가</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">필립 키엘리</td>
+<td style="text-align:left">Philip Kiely</td>
+<td style="text-align:left">공동 작성자 (Author)</td>
+<td style="text-align:left"><strong>확인 불가</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">조이지트 다우</td>
+<td style="text-align:left">Joyjit Daw</td>
+<td style="text-align:left">공동 작성자 (Author)</td>
+<td style="text-align:left"><strong>확인 불가</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-주요-수치-및-시점-데이터-key-metrics-timestamps">4. 주요 수치 및 시점 데이터 (Key Metrics &amp; Timestamps)</h4>
+<p>소스 텍스트 전체에 등장하는 수치, 지표, 비용, 시점 데이터를 정리한 마크다운 표입니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분 / 지표 항목</th>
+<th style="text-align:left">수치 및 정량 데이터</th>
+<th style="text-align:left">데이터 문맥 및 소스 내 위치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>최초 게시일</strong></td>
+<td style="text-align:left">2026년 11월 10일 (November 10, 2026)</td>
+<td style="text-align:left">아티클 상단 서두 (Originally published)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>최종 수정일</strong></td>
+<td style="text-align:left">2026년 11월 30일 (November 30, 2026)</td>
+<td style="text-align:left">아티클 상단 서두 (Last updated)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>모델 전체 파라미터</strong></td>
+<td style="text-align:left">552B (5,520억 개)</td>
+<td style="text-align:left">&quot;TLDR&quot; 섹션 (Native precision MoE)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>프리필 활성화 파라미터</strong></td>
+<td style="text-align:left">8B (80억 개)</td>
+<td style="text-align:left">&quot;TLDR&quot; 섹션</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>디코드 활성화 파라미터</strong></td>
+<td style="text-align:left">16B (160억 개)</td>
+<td style="text-align:left">&quot;TLDR&quot; 섹션</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Artificial Analysis 점수</strong></td>
+<td style="text-align:left">32점 (V5.0 Index)</td>
+<td style="text-align:left">&quot;TLDR&quot; 섹션 (GLM-5.3과 동점)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>GLM-5.3 대비 비용 비율</strong></td>
+<td style="text-align:left">약 $\frac{1}{3}$ 수준 ($\approx$ ⅓ the cost)</td>
+<td style="text-align:left">&quot;TLDR&quot; 섹션</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>GLM-5.3 대비 속도 비율</strong></td>
+<td style="text-align:left">약 4배 (4x the speed)</td>
+<td style="text-align:left">&quot;TLDR&quot; 섹션</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Terminal-Bench 4.0 비용</strong></td>
+<td style="text-align:left">5.6 Sol 대비 약 17배 절감 (~17x cheaper)</td>
+<td style="text-align:left">&quot;TLDR&quot; 섹션 (Cline 테스트)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>추론 출력 속도</strong></td>
+<td style="text-align:left">초당 991 토큰 (991 output tokens/s)</td>
+<td style="text-align:left">&quot;TLDR&quot; 섹션 (Artificial Analysis 측정)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>최적화 커널 총 개수</strong></td>
+<td style="text-align:left">80개 이상 (80+ kernels)</td>
+<td style="text-align:left">&quot;TLDR&quot; 및 &quot;Kernel fusion&quot; 섹션</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>MoE 라우터 디코드 단축</strong></td>
+<td style="text-align:left">2.7ms 감소</td>
+<td style="text-align:left">&quot;Kernel fusion&quot; 섹션</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>mHC 커널 속도 향상</strong></td>
+<td style="text-align:left">30% 향상 (배치 크기 1 기준)</td>
+<td style="text-align:left">&quot;Kernel fusion&quot; 섹션</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Blackwell 처리량 향상</strong></td>
+<td style="text-align:left">2.8배 (2.8x throughput gains on DeepSeek-R1)</td>
+<td style="text-align:left">&quot;PDL&quot; 섹션 (NVIDIA 인용 데이터)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<p>소스 텍스트의 내용에 근거할 때, 다음과 같은 사항들은 소스 내에 언급되지 않았거나 확인이 불가능한 한계 영역입니다.</p>
+<ul>
+<li><strong>오픈소스 코드의 구체적 출시 일정 미기재:</strong> 소스에서는 커널 퓨전, PDL, 호스트 루프 최적화 관련 오픈소스 작업을 &quot;곧 출시(releasing open-source work soon)&quot;할 계획이라고만 명시하고 있으며, 정확한 공개 일자나 깃허브 리포지토리 링크는 제공되지 않습니다.</li>
+<li><strong>전체 최적화 커널 목록 부재:</strong> 총 80개 이상의 커널과 병목 지점을 최적화했다고 기술되어 있으나, 본문에서 구체적인 작동 방식이 설명된 커널은 QK-norm, MoE 라우터 커널, mHC 커널 3가지에 불과하며 나머지 77개 이상 커널의 상세 내역은 확인 불가능합니다.</li>
+<li><strong>작성자들의 세부 직책 및 전문 영역 정보 부재:</strong> 블로그 작성자로 등록된 4인(Alex Korte, Alex Ker, Philip Kiely, Joyjit Daw)의 Baseten 내 세부 직책(예: 수석 엔지니어, 연구원 등) 및 담당 역할은 소스 텍스트에 포함되어 있지 않습니다.</li>
+<li><strong>벤치마크 테스트 환경 하드웨어 사양의 일부 미비:</strong> Baseten의 991 tokens/s 측정 당시 사용된 구체적인 GPU 서버 인프라 구성(사용된 GPU 개수, 텐서 병렬화 설정 등)에 대한 구체적 스펙 데이터가 소스 텍스트에 서술되어 있지 않습니다.</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>17개 페이지</summary><ul><li><a href="../../concepts/decode/">Decode</a></li>
+<li><a href="../../concepts/mixture-of-experts/">Mixture-of-Experts</a></li>
+<li><a href="../../concepts/prefill/">Prefill</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/artificial-analysis/">Artificial Analysis</a></li>
+<li><a href="../../entities/orgs/deepseek/">DeepSeek</a></li>
+<li><a href="../../entities/people/alex-ker/">알렉스 케어</a></li>
+<li><a href="../../entities/people/alex-korte/">알렉스 코르테</a></li>
+<li><a href="../../entities/people/joyjit-daw/">조이지트 다우</a></li>
+<li><a href="../../entities/people/philip-kiely/">필립 키엘리</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></details></section>
+</main>
+</body>
+</html>

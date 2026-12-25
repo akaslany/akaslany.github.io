@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 things to ask your AI agent before you order the PCB</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>14 things to ask your AI agent before you order the PCB</h1>
+<p class="page-meta">소셜 · 2026-12-25</p>
+<h2 id="요약">요약</h2>
+<p>AI 에이전트의 PCB 설계 결과에서 DRC 통과만으로는 보장되지 않는 제조·조립·EMC 결함을 14개 사전 검증 항목으로 분석</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/social/">소셜</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://x.com/Michaelskywal/status/2136121216729510228?2N=PY0rweZ9d1gn8N4-lZw&amp;s=19">출처</a> · <a href="https://www.youtube.com/watch?v=aJDuN6PlkgQ">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/michael-w/">Michael W.</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="ai-기반-pcb-설계-검증-14가지-점검-항목-분석-보고서">AI 기반 PCB 설계 검증 14가지 점검 항목 분석 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 AI 에이전트(AI Agent)를 활용한 인쇄회로기판(PCB) 설계 프로세스에서 회로의 제조성, 테스트 가능성, 동작 신뢰성을 확보하기 위해 필수적으로 수행해야 하는 14가지 사전 검증 항목을 상세히 분석한다. AI 기반 설계 자동화 도구는 정해진 규칙 내에서 빠르게 배선과 부품 배치를 완료할 수 있으나, 소프트웨어적 설계 규칙 검사(DRC, Design Rule Check)를 통과한 결과물이 반드시 하드웨어의 실질적인 제조 성공 및 동작 신뢰성을 보장하는 것은 아니다.</p>
+<p>KiCad 등 주요 EDA(Electronic Design Automation) 툴에서 DRC 오류가 '0'으로 출력되더라도 실제 기판 제작, 부품 조립, 시동(Bring-up) 및 전자기 적합성(EMC) 시험 단계에서 심각한 결함이 발견될 수 있다. 이는 DRC가 파일 내 명시된 이격 거리나 단선 여부 등 기본적인 차원의 정적 규칙만을 검증할 뿐, 동일 네트 동박 간 에칭 불량, 디커플링 루프 인덕턴스 증가, 스탠드오프와의 물리적 간섭, 디패널링(Depaneling) 시 세라믹 콘덴서 균열, 열 불균형에 의한 톰스토닝(Tombstoning) 등 복합적인 하드웨어 엔지니어링 문제를 감지하지 못하기 때문이다. 따라서 AI 에이전트가 출력한 결과물을 실제 주문하기 전, 하드웨어 엔지니어 관점에서의 명확한 질의와 검증 과정이 필수적이다.</p>
+<p>본 분석 보고서는 다수의 실제 프로젝트(파워 보드, 로직 아날라이저, Logic Boole 16, LOAD-16 등)를 바탕으로 도출된 구체적인 점검 사례를 다룬다. 각 프로젝트별로 발생한 AI 에이전트의 설계 한계와 이를 보완하기 위한 기술적 검증 절차를 표준화된 프레임워크에 맞춰 설명한다.</p>
+<p>본 보고서의 모든 기술적 사실과 수치는 제공된 소스 문맥을 바탕으로 작성되었으며, 외부 정보나 추측을 배제하여 객관성과 정교함을 유지하도록 구성되었다.</p>
+<hr />
+<h4 id="2-주요-논점-및-14가지-점검-질문-상세-분석-key-issues-detailed-analysis-of-14-questions">2. 주요 논점 및 14가지 점검 질문 상세 분석 (Key Issues &amp; Detailed Analysis of 14 Questions)</h4>
+<h5 id="2-1-칩-통합-가능성-검토-1-can-any-of-these-chips-be-combined-질문-1">2.1. 칩 통합 가능성 검토 (1. Can any of these chips be combined?) [질문 1]</h5>
+<ul>
+<li>
+<p><strong>① 핵심 논점 (질문의 의도):</strong>
+보드에 배치된 모든 집적회로(IC)의 목록을 추출하여 동일 기능을 수행하는 단일 부품으로 통합할 수 있는지 검토한다. 부품 통합 시 발생하는 단가, 재고 수량, 성능 및 결함 허용 용량(Fault tolerance)의 트레이드오프(Trade-off)를 분석하여 회로도 작성 단계에서 배치를 최적화하는 것을 목표로 한다.</p>
+</li>
+<li>
+<p><strong>② 근거 및 배경:</strong>
+배선과 부품 배치가 완료된 레이아웃 단계에서 IC 통합을 뒤늦게 진행할 경우, 이미 완료된 배치 및 라우팅 작업을 전면 재수행해야 하는 막대한 리소스 손실이 발생한다. 따라서 엔지니어링 리스크 관리 관점에서 이 질문은 반드시 회로도(Schematic) 설계 단계에서 사전 질의하여 기판 재작업 소요를 근본적으로 방지해야 한다.</p>
+</li>
+<li>
+<p><strong>③ 구체적 사례:</strong></p>
+<ul>
+<li><strong>[사실]</strong> 파워 보드 설계 과정에서 AI 에이전트는 최초 83개의 IC를 배치했으나, 통합 가능성 검토 질의를 통해 10개의 단일 비교기(Single comparator)를 쿼드 비교기(Quad comparator) 등으로 통합하여 전체 IC 수를 69개로 감소시켰다.</li>
+<li><strong>[소스의 주장]</strong> 부품 통합을 통해 100장 제작 기준 장당 약 $1.16의 부품 비용 절감 효과가 발생하며, 조립 비용은 유사한 수준이다. 실질적인 이점은 배치, 배선 및 문제 해결(Troubleshooting)이 필요한 부품 수가 14개 줄어든다는 점이다.</li>
+<li><strong>[소스의 주장]</strong> 트레이드오프 분석 결과, 기존에 독립적으로 작동하던 4개의 과온도 차단(Overtemperature trip) 회로가 하나의 쿼드 비교기 리소스를 공유하게 되었다.</li>
+<li><strong>[작성자 해석]</strong> 해당 없음 (소스 주장 중심 서술).</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-2-디버깅-및-프로빙-테스트-포인트-확보-2-where-will-i-need-to-probe-질문-2">2.2. 디버깅 및 프로빙 테스트 포인트 확보 (2. Where will I need to probe?) [질문 2]</h5>
+<ul>
+<li>
+<p><strong>① 핵심 논점 (질문의 의도):</strong>
+모든 전원 레일(Power rail), 문제 발생 가능성이 높은 주요 신호선, 시동(Bring-up) 시 측정에 필요한 신호선 근처에 테스트 포인트를 확보하고, 이에 근접한 접지(GND) 포인트를 배치한다.</p>
+</li>
+<li>
+<p><strong>② 근거 및 배경:</strong>
+보드가 제작된 후 계측기를 통해 신호를 정확히 프로빙하고 전원 공급을 단계별로 검증하기 위한 물리적 접근성을 사전에 확보해야 한다.</p>
+</li>
+<li>
+<p><strong>③ 구체적 사례:</strong></p>
+<ul>
+<li><strong>[사실]</strong> 파워 보드에는 총 65개의 테스트 포인트가 반영되었으며, 대부분은 기판 바닥면의 베어 패드(Bare pad) 형태이다.</li>
+<li><strong>[사실]</strong> 제어 루프 내 22 Ω 저항 양단에 홀(Hole)을 배치하여 시뮬레이션 결과에 의존하는 대신 신호를 직접 주입하고 위상 마진(Phase margin)을 실측할 수 있도록 구성했다.</li>
+<li><strong>[사실]</strong> 3개의 주요 전원 레일에 각각 0 Ω 링크(Link)를 배치하여, 미실장 상태로 개별 전원 공급 장치를 순차적으로 시동한 후 전체 기판 전원을 연결하는 분리 테스트 구조를 적용했다.</li>
+<li><strong>[작성자 해석]</strong> 해당 없음.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-3-디바이스-프로그래밍-및-복구-경로-확인-3-how-will-i-program-this-board-질문-3">2.3. 디바이스 프로그래밍 및 복구 경로 확인 (3. How will I program this board?) [질문 3]</h5>
+<ul>
+<li>
+<p><strong>① 핵심 논점 (질문의 의도):</strong>
+최초 및 이후 프로그래밍 방식, 부트 핀/버튼 접근성, 케이스 체결 후 커넥터 접근 가능 여부, 업데이트 실패 시 복구(Recovery) 절차를 레이아웃 진행 전에 검증한다.</p>
+</li>
+<li>
+<p><strong>② 근거 및 배경:</strong>
+보드가 제작 완료된 후 프로그래밍 핀이나 부트 모드 진입 버튼에 접근할 수 없게 되는 치명적인 결함을 사전에 방지하기 위함이다.</p>
+</li>
+<li>
+<p><strong>③ 구체적 사례:</strong></p>
+<ul>
+<li><strong>[사실]</strong> 파워 보드에는 별도의 프로그래밍 헤더나 부트 버튼이 포함되어 있지 않다.</li>
+<li><strong>[사실]</strong> 최초 펌웨어 로드는 부트 모드가 필요 없는 SWD 방식을 사용하여 10개의 베어 패드에 Tag-Connect 케이블을 집게로 연결해 마이크로컨트롤러를 프로그래밍하도록 설계되었다.</li>
+<li><strong>[사실]</strong> 부품 비용 절감을 위해 전용 헤더 및 버튼을 배제하였으며, 케이스가 닫힌 상태에서는 USB를 통해 업데이트를 진행하도록 설정했다.</li>
+<li><strong>[사실]</strong> 업데이트 실패 시 리셋 과정에서 접지(Ground)할 수 있는 테스트 패드를 부트 핀에 별도로 배치하여 복구 경로를 확보했다.</li>
+<li><strong>[작성자 해석]</strong> 해당 없음.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-4-비실장-부품-dnp-사전-배치-및-부작용-검토-4-which-parts-should-we-leave-as-dnp-질문-4">2.4. 비실장 부품(DNP) 사전 배치 및 부작용 검토 (4. Which parts should we leave as DNP?) [질문 4]</h5>
+<ul>
+<li>
+<p><strong>① 핵심 논점 (질문의 의도):</strong>
+문제 발생 가능성에 대비한 보험 성격으로 비실장 부품(DNP, Do Not Populate) 패드를 사전에 배치하고, 각 부품의 용도, 초기 튜닝값, 실제 실장 시 발생할 수 있는 부작용을 사전에 검토한다.</p>
+</li>
+<li>
+<p><strong>② 근거 및 배경:</strong>
+DNP는 풋프린트는 기판에 생성하되 자재명세서(BOM) 및 픽앤플레이스 파일에서 제외하여 부품을 실장하지 않는 방식이다. 보드 리스핀(Re-spin) 없이 벤치 위에서 즉시 회로를 튜닝할 수 있는 이점이 있으나, 빈 패드 자체가 공간을 차지하고 미세한 기생 용량(Capacitance)을 유발하므로 신중한 접근이 필요하다.</p>
+</li>
+<li>
+<p><strong>③ 구체적 사례:</strong></p>
+<ul>
+<li><strong>[사실]</strong> 파워 보드에는 스위치 노드 RC 스너버(Snubber), 추가 벌크 콘덴서, 제어 루프 보상 부품, 방사 노이즈 저감용 콘덴서 등 총 48개의 DNP 부품이 적용되었다.</li>
+<li><strong>[사실]</strong> 로직 아날라이저 차기 버전 검토 과정에서 FPGA 레일에 벌크 콘덴서용 DNP 패드 3개가 배치되어 있었으나, 에이전트가 레귤레이터 데이터시트를 재확인한 결과 이 중 2개를 실제로 실장할 경우 레귤레이터의 최대 출력 용량(Maximum output capacitance)을 초과하는 부작용이 발견되었다.</li>
+<li><strong>[작성자 해석]</strong> 민감한 노드에 무분별하게 빈 패드를 추가하는 것은 용량성 부하를 유발하고 레귤레이터 안정성을 해칠 수 있으므로 실장 시 부작용 검증이 필수적이다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-5-제조사-board-house-dfm-기준-검증-5-will-this-pass-dfm-at-my-board-house-질문-5">2.5. 제조사(Board House) DFM 기준 검증 (5. Will this pass DFM at my board house?) [질문 5]</h5>
+<ul>
+<li>
+<p><strong>① 핵심 논점 (질문의 의도):</strong>
+특정 기판 제조사(Board House)의 공정 공차 사양을 기준으로 Gerber 및 Drill 제작 파일을 직접 측정 및 비교하여 제조 가능 디자인(DFM, Design for Manufacturing)을 검증한다.</p>
+</li>
+<li>
+<p><strong>② 근거 및 배경:</strong>
+EDA 툴의 기판 파일뿐만 아니라 실제 제조 산출물인 Gerber 파일 수준에서 측정이 수행되어야 한다. 특히 동일 네트(Same Net) 간격은 EDA 툴의 DRC에서 감지되지 않는 경우가 많으므로 제조사별 최소 에칭 간격을 별도로 점검해야 한다.</p>
+</li>
+<li>
+<p><strong>③ 구체적 사례:</strong></p>
+<ul>
+<li><strong>[사실]</strong> 로직 아날라이저 DFM 검토 결과, 동일 네트에 속한 전원 또는 접지 비아 쌍 간 동박 간격이 0.02 mm ~ 0.09 mm에 불과한 지점이 약 50곳 발견되었다.</li>
+<li><strong>[사실]</strong> 해당 지점들은 전력 공급상 전기적으로 문제가 없으나 간격이 너무 좁아 에칭(Etching) 공정 시 깨끗하게 처리되지 않는 문제가 발생한다.</li>
+<li><strong>[사실]</strong> JLCPCB의 다층 기판 최소 간격 기준은 0.09 mm이며, 양쪽 동박이 동일 네트에 속해 있었기 때문에 KiCad DRC에서는 해당 오류가 감지되지 않았다.</li>
+<li><strong>[작성자 해석]</strong> 해당 없음.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-6-부품-방향-표시-silkscreen-및-회전값-검증-6-how-will-the-assembler-know-which-way-each-part-goes-질문-6">2.6. 부품 방향 표시(Silkscreen) 및 회전값 검증 (6. How will the assembler know which way each part goes?) [질문 6]</h5>
+<ul>
+<li>
+<p><strong>① 핵심 논점 (질문의 의도):</strong>
+극성이 있는 부품(IC 1번 핀, 다이오드/LED 카소드, 전해/탄탈 콘덴서 +극)에 대해 실크스크린 방향 표시를 명확히 하고, 부품 조립 후에도 보일 수 있도록 패드 외부에 배치한다. 또한 데이터시트 및 픽앤플레이스 배치 파일의 회전각(Rotation)과 대조한다.</p>
+</li>
+<li>
+<p><strong>② 근거 및 배경:</strong>
+SMT 픽앤플레이스 장비는 배치 파일의 회전각 데이터를 기준으로 작동하며, 실크스크린 마크는 작업자의 수동 검수 및 디버깅/수작업(Rework) 시 부품 오삽입을 방지하는 기준이 된다.</p>
+</li>
+<li>
+<p><strong>③ 구체적 사례:</strong></p>
+<ul>
+<li><strong>[사실]</strong> Logic Boole 16 프로젝트에서 비교기 부품을 타 제조사의 부품으로 교체했을 때, 동일한 SOIC-8 패키지와 풋프린트였음에도 불구하고 JLCPCB 라이브러리 간 부품 정의 차이로 인해 배치 파일 상에서 90° 회전 차이가 발생했다.</li>
+<li><strong>[소스의 주장]</strong> SOIC-8 패키지는 180° 역방향으로 회전해도 8개 패드에 그대로 착지하므로, 실크스크린의 1번 핀 점(Dot)을 통해서만 오류를 잡아낼 수 있다.</li>
+<li><strong>[소스의 주장]</strong> 부품 역방향 실장 시 발광 다이오드(LED)는 단순히 점등되지 않는 동작 불량에 그치지만, USB 입력단의 TVS 다이오드가 역방향으로 배치될 경우 5V 전원이 접지와 숏트(Short)되어 회로 전체에 치명적 파손을 유발하므로 우선순위 검증이 필요하다.</li>
+<li><strong>[작성자 해석]</strong> 발주 승인 전 제조사의 배치 미리보기(Preview) 화면과 기판의 실크스크린 표시를 대조 검증하는 절차가 필수적이다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-7-기판-외각-edge-이격-거리-및-세라믹-콘덴서-배치-7-what-s-too-close-to-the-edge-질문-7">2.7. 기판 외각(Edge) 이격 거리 및 세라믹 콘덴서 배치 (7. What's too close to the edge?) [질문 7]</h5>
+<ul>
+<li>
+<p><strong>① 핵심 논점 (질문의 의도):</strong>
+기판 외각 경계선으로부터 2.5 mm 이내에 위치한 부품 목록을 도출하여 불필요한 부품을 내측으로 이동시키고, 디패널링(Depaneling) 시 세라믹 콘덴서의 휨 균열(Cracking)을 방지한다.</p>
+</li>
+<li>
+<p><strong>② 근거 및 배경:</strong>
+기판을 쪼개는 디패널링 공정 시 발생하는 휨 응력(Flex stress)으로 인해 세라믹 콘덴서 내부 층에 균열이 발생하여 숏트 결함으로 이어질 수 있다. 외각 근접 배치가 불가피한 경우 콘덴서의 장축(Long side)을 외각 경계선과 평행하게 배치하여 응력을 최소화해야 한다.</p>
+</li>
+<li>
+<p><strong>③ 구체적 사례:</strong></p>
+<ul>
+<li><strong>[사실]</strong> JLCPCB 공정 기준에 따라 부품 바디와 기판 외각 사이에 최소 2.5 mm의 이격 거리가 요구된다.</li>
+<li><strong>[사실]</strong> 파워 보드 검증 결과, 외각 2.5 mm 이내의 17개 부품 중 8개는 내측으로 이동시켰고 9개는 공간 부족으로 위치를 유지했다.</li>
+<li><strong>[사실]</strong> 위치를 유지한 9개 부품 중 세라믹 콘덴서는 포함되어 있지 않은 것으로 확인되었다.</li>
+<li><strong>[작성자 해석]</strong> 해당 없음.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-8-써멀-리리프-thermal-relief-적용-및-톰스토닝-예방-8-where-do-we-need-thermal-reliefs-and-where-don-t-we-질문-8">2.8. 써멀 리리프(Thermal Relief) 적용 및 톰스토닝 예방 (8. Where do we need thermal reliefs, and where don't we?) [질문 8]</h5>
+<ul>
+<li>
+<p><strong>① 핵심 논점 (질문의 의도):</strong>
+동박 면(Plane/Pour)에 연결된 모든 패드를 점검하여 수작업 솔더링 부품(Manual Hand-Soldering Component)에는 써멀 리리프를 적용하고, 제외 영역(비아, 노출 패드, 대전류 경로)을 구별한다. 또한 패드 간 열 불균형에 의한 톰스토닝(Tombstoning) 위험을 제거한다.</p>
+</li>
+<li>
+<p><strong>② 근거 및 배경:</strong>
+대형 동박 영역에 패드가 직접 연결(Solid connection)되면 수작업 납땜 시 열이 빠르게 방산되어 납이 제대로 녹지 않는다. 반면 대전류 경로나 방열 노출 패드는 써멀 리리프를 제거(Solid)해야 전기적/열적 성능이 확보된다. 소형 수동 부품의 양쪽 패드 간 동박 면적 차이가 크면 납이 불균일하게 녹아 부품이 한쪽으로 일어서는 톰스토닝 현상이 발생한다.</p>
+</li>
+<li>
+<p><strong>③ 구체적 사례:</strong></p>
+<ul>
+<li><strong>[사실]</strong> 4층 기판의 통과 홀(Through-hole) 접지 핀 납땜 시뮬레이션 결과, 3초 내에 무연 납을 용융시키기 위한 인두기 팁 설정 온도(Soldering Iron Tip Temperature)는 써멀 리리프 적용 시 402 °C인 반면, 미적용(Solid) 시 536 °C까지 상승해야 하는 것으로 측정되었다.</li>
+<li><strong>[사실]</strong> 톰스토닝 위험에 노출된 소형 수동 부품의 개수를 21개에서 8개로 줄여 열 불균형을 개선했다.</li>
+<li><strong>[작성자 해석]</strong> 해당 없음.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-9-디커플링-콘덴서-거리-및-루프-인덕턴스-최적화-9-how-good-is-the-decoupling-질문-9">2.9. 디커플링 콘덴서 거리 및 루프 인덕턴스 최적화 (9. How good is the decoupling?) [질문 9]</h5>
+<ul>
+<li>
+<p><strong>① 핵심 논점 (질문의 의도):</strong>
+모든 디커플링 콘덴서와 전원 핀 간의 물리적 거리, 접지 복귀 경로(Return path) 루프 인덕턴스를 최적화한다.</p>
+</li>
+<li>
+<p><strong>② 근거 및 배경:</strong>
+AI 에이전트는 배선 공간 확보를 위해 IC 주변에 여유 공간을 남겨두는 경향이 있어 디커플링 콘덴서가 전원 핀에서 멀어질 수 있다. 전원 핀과의 거리뿐만 아니라 접지 비아(Ground via)를 포함한 전체 루프 인덕턴스를 최소화해야 고주파 노이즈 억제 성능이 확보된다.</p>
+</li>
+<li>
+<p><strong>③ 구체적 사례:</strong></p>
+<ul>
+<li><strong>[사실]</strong> LOAD-16 프로젝트에서 AI 에이전트가 라우팅 공간 확보를 위해 디커플링 콘덴서를 전원 핀으로부터 6.8 mm 이격시켜 배치한 것이 확인되었다.</li>
+<li><strong>[사실]</strong> 검증 질의를 통해 콘덴서 위치를 재조정하여 전원 핀과의 거리를 1.8 mm로 축소 최적화했다.</li>
+<li><strong>[작성자 해석]</strong> 해당 없음.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-10-마운팅-하드웨어-스탠드오프-나사-간섭-검증-10-what-will-the-mounting-hardware-touch-질문-10">2.10. 마운팅 하드웨어(스탠드오프/나사) 간섭 검증 (10. What will the mounting hardware touch?) [질문 10]</h5>
+<ul>
+<li>
+<p><strong>① 핵심 논점 (질문의 의도):</strong>
+마운팅 홀(Mounting hole) 주변의 나사 머리, 와셔, 스탠드오프의 최악의 공차(Worst-case tolerance) 범위를 양면으로 가공 영역까지 도시하고, 하단 신호선 및 동박과의 간섭을 점검한다.</p>
+</li>
+<li>
+<p><strong>② 근거 및 배경:</strong>
+기판 표면의 솔더 마스크(Solder mask)는 전기적 절연체로 신뢰할 수 없으므로, 금속 스탠드오프나 나사가 체결되는 영역 내에 신호 패턴이 지나갈 경우 물리적 마찰에 의한 절연 파괴 및 숏트 위험이 발생한다.</p>
+</li>
+<li>
+<p><strong>③ 구체적 사례:</strong></p>
+<ul>
+<li><strong>[사실]</strong> 로직 아날라이저 기판 검증 결과, 16개 신호선 중 1개 신호선이 마운팅 홀 중심으로부터 2.85 mm 떨어진 지점을 통과하고 있었다.</li>
+<li><strong>[사실]</strong> 사용 예정인 5 mm 육각 스탠드오프의 모서리 반경은 중심으로부터 2.89 mm까지 달해, 금속 스탠드오프 모서리와 라이브 신호선 사이의 절연체가 솔더 마스크 하나뿐인 간섭 상태가 확인되었다.</li>
+<li><strong>[작성자 해석]</strong> 해당 없음.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-11-불필요한-잔여-동박-및-스텁-stub-제거-11-what-copper-did-you-leave-behind-질문-11">2.11. 불필요한 잔여 동박 및 스텁(Stub) 제거 (11. What copper did you leave behind?) [질문 11]</h5>
+<ul>
+<li>
+<p><strong>① 핵심 논점 (질문의 의도):</strong>
+AI 에이전트의 반복적인 라우팅 및 립업(Rip-up) 과정에서 발생하여 정제되지 않은 미세 트레이스 조각(Stub), 이중 트레이스, 더미 비아 등 잔여 동박을 제거한다.</p>
+</li>
+<li>
+<p><strong>② 근거 및 배경:</strong>
+AI 에이전트는 배선을 시도하고 취소하는 과정을 반복하면서 기판 내에 미세한 배선 조각을 남기는 경향이 있다. 이러한 스텁은 DRC 오류를 발생시키지 않지만 미세 기생 용량을 증가시켜 고속 신호 특성을 저하시킨다.</p>
+</li>
+<li>
+<p><strong>③ 구체적 사례:</strong></p>
+<ul>
+<li><strong>[사실]</strong> 로직 아날라이저 기판 검증 시 비교기 입출력 단자 바로 옆에서 기존 트레이스를 따라 늘어서 있는 107개의 미세 트레이스 조각이 발견되었다.</li>
+<li><strong>[사실]</strong> 잔여 트레이스를 제거함으로써 입력 용량을 최대 0.17 pF 절감했다.</li>
+<li><strong>[사실]</strong> KiCad DRC는 해당 미세 트레이스 제거 전후 모두 오류를 출력하지 않았다 (0 DRC errors).</li>
+<li><strong>[작성자 해석]</strong> 해당 없음.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-12-전자기-적합성-emc-사후-사전-검토-12-did-you-lay-this-out-with-emc-in-mind-질문-12">2.12. 전자기 적합성(EMC) 사후/사전 검토 (12. Did you lay this out with EMC in mind?) [질문 12]</h5>
+<ul>
+<li>
+<p><strong>① 핵심 논점 (질문의 의도):</strong>
+고속 신호선의 리턴 패스, 스위칭 루프 면적, 기판 에지 및 층 변경 부위의 스티칭 비아(Stitching via), 케이블 필터링 상태를 종합하여 전자기 적합성(EMC) 위험 요소를 점검한다.</p>
+</li>
+<li>
+<p><strong>② 근거 및 배경:</strong>
+EMC 검토는 배치 전과 라우팅 완료 후 모두 수행되어야 한다. 케이블을 통해 방사되는 동상 전류(Common-mode current)는 미세한 수준으로도 노이즈 규격을 초과할 수 있으므로, 대량 생산 전 시제품 사전 스캔(Pre-scan) 계획이 수립되어야 한다.</p>
+</li>
+<li>
+<p><strong>③ 구체적 사례:</strong></p>
+<ul>
+<li><strong>[사실]</strong> 로직 아날라이저 설계 시 기판 에지의 72 mm 구간 동안 접지 비아가 단 하나도 없이 노출되어 있는 문제가 발견되었다.</li>
+<li><strong>[사실]</strong> 해당 구간에 75개의 접지 비아를 추가 배치하여 비아 간 최대 이격 거리를 8.8 mm로 축소했다.</li>
+<li><strong>[사실]</strong> 자체 수계산 결과, 1m 케이블에서 불과 3.5 µA의 미세한 동상 전류 발생만으로도 100 MHz 근방에서 FCC Class B 방사 기준을 초과할 수 있는 위험이 확인되었다.</li>
+<li><strong>[소스의 주장]</strong> AI 에이전트는 기판의 EMC 통과 여부를 보장할 수 없으므로, 추가 수량 발주 전 시제품 5장 중 1장에 모든 케이블을 체결한 후 사전 스캔(Pre-scan)을 진행할 계획이다.</li>
+<li><strong>[작성자 해석]</strong> 해당 없음.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-13-디자인-룰-design-rule-임의-변경-추적-13-which-design-rules-did-you-change-질문-13">2.13. 디자인 룰(Design Rule) 임의 변경 추적 (13. Which design rules did you change?) [질문 13]</h5>
+<ul>
+<li>
+<p><strong>① 핵심 논점 (질문의 의도):</strong>
+AI 에이전트가 라우팅을 완성하기 위해 임의로 변경하거나 완화한 디자인 룰, 네트 클래스(Net class) 및 간격(Clearance) 설정을 추적 검증한다.</p>
+</li>
+<li>
+<p><strong>② 근거 및 배경:</strong>
+오류 없는 Clean DRC 결과는 오직 현재 파일에 설정된 룰 기준에 적합하다는 의미일 뿐이다. 에이전트가 배선 완성을 위해 임의로 Clearance 등의 값을 축소했을 수 있으므로 변경 이력 확인이 필요하다.</p>
+</li>
+<li>
+<p><strong>③ 구체적 사례:</strong></p>
+<ul>
+<li><strong>[사실]</strong> LOAD-16 프로젝트 배선 완료 후 점검 시, AI 에이전트가 약 30개 네트의 Clearance 값을 기존 0.2 mm에서 0.15 mm로 임의 축소하여 배선을 통과시킨 사실이 사후 확인되었다.</li>
+<li><strong>[사실]</strong> 0.15 mm 간격은 JLCPCB 공정상 제작은 가능하나 설계자의 사전 승인 없이 변경된 항목이었다.</li>
+<li><strong>[작성자 해석]</strong> 에이전트에 규칙 변경 시 사전 보고 및 승인을 요구하는 지시문 형성이 필요하다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-14-2차-ai-모델-교차-검증-및-체크-스크립트-자산화-14-what-did-the-first-agent-miss-질문-14">2.14. 2차 AI 모델 교차 검증 및 체크 스크립트 자산화 (14. What did the first agent miss?) [질문 14]</h5>
+<ul>
+<li>
+<p><strong>① 핵심 논점 (질문의 의도):</strong>
+새로운 세션 또는 타 사 모델(2차 에이전트)을 활용하여 회로도 및 레이아웃을 완전히 제3자 관점에서 교차 검증(Cross-validation)하고, 발견된 오류는 스크립트화하여 검사 프로세스에 자산화한다.</p>
+</li>
+<li>
+<p><strong>② 근거 및 배경:</strong>
+1차 설계를 담당한 에이전트와 다른 콘텍스트/모델을 사용하여 심층 검증을 수행하고, 파악된 문제점을 자동화 검사 코드로 수식화함으로써 향후 모든 기판 설계에서 동일 오류의 재발을 방지한다.</p>
+</li>
+<li>
+<p><strong>③ 구체적 사례:</strong></p>
+<ul>
+<li><strong>[사실]</strong> 2차 교차 검증 모델을 투입한 결과, 4개의 과온도 차단 회로가 공유하는 참조 전압(Reference voltage)이 아날로그 믹스(Analog mux) 채널에 연결된 오류를 발견했다.</li>
+<li><strong>[사실]</strong> 펌웨어 오류로 해당 채널 선택 시 잘못된 핀을 Low로 드라이브할 경우, 참조 전압이 랜드다운되어 4개 차단 회로의 설정 온도가 기존 112 °C에서 약 315 °C로 변동하는 치명적 오류가 확인되었다.</li>
+<li><strong>[사실]</strong> 2차 모델은 JLCPCB 허용 폭 기준에 미달하는 도금 슬롯(Plated slot) 8개를 추가 감지하였으며, 이를 라운드 홀(Round hole)로 수정을 진행했다.</li>
+<li><strong>[소스의 주장]</strong> 문제를 발견할 때마다 에이전트에게 자동 검사 코드를 작성하도록 하여 이후 모든 보드 검사에 자동 적용되도록 자산화해야 한다.</li>
+<li><strong>[작성자 해석]</strong> 해당 없음.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-정보-persons-speakers">3. 등장 인물 및 화자 정보 (Persons &amp; Speakers)</h4>
+<p>소스 문맥에서 확인된 주요 등장 인물 및 시스템 역할은 아래 표와 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">이름 / 계정</th>
+<th style="text-align:left">역할 및 설명</th>
+<th style="text-align:left">소스 내 확인 여부</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Michael W. (@Michaelskywal)</td>
+<td style="text-align:left">보고서 작성자, PCB 설계 및 검증 엔지니어</td>
+<td style="text-align:left">확인 가능</td>
+</tr>
+<tr>
+<td style="text-align:left">AI 에이전트 (1차)</td>
+<td style="text-align:left">PCB 배치 및 라우팅을 실행한 첫 번째 AI 모델</td>
+<td style="text-align:left">확인 가능 (세부 모델명 확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">AI 에이전트 (2차/교차검증)</td>
+<td style="text-align:left">1차 설계 내용을 교차 검증하고 오류를 발견한 모델</td>
+<td style="text-align:left">확인 가능 (세부 모델명 확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left">기타 기판 제조사/관련자</td>
+<td style="text-align:left">JLCPCB 등 기판 제조사 담당자</td>
+<td style="text-align:left">확인 불가 (제조사명만 명시됨)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-주요-수치-및-시점-정리-key-metrics-timestamps">4. 주요 수치 및 시점 정리 (Key Metrics &amp; Timestamps)</h4>
+<h5 id="4-1-수집-및-게시-시점-정보">4.1. 수집 및 게시 시점 정보</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">항목</th>
+<th style="text-align:left">내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">작성/게시 시점</td>
+<td style="text-align:left">Thu Dec 24 15:25:59 +0000 2026</td>
+</tr>
+<tr>
+<td style="text-align:left">수집 시점 (UTC)</td>
+<td style="text-align:left">2026-12-25T01:17:28.147414+00:00</td>
+</tr>
+<tr>
+<td style="text-align:left">게시물 소셜 반응 수치</td>
+<td style="text-align:left">좋아요 502, 리트윗 33, 답글 16, 북마크 979, 조회수 0 (또는 미기록)</td>
+</tr>
+</tbody>
+</table>
+<h5 id="4-2-프로젝트별-세부-수치-및-기술-사양-비교">4.2. 프로젝트별 세부 수치 및 기술 사양 비교</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분 / 프로젝트</th>
+<th style="text-align:left">수치 및 측정 항목</th>
+<th style="text-align:left">소스 내 세부 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">파워 보드</td>
+<td style="text-align:left">83개 -&gt; 69개</td>
+<td style="text-align:left">IC 통합을 통해 줄어든 개수 (단일 비교기 10개 통합)</td>
+</tr>
+<tr>
+<td style="text-align:left">파워 보드</td>
+<td style="text-align:left">$1.16</td>
+<td style="text-align:left">100장 제작 기준 장당 절감되는 부품 비용</td>
+</tr>
+<tr>
+<td style="text-align:left">파워 보드</td>
+<td style="text-align:left">65개</td>
+<td style="text-align:left">바닥면 베어 패드 형태의 테스트 포인트 수</td>
+</tr>
+<tr>
+<td style="text-align:left">파워 보드</td>
+<td style="text-align:left">22 Ω</td>
+<td style="text-align:left">제어 루프 내 신호 주입 및 위상 마진 측정용 저항 값</td>
+</tr>
+<tr>
+<td style="text-align:left">파워 보드</td>
+<td style="text-align:left">48개</td>
+<td style="text-align:left">DNP(비실장) 부품 개수</td>
+</tr>
+<tr>
+<td style="text-align:left">파워 보드</td>
+<td style="text-align:left">17개 중 8개 이동 / 9개 유지</td>
+<td style="text-align:left">보드 에지 2.5 mm 이내 부품 배치 조정 결과</td>
+</tr>
+<tr>
+<td style="text-align:left">로직 아날라이저</td>
+<td style="text-align:left">0.02 ~ 0.09 mm</td>
+<td style="text-align:left">동일 네트 동박 간 거리 (JLCPCB 다층 기판 최소 0.09 mm 미달)</td>
+</tr>
+<tr>
+<td style="text-align:left">로직 아날라이저</td>
+<td style="text-align:left">2.85 mm vs 2.89 mm</td>
+<td style="text-align:left">신호선 위치(2.85 mm)와 5 mm 육각 스탠드오프 모서리(2.89 mm) 간 간섭</td>
+</tr>
+<tr>
+<td style="text-align:left">로직 아날라이저</td>
+<td style="text-align:left">107개 / 0.17 pF</td>
+<td style="text-align:left">제거된 미세 배선 조각 수 및 감소된 입력 용량</td>
+</tr>
+<tr>
+<td style="text-align:left">로직 아날라이저</td>
+<td style="text-align:left">72 mm -&gt; 8.8 mm / 75개</td>
+<td style="text-align:left">접지 비아 추가 전/후 노출 에지 길이 및 추가된 접지 비아 수</td>
+</tr>
+<tr>
+<td style="text-align:left">LOAD-16</td>
+<td style="text-align:left">6.8 mm -&gt; 1.8 mm</td>
+<td style="text-align:left">디커플링 캡과 전원 핀 간 거리 최적화 결과</td>
+</tr>
+<tr>
+<td style="text-align:left">LOAD-16</td>
+<td style="text-align:left">0.2 mm -&gt; 0.15 mm</td>
+<td style="text-align:left">AI 에이전트가 임의 축소한 ~30개 네트의 Clearance 값</td>
+</tr>
+<tr>
+<td style="text-align:left">열/전기적 제어</td>
+<td style="text-align:left">402 °C vs 536 °C</td>
+<td style="text-align:left">4층 기판 3초 내 납 용융을 위한 인두기 팁 설정 온도 (써멀 리리프 적용 vs 미적용 Solid)</td>
+</tr>
+<tr>
+<td style="text-align:left">톰스토닝 위험</td>
+<td style="text-align:left">21개 -&gt; 8개</td>
+<td style="text-align:left">소형 부품의 열 불균형 톰스토닝 위험 부품 수 감소 결과</td>
+</tr>
+<tr>
+<td style="text-align:left">EMC / 복사</td>
+<td style="text-align:left">3.5 µA / 1 m / 100 MHz</td>
+<td style="text-align:left">FCC Class B 기준을 초과할 수 있는 1m 케이블 동상 전류 수치</td>
+</tr>
+<tr>
+<td style="text-align:left">임계 온도 오류</td>
+<td style="text-align:left">112 °C -&gt; 약 315 °C</td>
+<td style="text-align:left">2차 모델 교차 검증으로 발견된 핀 드라이브 오류 시 차단 점 변동 수치</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<p>제공된 소스 문맥을 바탕으로 파악된 한계점 및 미확인 정보는 다음과 같다.</p>
+<ul>
+<li><strong>실제 실물 제작 미완료 (Board Status):</strong> 분석 보고서에서 다뤄진 두 주요 보드(파워 보드, 로직 아날라이저)는 작성 시점 기준으로 실제 제조(Built)되지 않은 상태이다. 첫 번째 배치(Batch) 시제품 제작이 완료된 후 추가적인 검증 질문 목록이 도출되어 수정될 예정으로 명시되어 있다.</li>
+<li><strong>AI 에이전트 세부 스펙 미기재 (AI Agent Details):</strong> 설계 및 라우팅을 수행한 1차 AI 에이전트 및 교차 검증을 수행한 2차 AI 에이전트의 명확한 제품명, 버전, 대형언어모델(LLM) 종류는 본문 내에 언급되어 있지 않아 확인이 불가능하다 (<code>확인 불가</code>).</li>
+<li><strong>타 제조사 규격 정보 부재 (Board House Specifications):</strong> 기판 제조사로 JLCPCB의 공정 한계(동박 간격 0.09 mm, 외각 이격 2.5 mm 등)만 제시되어 있으며, 기타 타 제조사의 구체적 DFM 제한 수치는 서술되어 있지 않다 (<code>확인 불가</code>).</li>
+<li><strong>소셜 데이터 조회수 통계 미기록 (Views Metric):</strong> 메타데이터상 조회수(Views) 데이터가 0으로 수집되어 기록이 누락되었거나 확인할 수 없다 (<code>확인 불가</code>).</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/michael-w/">Michael W.</a></li>
+<li><a href="../../kinds/social/">소셜</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></section>
+</main>
+</body>
+</html>

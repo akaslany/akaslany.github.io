@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marlin: Recurrent KV Memory for Looped Language Models</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Marlin: Recurrent KV Memory for Looped Language Models</h1>
+<p class="page-meta">논문 · 2026-12-25</p>
+<h2 id="요약">요약</h2>
+<p>Marlin은 루프 언어 모델의 매니폴드 불일치와 KV 메모리 경합을 해결해 2-hop 잠재 추론을 개선한다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/paper/">논문</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://arxiv.org/pdf/2612.39723">출처</a> · <a href="https://www.youtube.com/watch?v=_M1jRm0hEm8">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/chain-of-thought/">Chain-of-Thought</a></li>
+<li><a href="../../concepts/latent-reasoning/">Latent Reasoning</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/gregory-sarantinos/">Gregory Sarantinos</a></li>
+<li><a href="../../entities/people/konstantinos-sarantinos/">Konstantinos Sarantinos</a></li>
+<li><a href="../../entities/people/wang/">왕</a></li>
+<li><a href="../../entities/people/zhu/">Zhu</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="marlin-루프-언어-모델을-위한-재귀적-kv-메모리-메커니즘-해설-보고서">Marlin: 루프 언어 모델을 위한 재귀적 KV 메모리 메커니즘 해설 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>사전 학습된 루프 언어 모델(Looped Language Models)은 토큰마다 공유된 트랜스포머(Transformer) 블록을 반복적으로 재사용함으로써 매개변수 효율성과 테스트 시점 연산(test-time compute) 확장성을 극대화하는 신흥 아키텍처다. 그러나 이러한 모델들은 원자적 사실(atomic facts)을 완벽히 기억하고 있음에도 불구하고, 생각의 사슬(Chain-of-Thought, CoT) 텍스트를 직접 생성하지 않는 조건에서는 미확인(unseen) 2단계(two-hop) 질의에 대해 0.0%의 정밀 정확도(strict accuracy)를 보이는 치명적인 기능적 결함을 드러낸다.</p>
+<p>이러한 다단계 잠재 추론 실패의 원인은 상호 결합된 두 가지 구조적 병목 현상에 기인한다. 첫째, 중간 루프를 이탈하는 은닉 상태(hidden states)가 출력 언임베딩 부공간($W_{out}$)에 잔류하여 다음 루프의 입력 임베딩 매니폴드($E_{in}$)와 일치하지 않는 <strong>매니폴드 불일치(Manifold Mismatch)</strong> 현상이다. 둘째, 제자리 업데이트(in-place update) 방식의 기존 루프 연산이 프롬프트 엔티티($e_1$)로 점유된 프레픽스 KV 캐시로 인해 다중 토큰 다리 엔티티(bridge entity, $e_2$)를 보존할 수 없는 <strong>KV 메모리 경합(KV Memory Contention)</strong> 현상이다.</p>
+<p>본 보고서에서 다루는 심층 연구 논문인 <strong>&quot;Marlin: Recurrent KV Memory for Looped Language Models&quot;</strong>(Konstantinos Sarantinos &amp; Gregory Sarantinos, Simeron Technologies)는 파라미터를 단 하나도 추가하지 않고(parameter-free) 이 두 병목을 근본적으로 해결하는 <strong>Marlin</strong> 메커니즘을 제안한다. Marlin은 미분 가능한 소프트 디코딩 기반 재매니폴딩과 재귀적 가상 프레픽스 KV 슬롯 주입 구조를 결합하여, CoT 토큰 출력 없이 2단계 및 고차 다단계 잠재 추론을 고속으로 수행하도록 설계되었다.</p>
+<p>본 분석 보고서는 소스 논문에 명시된 객관적 사실(Facts), 저자들의 직접적인 주장(Author Claims), 그리고 인공지능 연구 분석가의 기술적 해석<code>[분석가 해석]</code>을 명확히 구분하여 Marlin 메커니즘의 수학적·구조적 타당성, 실증적 성과, 체인 확장성, 그리고 기술적 한계점을 체계적으로 해설한다.</p>
+<hr />
+<h4 id="2-주요-논점-main-points-arguments">2. 주요 논점 (Main Points &amp; Arguments)</h4>
+<h5 id="2-1-루프-언어-모델의-다단계-추론-실패-원인-두-가지-병목-현상">2.1. 루프 언어 모델의 다단계 추론 실패 원인 (두 가지 병목 현상)</h5>
+<p>루프 언어 모델이 원자적 사실인 $e_1 \to e_2$(예: Alice의 배우자는 Bob)와 $e_2 \to e_3$(예: Bob의 거주지는 Paris)를 내부 파라미터로 완벽히 암기하고 있음에도, 다리 엔티티 $e_2$를 CoT로 명시하지 않을 때 $e_1 \to e_3$ 합성 추론에 실패하는 메커니즘은 다음과 같이 결합된 두 병목으로 정리된다.</p>
+<pre><code>[병목 1: 매니폴드 불일치 (Manifold Mismatch)]
+중간 루프 출력 (h) ──&gt; W_out 로짓 공간 잔류 ──&gt; (E_in 매니폴드 이탈) ──&gt; 다음 루프 FFN 입력 연산 실패
+
+[병목 2: KV 메모리 경합 (KV Memory Contention)]
+제자리 업데이트 (In-place) ──&gt; 프롬프트 e1이 KV 캐시 점유 ──&gt; 다중 토큰 e2 저장 불가 및 참조 차단
+</code></pre>
+<ol>
+<li><strong>매니폴드 불일치 (Manifold Mismatch):</strong>
+중간 루프를 빠져나오는 은닉 상태 $h$는 출력 언임베딩 로짓 부공간($W_{out}$)에 위치한다. 그러나 모델의 하위 피드포워드 레이어(FFN)가 다음 합성 단계($e_2 \to e_3$)의 사실을 검색하기 위해 수용해야 하는 입력 벡터는 입력 임베딩 매니폴드($E_{in}$) 공간에 존재해야 한다. 이 공간적 이탈로 인해 루프를 거칠수록 연속 잠재 표현이 붕괴(Continuous Representation Collapse)된다. <code>[분석가 해석: 이는 사전 학습된 트랜스포머의 FFN 레이어가 $E_{in}$ 매니폴드 상의 정규화된 입력만을 인과적 키/값으로 올바르게 해석하도록 최적화되어 있기 때문이다.]</code></li>
+<li><strong>KV 메모리 경합 (KV Memory Contention):</strong>
+기존 루프 모델의 제자리(in-place) 토큰 갱신 구조는 은닉 상태를 동일 위치에서 덮어쓸 뿐, 도출된 다리 엔티티 $e_2$를 별도로 보존할 전용 메모리 슬롯을 제공하지 않는다. 프롬프트 엔티티 $e_1$이 프레픽스 KV 캐시를 계속 독점하고 있으므로, 다운스트림 쿼리가 $e_2$를 인과적으로 참조하여 $e_3$를 도출하는 주의집중(Attention) 메커니즘이 차단된다.</li>
+</ol>
+<p>최근 수행된 주요 연구자들의 메커니즘 분석 결과는 아래 비교표와 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">연구 (연도)</th>
+<th style="text-align:left">분석 대상 및 핵심 발견 사항</th>
+<th style="text-align:left">소스 내 의의 및 저자 주장</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Chandradevan &amp; Ghosh (2026)</strong></td>
+<td style="text-align:left">사전 학습된 Ouro 및 Huginn 검증. 루프 수가 증가해도 미확인 2단계 체인 정확도는 0.0%로 붕괴됨을 입증 (내부 은닉 상태 선형 프로빙 시에는 $e_2$ 도출 가능).</td>
+<td style="text-align:left">루프 추가가 원자적 회상만 강화할 뿐 합성 추론을 형성하지 못함을 입증</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Zhu et al. (2026)</strong></td>
+<td style="text-align:left">루프 반복에 따른 로짓 궤적 분석. 후반 루프가 새로운 추론 단계를 형성하기보다 기존 출력 토큰 확률을 뾰족하게(sharpening) 만드는 데 그침을 규명.</td>
+<td style="text-align:left">단순 루프 반복의 다단계 추론 한계 제시</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Gong &amp; Wang (2026)</strong></td>
+<td style="text-align:left">선행 토큰의 KV 깊이(KV depth)에 루프 이점이 집중됨을 추적.</td>
+<td style="text-align:left">KV 메모리 슬롯 배치의 중요성 증명</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Alavi et al. (2026)</strong></td>
+<td style="text-align:left">연속 잠재 단계 간 매니폴드 불일치(Manifold Mismatch) 현상을 수식화 및 입증.</td>
+<td style="text-align:left">표현 붕괴(Representation Collapse) 원인 규명</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Fu et al. (2026)</strong></td>
+<td style="text-align:left">DiscoLoop 제안. 위치별 가이티드 잔차 투영을 적용했으나 사전 학습 모델 미세조정 시 정확도 1.7%~3.7%에 머묾.</td>
+<td style="text-align:left">전용 KV 슬롯 없는 제자리 투영의 한계 증명</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="2-2-marlin의-구조-및-동작-메커니즘">2.2. Marlin의 구조 및 동작 메커니즘</h5>
+<p>Marlin은 전체 루프 연산 예산을 초과하지 않으면서 추론 과정을 <strong>Phase 1</strong>과 <strong>Phase 2</strong>의 2단계로 분할하여 매니폴드 불일치와 KV 메모리 경합을 동시에 해결한다.</p>
+<pre><code>[Phase 1: K1 Loops &amp; 점진적 캐시 디코딩]
+Prompt (x1:T) ──&gt; Loop K1 ──&gt; h(K1) ──&gt; Soft Decoding (Φk) ──&gt; z1
+   └─&gt; Appending z1 ──&gt; 1-step Loop K1 ──&gt; Soft Decoding (Φk) ──&gt; z2 ... ──&gt; z1:M 생성
+
+[Phase 2: K2 Loops &amp; 재귀적 프레픽스 KV 주입]
+[BOS(x1), z1:M, x2:T] ──&gt; Loop K2 ──&gt; Direct Emission of e3 (0 CoT Tokens)
+</code></pre>
+<h6 id="1단계-phase-1---미분-가능한-재매니폴딩-phi_k-및-점진적-캐시-디코딩">1단계 (Phase 1 - 미분 가능한 재매니폴딩 $\Phi_k$ 및 점진적 캐시 디코딩)</h6>
+<p>프롬프트 $X = E_{in}(x_{1:T})$에 대해 $K_1$ 루프를 실행하여 다리 엔티티 정보가 담긴 최종 은닉 상태 $h \in \mathbb{R}^d$를 도출한다. 이를 $W_{out}$ 공간에서 $E_{in}$ 매니폴드로 투영하기 위해 상위 $k=128$ 소프트 디코딩과 온도시 $\tau=1.0$을 적용한다.</p>
+<p>$$\ell = W_{out}(h) \in \mathbb{R}^V, \quad I_k = \text{TopK}(\ell, k), \quad p_j = \frac{\exp(\ell_j / \tau)}{\sum_{j' \in I_k} \exp(\ell_{j'} / \tau)} \quad (j \in I_k)$$</p>
+<p>$$\bar{z} = \sum_{j \in I_k} p_j (E_{in})<em>j, \quad \Phi_k(h) = \frac{\rho</em>{in}}{\max(\text{RMS}(\bar{z}), 10^{-6})} \bar{z}$$</p>
+<p>여기서 $\rho_{in} = \text{sg}\left(\text{RMS}((E_{in})<em>v)\right)$는 $E</em>{in}$ 전체 행의 평균 RMS 값을 나타내는 스톱 그라디언트(stop-gradient) 상수로, 볼록 조합(convex combination) $\bar{z}$가 임베딩 구체 내부로 수축(contraction)되는 현상을 방지하고 $E_{in}$ 표준 크기로 복원(RMS norm matching)한다.</p>
+<p><strong>다중 슬롯($M &gt; 1$) 점진적 캐시 디코딩 절차:</strong>
+다중 토큰 다리 엔티티를 수용하기 위해 $M$개의 가상 슬롯 $z_{1:M}$을 생성할 때, Marlin은 1단계 연산을 다음과 같이 점진적 증분 캐시(cached incremental step) 방식으로 수행한다.</p>
+<ol>
+<li>프롬프트 $x_{1:T}$에 대해 $K_1$ 루프를 수행하고, 위치 $T$의 은닉 상태 $h_T^{(K_1)}$로부터 첫 번째 슬롯 $z_1 = \Phi_k(h_T^{(K_1)})$을 도출한다.</li>
+<li>각 $m = 2, \dots, M$ 단계에 대해, 직전 생성된 임베딩 $z_{m-1}$을 시퀀스 끝 위치($T+m-1$)에 결합하고, 1단계 KV 캐시를 유지한 상태에서 1개의 증분 단계를 $K_1$ 루프 동안 실행하여 은닉 상태 $h_{T+m-1}^{(K_1)}$을 얻은 후 $z_m = \Phi_k(h_{T+m-1}^{(K_1)})$을 구한다.</li>
+</ol>
+<h6 id="2단계-phase-2---재귀적-프레픽스-kv-슬롯-주입">2단계 (Phase 2 - 재귀적 프레픽스 KV 슬롯 주입)</h6>
+<p>Phase 1에서 생성된 $M$개의 정렬된 임베딩 $z_{1:M}$을 BOS($x_1$) 토큰 바로 직후, 프롬프트 토큰($x_{2:T}$) 앞의 가상 프레픽스 KV 슬롯에 결합한다.</p>
+<p>$$\tilde{X}^{(2)} = [E_{in}(x_1), z_1, \dots, z_M, E_{in}(x_2), \dots, E_{in}(x_T)] \in \mathbb{R}^{(T+M) \times d}$$</p>
+<p>이후 $K_2$ 루프를 실행하면, 모든 프롬프트 토큰이 $z_{1:M}$을 인과적으로 참조(causal attention)하여 하위 레이어에서 $e_2 \to e_3$ 사실 검색을 직접 트리거하고, CoT 토큰 없이 정답 $e_3$를 바로 출력한다.</p>
+<h6 id="huginn-3-5b-레이어-수-계산-정밀화">Huginn-3.5B 레이어 수 계산 정밀화</h6>
+<p>Huginn-3.5B는 2레이어 프렐류드(prelude), 4레이어 코어(core, $R=16$ 루프), 2레이어 코다(coda) 구조를 가진다. Marlin 적용 시 Phase 1과 Phase 2에서 각각 프렐류드와 코다를 1회씩 독립 실행하므로($K_1=8, K_2=8$), Phase 당 $2 + (8 \times 4) + 2 = 36$ 레이어가 소요되어 총 72 레이어 연산을 수행한다 (Native 68 레이어: $2 + (16 \times 4) + 2$ 대비 4 레이어 증가).</p>
+<h6 id="기존-방식과의-구조-및-성능-비교">기존 방식과의 구조 및 성능 비교</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">기존 루프 LM (Native)</th>
+<th style="text-align:left">DiscoLoop (In-Place)</th>
+<th style="text-align:left">Marlin (Recurrent Prefix KV)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>매니폴드 정렬</strong></td>
+<td style="text-align:left">없음 ($W_{out}$ 공간 잔류)</td>
+<td style="text-align:left">위치별 가이티드 잔차 투영</td>
+<td style="text-align:left">미분 가능 $\Phi_k$ ($E_{in}$ 매니폴드 완전 정렬)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>메모리 슬롯</strong></td>
+<td style="text-align:left">없음 ($e_1$ 프레픽스 독점)</td>
+<td style="text-align:left">없음 (동일 위치 덮어쓰기)</td>
+<td style="text-align:left">BOS 직후 $M$개 가상 프레픽스 KV 슬롯 ($z_{1:M}$)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>추론 파이프라인</strong></td>
+<td style="text-align:left">단일 단계 $R$ 루프</td>
+<td style="text-align:left">단일 단계 $R$ 루프</td>
+<td style="text-align:left">Phase 1 ($K_1$ 루프) $\to$ Phase 2 ($K_2$ 루프) 분할</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>미확인 2-Hop 정확도</strong></td>
+<td style="text-align:left"><strong>0.0%</strong></td>
+<td style="text-align:left"><strong>1.7% ~ 3.7%</strong></td>
+<td style="text-align:left"><strong>95.5% ~ 99.6%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>100-Hop 연장 정확도</strong></td>
+<td style="text-align:left"><strong>0.0%</strong></td>
+<td style="text-align:left"><strong>0.0%</strong></td>
+<td style="text-align:left"><strong>100.0%</strong> ($O(1)$ Fixed-Slot 적용 시)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="2-3-o-1-메모리-고정-슬롯-덮어쓰기-markovian-chain-extrapolation">2.3. $O(1)$ 메모리 고정 슬롯 덮어쓰기 (Markovian Chain Extrapolation)</h5>
+<p>1차 마르코프 체인($e_0 \to e_1 \to \dots \to e_H$) 연쇄 추론에서는 홉(hop) 수 $H$가 증가함에 따라 슬롯을 늘리지 않고, 시퀀스 2번 위치(BOS 직후)에 위치한 단일 레지스터 $z^{(s)} \in \mathbb{R}^d$만을 파괴적으로 덮어쓰는 $O(1)$ 메모리 고정 슬롯 메커니즘(Fixed-Slot Overwrite)을 적용한다.</p>
+<pre><code>[Hop s=1] Prompt (x1:T) ──&gt; Loop K1 ──&gt; z(1) 도출
+[Hop s=2] [BOS, z(1), x2:T] ──&gt; Loop K1 ──&gt; z(2)로 덮어쓰기 (z(1) 파괴)
+   ...
+[Hop s=H] [BOS, z(H-1), x2:T] ──&gt; Loop K2 ──&gt; final output eH 직접 디코딩
+</code></pre>
+<ul>
+<li>
+<p><strong>동작 수식:</strong>
+$$X^{(1)} = E_{in}(x_{1:T}) \in \mathbb{R}^{T \times d}, \quad X^{(s)} = [E_{in}(x_1), z^{(s-1)}, E_{in}(x_{2:T})] \in \mathbb{R}^{(T+1) \times d} \quad (s \ge 2)$$
+$$h^{(s)} = \text{Loop}<em>{K_1}(X^{(s)})</em>{L_s}, \quad z^{(s)} = \Phi_k(h^{(s)}) \quad (s = 1, \dots, H-1)$$
+여기서 $L_1 = T$, $s \ge 2$일 때 $L_s = T+1$이다. 마지막 $H$번째 홉에서는 $K_2$ 루프를 통해 최종 위치에서 $e_H$를 디코딩한다.</p>
+</li>
+<li>
+<p><strong>표현 붕괴 방지 원리 심화:</strong>
+짧은 체인($H \le 3$)으로만 학습되었음에도 불구하고, Marlin이 100단계(100 hops, $R=200$ 루프) 체인까지 <strong>100.0%의 exact 정확도</strong>를 유지하는 핵심 원인은 두 가지다.
+첫째, 매 홉마다 수식 $\Phi_k$를 거치면서 은닉 상태를 입력 임베딩 매니폴드($E_{in}$)로 재투영함으로써 잔여 노이즈 누적으로 인한 연속 표현 붕괴(Continuous Representation Drift)를 물리적으로 완전 차단한다.
+둘째, 매 홉마다 $K_1=2$ 고정 루프를 적용하므로 내부 루프 인덱스가 항상 사전 학습된 루프 경계인 $r \in {0, 1}$ 범위로 엄격히 고정된다. (Native 모델은 홉 증가 시 $r \bmod 4$로 루프 인덱스가 이탈하여 실패함). <code>[분석가 해석: 이는 단일 레지스터가 고정 크기 고속 재귀 메모리(fixed-width recurrent working memory)로 기능하여 무제한 길이에 대해 안정적인 상태 전이를 보장함을 의미한다.]</code></p>
+</li>
+</ul>
+<hr />
+<h5 id="2-4-주요-실증-연구-결과-empirical-findings">2.4. 주요 실증 연구 결과 (Empirical Findings)</h5>
+<p>4개 오픈소스 루프 언어 모델을 대상으로 진행한 실증 연구 결과는 Marlin의 뛰어난 다단계 추론 성능을 입증한다.</p>
+<h6 id="zero-leakage-2-hop-합성-벤치마크-balesni-n-243">Zero-Leakage 2-Hop 합성 벤치마크 (Balesni, $n=243$)</h6>
+<p>모든 기준 모델은 학습 데이터에 포함된 원자적 사실을 100.0% 암기했으나, 2단계 추론에서는 0.0%의 정확도를 기록했다. Marlin 미세조정 적용 후 성능 변화는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">모델 명칭 (개발사 / 구조)</th>
+<th style="text-align:left">미세조정 모드</th>
+<th style="text-align:left">추가 파라미터</th>
+<th style="text-align:left">연산 레이어 (Fwd)</th>
+<th style="text-align:left">Strict 2-Hop 정확도 (%)</th>
+<th style="text-align:left">1-토큰 / 다중토큰 정확도 (%)</th>
+<th style="text-align:left">다리 유출률 (Leak↓ %)</th>
+<th style="text-align:left">Phase 1 $e_2$ EM (%)</th>
+<th style="text-align:left">CoT 정확도 (%)</th>
+<th style="text-align:left">인과적 교체 플립률 (Swap Flip %)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Qwen3-1.7B</strong> (Alibaba, Dense)</td>
+<td style="text-align:left">Full</td>
+<td style="text-align:left">0</td>
+<td style="text-align:left">28</td>
+<td style="text-align:left">0.0</td>
+<td style="text-align:left">0.0 / 0.0</td>
+<td style="text-align:left">12.3</td>
+<td style="text-align:left">0.0</td>
+<td style="text-align:left">61.7</td>
+<td style="text-align:left">—</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Ouro-1.4B</strong> (ByteDance, 24L Untied)</td>
+<td style="text-align:left">Native+Aux</td>
+<td style="text-align:left">0</td>
+<td style="text-align:left">96</td>
+<td style="text-align:left">0.0</td>
+<td style="text-align:left">0.0 / 0.0</td>
+<td style="text-align:left">53.9</td>
+<td style="text-align:left">86.4</td>
+<td style="text-align:left">66.7</td>
+<td style="text-align:left">0.0</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">DiscoLoop</td>
+<td style="text-align:left">2,049</td>
+<td style="text-align:left">96</td>
+<td style="text-align:left">1.7</td>
+<td style="text-align:left">1.9 / 0.0</td>
+<td style="text-align:left">51.0</td>
+<td style="text-align:left">78.6</td>
+<td style="text-align:left">20.6</td>
+<td style="text-align:left">3.0</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Marlin ($M=4$)</strong></td>
+<td style="text-align:left"><strong>0</strong></td>
+<td style="text-align:left"><strong>96</strong></td>
+<td style="text-align:left"><strong>98.8</strong></td>
+<td style="text-align:left"><strong>99.1 / 96.7</strong></td>
+<td style="text-align:left"><strong>0.4</strong></td>
+<td style="text-align:left"><strong>99.6</strong></td>
+<td style="text-align:left"><strong>97.5</strong></td>
+<td style="text-align:left"><strong>98.0</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Ouro-2.6B</strong> (ByteDance, 48L Untied)</td>
+<td style="text-align:left">Native+Aux</td>
+<td style="text-align:left">0</td>
+<td style="text-align:left">192</td>
+<td style="text-align:left">0.0</td>
+<td style="text-align:left">0.0 / 0.0</td>
+<td style="text-align:left">64.6</td>
+<td style="text-align:left">86.4</td>
+<td style="text-align:left">57.6</td>
+<td style="text-align:left">0.0</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">DiscoLoop</td>
+<td style="text-align:left">2,049</td>
+<td style="text-align:left">192</td>
+<td style="text-align:left">3.7</td>
+<td style="text-align:left">3.8 / 3.3</td>
+<td style="text-align:left">65.0</td>
+<td style="text-align:left">73.3</td>
+<td style="text-align:left">30.0</td>
+<td style="text-align:left">4.0</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Marlin ($M=4$)</strong></td>
+<td style="text-align:left"><strong>0</strong></td>
+<td style="text-align:left"><strong>192</strong></td>
+<td style="text-align:left"><strong>99.6</strong></td>
+<td style="text-align:left"><strong>99.5 / 100.0</strong></td>
+<td style="text-align:left"><strong>0.4</strong></td>
+<td style="text-align:left"><strong>100.0</strong></td>
+<td style="text-align:left"><strong>100.0</strong></td>
+<td style="text-align:left"><strong>100.0</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Huginn-3.5B</strong> (UMD, $R=16$ Tied)</td>
+<td style="text-align:left">Native+Aux</td>
+<td style="text-align:left">LoRA</td>
+<td style="text-align:left">0</td>
+<td style="text-align:left">68</td>
+<td style="text-align:left">0.0</td>
+<td style="text-align:left">0.0 / 0.0</td>
+<td style="text-align:left">15.2</td>
+<td style="text-align:left">41.2</td>
+<td style="text-align:left">79.8</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Marlin ($M=4$)</strong></td>
+<td style="text-align:left"><strong>LoRA</strong></td>
+<td style="text-align:left"><strong>0</strong></td>
+<td style="text-align:left"><strong>72</strong></td>
+<td style="text-align:left"><strong>99.2</strong></td>
+<td style="text-align:left"><strong>99.5 / 97.4</strong></td>
+<td style="text-align:left"><strong>0.4</strong></td>
+<td style="text-align:left"><strong>99.6</strong></td>
+<td style="text-align:left"><strong>95.9</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Native+Aux</td>
+<td style="text-align:left">Full</td>
+<td style="text-align:left">0</td>
+<td style="text-align:left">68</td>
+<td style="text-align:left">0.0</td>
+<td style="text-align:left">0.0 / 0.0</td>
+<td style="text-align:left">16.9</td>
+<td style="text-align:left">38.3</td>
+<td style="text-align:left">77.0</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Marlin ($M=4$)</strong></td>
+<td style="text-align:left"><strong>Full</strong></td>
+<td style="text-align:left"><strong>0</strong></td>
+<td style="text-align:left"><strong>72</strong></td>
+<td style="text-align:left"><strong>95.5</strong></td>
+<td style="text-align:left"><strong>96.1 / 92.1</strong></td>
+<td style="text-align:left"><strong>0.4</strong></td>
+<td style="text-align:left"><strong>99.6</strong></td>
+<td style="text-align:left"><strong>96.3</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Dory1.0-4B</strong> (NVIDIA, nGPT Untied)</td>
+<td style="text-align:left">Native+Aux</td>
+<td style="text-align:left">Full</td>
+<td style="text-align:left">0</td>
+<td style="text-align:left">96</td>
+<td style="text-align:left">0.0</td>
+<td style="text-align:left">0.0 / 0.0</td>
+<td style="text-align:left">22.6</td>
+<td style="text-align:left">90.9</td>
+<td style="text-align:left">79.8</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Marlin ($M=4$)</strong></td>
+<td style="text-align:left"><strong>Full</strong></td>
+<td style="text-align:left"><strong>0</strong></td>
+<td style="text-align:left"><strong>72 (-25%)</strong></td>
+<td style="text-align:left"><strong>98.4</strong></td>
+<td style="text-align:left"><strong>98.7 / 94.7</strong></td>
+<td style="text-align:left"><strong>0.0</strong></td>
+<td style="text-align:left"><strong>99.2</strong></td>
+<td style="text-align:left"><strong>99.2</strong></td>
+</tr>
+</tbody>
+</table>
+<h6 id="인과적-교체-causal-swap-의-masked-vs-unmasked-조건-분석">인과적 교체(Causal Swap)의 Masked vs Unmasked 조건 분석</h6>
+<p>100개 무작위 검증 쌍에 대한 인과적 교체 실험에서 Marlin은 $e_1$-masked 조건 하에 96.0% ~ 100.0%의 높은 교체 플립률(Swap Flip)을 나타냈다.
+그러나 위키피디아(TwoHopFact) 오픈 도메인 평가 시, $e_1$-masked 조건에서는 Marlin이 +64.3 pp의 순 상승률(Net Lift)을 기록한 반면, <strong>Unmasked 조건에서는 위키피디아 교체 플립률이 7.1%에 불과</strong>했다. <code>[분석가 해석: 이는 프롬프트 텍스트 단서가 가려지지 않은 일반적인 오픈 도메인 추론 시, Phase 2가 가상 KV 메모리 슬롯의 신호뿐만 아니라 프롬프트 텍스트 표지(textual cues)에 크게 의존한다는 동작 특성을 나타낸다.]</code></p>
+<h6 id="위키피디아-transfer-및-h100-gpu-연산-속도">위키피디아 Transfer 및 H100 GPU 연산 속도</h6>
+<ul>
+<li><strong>TwoHopFact 전이 평가:</strong> 26개 미확인 관계 유형에서 Marlin은 조건부 합성성 $C(R)$ 83.0%를 달성하여 Base Ouro-1.4B(64.3%), Native(75.6%), Qwen3-4B(65.2%)를 상회했다.</li>
+<li><strong>일반 언어 성능:</strong> 표준 4루프 모드에서 WikiText-2 혼잡도(Perplexity)를 17.00으로 낮추었으며(Native 17.90), ARC-Easy 80.0%, ARC-Challenge 54.5%의 우수한 일반 언어 능력을 유지했다.</li>
+<li><strong>H100 GPU 추론 지연 시간:</strong> 배치 크기 16 환경에서 4슬롯 Marlin은 24토큰 CoT 대비 <strong>6.3배 ~ 7.0배 빠른 속도</strong>(Ouro-1.4B: 14.48ms vs 95.94ms, Ouro-2.6B: 27.00ms vs 188.50ms)를 달성했다. 단일 슬롯($M=1$) 디코딩 시 최대 <strong>11.3배 ~ 12.3배</strong> 속도가 향상되었다.</li>
+</ul>
+<hr />
+<h5 id="2-5-메커니즘-소거-연구-ablation-studies-및-무보조-학습">2.5. 메커니즘 소거 연구 (Ablation Studies) 및 무보조 학습</h5>
+<p>Ouro-1.4B 모델 대상 소거 실험을 통해 Marlin의 각 구성 요소가 지닌 필요성을 입증했다.</p>
+<pre><code>[소거 실험 결과 및 미확인 2-Hop 정확도]
+
+Marlin M=4 (Prefix)           |===================================| 98.8%
+Marlin-Suffix M=4             |=================================| 96.3%
+Zero-Aux + Drop Marlin M=1    |============================| 85.2%
+Marlin M=1 (Ungated, No Aux)  |=================| 51.4%
+----------------------------------------------------------------------- (붕괴 장벽)
+DiscoLoop + Aux               |= 1.7%
+Raw-Hidden Prefix (Coconut)   | 0.0%
+Native + Aux                  | 0.0%
+</code></pre>
+<ol>
+<li><strong>$\Phi_k$ 재투영과 전용 KV 슬롯의 동시 필요성:</strong>
+<ul>
+<li>$\Phi_k$를 제거하고 Coconut 방식처럼 날(raw) 은닉 상태를 프레픽스/서픽스 슬롯에 그대로 작성한 경우(Raw-Hidden), Phase 1 다리 EM 정확도가 88.5%로 높았음에도 불구하고 미확인 2-Hop 정확도는 <strong>0.0%로 완전 붕괴</strong>했다.</li>
+<li>전용 KV 슬롯 없이 제자리 갱신만 적용한 DiscoLoop 또한 1.7%에 그쳤다. 따라서 매니폴드 재투영 $\Phi_k$와 전용 KV 슬롯이 동시에 존재해야만 잠재 다단계 추론이 성립한다.</li>
+</ul>
+</li>
+<li><strong>무보조 학습 (Zero-Auxiliary Training):</strong>
+<ul>
+<li>다리 레이블($e_2$) 감독 없이($\lambda_{aux}=0$), 프롬프트 내부 키 드롭아웃(Interior Prompt-Key Dropout, $p_{drop}=0.5$)만 적용한 결과, 단일 슬롯($M=1$) Marlin만으로 <strong>85.2%의 strict 정확도</strong>와 85.0%의 인과적 플립률을 달성했다. <code>[분석가 해석: 이는 올바른 KV 메모리 구조가 주어지면, 복잡한 보조 손실 없이 최종 정답 교차 엔트로피(CE) 손실만으로도 모델이 다리 엔티티를 자발적으로 탐색·작성함을 명백히 보여준다.]</code></li>
+</ul>
+</li>
+</ol>
+<hr />
+<h4 id="3-등장-인물-및-화자-people-organizations-models">3. 등장 인물 및 화자 (People, Organizations &amp; Models)</h4>
+<h5 id="저자-및-연구-기관">저자 및 연구 기관</h5>
+<ul>
+<li><strong>Konstantinos Sarantinos</strong> (Simeron Technologies, 주저자, costas@simeron.ai)</li>
+<li><strong>Gregory Sarantinos</strong> (Simeron Technologies, 공저자, gregory@simeron.ai)</li>
+</ul>
+<h5 id="평가-및-미세조정-대상-루프-언어-모델">평가 및 미세조정 대상 루프 언어 모델</h5>
+<ul>
+<li><strong>ByteDance Ouro-1.4B / Ouro-2.6B:</strong> 바이트댄스(ByteDance)에서 개발한 24레이어/48레이어 미연결(untied) 4-코어 루프 언어 모델.</li>
+<li><strong>UMD Huginn-3.5B:</strong> 메릴랜드 대학교(UMD)에서 개발한 16-루프 연결(tied) 언어 모델 (2L 프렐류드, 4L 코어, 2L 코다).</li>
+<li><strong>NVIDIA Dory1.0-4B:</strong> 엔비디아(NVIDIA)에서 개발한 Normalized-GPT(nGPT) 기반 미연결 루프 모델 (Marlin 적용 시 레이어 pass 25% 절감: 96 블록 $\to$ 72 블록).</li>
+</ul>
+<h5 id="참조-모델-및-대조군-아키텍처">참조 모델 및 대조군 아키텍처</h5>
+<ul>
+<li><strong>Alibaba Qwen3-1.7B / Qwen3-4B:</strong> 알리바바(Alibaba)의 단일 패스 덴스(Dense) 기준 모델.</li>
+<li><strong>DiscoLoop:</strong> Fu et al.(2026)이 제안한 위치별 잔차 투영 기반 제자리 루프 미세조정 대조군.</li>
+<li><strong>Coconut:</strong> Hao et al.(2024) 방식의 날(raw) 은닉 상태 직렬 전달 대조군.</li>
+</ul>
+<p><em>확인 불가: 소스 논문 내 저자(Konstantinos Sarantinos, Gregory Sarantinos) 외 추가적인 발표자, 감수자 또는 구체적 인물 화자는 확인 불가함.</em></p>
+<hr />
+<h4 id="4-주요-수치-및-실험-시점-verifiable-data-timeline-points">4. 주요 수치 및 실험 시점 (Verifiable Data &amp; Timeline Points)</h4>
+<h5 id="상세-정량-데이터-및-하이퍼파라미터-appendix-c-통합">상세 정량 데이터 및 하이퍼파라미터 (Appendix C 통합)</h5>
+<ul>
+<li><strong>소프트 디코딩 규격:</strong> Top-$k = 128$, 온도 $\tau = 1.0$, RMS norm matching 적용.</li>
+<li><strong>Balesni 벤치마크 학습 및 평가:</strong> 학습 데이터 68,580개 (직접 2-Hop 13,500개), 평가 데이터 $n=243$ (Zero entity overlap). 1 에포크 학습, 배치 크기 64, $\lambda_{aux}=0.5$.</li>
+<li><strong>최고 학습률 (Peak Learning Rate):</strong>
+<ul>
+<li>Ouro-1.4B 및 Qwen3-1.7B: $3.0 \times 10^{-5}$</li>
+<li>Ouro-2.6B: $2.5 \times 10^{-5}$</li>
+<li>Huginn-3.5B LoRA ($r=64, \alpha=128$): $2.0 \times 10^{-4}$</li>
+<li>Huginn-3.5B Full 및 Dory1.0-4B: $2.0 \times 10^{-5}$</li>
+<li>Projection Gate (DiscoLoop 및 Gated Marlin): $3.0 \times 10^{-3}$</li>
+</ul>
+</li>
+<li><strong>가중치 감쇠 및 옵티마이저:</strong> 8-bit paged AdamW, 백본 weight decay 0.01, 프로젝션 게이트 weight decay 0.0, 그래디언트 클리핑 1.0, 피크 학습률의 10%까지 코사인 감쇠.</li>
+<li><strong>GSM8K 평가 데이터:</strong> 공식 테스트셋 $n=1,319$ 개. Single-Phase Marlin ($M=16$) 정밀 정확도 <strong>21.00%</strong> (Native No-CoT 20.24%, Base 11.83%).</li>
+<li><strong>CRUXEval 평가 데이터:</strong> 파이썬 코드 실행 200개 테스트 함수. Ouro-2.6B Marlin <strong>39.5%</strong> (DiscoLoop &lt;25%, Base &lt;3%).</li>
+<li><strong>H100 GPU 지연 시간 측정 (Batch Size 16 기준):</strong>
+<ul>
+<li><em>Ouro-1.4B:</em> 4슬롯 Marlin <strong>14.48 ms</strong> ( throughput: 69.1 q/s, CoT 95.94 ms 대비 <strong>6.6배</strong> 향상), 1슬롯 Marlin <strong>8.28 ms</strong> (<strong>11.6배</strong> 향상).</li>
+<li><em>Ouro-2.6B:</em> 4슬롯 Marlin <strong>27.00 ms</strong> (CoT 188.50 ms 대비 <strong>7.0배</strong> 향상), 1슬롯 Marlin <strong>15.38 ms</strong> (<strong>12.3배</strong> 향상).</li>
+</ul>
+</li>
+</ul>
+<h5 id="프레임워크-및-실행-환경">프레임워크 및 실행 환경</h5>
+<ul>
+<li><strong>소프트웨어 라이브러리:</strong> PyTorch 2.5 ~ 2.12, HuggingFace <code>transformers</code> 4.57.6 (Ouro, Huginn) 및 5.27.1 (Dory1.0-4B).</li>
+<li><strong>하드웨어 사양:</strong> 단일 NVIDIA V100S-32GB, L4, L40S, H100-80GB PCIe, H200-141GB GPU 환경.</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<p>소스 논문이 스스로 명시하고 있는 연구의 한계점 및 기술적 불확실성은 다음과 같다.</p>
+<ol>
+<li><strong>고정 창 용량 한계 (Fixed-Window Capacity Boundaries):</strong>
+<ul>
+<li>GSM8K(수학) 및 CRUXEval(코드 실행)과 같은 다단계 산술 및 변수 상태 추론에서 고정된 슬롯 창($M=16$ 또는 $M=12$)은 중간 상태 연산량을 초과하여 슬롯 중간에서 잘림(truncation) 현상이 발생한다. <strong>(소스 미다룸: 동적 래그드 창 확장)</strong></li>
+</ul>
+</li>
+<li><strong>긴 프롬프트에서의 KV 재계산 오버헤드:</strong>
+<ul>
+<li>Prefix Marlin은 Phase 2에서 BOS 직후 $z_{1:M}$을 주입하여 프롬프트 토큰 위치를 $+M$ 이동시키므로, Phase 2에서 프롬프트 KV 캐시를 재계산해야 한다. 이로 인해 공유 프레픽스 캐싱(shared-prefix caching)이 불가능해진다. <strong>(소스 미다룸: 캐싱 절충안 외 최적화)</strong></li>
+</ul>
+</li>
+<li><strong>Unmasked 조건에서의 위키피디아 메모리 교체 의존도 저하:</strong>
+<ul>
+<li>TwoHopFact 위키피디아 평가 시 Unmasked 교체 플립률이 7.1%에 불과하여, 프롬프트 텍스트 단서가 가려지지 않는 조건에서는 Phase 2가 가상 KV 메모리 슬롯보다 텍스트 표지에 더 크게 의존하는 현상이 나타난다. <strong>(소스 미다룸: 비마스킹 조건 강화 방안)</strong></li>
+</ul>
+</li>
+<li><strong>무보조 학습의 다중 슬롯 확장 미검증:</strong>
+<ul>
+<li>레이블 없는 무보조 학습(Zero-Auxiliary Dropout)은 단일 슬롯($M=1$) 환경에서만 검증되었으며, 다중 슬롯($M&gt;1$) 환경에서 슬롯 붕괴 없이 확장될 수 있는지는 검증되지 않았다. <strong>(소스 미다룸: 다중 슬롯 무보조 확장)</strong></li>
+</ul>
+</li>
+<li><strong>소규모 언어 데이터셋에서의 과적합:</strong>
+<ul>
+<li>그리스어(Greek) 소규모 2단계 체인(60개 학습 데이터) 실험에서 Phase 1 디코딩 정확도는 82.5%였으나, Phase 2 미세조정 시 프롬프트 드롭아웃 부재로 인해 미확인 2-Hop 평가 정확도가 0.0%를 기록했다. <strong>(소스 미다룸: 소규모 파인튜닝 드롭아웃 규제)</strong></li>
+</ul>
+</li>
+<li><strong>동적 래그드 트리 및 비마르코프 구조 적용 불가 한계:</strong>
+<ul>
+<li>$O(1)$ 메모리 고정 슬롯 덮어쓰기 메커니즘은 1차 마르코프 체인으로 엄격히 제한되며, 비마르코프 분기 체인이나 트리 구조에는 적용할 수 없다. <strong>(소스 미다룸: 비마르코프 트리에의 직접 적용)</strong></li>
+</ul>
+</li>
+<li><strong>기타 제약 사항:</strong>
+<ul>
+<li>본 연구의 Marlin 적용은 동결된 모델에 대한 제로샷 적용이 아닌 미세조정 과정을 필수 요구한다. <strong>(소스 미다룸: 동결 모델 대상 제로샷 적용)</strong></li>
+<li>비루프형 덴스 트랜스포머 아키텍처로의 확장 적용 여부는 검증되지 않았다. <strong>(소스 미다룸: 덴스 모델 적용 여부)</strong></li>
+</ul>
+</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/chain-of-thought/">Chain-of-Thought</a></li>
+<li><a href="../../concepts/latent-reasoning/">Latent Reasoning</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/gregory-sarantinos/">Gregory Sarantinos</a></li>
+<li><a href="../../entities/people/konstantinos-sarantinos/">Konstantinos Sarantinos</a></li>
+<li><a href="../../entities/people/wang/">왕</a></li>
+<li><a href="../../entities/people/zhu/">Zhu</a></li>
+<li><a href="../../kinds/paper/">논문</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></section>
+</main>
+</body>
+</html>
