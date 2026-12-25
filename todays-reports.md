@@ -12,6 +12,7 @@ permalink: /todays-report/
 
 오늘 GitHub Pages에 게시된 보고서입니다.
 
+- **08:00 KST** — [FED 일일 브리프 — 2026-12-25](/fed-daily/2026-12-25/)
 - **07:38 KST** — [Today's Elon Musk — 2026-12-24 (UTC)](/2026/12/24/todays-elon-musk/)
 - **07:32 KST** — [Trump Truth Social 발언 요약 — 2026-12-26](/trump-truth/2026-12-26/)
 - **07:11 KST** — [글로벌 경제 및 리스크 브리핑 — 2026-12-26](/2026/12/26/global-economic-risk-briefing/)
