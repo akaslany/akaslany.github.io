@@ -12,6 +12,7 @@ permalink: /todays-report/
 
 오늘 GitHub Pages에 게시된 보고서입니다.
 
+- **10:52 KST** — [링크솔루션(474650) — 대전 공장이 돌기 전에 확인할 세 가지 숫자](/stock-analysis/474650/2026-12-24/)
 - **09:15 KST** — [CTA 포지셔닝 · 2026-12-21](/cta-positioning/2026-12-21/)
 - **08:00 KST** — [FED 일일 브리프 — 2026-12-25](/fed-daily/2026-12-25/)
 - **07:38 KST** — [Today's Elon Musk — 2026-12-24 (UTC)](/2026/12/24/todays-elon-musk/)
