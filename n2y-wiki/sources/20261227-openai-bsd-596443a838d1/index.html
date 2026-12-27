@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>합성 산술 코호몰로지와 BSD 전체 공식: OpenAI Math 업데이트 독립 심층 분석</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>합성 산술 코호몰로지와 BSD 전체 공식: OpenAI Math 업데이트 독립 심층 분석</h1>
+<p class="page-meta">문서 · 2026-12-27</p>
+<h2 id="요약">요약</h2>
+<p>OpenAI의 12월 25일 전체 BSD 공식 논문 8편과 Lean 형식화를 릴리스했으나 독립 검증과 공개 CI가 없다는 분석.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/document/">문서</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.youtube.com/watch?v=5bXa6beTEPg">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/lean/">Lean</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/alpoge-bcf898af5b/">알파게</a></li>
+<li><a href="../../entities/people/andrew-v-sutherland/">앤드루 V. 서덜랜드</a></li>
+<li><a href="../../entities/people/birch/">Birch</a></li>
+<li><a href="../../entities/people/dan-roberts/">Dan Roberts</a></li>
+<li><a href="../../entities/people/euler/">오일러</a></li>
+<li><a href="../../entities/people/macias-castillo/">Macias Castillo</a></li>
+<li><a href="../../entities/people/poincare/">앙리 푸앙카레</a></li>
+<li><a href="../../entities/people/tate/">테이트</a></li>
+<li><a href="../../entities/people/taylor/">테일러</a></li>
+<li><a href="../../entities/people/weil/">바일</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="합성-산술-코호몰로지와-bsd-전체-공식-openai-math-업데이트-독립-심층-분석">합성 산술 코호몰로지와 BSD 전체 공식: OpenAI Math 업데이트 독립 심층 분석</h3>
+<hr />
+<h4 id="1-릴리스-개요-및-분석-기준-설정">1. 릴리스 개요 및 분석 기준 설정</h4>
+<h5 id="1-1-사건의-실체-릴리스-타임라인과-데이터-규모">1.1. 사건의 실체: 릴리스 타임라인과 데이터 규모</h5>
+<p><code>openai/math</code> 저장소의 결과 가족 387(family 387) 릴리스는 역사 문서(<code>history.md</code>)상 2026년 12월 25일자로 기록되어 있으나, 공개 저장소의 실제 반영 타임라인과는 정교하게 구분해야 한다. Git 메타데이터 분석에 따르면 기능 커밋(<code>5fb5af0</code>)은 2026년 12월 26일 22시 53분 23초(UTC-08:00), 즉 한국 표준시(KST) 기준 2026년 12월 27일 15시 53분 23초에 최초 작성되었다. 이후 GitHub Pull Request #11이 16시 08분에 생성되었으며, 16시 10분에 병합 커밋(<code>0364b3e</code>)으로 최종 반영되었다. 이러한 타임라인 차이는 내부 릴리스 라벨 결정 시점과 외부 공개 저장소 병합 시점이 물리적으로 분리되어 있음을 명증한다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분 및 시점 (KST)</th>
+<th style="text-align:left">사건 내역 및 근거 메타데이터</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>2026-12-25 릴리스 라벨</strong></td>
+<td style="text-align:left"><code>history.md</code> 역사 문서 내 결과 가족 387 항목 공식 게재 날짜 표기</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2026-12-27 15:53 기능 커밋</strong></td>
+<td style="text-align:left">커밋 <code>5fb5af0</code> 작성 (작성자 계정 <code>Dan Roberts</code>, 커밋 메시지: &quot;Add December 25 mathematics manuscripts and Lean formalizations&quot;)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2026-12-27 16:08 PR 생성</strong></td>
+<td style="text-align:left">GitHub Pull Request #11 생성 (생성 계정 <code>dr-openai</code>, GitHub API 기록)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2026-12-27 16:10 PR 병합</strong></td>
+<td style="text-align:left">Pull Request #11 최종 병합 (병합 커밋 <code>0364b3e</code>, Git 트리 해시 검증)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2026-12-27 17시대 분석 스냅샷</strong></td>
+<td style="text-align:left">본 독립 심층 분석 보고서의 1차 데이터 추출 및 분석 기준 시점</td>
+</tr>
+</tbody>
+</table>
+<p>이번 릴리스의 총 데이터 규모 및 변경 내역은 다음과 같다.</p>
+<ul>
+<li><strong>신규 논문:</strong> 총 8편 (전체 2,478쪽)</li>
+<li><strong>추가된 Lean 소스 파일:</strong> 20,919개 (<code>.lean</code> 확장자 신규 파일 기준, 기존 5개 파일 수정)</li>
+<li><strong>코드 변경 규모:</strong> +4,280,748 줄 추가 / −130 줄 삭제 (총 20,964개 파일 변경)</li>
+<li><strong>신규 Comparator 명제:</strong> 11개 (<code>lean/docs/387.md</code> 스코프 문서 기준)</li>
+<li><strong>저장소 결과 가족 확충:</strong> 기존 381개 가족(756편 논문)에서 382개 가족(764편 논문)으로 확충</li>
+</ul>
+<h5 id="1-2-독립-분석-보고서의-인식론적-지위-및-작성-원칙">1.2. 독립 분석 보고서의 인식론적 지위 및 작성 원칙</h5>
+<p>본 보고서는 공개된 1차 자료(PDF 논문, LaTeX 소스, Git 메타데이터, Lean 소스 및 스코프 문서)를 바탕으로 작성된 정밀 독립 심층 분석서다. 본 분석가는 OpenAI의 공식 대리인이 아니며, 저장소에 첨부된 모든 형식 검증 커널을 직접 재실행하거나 증명 전체를 독자적으로 수용했음을 뜻하지 않는다.</p>
+<blockquote>
+<p><strong>[인식론적 3단계 구분 정의]</strong></p>
+<ol>
+<li><strong>논문상의 수학적 주장 (Paper Mathematical Claims):</strong> PDF 및 LaTeX 원문에 기술된 정리, 공리적 가정, 미해결 한계로, 저술 주체의 이론적 진술을 의미한다.</li>
+<li><strong>자체 Lean 형식화 (Internal Lean Formalization):</strong> 저장소 내에 구조화되어 첨부된 <code>.lean</code> 코드와 Comparator 명제 설정으로, 기계 검증을 위해 저자 측이 작성한 증명 데이터를 뜻한다.</li>
+<li><strong>독립적 제3자 검증 (Independent Third-Party Verification):</strong> 제3의 연구진이나 격리된 독립 커널 실행 환경에서 해당 Lean 코드를 재빌드하여 검증 오류나 공리 남용 없이 통과했음을 공개적으로 입증한 상태를 의미한다.</li>
+</ol>
+</blockquote>
+<p>본 보고서는 수론·산술기하학 및 형식 검증 과학 분석가로서 문제 해결을 최종 확정된 사실로 단정하는 서술을 엄격히 금지하며, 현재 타당하게 입증된 증거 성숙도 단계에 맞춰 분석한다. 또한 보고서 전체에서 괄호 내 한자 및 가나 표기를 일절 사용하지 않는다.</p>
+<hr />
+<h4 id="2-주장의-지도-약한-bsd에서-전체-bsd-공식으로의-질적-도약">2. 주장의 지도: 약한 BSD에서 전체 BSD 공식으로의 질적 도약</h4>
+<h5 id="2-1-12월-19일-가족-386-vs-12월-25일-가족-387-비교-분석">2.1. 12월 19일(가족 386) vs 12월 25일(가족 387) 비교 분석</h5>
+<p>2026년 12월 19일 릴리스(가족 386)와 12월 25일 릴리스(가족 387)는 대상 영역과 최종 결론의 강도 면에서 구조적·인식론적 질적 도약을 보여준다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">비교 축</th>
+<th style="text-align:left">12월 19일 릴리스 (가족 386)</th>
+<th style="text-align:left">12월 25일 릴리스 (가족 387)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>주요 대상</strong></td>
+<td style="text-align:left">유리수체 위 타원곡선의 랭크 및 일반 수체 위 아벨다양체 Sha 유한성</td>
+<td style="text-align:left">모든 수체 $K$ 위 모든 아벨다양체 $A$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>영점 차수 결론</strong></td>
+<td style="text-align:left">$E(\mathbb{Q})$의 Mordell-Weil 랭크 = $L(E,s)$의 $s=1$에서의 영점 차수 (약한 BSD)</td>
+<td style="text-align:left">모든 $A/K$에서 $\text{rank } A(K) = \text{ord}_{s=1} L(A/K,s)$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>선행계수 공식 여부</strong></td>
+<td style="text-align:left">유리수체 위 타원곡선의 선행계수 공식은 미해결로 명시</td>
+<td style="text-align:left">모든 $A/K$의 선행계수가 BSD 공식과 정확히 일치함을 주장 (전체 BSD)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>L함수 연속 범위</strong></td>
+<td style="text-align:left">타원곡선의 경우 모듈러성 정리에 의해 전역 전해석</td>
+<td style="text-align:left">$\text{Re } s &gt; 1$ 및 $s=1$ 주변 원판의 합집합에 국소화된 연속</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Lean 검증 지위</strong></td>
+<td style="text-align:left">Sutherland에 의해 6개 명제(48/48 커널 검사) 독립 검증 통과</td>
+<td style="text-align:left">분석 시점 기준 신규 8편 주장에 대한 제3자 독립 검증 기록 미확인</td>
+</tr>
+</tbody>
+</table>
+<h5 id="2-2-전체-bsd-공식-strong-bsd-formula-의-산술-데이터-인과-구조">2.2. 전체 BSD 공식(Strong BSD Formula)의 산술 데이터 인과 구조</h5>
+<p>논문 VII의 정리 1.1이 주장하는 임의의 수체 $K$ 위 아벨다양체 $A$의 전체 BSD 선행계수 공식은 다음과 같다.</p>
+<p>$$\frac{L^{(r)}(A/K, 1)}{r!} = \frac{\Omega_K(A) \cdot R_K(A) \cdot #\text{Sha}(A/K)}{#A(K)<em>{\text{tors}} \cdot #A^\vee(K)</em>{\text{tors}}} \prod_{v \nmid \infty} c_v(A)$$</p>
+<p>단, $r = \text{rank } A(K)$ 이며, 우변을 구성하는 5가지 핵심 산술 불변량의 수론적 의미는 다음과 같다.</p>
+<ul>
+<li><strong>주기 $\Omega_K(A)$:</strong> 아르키메데스 유한소에서의 적분 부피와 비아르키메데스 유한소에서의 Néron 미분 정규화를 합성한 전역적 산술 주기다.</li>
+<li><strong>높이 Regulator $R_K(A)$:</strong> $A(K)$와 쌍대 아벨다양체 $A^\vee(K)$ 사이의 Poincaré 높이 페어링을 정수 기저 위에서 계산한 행렬식 값이다.</li>
+<li><strong>Tate-Shafarevich 군 크기 $#\text{Sha}(A/K)$:</strong> 모든 국소소에서 국소적으로 자명한 $A$-torsor들의 군 크기다. 논문은 이 군의 유한성을 12월 19일 선행 연구 결과에서 승계한다.</li>
+<li><strong>Torsion 군 크기 ($#A(K)<em>{\text{tors}}, #A^\vee(K)</em>{\text{tors}}$):</strong> 아벨다양체 $A$ 및 쌍대 아벨다양체 $A^\vee$의 $K$-유리점 중에서 유한 차수를 갖는 비틀림 부분군의 크기다.</li>
+<li><strong>Tamagawa 수 $c_v(A)$:</strong> 각 유한소 $v$에서 Néron 모형의 성분군이 갖는 잉여체 점의 수다.</li>
+</ul>
+<h5 id="2-3-l함수-해석적-연속의-정확한-범위와-기술적-한계">2.3. L함수 해석적 연속의 정확한 범위와 기술적 한계</h5>
+<p>본 릴리스가 주장하는 L함수의 해석적 연속은 $\text{Re } s &gt; 1$ 영역과 $s=1$을 중심으로 하는 국소 원판의 합집합 상에서 $L(A/K,s)/(s-1)^r$이 단일값 정칙 함수로 연속됨을 의미한다. 이는 $s=1$에서의 Taylor 선행계수를 정의하기에 기술적으로 충분한 국소적 범위다.</p>
+<blockquote>
+<p><strong>[경고: 해석적 연속 범위의 한계와 Clay 문제와의 차이]</strong></p>
+<p>본 논문은 일반 아벨다양체 $A/K$에 대한 L함수의 복소평면 전체로의 전역 메로모픽 연속 및 함수방정식을 증명한 것이 아니다. 논문 VII의 README는 전역 메로모픽 연속과 함수방정식이 일반 아벨다양체에 대해 여전히 미해결 상태임을 명시한다.
+Clay 수학연구소(CMI)의 밀레니엄 BSD 문제 설명은 유리수체 위 타원곡선을 주요 대상으로 삼아 전역 해석적 구조를 기정상유(모듈러성 정리)로 깔고 가지만, 본 논문의 주장은 대상(모든 수체 위 아벨다양체)은 넓히되 해석적 연속의 범위를 $s=1$ 국소 원판으로 한정하여 선행계수 공식을 도출하는 전략을 취한다.</p>
+</blockquote>
+<hr />
+<h4 id="3-증명의-구조-합성-산술-코호몰로지-4권과-논리-체계">3. 증명의 구조: 합성 산술 코호몰로지 4권과 논리 체계</h4>
+<h5 id="3-1-가족-387의-논리적-의존성-및-8편-논문-구조">3.1. 가족 387의 논리적 의존성 및 8편 논문 구조</h5>
+<p>가족 387을 구성하는 8편 논문의 논리적 연결 구조는 다음과 같다.</p>
+<pre><code>[12월 19일 선행 성과: 랭크 정리 및 Sha 유한성]
+                        │
+                        ▼
+┌────────────────────────────────────────────────────────┐
+│ Paper I: Artin 영점 비음 양의 보간 기술 (해석적 입력)    │
+└───────────────────────┬────────────────────────────────┘
+                        │
+                        ▼
+┌────────────────────────────────────────────────────────┐
+│ Paper II: 합성 산술 코호몰로지 I (구성 및 Riemann-Roch) │
+└───────────────────────┬────────────────────────────────┘
+                        │
+                        ▼
+┌────────────────────────────────────────────────────────┐
+│ Paper III: 합성 산술 코호몰로지 II (Galois 비교·Selmer)│
+└───────────────────────┬────────────────────────────────┘
+                        │
+                        ▼
+┌────────────────────────────────────────────────────────┐
+│ Paper IV: 합성 산술 코호몰로지 III (주기·높이·Regulator) │
+└───────────────────────┬────────────────────────────────┘
+                        │
+        ┌───────────────┴───────────────┐
+        ▼                               ▼
+┌──────────────────────────┐  ┌──────────────────────────┐
+│ Paper V: 유리수체 위     │  │ Paper VI: 합성 코호몰로지│
+│ 타원곡선 전체 BSD        │  │ IV (절대 비교, |L*| 산출)│
+└───────────┬──────────────┘  └───────────┬──────────────┘
+            │                             │
+            └───────────────┬─────────────┘
+                            ▼
+┌────────────────────────────────────────────────────────┐
+│ Paper VII: 모든 수체 위 아벨다양체 전체 BSD (부호 고정)  │
+└───────────────────────┬────────────────────────────────┘
+                        │
+                        ▼
+┌────────────────────────────────────────────────────────┐
+│ Paper VIII: Artin 뒤틀림 및 Equivariant BSD / Kato 주추측│
+└────────────────────────────────────────────────────────┘
+</code></pre>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">논문 번호</th>
+<th style="text-align:left">논문 제목</th>
+<th style="text-align:center">쪽수</th>
+<th style="text-align:left">핵심 역할</th>
+<th style="text-align:left">주요 의존 및 입력 자료</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>Paper I</strong></td>
+<td style="text-align:left">Artin holomorphy and positive interpolation</td>
+<td style="text-align:center">34쪽</td>
+<td style="text-align:left">Artin 영점에서 Fourier 행렬을 맞추는 비음 양의 보간</td>
+<td style="text-align:left">Artin L함수, Riemann zeta</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>Paper II</strong></td>
+<td style="text-align:left">Synthetic arithmetic cohomology I: Construction and Riemann-Roch</td>
+<td style="text-align:center">441쪽</td>
+<td style="text-align:left">가상 산술 곡면 위 단면·길이 구성 및 2축 Riemann-Roch</td>
+<td style="text-align:left">Paper I, Artin 영점 이론</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>Paper III</strong></td>
+<td style="text-align:left">Synthetic arithmetic cohomology II: Comparison to Galois cohomology</td>
+<td style="text-align:center">546쪽</td>
+<td style="text-align:left">Galois 코호몰로지 비교, Selmer 대응, 유한 인증서</td>
+<td style="text-align:left">Paper II, 보조 유한계수 층</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>Paper IV</strong></td>
+<td style="text-align:left">Synthetic arithmetic cohomology III: Periods, heights and regulators</td>
+<td style="text-align:center">641쪽</td>
+<td style="text-align:left">기하 아이소제니 아벨다양체 간 상대 부피 행렬식 공식</td>
+<td style="text-align:left">Paper III, Sha 유한성 정리</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>Paper V</strong></td>
+<td style="text-align:left">The strong Birch and Swinnerton-Dyer conjecture for elliptic curves over Q</td>
+<td style="text-align:center">192쪽</td>
+<td style="text-align:left">유리수체 위 타원곡선 전체 BSD 및 높은 정수 L값 독립성</td>
+<td style="text-align:left">12월 19일 랭크 정리, Paper IV, VI</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>Paper VI</strong></td>
+<td style="text-align:left">Synthetic arithmetic cohomology IV: L-functions of abelian varieties</td>
+<td style="text-align:center">315쪽</td>
+<td style="text-align:left">L함수의 1 근방 국소 연속, 절대 비교를 통한 $|L^*|$ 계산</td>
+<td style="text-align:left">Paper IV, Paper V, Sha 유한성</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>Paper VII</strong></td>
+<td style="text-align:left">The Birch and Swinnerton-Dyer conjecture for abelian varieties over number fields</td>
+<td style="text-align:center">99쪽</td>
+<td style="text-align:left">모든 $A/K$ 전체 BSD 공식, Frobenius trace 상쇄 부호 고정</td>
+<td style="text-align:left">Paper VI, V, I, II, 12월 19일 정리</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>Paper VIII</strong></td>
+<td style="text-align:left">Artin twists and the equivariant Birch and Swinnerton-Dyer conjecture</td>
+<td style="text-align:center">210쪽</td>
+<td style="text-align:left">Artin 뒤틀림 영점 차수, Equivariant BSD 일부, Kato 주추측 일부</td>
+<td style="text-align:left">Paper VI, VII, V</td>
+</tr>
+</tbody>
+</table>
+<h5 id="3-2-핵심-기반-이론-분석-논문-i-iv">3.2. 핵심 기반 이론 분석 (논문 I ~ IV)</h5>
+<ul>
+<li><strong>논문 I (Artin 영점에서의 양의 보간):</strong> 유한 Galois 확장 $K/\mathbb{Q}$의 군 $G$와 실수 smooth compact support 함수 $h$에 대해, 반직선 상에서 지지되는 비음의 smooth 함수 $P$를 구성한다. $P$는 Fourier 행렬을 Artin L함수의 영점 $s_\gamma$에서 다중도만큼 일치시키는 비음 양의 보간 기술을 제공한다. 이는 L함수의 영점을 미리 알지 못하더라도 단면 공간을 구축할 수 있게 돕는다.</li>
+<li><strong>논문 II (합성 산술 코호몰로지 1권):</strong> 가상의 산술 곡면 $\text{Spec } \mathbb{Z} \times_{\mathbb{F}<em>1} \dots \times</em>{\mathbb{F}<em>1} \text{Spec } \mathbb{Z}$ 위에서 차트와 제한 사상 체계를 통해 단면과 실수값 길이를 정의한다. 2축 합성 Riemann-Roch 공식을 유도하여 오일러 지표 $\chi(D) = (a - P(0))(b - P(1)) - \frac{1}{2} \sum</em>\rho |P(\rho)|^2$를 도출하고, L함수의 영점을 제곱 에너지 형태로 기하학적 코호몰로지 길이에 환원한다.</li>
+<li><strong>논문 III (합성 산술 코호몰로지 2권):</strong> 유한 Galois 계수 위에서 국소화 도식을 합성 산술 단면의 Laurent 전개로 복원하고, Galois 코호몰로지 사상과의 동형성을 입증한다. $A[p^m]$을 계수로 도입하여 Selmer 군과의 대응 관계를 세우고, 유리점의 랭크 생성을 유한 단계에서 검증하는 유한 인증서와 국소 determinant 곱 공식을 도출한다.</li>
+<li><strong>논문 IV (합성 산술 코호몰로지 3권):</strong> 같은 랭크의 기하 아이소제니 아벨다양체 사이의 상대 부피 계산식을 구축한다. 아벨다양체를 split torus로 확장하여 실주기 루프와 유리점 경로 적분을 수행함으로써 주기, 높이, regulator를 단일 행렬식으로 통합한다. 다만 이 단계의 비교에서는 기하 아이소제니류마다 가법적 실수 상수 $\delta$가 남는 상대 부피 비교 수준에 머무른다.</li>
+</ul>
+<h5 id="3-3-결합-및-완성-단계-논문-v-viii">3.3. 결합 및 완성 단계 (논문 V ~ VIII)</h5>
+<ul>
+<li><strong>논문 V (유리수체 위 타원곡선 전체 BSD):</strong> 유리수체 위 타원곡선 $E/\mathbb{Q}$의 이차 뒤틀림 $T_0(\text{rank } 0), T_1(\text{rank } 1)$을 활용하여 임의 랭크 $r$에 대해 $E \times T_0^{r-1}$과 $T_1^r$의 부피를 비교한다. 단면 퍼텐셜의 국소 연속성을 보장하는 조화성 정리를 통해 선행계수 정규화를 완료한다. 추가로 $m \ge 2$인 정수에서 $L(E,m)$ 값들이 순수 주기체 위에서 대수적으로 독립임을 주장한다.</li>
+<li><strong>논문 VI (합성 산술 코호몰로지 4권):</strong> 상대 부피 계산에서 절대 부피 계산으로 전환되는 핵심적 이론적 도약점이다. Paper IV에서 기하 아이소제니류마다 남아 있던 가법적 상수 $\delta$는, 모든 소에서의 Lie 좌표 determinant 동형 사상을 구축하고 이 부피 변화에 곱 공식(product formula)을 적용함으로써 $\delta = 0$으로 완전히 소멸(absolute comparison)한다. 이로써 상대 부피 상수가 제거되고 L함수의 1 근방 국소 연속과 선행계수 절댓값 $|L^*|$의 일치 증명이 완료된다.</li>
+<li><strong>논문 VII (모든 수체 위 아벨다양체 전체 BSD):</strong> 제한스칼라 $B = \text{Res}<em>{K/\mathbb{Q}} A$를 통해 수체 확장을 유리수체 문제로 환원한다. 부호 고정을 위해, 첫 번째 étale 코호몰로지 공간 $H^1</em>{\text{ét}}(A_{\bar{v}}, \mathbb{Q}_\ell)$ 위에서의 Frobenius trace를 $a_v$라 할 때, 좋은 소에서의 가중 합 $\sum_v (\log q_v / q_v) a_v b(\text{Frob}_v) \psi(\log(q_v/X)) = O(X^\epsilon)$ 추정을 바탕으로 Frobenius trace 상쇄 정리를 증명한다. 이로써 로그 Euler 곱이 $\text{Re } s &gt; 1$에서 홀로모픽하고 실축에서 양의 실수값을 가짐을 입증하여 선행계수의 부호를 양수로 고정한다.</li>
+<li><strong>논문 VIII (Artin 뒤틀림 및 Equivariant BSD):</strong> $A(F) \otimes \mathbb{C}$의 기약표현 $\tau$에 대한 뒤틀린 영점 차수 공식 $\text{ord}_{s=1} L(A/K,\tau,s) = \dim \text{Hom}_G(\tau, A(F) \otimes \mathbb{C})$를 증명한다. 또한 적분 equivariant BSD 추측의 일부(i~iii)와, 2를 제외한 height-one prime 소수에서의 Kato 원분 주추측 관련 길이 공식을 증명한다.</li>
+</ul>
+<h5 id="3-4-12월-19일-선행-논문-정정-내역-서술">3.4. 12월 19일 선행 논문 정정 내역 서술</h5>
+<p>12월 25일 릴리스에서는 12월 19일 자 선행 논문인 &quot;수체 위 아벨다양체의 Tate-Shafarevich 군 유한성&quot; 논문의 명제 18.3(479쪽) 증명부에 대한 정정이 명시되었다.</p>
+<p>기존 문구였던 &quot;station 및 generator 목록이 $S$에서 moderate하다&quot;는 서술은 &quot;station 목록만 moderate하며, generator 수는 $e^{18}$의 고정 거듭제곱 이하이므로 그 로그는 $O((\log d)^{18})$ 범주에 속하여 예산 내에 들어간다&quot;로 수정되었다. 정리 진술 자체는 변하지 않았으나, 606쪽 분량의 미세 정량 추정이 갖는 민감성과 버전 관리상의 중요성을 극명하게 보여준다.</p>
+<hr />
+<h4 id="4-bsd-수평-확장-및-주변-정리-beyond-bsd">4. BSD 수평 확장 및 주변 정리 (Beyond BSD)</h4>
+<h5 id="4-1-frobenius-trace-상쇄-엔진이-쏟아낸-부수-결과">4.1. Frobenius Trace 상쇄 엔진이 쏟아낸 부수 결과</h5>
+<p>논문 VII에서 입증된 좋은 소에서의 Frobenius trace 상쇄 추정식 $\sum_v (\log q_v / q_v) a_v b(\text{Frob}<em>v) \psi(\log(q_v/X)) = O(X^\epsilon)$ (단, $a_v = \text{Trace}(\text{Frob}<em>v | H^1</em>{\text{ét}}(A</em>{\bar{v}}, \mathbb{Q}_\ell))$)은 BSD 선행계수 부호 고정이라는 목적을 넘어선 핵심 해석적 엔진이다. 이 엔진은 수론 및 표현론 전반의 주요 병목을 해소하며 8가지 수평적 주변 정리로 분기되어 파생되었다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">분야 / 명칭</th>
+<th style="text-align:left">논문 주장 내용</th>
+<th style="text-align:left">범위 및 기술적 한계</th>
+<th style="text-align:left">Lean 스코프 포함 여부</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Tate 극점 공식</strong></td>
+<td style="text-align:left">유한생성장 위 매끄러운 분사 다항식 불완전 L함수의 극점 차수 계산</td>
+<td style="text-align:left">Tate 사이클 추측 전체는 아니며 궤적 해석은 특정 아벨다양체로 제한</td>
+<td style="text-align:left">미포함</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>GLn L함수 RH</strong></td>
+<td style="text-align:left">완전 실수체/CM체 위 정규 대수적 극화 가능 첨점 표현 $\pi$의 영점이 임계선 상에 존재</td>
+<td style="text-align:left">모든 automorphic 표현이 아닌 대상에 한정되며 표준/Rankin-Selberg L함수 대상</td>
+<td style="text-align:left">미포함</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Sato-Tate 분포</strong></td>
+<td style="text-align:left">수체 위 아벨다양체의 정규화된 Frobenius 켤레류의 완전 등분포 입증</td>
+<td style="text-align:left">특정 아벨다양체 족과 그 코호몰로지 표현 대상</td>
+<td style="text-align:left">포함 (<code>SatoTate</code>)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Monodromy 독립성</strong></td>
+<td style="text-align:left">순수 적분 호환계 $\ell$-adic 표현의 연결 monodromy 군 동형성 입증</td>
+<td style="text-align:left">호환계 표현 가합성에 한정되며 임의 $\ell$-adic 국소계 전체는 아님</td>
+<td style="text-align:left">포함 (<code>MonodromyIndependence</code>)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Artin 뒤틀림 계수</strong></td>
+<td style="text-align:left">$L(A/K,\tau,s)$의 영점 차수 및 절댓값 계수 계산</td>
+<td style="text-align:left">일반 위상 $C/|C|$의 산술 공식은 미해결로 남음</td>
+<td style="text-align:left">영점 차수만 포함 (<code>EquivariantBSDRank</code>)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Equivariant BSD</strong></td>
+<td style="text-align:left">Burns-Macias Castillo 추측의 부분 (i)~(iii) 증명</td>
+<td style="text-align:left">부분 (iv)는 미해결 상태로 남아 있음</td>
+<td style="text-align:left">미포함</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Kato 주추측</strong></td>
+<td style="text-align:left">2를 제외한 height-one prime에서의 zeta class 길이 공식</td>
+<td style="text-align:left">2 제외 조건이며 원래 Kato class와의 완벽한 동일시는 Lean 밖 비교</td>
+<td style="text-align:left">포함 (<code>KatoMainConjecture</code>)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Sha 실현</strong></td>
+<td style="text-align:left">모든 유한 아벨 $p$-군이 특정 아벨다양체의 Sha $p$-primary 부분으로 출현</td>
+<td style="text-align:left">임의 아벨다양체 Sha의 전체 $p$-primary 구조 완전 분류는 아님</td>
+<td style="text-align:left">포함 (<code>PrescribedSha</code>)</td>
+</tr>
+</tbody>
+</table>
+<h5 id="4-2-주변-정리의-명칭과-고전적-추측과의-구별">4.2. 주변 정리의 명칭과 고전적 추측과의 구별</h5>
+<ul>
+<li><strong>Tate 극점 공식 vs Tate 사이클 추측:</strong> 본 릴리스가 주장하는 'Tate 극점 공식'은 불완전 L함수의 메로모픽 연속 시 발생하는 극점의 차수를 Galois 불변량 차원과 일치시킨 해석적 결과다. 이는 극점이 대수적 사이클 클래스로부터 유래한다는 전체 'Tate 사이클 추측(Tate Cycle Conjecture)'의 해석적 절반에 해당하며, 대수적 사이클로의 완전한 환원은 특정 곱 아벨다양체 형태 등에 한정된다.</li>
+<li><strong>GLn 리만 가설(RH)의 한계:</strong> 'GLn 리만 가설'이라는 표현은 모든 수형 L함수에 대한 일반 리만 가설을 의미하지 않는다. 완전 실수체 또는 CM체 상의 정규 대수적 극화 가능 첨점 표현과 그 Rankin-Selberg L함수라는 명확히 한정된 대상에 적용되는 정리다.</li>
+<li><strong>Kato 주추측의 조건:</strong> 본 릴리스의 Kato 주추측 관련 성과는 소수 2를 제외한 높이 1 소수 영역에 한정되며, 2에서의 부호 접착 및 원래 Kato Euler 시스템 클래스와의 엄밀한 동일시는 일부 Lean 형식화 범위 밖에 존재한다.</li>
+</ul>
+<hr />
+<h4 id="5-검증의-현재-상태-증거-성숙도와-lean-형식화-범위">5. 검증의 현재 상태: 증거 성숙도와 Lean 형식화 범위</h4>
+<h5 id="5-1-5단계-증거-성숙도-모델-분석">5.1. 5단계 증거 성숙도 모델 분석</h5>
+<p>분석 시점 기준, 본 릴리스의 수용 성숙도를 5단계 평가 프레임워크로 분석한 결과는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">단계</th>
+<th style="text-align:left">성숙도 단계 명칭</th>
+<th style="text-align:center">현재 상태</th>
+<th style="text-align:left">근거 및 상세 설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>①</strong></td>
+<td style="text-align:left">사전공개 (Pre-print)</td>
+<td style="text-align:center"><strong>확인</strong></td>
+<td style="text-align:left">8편 논문(2,478쪽), LaTeX 원문, 역사 문서, PR #11이 저장소에 완전히 공개됨.</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>②</strong></td>
+<td style="text-align:left">자체 Lean 형식화</td>
+<td style="text-align:center"><strong>확인</strong></td>
+<td style="text-align:left">20,919개 <code>.lean</code> 소스 파일 및 11개 Comparator 명제가 첨부됨.</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>③</strong></td>
+<td style="text-align:left">공개 CI / 재현 기록</td>
+<td style="text-align:center"><strong>미확인</strong></td>
+<td style="text-align:left">저장소 내 빌드 재현 워크플로 부재. 독립 격리 재현 빌드 로그 미공개.</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>④</strong></td>
+<td style="text-align:left">독립 커널 검증</td>
+<td style="text-align:center"><strong>미확인</strong></td>
+<td style="text-align:left">12월 19일 릴리스는 Sutherland 검증 기록이 있으나, 12월 25일 신규 8편은 검증 기록 없음.</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>⑤</strong></td>
+<td style="text-align:left">동료평가 / 학계 수용</td>
+<td style="text-align:center"><strong>없음</strong></td>
+<td style="text-align:left">저널 심사를 통과하거나 수학계의 공인 검토를 거친 바 없음.</td>
+</tr>
+</tbody>
+</table>
+<h5 id="5-2-sutherland의-12월-19일-독립-검증-기록과-12월-25일-간극">5.2. Sutherland의 12월 19일 독립 검증 기록과 12월 25일 간극</h5>
+<p>MIT의 Andrew V. Sutherland는 2026년 12월 19일 커밋(<code>25d68c0</code>) 스냅샷에 대해 6개 도전 명제(5개 Comparator + 1개 타원곡선 RH)를 대상으로 독립 격리 검사를 수행했다. 총 19,775개 모듈, 227만 줄의 코드(주석 제외)를 48/48 커널 검사로 통과시켰음을 12월 24일 최종 공개했다.</p>
+<p>그러나 이 검증 기록은 12월 19일 약한 BSD 릴리스에 국한된 것이다. 12월 25일 추가된 8편의 신규 논문, 2만여 개의 신규 Lean 파일, 그리고 12월 19일 논문의 정정된 코드는 Sutherland의 검증 대상에 포함되지 않았다. 따라서 12월 19일 검증 성공을 12월 25일 전체 BSD 릴리스 검증 완료로 확장 해석하는 것은 불가능하다.</p>
+<h5 id="5-3-lean-comparator-11개가-실제로-커버하는-범위와-미제공-항목">5.3. Lean Comparator 11개가 실제로 커버하는 범위와 미제공 항목</h5>
+<p>저장소의 <code>lean/docs/387.md</code> 문서가 제시하는 11개 Comparator 명제의 확인 대상 및 확인되지 않는 한계 항목은 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">번호</th>
+<th style="text-align:left">Comparator 명칭</th>
+<th style="text-align:left">실제 확인 대상</th>
+<th style="text-align:left">확인되지 않는 한계 및 주의사항</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>1</strong></td>
+<td style="text-align:left"><code>NumberFieldBSD</code></td>
+<td style="text-align:left">모든 $A/K$ 전체 BSD 공식, 영점 차수 및 양의 선행계수</td>
+<td style="text-align:left">전역 메로모픽 연속 및 함수방정식은 진술에 미포함</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>2</strong></td>
+<td style="text-align:left"><code>AbelianVariety</code></td>
+<td style="text-align:left">$\text{Re } s &gt; 1$ 영역에서 Hasse-Weil L함수의 비영점성</td>
+<td style="text-align:left">$s=1$ 근방의 선행계수 부호는 직접 포함하지 않음</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>3</strong></td>
+<td style="text-align:left"><code>StrongBSD</code></td>
+<td style="text-align:left">$\mathbb{Q}$ 위 타원곡선의 최소 Weierstrass 방정식 전체 BSD</td>
+<td style="text-align:left">일반 수체 및 일반 아벨다양체는 1번 Comparator가 담당</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>4</strong></td>
+<td style="text-align:left"><code>FCStrongBSD</code></td>
+<td style="text-align:left">Formal Conjectures 형식의 전체 BSD</td>
+<td style="text-align:left">유리점 군 $A(K)$의 유한생성성(Mordell-Weil 정리)을 결론의 전제 가증으로 포함하는 형식적 차이 존재</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>5</strong></td>
+<td style="text-align:left"><code>EllipticCurve</code></td>
+<td style="text-align:left">타원 L함수의 모든 영점이 $\text{Re } s = 1$ 선상에 존재</td>
+<td style="text-align:left">대칭 멱으로의 확장은 포함하지 않음</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>6</strong></td>
+<td style="text-align:left"><code>ConjugateEigenformRanks</code></td>
+<td style="text-align:left">무게 2 첨점 고유형태 Galois 켤레들의 해석적 랭크 일치</td>
+<td style="text-align:left">모든 모듈러 형식 및 무거운 weight로의 일반화는 아님</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>7</strong></td>
+<td style="text-align:left"><code>EquivariantBSDRank</code></td>
+<td style="text-align:left">Artin 뒤틀림 L함수의 $s=1$ 영점 차수 일치</td>
+<td style="text-align:left">뒤틀린 선행계수 절댓값, 위상, Equivariant Tamagawa 수 미포함</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>8</strong></td>
+<td style="text-align:left"><code>SatoTate</code></td>
+<td style="text-align:left">수체 위 아벨다양체의 정규화된 Frobenius 켤레류 등분포</td>
+<td style="text-align:left">모든 매끄러운 분사 다항식 대수유체 일반화는 아님</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>9</strong></td>
+<td style="text-align:left"><code>MonodromyIndependence</code></td>
+<td style="text-align:left">호환 semisimple $\ell$-adic 표현의 연결 monodromy 군 동형</td>
+<td style="text-align:left">순수 호환계 가정이 전제되며 임의 국소계 전체는 아님</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>10</strong></td>
+<td style="text-align:left"><code>PrescribedSha</code></td>
+<td style="text-align:left">모든 유한 아벨 $p$-군이 특정 아벨다양체 Sha의 $p$-primary로 출현</td>
+<td style="text-align:left">Sha 군의 전체 분류나 임의 $p$-primary 분류는 아님</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>11</strong></td>
+<td style="text-align:left"><code>KatoMainConjecture</code></td>
+<td style="text-align:left">2 제외 height-one prime에서 cyclotomic tower 전체 zeta class 길이 공식</td>
+<td style="text-align:left">원래 Kato Euler system class와의 동일시 및 2에서의 부호 접착은 Lean 스코프 밖 비교 판정</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>[Comparator 스코프 미포함 주요 주장]</strong>
+논문에서 주장된 '높은 정수에서의 L값 대수적 독립성', 'Tate 극점 공식', 'GLn 리만 가설'은 상기 11개 Comparator 스코프 표에 포함되지 않는다.</p>
+</blockquote>
+<h5 id="5-4-공개-ci-워크플로-부재의-기술적-부채">5.4. 공개 CI 워크플로 부재의 기술적 부채</h5>
+<p><code>openai/math</code> 저장소의 <code>.github/workflows</code> 디렉터리에는 Pull Request 대화를 잠그는 <code>lock-prs.yml</code> 워크플로 하나만 존재한다. 2만여 개에 달하는 Lean 파일과 11개 Comparator 명제를 독립적으로 재빌드하거나 <code>sorryAx</code> 공리 사용 여부를 자동 검증하는 공개 CI 파이프라인이나 export 파일이 제공되지 않는다. 형식 검증 과학의 관점에서, 공개 빌드 로그 및 외부 검증용 export 파일의 부재는 외부 연구진이 기계적 재검증을 즉각 실행하는 것을 방해하며, 이는 본 릴리스가 지닌 심각한 인식론적 부채(epistemological debt)로 작용한다.</p>
+<hr />
+<h4 id="6-다각도-심층-분석-및-9가지-리스크-등록부">6. 다각도 심층 분석 및 9가지 리스크 등록부</h4>
+<h5 id="6-1-다각도-파급-효과-수학-ai-검증-사회-정책">6.1. 다각도 파급 효과 (수학·AI·검증·사회·정책)</h5>
+<ul>
+<li><strong>수학적 관점:</strong> 통일적 기층 이론으로서 합성 산술 코호몰로지가 갖는 가치는 높으나, 2,478쪽에 달하는 증명을 인간 수학 공동체가 기존의 문화적 정밀도로 이해하고 전수할 수 있는지에 대한 긴장이 발생한다.</li>
+<li><strong>AI 연구 관점:</strong> 단일 벤치마크 정답을 도출하는 수준을 넘어, 정의 체계를 새로 세우고 이전 산출물(12월 19일 결과) 위에 스스로 다음 이론을 누적 구축하는 자가 누적형 연구 산출물 양상을 보여준다.</li>
+<li><strong>검증 과학 관점:</strong> Lean 진술이 자연어 논문의 정의와 완벽히 부합하는지 입증하는 충실성 검증과, 외부 독립 커널 재실행 환경 구축의 중요성이 대두된다.</li>
+<li><strong>수학 사회학 관점:</strong> 저자명이 개인 연구자가 아닌 'OpenAI' 단체 표기로 되어 있어 신용 배분과 우선권 문제가 복잡해지며, 대규모 Lean 증명을 검토하는 거대한 검증 노동에 대한 학술적 보상 체계가 부재하다.</li>
+<li><strong>과학커뮤니케이션·정책 관점:</strong> Clay상 수여 규칙(Qualifying Outlet 게재 및 2년 경과 필요 등)을 무시한 성급한 '해결 확정' 매체 보도를 지양하고, 사전공개와 최종 승인을 엄격히 구별하는 서술 정책이 요구된다.</li>
+</ul>
+<h5 id="6-2-9가지-주요-리스크-등록부-risk-register">6.2. 9가지 주요 리스크 등록부 (Risk Register)</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">ID</th>
+<th style="text-align:left">위험명</th>
+<th style="text-align:left">중요도 및 위험 이유</th>
+<th style="text-align:left">현재 근거 및 상태</th>
+<th style="text-align:left">향후 관찰 지표</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>R1</strong></td>
+<td style="text-align:left">새 이론의 내적 결함 위험</td>
+<td style="text-align:left">합성 코호몰로지 핵심 정의나 Riemann-Roch 공식이 틀릴 경우 4권 전체 붕괴</td>
+<td style="text-align:left">4권 1,943쪽 모두 신규 이론으로 독립 검토 노트 없음</td>
+<td style="text-align:left">외부 연구자의 독립 검토 노트 및 오류 정정 보고</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>R2</strong></td>
+<td style="text-align:left">의존 구조 집중 및 병목</td>
+<td style="text-align:left">99쪽 종합 논문 정리 1.1이 앞선 4권 및 12월 19일 선행 정리에 단일 병목 의존</td>
+<td style="text-align:left">동일 저장소 릴리스 논문 간 상호 의존성 매우 높음</td>
+<td style="text-align:left">의존 그래프 감사 및 핵심 정리 하위 분해 성공 여부</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>R3</strong></td>
+<td style="text-align:left">검증 비용 과다 리스크</td>
+<td style="text-align:left">2,478쪽 및 2만여 Lean 파일을 검토할 수 있는 소수 전문가의 검증 지속성 부족</td>
+<td style="text-align:left">공개 병합 직후 단계로 자발적 검증 인력 미비</td>
+<td style="text-align:left">학회 세미나,저널 심사 기간,검증 프로젝트 지속성</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>R4</strong></td>
+<td style="text-align:left">형식화 범위와 주장의 비대칭</td>
+<td style="text-align:left">Lean이 실제 증명한 진술보다 자연어 논문의 확장이 넓어 왜곡 인식 가능성</td>
+<td style="text-align:left">11개 Comparator 외 GLn RH, Tate 극점 등 스코프 누락</td>
+<td style="text-align:left">스코프 표 갱신, Comparator 대응표 정밀 감사</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>R5</strong></td>
+<td style="text-align:left">공개 CI 및 독립 재현 부재</td>
+<td style="text-align:left">저장소 내 CI 워크플로 부재로 독립 외부인이 커널 수용 여부 직접 확인 불가</td>
+<td style="text-align:left"><code>lock-prs.yml</code> 워크플로만 존재함</td>
+<td style="text-align:left">커밋별 빌드 로그 공개, export 해시 제공 여부</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>R6</strong></td>
+<td style="text-align:left">릴리스 후 정정 및 하위 영향</td>
+<td style="text-align:left">선행 논문 1건 정정 발생처럼 후속 수정 시 하위 결과 의존성 미치는 영향</td>
+<td style="text-align:left">12월 25일 자로 12월 19일 논문 명제 18.3 증명 수정</td>
+<td style="text-align:left">추가 정정 빈도 및 정리 진술 변경 발생 여부</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>R7</strong></td>
+<td style="text-align:left">용어 혼동 및 과대 보도</td>
+<td style="text-align:left">약한/전체 BSD, 국소/전역 연속 등 용어 혼동으로 인한 공공 언론 왜곡 보도</td>
+<td style="text-align:left">매체 요약문에서 기술적 한계 문구가 삭제되는 현상</td>
+<td style="text-align:left">학술 인용 정확성 및 언론 보도 조건절 유지 여부</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>R8</strong></td>
+<td style="text-align:left">우선권 및 저자성 갈등</td>
+<td style="text-align:left">Alpöge 등의 동시기/선행 작업 및 AI 단체 저자 표기로 인한 신용 배분 불명</td>
+<td style="text-align:left">Paper I에서 Artin RH 우선권 미주장 명시</td>
+<td style="text-align:left">수학 공동체 인용 관행 및 AI 저자성 논의 추이</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>R9</strong></td>
+<td style="text-align:left">발견 과정 재현 불가능성</td>
+<td style="text-align:left">모델 프롬프트, 문제 예산, 실패 시도가 비공개되어 논증 발견 과정 재현 불가</td>
+<td style="text-align:left">내부 모델 정체 및 실패 사례 데이터 미공개</td>
+<td style="text-align:left">추가 데이터 공개 및 외부 기관 모사 실험 여부</td>
+</tr>
+</tbody>
+</table>
+<h5 id="6-3-주장을-약화하거나-반증할-수-있는-6가지-구체적-조건">6.3. 주장을 약화하거나 반증할 수 있는 6가지 구체적 조건</h5>
+<ol>
+<li><strong>명시적 반례 또는 수치적 불일치:</strong> 이미 계산 가능한 타원곡선(예: 389A1 곡선)이나 아벨다양체에서 BSD 공식 양변을 계산했을 때 설명 불가능한 수치 불일치가 발견되는 경우.</li>
+<li><strong>핵심 정리의 반례 발견:</strong> 합성 산술 코호몰로지의 길이 가법성, Riemann-Roch 공식, 절대 비교 정리, Frobenius trace 상쇄 정리 중 하나에서 명시된 가정 아래 반례가 나오는 경우.</li>
+<li><strong>형식적 커널 거부:</strong> 독립 격리 재현 실행에서 Comparator 명제가 실패하거나, 허용되지 않은 공리(<code>sorryAx</code> 등)가 검출되는 경우.</li>
+<li><strong>진술 불일치(Faithfulness 결여):</strong> Lean 형식 진술이 자연어 논문의 정리보다 유의미하게 약하거나 다른 대상을 가리키는 것으로 드러나는 경우.</li>
+<li><strong>핵심 논증의 간극(Gap) 발견:</strong> 전문가 검토 과정에서 핵심 정리 증명 내 메워지지 않는 가정이나 순환 논리가 확인되는 경우.</li>
+<li><strong>정리 진술을 변경하는 정정:</strong> 단순 증명 문구 수정을 넘어 최종 정리의 결론이나 가정을 수정하는 정정이 발표되는 경우.</li>
+</ol>
+<hr />
+<h4 id="7-검증-로드맵-및-실행-체크리스트">7. 검증 로드맵 및 실행 체크리스트</h4>
+<h5 id="7-1-4단계-검증-로드맵-제시">7.1. 4단계 검증 로드맵 제시</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">단계</th>
+<th style="text-align:center">권장 기간</th>
+<th style="text-align:left">핵심 행동</th>
+<th style="text-align:left">통과 기준</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>0단계: 기준 고정</strong></td>
+<td style="text-align:center">0 ~ 3일</td>
+<td style="text-align:left">커밋 해시(<code>0364b3e</code>), PDF, TeX, Lean 파일 SHA-256 동결 기록</td>
+<td style="text-align:left">재현 가능한 입력을 식별할 수 있는 해시 표 작성</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>1단계: 기계 검증</strong></td>
+<td style="text-align:center">3일 ~ 2주</td>
+<td style="text-align:left">격리 환경에서 11개 Comparator 및 전체 Lean 코드 빌드 재검사</td>
+<td style="text-align:left">11개 통과, 허용 공리 외 <code>sorryAx</code> 부재 확인</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>2단계: 수학 감사</strong></td>
+<td style="text-align:center">2주 ~ 3개월</td>
+<td style="text-align:left">Paper II RR, Paper IV 상대 부피, Paper VI 절대 비교, Paper VII 부호 검토</td>
+<td style="text-align:left">핵심 정리별 독립 검토 노트 작성 및 간극 해소</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>3단계: 학술 수용</strong></td>
+<td style="text-align:center">1 ~ 6개월 이후</td>
+<td style="text-align:left">학회 발표, 저널 심과 투고, 외부 연구자의 합성 코호몰로지 이식</td>
+<td style="text-align:left">저널 동료평가 통과 및 제3자 논문 재사용</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>4단계: 제도적 인정</strong></td>
+<td style="text-align:center">게재 후 2년 이후</td>
+<td style="text-align:left">Clay Rules 기준 Qualifying Outlet 게재 후 2년 경과 및 일반 수용</td>
+<td style="text-align:left">Clay Scientific Advisory Board의 승인 판정</td>
+</tr>
+</tbody>
+</table>
+<h5 id="7-2-단기-검증-실행-체크리스트">7.2. 단기 검증 실행 체크리스트</h5>
+<ul>
+<li>[ ] 분석 기준 커밋(<code>0364b3e</code>) 및 8편 PDF, Lean 스코프 문서 SHA-256 해시를 고정하라.</li>
+<li>[ ] 공개 저장소의 <code>lakefile.lean</code> 보안성을 검토하고 신뢰된 독립 빌드 환경을 구축하라.</li>
+<li>[ ] 11개 Comparator 도전 진술을 독립 빌드하고 export 파일을 만들어 복수 커널로 검사하라.</li>
+<li>[ ] 증명 코드 내 <code>sorry</code>, <code>admit</code>, 허용되지 않은 공리(<code>sorryAx</code>) 사용 여부를 기계적으로 스캔하라.</li>
+<li>[ ] Lean 진술과 논문 자연어 정리의 가정 및 결론 차이를 항목별로 정밀 대조하라.</li>
+<li>[ ] Paper II의 핵심 정의(단면, 길이, Riemann-Roch)의 내적 일관성을 수학적으로 감사하라.</li>
+<li>[ ] Paper VI의 절대 비교 정리 및 Paper VII의 Frobenius trace 상쇄 증명을 검토하라.</li>
+<li>[ ] 389A1 곡선 및 기존 타원곡선 데이터를 바탕으로 수치적 일관성을 대조 확인하라.</li>
+<li>[ ] 12월 19일 자 Sha 유한성 논문 정정 사항이 신규 논문 가정에 미치는 영향을 검토하라.</li>
+<li>[ ] 검증 결과, 빌드 로그, 발견된 간극을 커밋 해시와 함께 공개 기록으로 남겨라.</li>
+</ul>
+<h5 id="7-3-검증-단계별-정당화되는-발언-기준표">7.3. 검증 단계별 정당화되는 발언 기준표</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">시점 / 단계</th>
+<th style="text-align:left">사회적으로 정당화되는 발언</th>
+<th style="text-align:left">아직 정당화되지 않는 발언</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>현재 (사전공개)</strong></td>
+<td style="text-align:left">&quot;OpenAI가 모든 A/K 전체 BSD 공식을 주장하는 논문과 Lean 형식화를 공개했다.&quot;</td>
+<td style="text-align:left">&quot;BSD 문제 해결 완료&quot;, &quot;독립 검증 통과&quot;, &quot;Clay 밀레니엄 상 수상 확정&quot;</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>1단계 통과 후 (독립 커널 완료)</strong></td>
+<td style="text-align:left">&quot;저장소가 제시한 11개 Comparator 명제가 독립 Lean 커널에 의해 기계적으로 검증되었다.&quot;</td>
+<td style="text-align:left">&quot;논문의 모든 수평적 주장이 검증되었다&quot;, &quot;수학계가 정리를 수용했다&quot;</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2단계 통과 후 (전문가 감사 완료)</strong></td>
+<td style="text-align:left">&quot;합성 코호몰로지 핵심 정리와 논문-형식 진술 간 대응 검토가 완료되었다.&quot;</td>
+<td style="text-align:left">&quot;모든 주변 정리(Tate, GLn RH 등)에 예외가 없다&quot;</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3단계 통과 후 (Peer-review 게재)</strong></td>
+<td style="text-align:left">&quot;전문 저널의 심사를 통과하여 권위 있는 학술지에 게재되었다.&quot;</td>
+<td style="text-align:left">&quot;Clay상 수상 절차가 완료되었다&quot;</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>4단계 통과 후 (2년 경과 및 수용)</strong></td>
+<td style="text-align:left">&quot;수학 공동체의 일반적 수용을 얻어 Clay상 수여 자격 요건을 충족했다.&quot;</td>
+<td style="text-align:left">Clay 기관의 공식 수여 결정 전 단정적 수여 발언</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="8-결론-조건부-역사성과-최종-권고">8. 결론: 조건부 역사성과 최종 권고</h4>
+<h5 id="8-1-종합-평가-조건부-역사성-conditional-historicity">8.1. 종합 평가: 조건부 역사성 (Conditional Historicity)</h5>
+<p>본 릴리스의 수학적 잠재력은 최상 수준에 해당한다. BSD라는 수론의 오랜 난제를 풀기 위해 '합성 산술 코호몰로지'라는 새로운 거대 기층 이론을 제시하고, 2,478쪽의 논문과 2만여 개의 Lean 형식화 코드를 동시에 제공한 시도는 수학 연구 역사상 유례를 찾기 힘들다.</p>
+<p>그러나 현재의 검증 성숙도는 아직 하위 단계(사전공개 단계)에 머물러 있다. 12월 19일 선행 스냅샷에 대한 Sutherland의 독립 검증 기록은 존재하지만, 12월 25일 신규 8편 논문과 변경된 코드 전체에 대한 독립 검증 기록은 분석 시점까지 확인되지 않았다. 따라서 현시점에서 이 결과의 정당한 지위는 &quot;독립 검증을 기다리는, Lean 형식화가 첨부된 사전공개 주장(formalized candidate claim)&quot;으로 정의된다.</p>
+<h5 id="8-2-3대-수신자별-최종-권고-사항">8.2. 3대 수신자별 최종 권고 사항</h5>
+<ol>
+<li><strong>수론·산술기하학 및 형식 검증 연구자:</strong> 합성 산술 코호몰로지의 핵심 정의(Paper II), 절대 비교 정리(Paper VI), 부호 고정(Paper VII) 단계를 우선적으로 독립 검토하고 Lean 진술과의 충실성 대조 작업을 수행하라.</li>
+<li><strong>과학 미디어 및 정책 담당자:</strong> 본 릴리스를 보도할 때 '주장', '자체 형식화', '독립 커널 검증', '동료평가 통과'의 차이를 명확히 구분하여 서술하고, Clay 상 수여나 리만 가설 전체 해결과 같은 과장된 표현을 배제하라.</li>
+<li><strong>AI 연구자 및 개발 기관:</strong> AI 시스템의 수학적 성과를 평가할 때 단일 정답 맞추기 벤치마크를 넘어, 결과물의 독립 재현 가능성, 형식화 스코프의 명확성, 정정 과정의 투명성을 핵심 평가 지표로 삼으라.</li>
+</ol>
+<hr />
+<h4 id="부록-a-핵심-용어-해설">부록 A. 핵심 용어 해설</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">용어</th>
+<th style="text-align:left">설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>약한 BSD</strong></td>
+<td style="text-align:left">타원곡선 또는 아벨다양체의 Mordell-Weil 랭크가 L함수의 $s=1$에서의 영점 차수와 같다는 주장.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>전체 BSD 공식</strong></td>
+<td style="text-align:left">영점 차수뿐만 아니라 첫 0이 아닌 Taylor 계수의 정확한 값을 주기, regulator, Sha, torsion, Tamagawa 수로 예측하는 공식.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Hasse-Weil L함수</strong></td>
+<td style="text-align:left">아벨다양체의 각 소에서의 국소 Euler 인자를 곱해 만든 전역 L함수.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Mordell-Weil 랭크</strong></td>
+<td style="text-align:left">아벨다양체 $A(K)$의 유리점 군을 유한생성 아벨 군으로 볼 때 자유 부분의 계수.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Tate-Shafarevich 군</strong></td>
+<td style="text-align:left">모든 국소소에서 자명한 $A$-torsor들의 군으로, 이 군의 유한성은 BSD 공식의 핵심 구성 요소.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>주기 $\Omega_K(A)$</strong></td>
+<td style="text-align:left">아르키메데스 적분 부피와 비아르키메데스 Néron 미분 정규화를 합성한 전역 산술 주기.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Regulator $R_K(A)$</strong></td>
+<td style="text-align:left">Poincaré 높이 페어링을 정수 기저 위에서 행렬식으로 취해 얻은 산술적 부피 값.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Tamagawa 수 $c_v(A)$</strong></td>
+<td style="text-align:left">유한소 $v$에서 Néron 모형 성분군의 잉여체 점의 수.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Artin L함수 및 Artin 뒤틀림</strong></td>
+<td style="text-align:left">Galois 표현의 trace를 Euler 인자에 취해 만든 L함수로, 표현별 L함수 분해에 사용됨.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>합성 산술 코호몰로지</strong></td>
+<td style="text-align:left">$\text{Spec } \mathbb{Z}$의 가상 곱 위에서 차트, 제한 사상, 단면의 길이로 구성한 새 코호몰로지 이론.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>산술 twist</strong></td>
+<td style="text-align:left">각 축의 극한계와 대각 이동의 부호 있는 다중도로 주어지는, 곡면 위 divisor의 산술적 유사물.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>길이</strong></td>
+<td style="text-align:left">아벨 범주 대상의 크기를 재는 실수값 가법적 함수로, 단면 공간의 부피 성장을 측정.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Riemann-Roch 공식</strong></td>
+<td style="text-align:left">코호몰로지 오일러 지표를 극한계와 L함수 영점의 제곱 에너지 식으로 계산하는 공식.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Frobenius trace 상쇄</strong></td>
+<td style="text-align:left">좋은 소에서의 첫 trace 항들의 가중 합이 $O(X^\epsilon)$으로 감쇠한다는 강력한 해석적 추정.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Sato-Tate 분포</strong></td>
+<td style="text-align:left">아벨다양체의 정규화된 Frobenius 고유값 켤레류가 따르는 통계적 등분포 법칙.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Kato 주추측</strong></td>
+<td style="text-align:left">타원곡선의 Euler 시스템과 $p$-adic L함수를 비교하는 Iwasawa 이론의 핵심 추측.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Equivariant BSD</strong></td>
+<td style="text-align:left">아벨다양체 및 Galois 표현의 성분별·적분적 비교를 포함하는 BSD 추측의 강화판.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Lean 및 Comparator</strong></td>
+<td style="text-align:left">Lean은 정리 검증 도구이며, Comparator는 해답 코드가 사전에 고정된 도전 명제를 정확히 증명했는지 비교 검사하는 모듈.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Clay Millennium Prize</strong></td>
+<td style="text-align:left">Clay 수학연구소가 7대 난제에 수여하는 상으로, 게재 후 2년 경과 및 일반 수용 절차가 필요함.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="부록-b-분석-방법론-및-한계">부록 B. 분석 방법론 및 한계</h4>
+<h5 id="b-1-분석-자료">B.1. 분석 자료</h5>
+<p>본 보고서는 2026년 12월 27일 17시대(KST) 기준 공개 저장소 <code>openai/math</code> 커밋 <code>0364b3e</code> 스냅샷 및 관련 공개 문서를 1차 자료로 활용했다.</p>
+<ul>
+<li><code>openai/math</code> 저장소 <code>README.md</code>, <code>history.md</code>, <code>CONTENTS.md</code></li>
+<li>가족 387 신규 논문 8편 PDF 및 LaTeX 원문</li>
+<li>GitHub Pull Request #11 및 커밋 메타데이터 (<code>5fb5af0</code>, <code>0364b3e</code>)</li>
+<li><code>lean/docs/387.md</code> 스코프 문서 및 Comparator 설정 파일</li>
+<li>Andrew V. Sutherland의 12월 19일 스냅샷 검증 기록 웹 페이지</li>
+<li>Clay 수학연구소(CMI) 밀레니엄 문제 규칙 문서</li>
+</ul>
+<h5 id="b-2-분석-방법">B.2. 분석 방법</h5>
+<ul>
+<li><strong>페이지 수 측정:</strong> <code>pypdf</code> 라이브러리를 통해 8편 PDF의 페이지 객체를 기계적으로 정량 세기 수행 (총 2,478쪽).</li>
+<li><strong>코드 변경 규모 측정:</strong> Git <code>--shortstat</code> 및 diff 분석으로 변경 파일 20,964개, 추가 <code>.lean</code> 파일 20,919개, +4,280,748 / −130 줄 변경 집계.</li>
+<li><strong>환경 수 센서:</strong> LaTeX 원문 내 <code>\begin{theorem}</code>, <code>\begin{definition}</code> 등 기계적 스캔으로 약 2,358개 환경 확인.</li>
+</ul>
+<h5 id="b-3-기술적-한계">B.3. 기술적 한계</h5>
+<p>본 보고서는 공개된 자료를 기반으로 한 독자적 분석서로, 8편 논문의 모든 수치적 계산을 직접 수학적으로 재증명하거나 Lean 코드 전체를 직접 커널로 재빌드한 것은 아니다. 또한 OpenAI 내부의 비공개 모델, 프롬프트, 실패한 계산 로그 등에는 접근 권한이 없으므로 공개된 산출물의 정황적 데이터에 한정하여 평가했다.</p>
+<hr />
+<h4 id="부록-c-1차-자료-및-참고-문헌">부록 C. 1차 자료 및 참고 문헌</h4>
+<ol>
+<li>OpenAI, <em>README</em>, openai/math, commit 0364b3e.<br />
+https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/README.md</li>
+<li>OpenAI, <em>History — December 25, 2026</em>, openai/math.<br />
+https://github.com/openai/math/blob/main/history.md#december-25-2026</li>
+<li>OpenAI, <em>Add December 25 mathematics manuscripts and Lean formalizations</em>, Pull Request #11.<br />
+https://github.com/openai/math/pull/11</li>
+<li>OpenAI, <em>Add December 25 mathematics manuscripts and Lean formalizations</em>, commit 5fb5af0, 2026-12-27.<br />
+https://github.com/openai/math/commit/5fb5af031f96140e0879663415a68e2969072960</li>
+<li>OpenAI, <em>Merge pull request #11</em>, commit 0364b3e, 2026-12-27.<br />
+https://github.com/openai/math/commit/0364b3e06d1c3b91010358658966a9ae79491f15</li>
+<li>OpenAI, <em>Artin holomorphy and positive interpolation</em>, 2026-12-25.<br />
+https://github.com/openai/math/blob/main/preprints/Artin-holomorphy-and-positive-interpolation-December-25-2026/paper.pdf</li>
+<li>OpenAI, <em>Synthetic arithmetic cohomology I. Construction and Riemann–Roch</em>, 2026-12-25.<br />
+https://github.com/openai/math/blob/main/preprints/Synthetic-arithmetic-cohomology-I-Construction-and-Riemann-Roch-December-25-2026/paper.pdf</li>
+<li>OpenAI, <em>Synthetic arithmetic cohomology II. Comparison to Galois cohomology</em>, 2026-12-25.<br />
+https://github.com/openai/math/blob/main/preprints/Synthetic-arithmetic-cohomology-II-Comparison-to-Galois-cohomology-December-25-2026/paper.pdf</li>
+<li>OpenAI, <em>Synthetic arithmetic cohomology III. Periods, heights and regulators</em>, 2026-12-25.<br />
+https://github.com/openai/math/blob/main/preprints/Synthetic-arithmetic-cohomology-III-Periods-heights-and-regulators-December-25-2026/paper.pdf</li>
+<li>OpenAI, <em>The strong Birch and Swinnerton-Dyer conjecture for elliptic curves over Q</em>, 2026-12-25.<br />
+https://github.com/openai/math/blob/main/preprints/The-strong-Birch-and-Swinnerton-Dyer-conjecture-for-elliptic-curves-over-Q-December-25-2026/paper.pdf</li>
+<li>OpenAI, <em>Synthetic arithmetic cohomology IV. L-functions of abelian varieties</em>, 2026-12-25.<br />
+https://github.com/openai/math/blob/main/preprints/Synthetic-arithmetic-cohomology-IV-L-functions-of-abelian-varieties-December-25-2026/paper.pdf</li>
+<li>OpenAI, <em>The Birch and Swinnerton-Dyer conjecture for abelian varieties over number fields</em>, 2026-12-25.<br />
+https://github.com/openai/math/blob/main/preprints/The-Birch-and-Swinnerton-Dyer-conjecture-for-abelian-varieties-over-number-fields-December-25-2026/paper.pdf</li>
+<li>OpenAI, <em>Artin twists and the equivariant Birch and Swinnerton-Dyer conjecture</em>, 2026-12-25.<br />
+https://github.com/openai/math/blob/main/preprints/Artin-twists-and-the-equivariant-Birch-and-Swinnerton-Dyer-conjecture-December-25-2026/paper.pdf</li>
+<li>OpenAI, <em>Lean guide 387: The Birch and Swinnerton-Dyer conjecture for abelian varieties over number fields</em>, openai/math.<br />
+https://github.com/openai/math/blob/main/lean/docs/387.md</li>
+<li>OpenAI, <em>Finiteness of Tate–Shafarevich groups of abelian varieties over number fields — README, Correction (December 25, 2026)</em>.<br />
+https://github.com/openai/math/blob/main/preprints/Finiteness-of-Tate-Shafarevich-groups-of-abelian-varieties-over-number-fields-December-19-2026/README.md#correction-december-25-2026</li>
+<li>Andrew V. Sutherland, <em>Verification files for Lean proofs of the weak Birch and Swinnerton-Dyer conjecture and related results</em>, MIT, page last updated 2026-12-24.<br />
+https://math.mit.edu/~drew/openai-bsd/</li>
+<li>Clay Mathematics Institute, <em>Birch and Swinnerton-Dyer Conjecture</em>.<br />
+https://www.claymath.org/millennium/birch-and-swinnerton-dyer-conjecture/</li>
+<li>Clay Mathematics Institute, <em>Rules for the Millennium Prize Problems</em>.<br />
+https://www.claymath.org/millennium-problems/rules/</li>
+<li>OpenAI, <em>History — December 19, 2026</em>, openai/math.<br />
+https://github.com/openai/math/blob/main/history.md#december-19-2026</li>
+<li>OpenAI, <em>Lock PR conversations workflow</em>, <code>.github/workflows/lock-prs.yml</code>.<br />
+https://github.com/openai/math/blob/main/.github/workflows/lock-prs.yml</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>18개 페이지</summary><ul><li><a href="../../concepts/lean/">Lean</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/alpoge-bcf898af5b/">알파게</a></li>
+<li><a href="../../entities/people/andrew-v-sutherland/">앤드루 V. 서덜랜드</a></li>
+<li><a href="../../entities/people/birch/">Birch</a></li>
+<li><a href="../../entities/people/dan-roberts/">Dan Roberts</a></li>
+<li><a href="../../entities/people/euler/">오일러</a></li>
+<li><a href="../../entities/people/macias-castillo/">Macias Castillo</a></li>
+<li><a href="../../entities/people/poincare/">앙리 푸앙카레</a></li>
+<li><a href="../../entities/people/tate/">테이트</a></li>
+<li><a href="../../entities/people/taylor/">테일러</a></li>
+<li><a href="../../entities/people/weil/">바일</a></li>
+<li><a href="../../kinds/document/">문서</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li></ul></details></section>
+</main>
+</body>
+</html>

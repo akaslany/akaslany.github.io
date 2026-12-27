@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last Layer Key-Value Cache is All You Need</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Last Layer Key-Value Cache is All You Need</h1>
+<p class="page-meta">문서 · 2026-12-27</p>
+<h2 id="요약">요약</h2>
+<p>LastKV는 마지막 층 KV를 전 레이어가 공유해 KV 캐시를 약 1/L로 줄이고, 청크 단위 재귀 피드백으로 성능을 높인다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/document/">문서</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.youtube.com/watch?v=X3PIBw-rj84">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/kv-cache/">KV cache</a></li>
+<li><a href="../../concepts/transformer/">Transformer</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="last-layer-key-value-cache-is-all-you-need-lastkv-아키텍처-종합-기술-보고서">Last Layer Key-Value Cache is All You Need: LastKV 아키텍처 종합 기술 보고서</h3>
+<hr />
+<h4 id="1-서론-및-연구-배경-introduction-research-background">1. 서론 및 연구 배경 (Introduction &amp; Research Background)</h4>
+<h5 id="1-1-기존-트랜스포머의-구조적-한계">1.1 기존 트랜스포머의 구조적 한계</h5>
+<p>표준 트랜스포머(Transformer) 아키텍처는 과거 컨텍스트에 직접 접근하는 셀프 어텐션(Self-Attention) 메커니즘을 통해 순차적 상태 갱신 방식의 순환 신경망(RNN)과 달리 뛰어난 병렬 학습 성능을 제공한다. 그러나 이 구조는 다음과 같은 두 가지 명확한 기술적 한계를 지닌다.</p>
+<ol>
+<li><strong>KV 캐시 메모리 부담의 선형적 증가</strong>:
+$L$개의 레이어를 가진 트랜스포머 모델에서 각 레이어는 이전 토큰들에 대한 고유한 Key-Value(KV) 상태를 독립적으로 저장한다. 이에 따라 전체 KV 캐시 용량은 시퀀스 길이($T$)뿐만 아니라 모델 깊이($L$)에 동시에 비례하여 $O(LTd_{KV})$로 증가한다. 이는 긴 컨텍스트(Long-Context) 환경에서 GPU 메모리에 극심한 병목을 유발한다.</li>
+<li><strong>깊이 및 시간 축에서의 재귀성(Recurrence) 부족</strong>:
+정보 흐름이 레이어 단위의 순방향으로만 제한된다. 특정 시점 $t$의 레이어 $\ell$은 동일한 레이어 깊이의 과거 상태($k_{&lt;t}^\ell, v_{&lt;t}^\ell$)만을 참조하며, 이미 연산이 완료된 과거 토큰의 깊은 레이어 표현(Deep representation)이 미래 토큰의 얕은 레이어로 피드백되지 못한다. 단일 순방향 패스 내에서 토큰당 연산 깊이는 네트워크 깊이 $L$로 제한된다.</li>
+</ol>
+<h5 id="1-2-lastkv의-핵심-아이디어">1.2 LastKV의 핵심 아이디어</h5>
+<p>LastKV는 &quot;모든 레이어가 과거 기록의 레이어별 KV 캐시를 독립적으로 유지해야 하는가?&quot;라는 의문에서 출발한다. 연산이 완료된 과거 토큰의 마지막 층(Last-layer) 표현은 이미 네트워크 전체를 거치며 충분히 추상화된 깊은 정보를 담고 있다.</p>
+<ul>
+<li><strong>마지막 층 KV 공유</strong>: 이미 처리가 완료된 과거 컨텍스트(Completed context)의 마지막 층 KV 상태($K_{&lt;t}^L, V_{&lt;t}^L$)를 네트워크 전체 레이어가 공유하여 참조한다.</li>
+<li><strong>장기 KV 메모리 축소</strong>: $L$개 레이어 전체에 걸친 저장 공간을 단일 층 수준으로 통합함으로써, 장기 KV 저장량을 표준 트랜스포머 대비 약 $1/L$ 수준으로 절감한다.</li>
+<li><strong>시간 및 깊이를 넘나드는 재귀성 구현</strong>: 과거 토큰의 깊은 표현이 미래 토큰 연산의 얕은 레이어로 재귀 피드백(Recurrent feedback)된다. 이를 통해 시퀀스 진행에 따른 실질적 유효 연산 깊이를 확장하며 다단계 상태 추적 등의 복잡한 과제 수행 능력을 강화한다.</li>
+<li><strong>청크(Chunk) 단위 재귀를 통한 병렬성 유지</strong>: 토큰 단위의 재귀 처리는 순차적 의존성을 발생시켜 병렬 학습을 파괴한다. LastKV는 시퀀스를 청크 단위로 나누어 청크 내부에서는 표준 인과적 어텐션을 통한 병렬 연산을 유지하고, 청크 간에만 마지막 층 KV를 공유하는 구조를 취한다.</li>
+</ul>
+<h5 id="1-3-관련-연구와의-차별점-비교">1.3 관련 연구와의 차별점 비교</h5>
+<p>LastKV는 메모리 절감 기법 및 재귀/피드백 트랜스포머 아키텍처와 명확한 차별성을 가진다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">연구명</th>
+<th style="text-align:left">공유/압축 범위 및 방향</th>
+<th style="text-align:left">토큰 보존 여부</th>
+<th style="text-align:left">추가 메모리 토큰 유무</th>
+<th style="text-align:left">청크/병렬성 유지 특성</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>KV 절감 기법</strong></td>
+<td style="text-align:left"><strong>SnapKV</strong></td>
+<td style="text-align:left">프롬프트 내 어텐션 헤드별 주요 토큰 선택</td>
+<td style="text-align:left">일부 토큰 드롭</td>
+<td style="text-align:left">없음</td>
+<td style="text-align:left">토큰 선택 방식의 캐시 축소</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Cross-Layer Attention</strong></td>
+<td style="text-align:left">인접한 레이어 간 KV 공유</td>
+<td style="text-align:left">전체 토큰 보존</td>
+<td style="text-align:left">없음</td>
+<td style="text-align:left">레이어 간 부분 공유</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>YOCO</strong></td>
+<td style="text-align:left">상위 레이어가 하위 레이어 생성 KV 재사용</td>
+<td style="text-align:left">전체 토큰 보존</td>
+<td style="text-align:left">없음</td>
+<td style="text-align:left">하위 $\rightarrow$ 상위 일방향 공유</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>재귀 / 피드백</strong></td>
+<td style="text-align:left"><strong>Transformer-XL</strong></td>
+<td style="text-align:left">이전 세그먼트의 레이어별 은닉 상태 차단 Caching</td>
+<td style="text-align:left">세그먼트 단위 보존</td>
+<td style="text-align:left">없음</td>
+<td style="text-align:left">기울기 차단(Detached) 역전파 불가</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>RMT / AutoCompressors</strong></td>
+<td style="text-align:left">세그먼트 간 요약 정보 전달</td>
+<td style="text-align:left">압축/요약 벡터 변환</td>
+<td style="text-align:left">메모리 토큰 / 소프트 프롬프트 추가</td>
+<td style="text-align:left">추가 토큰을 통한 BPTT 학습</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Feedback Transformer</strong></td>
+<td style="text-align:left">하층으로 깊은 표현 피드백</td>
+<td style="text-align:left">토큰 단위 피드백</td>
+<td style="text-align:left">없음</td>
+<td style="text-align:left">토큰별 피드백으로 병렬 학습 제한</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>본 연구</strong></td>
+<td style="text-align:left"><strong>LastKV</strong></td>
+<td style="text-align:left"><strong>모든 레이어가 과거 전반의 마지막 층(Last-layer) KV 공유</strong></td>
+<td style="text-align:left"><strong>전체 토큰 100% 보존</strong></td>
+<td style="text-align:left"><strong>없음 (기존 KV 캐시 직접 재사용)</strong></td>
+<td style="text-align:left"><strong>청크 내 병렬 연산 + 청크 간 BPTT 재귀</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="2-lastkv-핵심-메커니즘-및-아키텍처-core-mechanism-architecture">2. LastKV 핵심 메커니즘 및 아키텍처 (Core Mechanism &amp; Architecture)</h4>
+<h5 id="2-1-마지막-층-kv-캐시-공유-수식화-section-4-1">2.1 마지막 층 KV 캐시 공유 수식화 (Section 4.1)</h5>
+<p>표준 트랜스포머에서 레이어 $\ell$은 자층의 과거 KV 상태인 $(k_{&lt;t}^\ell, v_{&lt;t}^\ell)$를 참조한다. LastKV에서는 모든 레이어 $\ell$이 과거 토큰들의 공유된 마지막 층 KV 상태인 $(K_{&lt;t}^L, V_{&lt;t}^L)$에 직접 어텐션을 수행한다.</p>
+<p>$$A_t^\ell = \text{Attn}\left(q_t^\ell, \left[K_{&lt;t}^L; k_t^\ell\right], \left[V_{&lt;t}^L; v_t^\ell\right]\right)$$</p>
+<p>여기서 $[\cdot ; \cdot]$는 시퀀스 차원에서의 결합(Concatenation)을 의미한다. $QKV$ 투영(Projection), 잔차 연결(Residual connection), 피드포워드 네트워크(FFN) 등 기타 구조는 변경되지 않는다. 토큰 $x_t$가 모든 $L$개 레이어를 통과한 직후, 해당 토큰의 마지막 층 KV 상태 $(K_t^L, V_t^L)$는 공유 역사(Shared History)에 추가되어 이후 토큰 연산에 활용된다.</p>
+<h5 id="2-2-청크-단위-병렬-처리-chunk-parallel-processing-section-4-2">2.2 청크 단위 병렬 처리 (Chunk-Parallel Processing, Section 4.2)</h5>
+<p>토큰 단위의 마지막 층 피드백은 순차적 의존성을 유발하므로, LastKV는 청크 크기 $C$를 기준으로 연산을 분할한다. $t$번째 청크를 $C_t$라 하고, 레이어 $\ell$에서의 Query, Key, Value 행렬을 각각 $Q_{C_t}^\ell, K_{C_t}^\ell, V_{C_t}^\ell$라 정의한다. 이전 청크들의 공유 마지막 층 역사는 다음과 같다.</p>
+<p>$$K_{C_{&lt;t}}^L = \left[K_{C_0}^L; \dots; K_{C_{t-1}}^L\right], \quad V_{C_{&lt;t}}^L = \left[V_{C_0}^L; \dots; V_{C_{t-1}}^L\right]$$</p>
+<ol>
+<li><strong>청크 내부(Intra-chunk) 처리</strong>:
+현재 청크 $C_t$ 내부의 토큰들은 고정된 과거 역사를 참조하며 표준 인과적 어텐션을 사용하여 완전히 병렬로 연산된다.
+$$A_{C_t}^\ell = \text{Attn}\left(Q_{C_t}^\ell, \left[K_{C_{&lt;t}}^L; K_{C_t}^\ell\right], \left[V_{C_{&lt;t}}^L; V_{C_t}^\ell\right]\right)$$</li>
+<li><strong>청크 간(Inter-chunk) 재귀성</strong>:
+청크 $C_t$가 $L$개 레이어 연산을 모두 완료한 후에만 해당 청크의 마지막 층 KV 연산 결과인 $(K_{C_t}^L, V_{C_t}^L)$가 공유 역사에 새로 추가된다. 전체 시퀀스 길이 $T$에 대해 토큰 단위의 $T$회 순차 단계 대신 $\lceil T/C \rceil$회의 청크 단위 재귀 단계만 수행되어 연산 병렬성이 확보된다.</li>
+</ol>
+<h5 id="2-3-이전-청크-블렌딩-기법-previous-chunk-blending">2.3 이전 청크 블렌딩 기법 (Previous-Chunk Blending)</h5>
+<p>청크 경계(Chunk boundary)에서는 표현 방식의 급격한 전환이 발생한다. 경계 직전 토큰은 자층의 레이어 전용 KV를 참조하는 반면, 경계 직후 토큰은 동일한 과거 위치를 마지막 층 KV로 참조한다. 이로 인해 다음 토큰 손실(NLL)의 스파이크와 어텐션 패턴 불연속성(Jensen-Shannon divergence 증가) 등 경계 아티팩트(Boundary artifacts)가 발생한다.</p>
+<p>이를 완화하기 위해 직전 청크 $C_{t-1}$에 한해 레이어 전용 KV와 마지막 층 KV를 학습 가능한 시그모이드 게이트 $\alpha_\ell$로 보간한다.</p>
+<p>$$\tilde{K}<em>{C</em>{t-1}}^\ell = (1 - \alpha_\ell) K_{C_{t-1}}^\ell + \alpha_\ell K_{C_{t-1}}^L$$</p>
+<p>$$\tilde{V}<em>{C</em>{t-1}}^\ell = (1 - \alpha_\ell) V_{C_{t-1}}^\ell + \alpha_\ell V_{C_{t-1}}^L$$</p>
+<p>(단, $\alpha_\ell$은 어텐션 헤드별로 학습되며 초기값은 0.5로 설정된다.)</p>
+<p>블렌딩이 적용된 최종 어텐션 연산 수식은 다음과 같다.</p>
+<p>$$A_{C_t}^\ell = \text{Attn}\left(Q_{C_t}^\ell, \left[K_{C_{&lt;t-1}}^L; \tilde{K}<em>{C</em>{t-1}}^\ell; K_{C_t}^\ell\right], \left[V_{C_{&lt;t-1}}^L; \tilde{V}<em>{C</em>{t-1}}^\ell; V_{C_t}^\ell\right]\right)$$</p>
+<p>결과적으로 가장 최근 청크 $C_{t-1}$만 레이어 전용 정보를 일부 유지하고, 더 오래된 청크들은 오직 마지막 층 KV로만 표현되어 경계 불연속성이 완화된다.</p>
+<h5 id="2-4-경사도-흐름-및-재귀적-신용-할당-section-4-1-appendix-a">2.4 경사도 흐름 및 재귀적 신용 할당 (Section 4.1 &amp; Appendix A)</h5>
+<p>공유된 마지막 층 KV는 단순한 정적 캐시가 아닌 미분 가능한 재귀 상태(Differentiable Recurrent State)로 작동한다. 미래 청크의 손실(Loss)은 공유 마지막 층 KV 경로를 통해 과거 상태를 생성한 이전 청크의 연산 과정으로 역전파된다. 이는 시간과 깊이 축 모두에 걸쳐 BPTT(Backpropagation Through Time) 스타일의 신용 할당(Credit assignment)을 가능하게 한다.</p>
+<p>Vector-Jacobian Product(VJP) 경사도 프로브 분석 결과, 미분 가능한 피드백이 연결된 LastKV 아키텍처에서는 하위 층의 미래 어텐션 연산($A_t^\ell$)으로부터 상위 층의 과거 KV 상태로 0이 아닌 경사도가 전달됨이 실증되었다. 피드백 경사도를 차단(Detach)한 제어군에서는 상위 층 과거 KV로 향하는 경사도가 정확히 0으로 유실되었다.</p>
+<p>또한 <strong>수신 측(Receiver-side) 및 제공 측(Provider-side) 경사도 귀속(Attribution) 분석</strong>에 따르면 다음과 같은 정량적 신용 할당 흐름이 확인된다.</p>
+<ul>
+<li><strong>수신 측 귀속 (Receiver-side Attribution)</strong>: 과거 청크 $s$가 생성한 KV 경사도 $g_s$ 중 자체 손실(own loss)에서 비롯된 경사도 비중은 첫 번째 청크 $s=0$에서 7.9%에 불과하며, 시퀀스가 진행됨에 따라 $s=6$에서 <strong>60.1%</strong>, 마지막 청크인 $s=7$에서는 100%로 변화한다. 이는 초기 청크일수록 미래 청크들의 손실로부터 공유 마지막 층 KV 경로(피드백 경사도)를 통해 강한 감독 신호를 받음을 보여준다.</li>
+<li><strong>제공 측 귀속 (Provider-side Attribution)</strong>: 미래 청크 $t$의 손실 $L_t$는 이전 청크 $s \le t$들의 공유 마지막 층 KV 및 최근 블렌딩 경로를 통해 역방향으로 경사도를 전달한다.</li>
+<li><strong>파라미터 VJP 정밀도 검증</strong>: 임베딩, 첫 레이어 Key, 마지막 레이어 Value 파라미터 VJP에 대해 재계산(Activation recomputation) 기반 학습 경로와 참조 경로 간 코사인 유사도는 <strong>0.99996 이상</strong>을 기록하며 역전파 미분 경로의 엄밀성이 검증되었다.</li>
+</ul>
+<hr />
+<h4 id="3-메모리-절감-및-효율성-분석-memory-savings-efficiency-analysis">3. 메모리 절감 및 효율성 분석 (Memory Savings &amp; Efficiency Analysis)</h4>
+<h5 id="3-1-수학적-kv-캐시-수량-절감-분석">3.1 수학적 KV 캐시 수량 절감 분석</h5>
+<p>$L$개 레이어를 가진 트랜스포머에서 완전한 청크 단위로 처리된 $T$개 토큰 시퀀스에 대해 지속 보존(Persistent)되는 KV 엔트리 수를 비교한다.</p>
+<ul>
+<li><strong>표준 트랜스포머 엔트리 수</strong>: $M_{\text{Transformer}} = LT$</li>
+<li><strong>LastKV 엔트리 수</strong>: $M_{\text{LastKV}} = T + (L-1)C$</li>
+</ul>
+<p>(단, $T$는 공유 마지막 층 KV 엔트리 수, $(L-1)C$는 최근 1개 청크의 레이어 전용 블렌딩 유지 엔트리 수임.)</p>
+<p>이에 따른 KV 캐시 용량의 절감 비율 수식은 다음과 같다.</p>
+<p>$$\frac{M_{\text{LastKV}}}{M_{\text{Transformer}}} = \frac{1}{L} + \left(1 - \frac{1}{L}\right)\frac{C}{T}$$</p>
+<p>시퀀스 길이 대비 청크 수($T/C$)가 증가함에 따라 상기 비율의 두 번째 항이 감소하여, 최종 절감 비율은 무한한 시퀀스 길이에서 $1/L$로 수렴한다.</p>
+<h5 id="3-2-물리적-메모리-및-연산-효율성-구분-분석">3.2 물리적 메모리 및 연산 효율성 구분 분석</h5>
+<h6 id="1-도메인별-실측-물리적-kv-캐시-메모리-절감-inference">1) 도메인별 실측 물리적 KV 캐시 메모리 절감 (Inference)</h6>
+<p>실제 GPU 환경(A100-SXM4-80GB)에서 프리필(Prefill) 및 디코딩(Decode) 단계별 셀프 어텐션 KV 캐시 메모리 실측 데이터는 다음과 같다. LLM 모델은 128K 프롬프트 및 128 디코딩 토큰 기준(C=4K), NVS는 23개 관찰 시점 및 1개 타겟 시점 렌더링 기준, Video 1.3B는 21개 프레임(7개 청크) 및 1개 추가 블록 생성 기준이다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">도메인 및 모델 스케일</th>
+<th style="text-align:left">컨텍스트 / 청크 설정</th>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">표준 Transformer 물리 KV 메모리</th>
+<th style="text-align:left">LastKV 물리 KV 메모리</th>
+<th style="text-align:left">메모리 절감률</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>NVS (28M)</strong></td>
+<td style="text-align:left">23 View Prefix / 8 Layers</td>
+<td style="text-align:left">Prefill / Decode</td>
+<td style="text-align:left">0.375 GiB / 0.375 GiB</td>
+<td style="text-align:left"><strong>0.047 GiB / 0.047 GiB</strong></td>
+<td style="text-align:left"><strong>87.5% 절감</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Video (1.3B)</strong></td>
+<td style="text-align:left">21 Frame Prefix / C=3 Blocks</td>
+<td style="text-align:left">Prefill / Decode</td>
+<td style="text-align:left">11.247 GiB / 12.854 GiB</td>
+<td style="text-align:left"><strong>1.982 GiB / 2.035 GiB</strong></td>
+<td style="text-align:left"><strong>84.2% 절감</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>LLM 760M</strong></td>
+<td style="text-align:left">128K Prefix / C=4K</td>
+<td style="text-align:left">Prefill / Decode</td>
+<td style="text-align:left">18.000 GiB / 18.035 GiB</td>
+<td style="text-align:left"><strong>1.875 GiB / 1.876 GiB</strong></td>
+<td style="text-align:left"><strong>89.6% 절감</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>LLM 1.5B</strong></td>
+<td style="text-align:left">128K Prefix / C=4K</td>
+<td style="text-align:left">Prefill / Decode</td>
+<td style="text-align:left">25.000 GiB / 25.049 GiB</td>
+<td style="text-align:left"><strong>2.562 GiB / 2.564 GiB</strong></td>
+<td style="text-align:left"><strong>89.8% 절감</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>LLM 3B</strong></td>
+<td style="text-align:left">128K Prefix / C=4K</td>
+<td style="text-align:left">Prefill / Decode</td>
+<td style="text-align:left">36.000 GiB / 36.070 GiB</td>
+<td style="text-align:left"><strong>3.750 GiB / 3.753 GiB</strong></td>
+<td style="text-align:left"><strong>89.6% 절감</strong></td>
+</tr>
+</tbody>
+</table>
+<h6 id="2-학습-시간-및-전체-메모리-한계의-명확화">2) 학습 시간 및 전체 메모리 한계의 명확화</h6>
+<ul>
+<li><strong>연산 복잡도 한계</strong>: LastKV의 KV 캐시 축소는 촘촘한 어텐션(Dense Attention)의 시퀀스 길이 $T$에 대한 2차 연산 복잡도($O(T^2)$) 자체를 변형하지 않는다. 따라서 희소 어텐션(Sparse Attention)이나 선형 어텐션(Linear Attention)과 같은 획기적인 이론적 연산 속도 향상을 보장하지 않는다.</li>
+<li><strong>학습 시간(Training Time) 및 청크 크기 영향</strong>: 학습 연산 시간은 표준 트랜스포머와 유사한 수준이다. 청크 크기 $C$가 커질수록 청크 간 재귀적 오버헤드가 감소하여 단계별 연산 속도가 향상된다.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">760M 학습 청크 크기 ($T=32,768$, Batch 1)</th>
+<th style="text-align:left">Transformer 기준 시간</th>
+<th style="text-align:left">LastKV 학습 시간</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>C = 1K (1,024)</strong></td>
+<td style="text-align:left">2.952 s/step</td>
+<td style="text-align:left">6.227 s/step</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>C = 2K (2,048)</strong></td>
+<td style="text-align:left">2.927 s/step</td>
+<td style="text-align:left">4.017 s/step</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>C = 4K (4,096)</strong></td>
+<td style="text-align:left">2.911 s/step</td>
+<td style="text-align:left">3.283 s/step</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>C = 8K (8,192)</strong></td>
+<td style="text-align:left">2.929 s/step</td>
+<td style="text-align:left">3.157 s/step</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>학습 단계 메모리 한계</strong>: 학습(Training) 중에는 BPTT 역전파 연산을 위해 과거 활성화(Activation) 상태를 메모리에 유지하거나 재계산(Activation Checkpointing)해야 한다. 따라서 <strong>인퍼런스 단계에서 달성되는 물리적 KV 캐시 용량 절감량이 학습 전체 GPU 메모리 절감의 상한선이 되지는 않는다</strong>.</li>
+</ul>
+<hr />
+<h4 id="4-영역별-실험-및-성능-검증-experimental-evaluation-results">4. 영역별 실험 및 성능 검증 (Experimental Evaluation &amp; Results)</h4>
+<h5 id="4-1-언어-모델링-사전-학습-language-modeling-pretraining">4.1 언어 모델링 사전 학습 (Language Modeling Pretraining)</h5>
+<h6 id="장문-컨텍스트-long-context-pretraining-32k">장문 컨텍스트 (Long-Context Pretraining, 32K)</h6>
+<p>Together AI의 Long-Data-Collections 기반 32K 컨텍스트 사전 학습 평가 결과, LastKV는 124M 및 760M 스케일 모두에서 우수한 RULER 평균 정확도를 달성하였다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">모델 스케일</th>
+<th style="text-align:left">기법</th>
+<th style="text-align:left">30K+ PTL (Tail Loss, ↓)</th>
+<th style="text-align:left">RULER 4K</th>
+<th style="text-align:left">RULER 8K</th>
+<th style="text-align:left">RULER 16K</th>
+<th style="text-align:left">RULER 32K</th>
+<th style="text-align:left"><strong>RULER Avg (↑)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>124M</strong></td>
+<td style="text-align:left">Transformer</td>
+<td style="text-align:left">3.0869</td>
+<td style="text-align:left">23.82</td>
+<td style="text-align:left">20.24</td>
+<td style="text-align:left">13.10</td>
+<td style="text-align:left">8.93</td>
+<td style="text-align:left"><strong>16.52</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">SWA</td>
+<td style="text-align:left">3.1240</td>
+<td style="text-align:left">26.90</td>
+<td style="text-align:left">14.70</td>
+<td style="text-align:left">9.90</td>
+<td style="text-align:left">6.40</td>
+<td style="text-align:left"><strong>14.50</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">YOCO</td>
+<td style="text-align:left">3.0672</td>
+<td style="text-align:left">22.70</td>
+<td style="text-align:left">17.95</td>
+<td style="text-align:left">11.40</td>
+<td style="text-align:left">8.53</td>
+<td style="text-align:left"><strong>15.14</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>LastKV</strong></td>
+<td style="text-align:left">3.1067</td>
+<td style="text-align:left">26.99</td>
+<td style="text-align:left">23.14</td>
+<td style="text-align:left">16.09</td>
+<td style="text-align:left">13.97</td>
+<td style="text-align:left"><strong>20.05</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>760M</strong></td>
+<td style="text-align:left">Transformer</td>
+<td style="text-align:left">2.5980</td>
+<td style="text-align:left">41.70</td>
+<td style="text-align:left">38.00</td>
+<td style="text-align:left">33.40</td>
+<td style="text-align:left">23.60</td>
+<td style="text-align:left"><strong>34.20</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">YOCO</td>
+<td style="text-align:left">2.5750</td>
+<td style="text-align:left">35.80</td>
+<td style="text-align:left">28.10</td>
+<td style="text-align:left">23.20</td>
+<td style="text-align:left">18.50</td>
+<td style="text-align:left"><strong>26.40</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>LastKV</strong></td>
+<td style="text-align:left"><strong>2.5560</strong></td>
+<td style="text-align:left">39.20</td>
+<td style="text-align:left">37.40</td>
+<td style="text-align:left">33.40</td>
+<td style="text-align:left">27.00</td>
+<td style="text-align:left"><strong>34.30</strong></td>
+</tr>
+</tbody>
+</table>
+<h6 id="단문-컨텍스트-short-context-pretraining-4k">단문 컨텍스트 (Short-Context Pretraining, 4K)</h6>
+<p>nemotron-climb 데이터셋 기반 20 TPP 학습 환경에서 WikiText PPL 및 10개 다운스트림 제로샷 과제 평가 결과, LastKV는 트랜스포머 및 베이스라인 모델들을 상회하였다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">스케일</th>
+<th style="text-align:left">모델</th>
+<th style="text-align:left">WikiText PPL (↓)</th>
+<th style="text-align:left">다운스트림 10개 과제 평균 정확도 (%, ↑)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>124M</strong></td>
+<td style="text-align:left">Transformer</td>
+<td style="text-align:left">54.725</td>
+<td style="text-align:left">41.5</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">YOCO</td>
+<td style="text-align:left">52.205</td>
+<td style="text-align:left">41.9</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">T2 MLR-LastKV</td>
+<td style="text-align:left">57.841</td>
+<td style="text-align:left">40.6</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">FBT-LastKV</td>
+<td style="text-align:left">57.205</td>
+<td style="text-align:left">40.9</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>LastKV</strong></td>
+<td style="text-align:left"><strong>52.642</strong></td>
+<td style="text-align:left"><strong>42.5</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>760M</strong></td>
+<td style="text-align:left">Transformer</td>
+<td style="text-align:left">26.565</td>
+<td style="text-align:left">48.5</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">YOCO</td>
+<td style="text-align:left">26.666</td>
+<td style="text-align:left">48.9</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>LastKV</strong></td>
+<td style="text-align:left"><strong>25.912</strong></td>
+<td style="text-align:left"><strong>49.9</strong></td>
+</tr>
+</tbody>
+</table>
+<h5 id="4-2-합성-상태-추적-및-메모리-유지-state-tracking-memory-retention">4.2 합성 상태 추적 및 메모리 유지 (State Tracking &amp; Memory Retention)</h5>
+<p>2K 컨텍스트 길이의 7개 합성 과제군 평가 결과, LastKV는 5개 과제군에서 최고 성능을 기록하며 표준 트랜스포머를 모든 평가 지표에서 상회하였다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">과제 분류</th>
+<th style="text-align:left">세부 과제 (Task Family)</th>
+<th style="text-align:left">RNN</th>
+<th style="text-align:left">Transformer</th>
+<th style="text-align:left">Mamba-2</th>
+<th style="text-align:left">DeltaNet</th>
+<th style="text-align:left"><strong>LastKV</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>상태 추적</strong></td>
+<td style="text-align:left"><strong>Fixed FSA</strong></td>
+<td style="text-align:left">33.0%</td>
+<td style="text-align:left">40.7%</td>
+<td style="text-align:left">40.3%</td>
+<td style="text-align:left">33.3%</td>
+<td style="text-align:left"><strong>43.2%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Mode Switching</strong></td>
+<td style="text-align:left">50.6%</td>
+<td style="text-align:left">40.3%</td>
+<td style="text-align:left">73.0%</td>
+<td style="text-align:left">73.8%</td>
+<td style="text-align:left"><strong>92.6%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Generalized Mod-Sum</strong></td>
+<td style="text-align:left">2.0%</td>
+<td style="text-align:left">78.8%</td>
+<td style="text-align:left">72.2%</td>
+<td style="text-align:left">4.2%</td>
+<td style="text-align:left">21.3%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Finite-Group Word Problem</strong></td>
+<td style="text-align:left">19.3%</td>
+<td style="text-align:left">65.8%</td>
+<td style="text-align:left">5.9%</td>
+<td style="text-align:left">59.0%</td>
+<td style="text-align:left">27.6%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Permutation Composition</strong></td>
+<td style="text-align:left">12.7%</td>
+<td style="text-align:left">11.4%</td>
+<td style="text-align:left">5.1%</td>
+<td style="text-align:left">56.6%</td>
+<td style="text-align:left"><strong>59.8%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>메모리 유지</strong></td>
+<td style="text-align:left"><strong>Vanilla MQAR</strong></td>
+<td style="text-align:left">0.2%</td>
+<td style="text-align:left">12.9%</td>
+<td style="text-align:left">80.0%</td>
+<td style="text-align:left">100.0%</td>
+<td style="text-align:left"><strong>100.0%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Target-Free Selective Copy</strong></td>
+<td style="text-align:left">0.2%</td>
+<td style="text-align:left">25.3%</td>
+<td style="text-align:left">48.9%</td>
+<td style="text-align:left">80.7%</td>
+<td style="text-align:left"><strong>100.0%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>LastKV는 최적화 과정에서 목표 정확도(Target accuracy)에 도달하는 데 표준 트랜스포머 대비 현저히 적은 최적화 단계(Optimizer Steps)를 소요하는 속도 특성을 보였다.</p>
+<h5 id="4-3-3차원-신규-시점-합성-novel-view-synthesis---nvs">4.3 3차원 신규 시점 합성 (Novel View Synthesis - NVS)</h5>
+<p>Objaverse(GSO) 및 DL3DV 데이터셋 기반 렌더링 PSNR(dB) 평가 결과, LastKV가 최고 성능을 달성하였다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">데이터셋</th>
+<th style="text-align:left">Evaluation Protocol</th>
+<th style="text-align:left">Transformer</th>
+<th style="text-align:left">DeltaNet</th>
+<th style="text-align:left">Gated DeltaNet</th>
+<th style="text-align:left">LaCT</th>
+<th style="text-align:left"><strong>LastKV</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Objaverse</strong></td>
+<td style="text-align:left">Aggregate PSNR (dB)</td>
+<td style="text-align:left">25.36</td>
+<td style="text-align:left">23.94</td>
+<td style="text-align:left">24.32</td>
+<td style="text-align:left">23.99</td>
+<td style="text-align:left"><strong>25.94</strong> (In-training random view)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>DL3DV</strong></td>
+<td style="text-align:left">Aggregate PSNR (dB)</td>
+<td style="text-align:left">17.41</td>
+<td style="text-align:left">15.82</td>
+<td style="text-align:left">16.05</td>
+<td style="text-align:left">16.14</td>
+<td style="text-align:left"><strong>17.80</strong> (Fixed full-test)</td>
+</tr>
+</tbody>
+</table>
+<p>DL3DV 환경의 시점별(Per-view) 평가 결과에서 LastKV는 1~23번 타겟 시점 전체 영역에 걸쳐 표준 트랜스포머의 PSNR 수치를 지속적으로 상회하였다.</p>
+<h5 id="4-4-비디오-생성-미세-조정-video-generation-fine-tuning">4.4 비디오 생성 미세 조정 (Video Generation Fine-Tuning)</h5>
+<p>1.3B 및 14B 모델에 대해 교사 강요(Teacher Forcing) 미세 조정을 수행하고 VBench 점수 및 사용자 선호도(User-Study Votes)를 측정한 결과는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">모델 규모</th>
+<th style="text-align:left">기법</th>
+<th style="text-align:left">Quality (%)</th>
+<th style="text-align:left">Semantic (%)</th>
+<th style="text-align:left">Total Score (%)</th>
+<th style="text-align:left">User Study Votes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>1.3B</strong></td>
+<td style="text-align:left">Transformer (20k iter)</td>
+<td style="text-align:left">83.1</td>
+<td style="text-align:left">76.5</td>
+<td style="text-align:left">81.8</td>
+<td style="text-align:left">85</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>LastKV</strong> (20k iter)</td>
+<td style="text-align:left"><strong>83.5</strong></td>
+<td style="text-align:left"><strong>78.0</strong></td>
+<td style="text-align:left"><strong>82.4</strong></td>
+<td style="text-align:left"><strong>355</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>14B</strong></td>
+<td style="text-align:left">Transformer (10k iter)</td>
+<td style="text-align:left">82.2</td>
+<td style="text-align:left">72.7</td>
+<td style="text-align:left">80.3</td>
+<td style="text-align:left">114</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>LastKV</strong> (10k iter)</td>
+<td style="text-align:left"><strong>83.0</strong></td>
+<td style="text-align:left"><strong>76.4</strong></td>
+<td style="text-align:left"><strong>81.6</strong></td>
+<td style="text-align:left"><strong>326</strong></td>
+</tr>
+</tbody>
+</table>
+<h5 id="4-5-대형-언어-모델-지속-사전-학습-8b-llm-continued-pretraining">4.5 대형 언어 모델 지속 사전 학습 (8B LLM Continued Pretraining)</h5>
+<p>8K 윈도우 사전 학습 상태에서 128K/256K 길이 확장성 및 17개 주요 벤치마크 평가를 수행하였다 (Step 18,432 체크포인트 기준).</p>
+<ul>
+<li>
+<p><strong>벤치마크 평가 세부 프로토콜 및 세팅</strong>:</p>
+<ul>
+<li><strong>MBPP</strong>: 공식 3-shot Austin 프로토콜 적용.</li>
+<li><strong>MBPP+ (Instruct)</strong>: 표준 확장 테스트 대신 과제당 1개의 기본 검증문(Base assertion)을 사용하는 0-shot 지시 이행 평가 프로토콜.</li>
+<li><strong>HumanEval / HumanEval+</strong>: Step 3.5 보고서의 3개 예시 프롬프트를 사용하는 3-shotCompletion 평가 (HumanEval+는 EvalPlus 확장 테스트 세트로 검증).</li>
+<li><strong>MMLU-Redux</strong>: 응답 불능 및 단순 BOS 출력 표기를 오답 처리하여 평가.</li>
+<li><strong>SuperGPQA</strong>: 프롬프트 내에 예시가 포함된 공식 5-shot CoT 프로토콜 적용.</li>
+<li><strong>HLE (CoT)</strong>: 2,158개 텍스트 질의 전체에 대해 gpt-5.2 단일 패스 판정을 통해 평가.</li>
+</ul>
+</li>
+<li>
+<p><strong>지속 사전 학습 성과 비교</strong>:</p>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">영역</th>
+<th style="text-align:left">평가 벤치마크</th>
+<th style="text-align:left">Start (Step 0)</th>
+<th style="text-align:left">Transformer</th>
+<th style="text-align:left"><strong>LastKV</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>코딩 (Coding)</strong></td>
+<td style="text-align:left"><strong>MBPP</strong></td>
+<td style="text-align:left">15.10%</td>
+<td style="text-align:left">49.70%</td>
+<td style="text-align:left"><strong>50.60%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>MBPP+ (Instruct)</strong></td>
+<td style="text-align:left">3.35%</td>
+<td style="text-align:left">36.46%</td>
+<td style="text-align:left"><strong>50.30%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>HumanEval</strong></td>
+<td style="text-align:left">10.87%</td>
+<td style="text-align:left">75.32%</td>
+<td style="text-align:left">74.27%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>HumanEval+</strong></td>
+<td style="text-align:left">7.77%</td>
+<td style="text-align:left">30.39%</td>
+<td style="text-align:left"><strong>44.63%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>지식 / 추론 / 지시</strong></td>
+<td style="text-align:left"><strong>MMLU</strong></td>
+<td style="text-align:left">57.13%</td>
+<td style="text-align:left">70.24%</td>
+<td style="text-align:left"><strong>70.48%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>MMLU-Redux</strong></td>
+<td style="text-align:left">51.42%</td>
+<td style="text-align:left">59.36%</td>
+<td style="text-align:left"><strong>65.52%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>MATH-500</strong></td>
+<td style="text-align:left">20.78%</td>
+<td style="text-align:left">71.24%</td>
+<td style="text-align:left">71.12%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>IFEval</strong></td>
+<td style="text-align:left">7.20%</td>
+<td style="text-align:left">56.70%</td>
+<td style="text-align:left"><strong>59.70%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>17개 벤치마크 평균 (Avg.)</strong></td>
+<td style="text-align:left">26.60%</td>
+<td style="text-align:left">46.21%</td>
+<td style="text-align:left"><strong>48.62%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>LastKV는 특히 코딩 영역(MBPP+, HumanEval+)에서 괄목할 성장을 보였는데, 이는 프로그래밍 변수 및 상태 추적을 요하는 작업이 4.2절의 합성 상태 추적 우수성과 직접적으로 부합함을 나타낸다. RULER, LB-v2, BABILong 등 장문 벤치마크에서도 8K 학습 윈도우를 넘어 128K/256K 영역까지 우수한 성능 유지력을 보였다.</p>
+<hr />
+<h4 id="5-아블레이션-연구-및-핵심-변수-분석-ablation-studies-key-factor-analysis">5. 아블레이션 연구 및 핵심 변수 분석 (Ablation Studies &amp; Key Factor Analysis)</h4>
+<h5 id="5-1-이전-청크-블렌딩-previous-chunk-blending-의-효과">5.1 이전 청크 블렌딩(Previous-Chunk Blending)의 효과</h5>
+<p>청크 경계에서 발생되는 경계 아티팩트 해소를 위한 블렌딩 기법의 적용 유무에 따른 124M 모델 성능 비교 결과는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">과제 영역</th>
+<th style="text-align:left">평가 지표</th>
+<th style="text-align:left">LastKV (블렌딩 적용)</th>
+<th style="text-align:left">LastKV w/o blend (미적용)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>LLM Long (32K)</strong></td>
+<td style="text-align:left">30K+ Tail Loss (↓)</td>
+<td style="text-align:left"><strong>3.102</strong></td>
+<td style="text-align:left">3.141</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">RULER Average (%, ↑)</td>
+<td style="text-align:left"><strong>17.52</strong></td>
+<td style="text-align:left">12.17</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>LLM Short (4K)</strong></td>
+<td style="text-align:left">WikiText PPL (↓)</td>
+<td style="text-align:left"><strong>52.642</strong></td>
+<td style="text-align:left">52.838</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Downstream Avg (%, ↑)</td>
+<td style="text-align:left"><strong>42.54</strong></td>
+<td style="text-align:left">42.33</td>
+</tr>
+</tbody>
+</table>
+<p>블렌딩을 적용하지 않을 경우 청크 경계 지점마다 주기적인 NLL 손실 스파이크가 발생하며 어텐션 질량이 분공정하게 흔들리는 패턴이 관찰되었다. 블렌딩 적용 시 이러한 불연속성이 통제되어 성능이 향상되었다.</p>
+<h5 id="5-2-청크-크기-c-민감도-분석">5.2 청크 크기($C$) 민감도 분석</h5>
+<p>시퀀스 길이 $T$ 대비 청크 크기 비율($C/T \in {1/32, 1/16, 1/8, 1/4}$)에 따른 성능 변화를 분석하였다.</p>
+<ul>
+<li><strong>32K 장문 컨텍스트</strong>: $C = 1,024$ ($C/T = 1/32$)일 때 가장 낮은 Tail Loss(<strong>3.0862</strong>)를 기록하였다.</li>
+<li><strong>4K 단문 컨텍스트</strong>: 청크 크기가 가장 작은 조건($C=128, 256, 512, 1024$)에서 가장 낮은 WikiText PPL을 형성하였으며, 청크 크기가 커질수록 PPL이 소폭 상승하는 경향을 보였다.</li>
+</ul>
+<h5 id="5-3-소스-레이어-깊이-source-depth-및-kv-생성-방식">5.3 소스 레이어 깊이(Source Depth) 및 KV 생성 방식</h5>
+<p>공유 역사의 소스로 활용하는 레이어 깊이($r/L$) 및 투영 연산 구조를 변경하며 실험을 진행하였다.</p>
+<ol>
+<li><strong>소스 레이어 깊이 ($r/L$)</strong>:
+깊이가 깊어질수록(상위 층으로 갈수록) NVS의 PSNR 및 단문 LLM의 PPL 지표가 개선되었으며, 최상위 층인 마지막 층($r=L$)을 공유 소스로 지정했을 때 가장 우수한 종합 성능을 달성하였다.</li>
+<li><strong>KV 생성 구조 세 가지 방식</strong>:
+<ul>
+<li><code>reusekv</code>: 마지막 층 KV를 별도 투영 없이 직접 재사용.</li>
+<li><code>sharekv</code>: 모든 레이어가 단일 공유 K/V 투영 레이어를 추가 통과.</li>
+<li><code>perlayerkv</code>: 레이어별로 고유한 K/V 투영 레이어를 독립 적용.</li>
+</ul>
+</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구성 방식</th>
+<th style="text-align:left">Short LLM 124M PPL (↓)</th>
+<th style="text-align:left">Short LLM 124M Avg (↑)</th>
+<th style="text-align:left">Long LLM 760M Avg (↑)</th>
+<th style="text-align:left">Video 1.3B Avg (↑)</th>
+<th style="text-align:left">Video 14B Avg (↑)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>reusekv</strong></td>
+<td style="text-align:left"><strong>52.6</strong></td>
+<td style="text-align:left"><strong>42.5</strong></td>
+<td style="text-align:left">30.7</td>
+<td style="text-align:left"><strong>81.9</strong></td>
+<td style="text-align:left">80.5</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>sharekv</strong></td>
+<td style="text-align:left">53.5</td>
+<td style="text-align:left">41.7</td>
+<td style="text-align:left"><strong>34.3</strong></td>
+<td style="text-align:left">81.8</td>
+<td style="text-align:left"><strong>81.5</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>perlayerkv</strong></td>
+<td style="text-align:left">53.9</td>
+<td style="text-align:left">42.1</td>
+<td style="text-align:left">32.8</td>
+<td style="text-align:left">81.7</td>
+<td style="text-align:left">79.3</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>스케일 및 도메인에 따른 기술적 통찰</strong>:
+<ul>
+<li><strong>소규모 단문 모델 (124M LLM)</strong>: 파라미터 추가가 없는 <code>reusekv</code> 방식이 가장 낮은 PPL(52.6)과 높은 다운스트림 정확도(42.5%)를 기록하여 파라미터 효율성이 극대화된다.</li>
+<li><strong>대규모 장문 및 고차원 모델 (760M Long LLM &amp; 14B Video)</strong>: 단일 공유 투영을 갖는 <code>sharekv</code> 방식이 760M RULER 평균(34.3%) 및 14B 비디오 VBench 점수(81.5%)에서 가장 우수하였다. 이는 모델 규모가 커지고 시퀀스가 길어질수록 최상위 층의 표현을 하위 층 어텐션 공간으로 적절히 정렬하는 얇은 투영층(<code>sharekv</code>)이 유용함을 의미한다.</li>
+</ul>
+</li>
+</ul>
+<h5 id="5-4-재귀적-피드백-recurrent-feedback-의-독립적-효과">5.4 재귀적 피드백(Recurrent Feedback)의 독립적 효과</h5>
+<p>단순히 &quot;마지막 층 KV를 참조한다&quot;는 사실과 &quot;컨텍스트 구축 과정에서 재귀적으로 피드백한다&quot;는 메커니즘의 기여도를 분리하기 위해, 비재귀적 제어군(Non-recurrent Control)과 비교하였다.</p>
+<ul>
+<li><strong>LastKV</strong>: 매 청크 연산이 끝날 때마다 해당 마지막 층 KV를 즉시 다음 청크로 피드백하여 컨텍스트를 재귀적으로 구축.</li>
+<li><strong>Non-recurrent Control</strong>: 컨텍스트 구축 시에는 레이어 전용 어텐션을 사용하고, 최종 타겟(Target) 연산 시에만 축적된 마지막 층 KV를 노출.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">도메인</th>
+<th style="text-align:left">지표</th>
+<th style="text-align:left">LastKV (재귀적 피드백 적용)</th>
+<th style="text-align:left">Non-recurrent Control (비재귀 제어군)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Video 1.3B</strong></td>
+<td style="text-align:left">VBench Avg (%)</td>
+<td style="text-align:left"><strong>81.90</strong></td>
+<td style="text-align:left">81.36</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>NVS (Obj. / DL3DV)</strong></td>
+<td style="text-align:left">PSNR (dB)</td>
+<td style="text-align:left"><strong>25.97 / 17.80</strong></td>
+<td style="text-align:left">25.31 / 17.32</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>LLM Short (124M)</strong></td>
+<td style="text-align:left">WikiText PPL (↓)</td>
+<td style="text-align:left"><strong>52.64</strong></td>
+<td style="text-align:left">53.22</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Downstream Avg (%)</td>
+<td style="text-align:left"><strong>42.54</strong></td>
+<td style="text-align:left">42.47</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>LLM Long (124M)</strong></td>
+<td style="text-align:left">Tail Loss (↓)</td>
+<td style="text-align:left">3.10</td>
+<td style="text-align:left">3.10</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">RULER Avg (%)</td>
+<td style="text-align:left"><strong>17.52</strong></td>
+<td style="text-align:left">9.43</td>
+</tr>
+</tbody>
+</table>
+<p>실험 결과, 컨텍스트 형성 과정에서의 재귀적 피드백이 비디오, NVS 시점 합성, 언어 모델 다운스트림 정확도 및 장문 텍스트 복원에 매우 실질적인 기여를 하고 있음이 입증되었다.</p>
+<hr />
+<h4 id="6-결론-및-원문의-한계점-분석-conclusion-preservation-of-constraints">6. 결론 및 원문의 한계점 분석 (Conclusion &amp; Preservation of Constraints)</h4>
+<h5 id="6-1-연구-종합-요약">6.1 연구 종합 요약</h5>
+<p>LastKV는 기존 트랜스포머의 고유 한계였던 &quot;메모리의 레이어별 비례 증가&quot;와 &quot;재귀성 부재&quot;라는 두 가지 문제를 &quot;완료된 컨텍스트의 마지막 층 KV를 전 레이어가 공유한다&quot;는 단순하면서도 효과적인 아키텍처적 전환을 통해 동시에 해결하였다.</p>
+<ol>
+<li><strong>메모리 절감</strong>: 장기 KV 캐시 용량을 표준 트랜스포머 대비 약 $1/L$ 수준으로 축소하여 긴 컨텍스트 인퍼런스 효율을 대폭 높였다.</li>
+<li><strong>재귀적 표현</strong>: 시간과 깊이 축 모두에 걸쳐 깊은 과거 표현을 미래 연산으로 순환 공급함으로써 유효 연산 깊이를 확장하고 다단계 상태 추적 능력을 강화하였다.</li>
+<li><strong>병렬 학습 유지</strong>: 청크 단위 재귀 처리와 이전 청크 블렌딩을 적용하여 트랜스포머 본연의 학습 병렬성을 온전히 유지하였다.</li>
+</ol>
+<h5 id="6-2-원문에-기재된-한계점-및-불확실성-명시">6.2 원문에 기재된 한계점 및 불확실성 명시</h5>
+<p>원문 기술 내용에 기반한 LastKV의 명확한 제약 조건 및 불확실성은 다음과 같다.</p>
+<ol>
+<li><strong>평가 환경 및 조건 불일치 조건</strong>:
+Objaverse NVS 성능 측정 데이터 중 LastKV 수치 일부($25.94\text{ dB}$)는 고정 시점 최종 평가가 아닌 무작위 시점 추출을 통한 학습 중 평가(In-training random-view evaluation) 데이터를 기반으로 작성되어 타 모델과의 엄밀한 1:1 비교 조건에 제약이 존재한다.</li>
+<li><strong>학습 시 GPU 전체 메모리 절감의 한계</strong>:
+LastKV의 KV 캐시 절감 공식은 인퍼런스 시 지속 보존되는 셀프 어텐션 캐시에 적용된다. 학습(Training) 단계에서는 역전파(BPTT) 수행을 위해 과거 활성화(Activation) 상태들을 유지하거나 재계산해야 하므로, 인퍼런스 단계의 KV 캐시 축소율이 학습 전체 메모리 절감의 상한선이 되지는 않는다.</li>
+<li><strong>Dense Attention 2차 연산 복잡도의 유지</strong>:
+LastKV는 어텐션 연산 시 참조하는 KV의 층간 배치를 변경할 뿐, 시퀀스 길이 $T$에 대한 셀프 어텐션 연산 복잡도($O(T^2)$) 자체를 변형하는 희소 어텐션(Sparse Attention)이나 선형 어텐션(Linear Attention)이 아니다. 이에 따라 촘촘한 어텐션 고유의 연산 복잡도는 그대로 유지된다.</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/kv-cache/">KV cache</a></li>
+<li><a href="../../concepts/transformer/">Transformer</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../kinds/document/">문서</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></section>
+</main>
+</body>
+</html>

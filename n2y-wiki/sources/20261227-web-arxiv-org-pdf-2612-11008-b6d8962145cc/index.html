@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimizing LLM Personas for the Two-Agent Divergent Association Task</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Optimizing LLM Personas for the Two-Agent Divergent Association Task</h1>
+<p class="page-meta">논문 · 2026-12-27</p>
+<h2 id="요약">요약</h2>
+<p>수신자 페르소나 '+-+-+'가 2-agent DAT 고득점을 이끌고, 최적 후보 전이는 일부 LLM에서만 확인됐다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/paper/">논문</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://arxiv.org/pdf/2612.11008">출처</a> · <a href="https://www.youtube.com/watch?v=_tdVbj-Dnac">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/atzori/">Atzori</a></li>
+<li><a href="../../entities/people/hiroya-makino/">히로야 마키노</a></li>
+<li><a href="../../entities/people/hiroyuki-sakai/">히로유키 사카이</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="다중-에이전트-다각적-연상-과제-2-agent-dat-에서의-페르소나-최적화-해설-보고서">다중 에이전트 다각적 연상 과제(2-agent DAT)에서의 페르소나 최적화 해설 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>대형 언어 모델(LLM)을 활용한 다중 에이전트 상호작용 시스템은 출력물의 품질을 향상시키기 위해 널리 활용되고 있으나, 창의성 과제(Creativity task) 수행 시 각 에이전트에게 어떠한 페르소나(Persona)를 할당해야 최적의 성과를 거둘 수 있는지는 여전히 명확히 밝혀지지 않은 과제로 남아 있습니다 (Abstract, Section I). 본 연구는 인간의 발산적 사고(Divergent thinking) 역량을 측정하는 대표적인 언어적 검사인 다각적 연상 과제(Divergent Association Task, DAT)를 활용하여, 다중 에이전트 대화 환경에서 고득점을 유발하는 최적의 페르소나 조합을 탐색합니다 (Section I).</p>
+<p>본 보고서에서 다루는 핵심 실험 구조는 두 개의 LLM 에이전트가 2라운드에 걸쳐 대화를 주고받은 후 최종 출력물을 평가받는 최소한의 다중 에이전트 환경인 '2단계 에이전트 다각적 연상 과제(2-agent DAT)'입니다 (Abstract, Section I). 대화는 첫 번째 에이전트($a_1$)와 두 번째 에이전트($a_2$) 간에 $a_1 \rightarrow a_2 \rightarrow a_1 \rightarrow a_2$ 순서로 진행되며, 각 에이전트는 과제 지침과 대화 이력을 바탕으로 의미적으로 가능한 한 멀리 떨어진 10개의 명사를 출력합니다 (Section II). 최종 점수 산출은 원본 DAT 평가 절차를 따라 수신자 에이전트($a_2$)가 제시한 최종 단어 중 첫 7개의 유효한 단어(first seven valid words)의 GloVe 임베딩 간 평균 코사인 거리에 100을 곱하는 정량적 방식으로 이루어집니다 (Section II).</p>
+<p>본 연구는 이러한 2단계 에이전트 대화 구조를 바탕으로 다음 2가지 핵심 연구 질문(Research Questions)을 해결하는 것을 목표로 설정하였습니다 (Section I):</p>
+<ol>
+<li><strong>RQ1</strong>: 2-agent DAT에서 고득점을 유발하는 페르소나 쌍은 무엇인가?</li>
+<li><strong>RQ2</strong>: RQ1에서 식별된 탐색 결과가 다른 LLM 모델로도 유효하게 전이(Transfer)되는가?</li>
+</ol>
+<hr />
+<h4 id="2-주요-논점-및-근거-main-points-evidence">2. 주요 논점 및 근거 (Main Points &amp; Evidence)</h4>
+<h5 id="2-1-논점-1-탐색-공간-및-최적-후보-식별-알고리즘-best-arm-identification-race">2.1. 논점 1: 탐색 공간 및 최적 후보 식별 알고리즘 (Best-Arm Identification Race)</h5>
+<ul>
+<li><strong>사실 (Fact)</strong>: 연구진은 Big Five 인성 특성(외향성 E, 우호성/적대성 A, 성실성 C, 정서적 안정성/신경증 N, 경험 개방성 O)을 이진(높음 <code>+</code> / 낮음 <code>-</code>)으로 조합하는 PersonaLLM 양식을 적용하였습니다. 각 에이전트당 32가지($2^5$) 페르소나가 생성되므로, 두 에이전트 간 전체 페르소나 탐색 공간은 총 $1,024$개($2^5 \times 2^5$)의 페르소나 쌍 후보로 구성됩니다 (Section II).</li>
+<li><strong>소스 저자의 주장 (Claim)</strong>: 1,024개에 달하는 모든 후보군에 동일한 평가 횟수를 분배하는 균등 할당(Uniform allocation) 방식은 성과가 낮은 하위 후보군에 불필요한 계산 자원을 낭비하게 됩니다. 따라서 하위 후보를 단계적으로 제거하고 우수한 후보군에 평가 자원을 집중시키는 적응형 경주(Racing procedure) 알고리즘 도입이 필수적입니다 (Section I, III).</li>
+<li><strong>알고리즘 메커니즘 및 근거 데이터 (Fact)</strong>:
+<ul>
+<li>경주 절차는 1,024개 전체 후보가 동시에 출발하며, 현재 살아남은 모든 후보가 1회씩 실행을 수행하는 '블록(Block)' 단위로 진행됩니다 (Section III).</li>
+<li>매 블록이 끝날 때마다, 현재 1위 후보와의 평균 점수 차이에 대한 하한 신뢰 구간(Lower confidence bound)이 0을 초과하는 하위 후보는 즉시 제거(Reject)됩니다 (Section III).</li>
+<li>정규 혼합 신뢰 구간(Normal-mixture confidence sequence)을 도입하였으며, $n$개 블록 수행 후의 신뢰 구간 반통폭(Half-width) 산출 수식은 다음과 같습니다 (Section III):
+$$w(n) = \sqrt{\frac{\sigma^2}{n} \left(1 + \frac{\rho}{n}\right) \ln\left(\frac{n + \rho}{\rho {\delta'}^2}\right)}$$
+여기서 파라미터는 $\rho = 30$으로 설정되었으며, 후보당 오류율은 Bonferroni 보정을 적용하여 $\delta' = \alpha / 1023$ ($\alpha = 5%$)으로 산정되었습니다 (Section III).</li>
+<li>모든 생존 후보 간 점수 차이의 상한 신뢰 구간이 불감대 마진(Indifference margin) $\varepsilon = 2.0$ 이하로 수렴하면 경주가 종료되며, 최종 생존 집단은 통계적으로 보장된 $\varepsilon$-최적 후보군으로 확정됩니다 (Section III).</li>
+<li>사전 설정 표준편차 $\sigma = 6.3369$는 파일럿 실험(16개 조건 $\times$ 20회 실행)과 표본 첨도가 가장 큰 조건에 대한 50회 추가 실행 및 100만 회 리샘플링 시뮬레이션을 거쳐, 영가설의 거짓 제거율이 $\delta'$ 이하로 엄격히 통제되도록 산출되었습니다 (Section III).</li>
+</ul>
+</li>
+</ul>
+<h5 id="2-2-논점-2-고득점-페르소나-쌍의-구조적-특성-rq1-분석">2.2. 논점 2: 고득점 페르소나 쌍의 구조적 특성 (RQ1 분석)</h5>
+<ul>
+<li><strong>사실 (Fact)</strong>: 젬마 4 26B A4B(Gemma 4 26B A4B) 모델(온도 0.8, 생각 기능 끔)을 주 탐색 에이전트로 사용하여 경주 알고리즘을 수행한 결과, 총 905개 블록(총 101,231회 실행)만에 종료 조건을 충족하였으며 최종 18개의 최적 페르소나 후보 쌍이 살아남았습니다 (Section IV, IV-1).</li>
+<li><strong>구조적 특성 분석 및 학술적 통찰 (Fact/Claim/Interpretation)</strong>:
+<ul>
+<li><strong>수신자 페르소나의 구조적 편중</strong>: 생존한 18개 후보 쌍 중 17개에서 두 번째 에이전트($a_2$)가 <strong><code>+-+-+</code></strong> (외향성+, 적대성-, 성실성+, 정서적 안정+, 경험 개방성+)라는 단 하나의 동일한 페르소나를 보유했습니다. 반면 첫 번째 발신 에이전트($a_1$)의 페르소나는 17개의 서로 다른 조합으로 폭넓게 분산되었습니다 (Section IV-1, TABLE I).</li>
+<li><strong>특성별 주효과(Main effects) 비교</strong>: 선택 편향이 없는 초기 17개 블록(1,024개 후보 전원 생존 시점)의 데이터 분석 결과, $a_2$의 특성별 주효과는 경험 개방성(O: +2.32), 적대성(A: -1.36), 성실성(C: +1.26), 외향성(E: +0.54), 정서적 안정성(N: -0.07) 순으로 매우 강하게 작동하였습니다. 반면 $a_1$의 5개 특성 주효과는 모두 절대값 $|\Delta| \le 0.42$ 이하로 미미하여, 최종 점수 결정에는 수신자 에이전트의 페르소나가 압도적인 영향을 미침이 확인되었습니다 (Section IV-1).</li>
+<li><strong>인간 대상 창의성 연구 문헌과의 연계성</strong>: 수신자 에이전트($a_2$)에서 관찰된 경험 개방성(O+)의 강력한 주효과(+2.32)는 &quot;경험 개방성이 높은 사람일수록 DAT를 포함한 발산적 사고 검사에서 더 높은 창의성 점수를 보인다&quot;는 인간 대상 심리학 연구 결과(Atzori et al., 2025, 문헌 [5])와 동일한 방향성을 나타냅니다 (Section IV-1).</li>
+<li><strong>적대성(A-)과 경험 개방성(O+)의 시너지 작동 기전</strong>: $a_2$가 생성한 단어들과 이전 턴 단어들 간의 최대 코사인 유사도를 분석한 결과, 적대적 성향(A-) 하에서의 평균 유사도(0.405)가 우호적 성향(A+) 하에서의 평균 유사도(0.420)보다 유의미하게 낮았으며(Cohen's d = 0.279), 이 유사도는 DAT 점수와 명확한 음의 상관관계(Pearson's r = -0.331)를 나타냈습니다. 이는 적대성(A-) 성향이 이전 턴의 단어나 맥락을 그대로 따르는 모방 경향을 억제하는 동안, 경험 개방성(O+) 성향이 보다 다각적이고 발산적인 단어 생성을 유도함으로써, 두 특성이 결합하여 의미적 거리가 극대화된 단어들을 창출해 낸다는 기전으로 해석됩니다 (Section IV-1).</li>
+<li><strong>2단계 대화 상호작용 효과의 필성</strong>: 초기 17개 블록 기준, 동일한 <code>+-+-+</code> 페르소나라 하더라도 대화 이력이 없는 $a_1$의 첫 턴에 할당되었을 때의 평균 점수는 75.33점에 불과했으나, 2라운드 대화를 거친 $a_2$의 최종 턴에 할당되었을 때는 82.60점으로 대폭 상승했습니다 (각 544개 관측치). 이는 고득점이 수신자 페르소나 단독의 정적 성능에 기인한 것이 아니라, 2단계 대화 상호작용에 의한 정보 수신 및 정제 과정을 거쳐 비로소 완성된다는 것을 입증합니다 (Section IV-1).</li>
+</ul>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">순위 (#)</th>
+<th style="text-align:left">에이전트 1 페르소나 ($a_1$)</th>
+<th style="text-align:left">에이전트 2 페르소나 ($a_2$)</th>
+<th style="text-align:left">평균 점수 (Avg.)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>1</strong></td>
+<td style="text-align:left"><code>++-++</code></td>
+<td style="text-align:left"><code>+-+-+</code></td>
+<td style="text-align:left"><strong>83.54</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2</strong></td>
+<td style="text-align:left"><code>-+--+</code></td>
+<td style="text-align:left"><code>+-+-+</code></td>
+<td style="text-align:left">83.48</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3</strong></td>
+<td style="text-align:left"><code>++--+</code></td>
+<td style="text-align:left"><code>+-+-+</code></td>
+<td style="text-align:left">83.47</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>4</strong></td>
+<td style="text-align:left"><code>+---+</code></td>
+<td style="text-align:left"><code>+-+-+</code></td>
+<td style="text-align:left">83.21</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>5</strong></td>
+<td style="text-align:left"><code>+-+++</code></td>
+<td style="text-align:left"><code>+-+-+</code></td>
+<td style="text-align:left">83.19</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>6</strong></td>
+<td style="text-align:left"><code>-+-++</code></td>
+<td style="text-align:left"><code>+-+-+</code></td>
+<td style="text-align:left">83.16</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>7</strong></td>
+<td style="text-align:left"><code>+-+-+</code></td>
+<td style="text-align:left"><code>+-+-+</code></td>
+<td style="text-align:left">83.08</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>8</strong></td>
+<td style="text-align:left"><code>+++++</code></td>
+<td style="text-align:left"><code>+-+-+</code></td>
+<td style="text-align:left">83.08</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>9</strong></td>
+<td style="text-align:left"><code>-++++</code></td>
+<td style="text-align:left"><code>+-+-+</code></td>
+<td style="text-align:left">82.93</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>10</strong></td>
+<td style="text-align:left"><code>-+-+-</code></td>
+<td style="text-align:left"><code>+-+-+</code></td>
+<td style="text-align:left">82.80</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>11</strong></td>
+<td style="text-align:left"><code>-+---</code></td>
+<td style="text-align:left"><code>+-+-+</code></td>
+<td style="text-align:left">82.78</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>12</strong></td>
+<td style="text-align:left"><code>+++-+</code></td>
+<td style="text-align:left"><code>+-+-+</code></td>
+<td style="text-align:left">82.75</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>13</strong></td>
+<td style="text-align:left"><code>++-+-</code></td>
+<td style="text-align:left"><code>+-+-+</code></td>
+<td style="text-align:left">82.72</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>14</strong></td>
+<td style="text-align:left"><code>+--++</code></td>
+<td style="text-align:left"><code>+-+-+</code></td>
+<td style="text-align:left">82.71</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>15</strong></td>
+<td style="text-align:left"><code>++---</code></td>
+<td style="text-align:left"><code>+-+-+</code></td>
+<td style="text-align:left">82.71</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>16</strong></td>
+<td style="text-align:left"><code>-++-+</code></td>
+<td style="text-align:left"><code>+-+-+</code></td>
+<td style="text-align:left">82.67</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>17</strong></td>
+<td style="text-align:left"><code>+-+--</code></td>
+<td style="text-align:left"><code>+-+-+</code></td>
+<td style="text-align:left">82.58</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>18</strong></td>
+<td style="text-align:left"><code>-+---</code></td>
+<td style="text-align:left"><code>--+-+</code></td>
+<td style="text-align:left">82.58</td>
+</tr>
+</tbody>
+</table>
+<p><em>참고: 페르소나 기호는 E, A, C, N, O 순서의 높음(+)/낮음(-) 이진 표기이며, Avg.는 후보당 n = 905회 실행의 평균 점수임 (TABLE I).</em></p>
+<h5 id="2-3-논점-3-타-llm-모델로의-전이-가능성-rq2-검증">2.3. 논점 3: 타 LLM 모델로의 전이 가능성 (RQ2 검증)</h5>
+<ul>
+<li><strong>사실 (Fact)</strong>: 젬마 4 26B A4B에서 식별된 18개 최적 후보군이 타 LLM 아키텍처에서도 우수한 성과를 유지하는지 검증하기 위해 5개의 추가 타겟 모델을 대상으로 평가를 진행하였습니다. 모델별로 1,024개 전체 페르소나 쌍에 대해 각각 10회씩 실행(모델당 총 10,240회 실행)을 수행한 후, 10회 평균 점수를 바탕으로 생존 집단(18개)과 탈락 집단(1,006개) 간의 멘-휘트니 검정(Mann-Whitney test) 및 AUC(곡선 아래 면적)를 산출하였습니다 (Section IV-2).</li>
+<li><strong>전이성 검증 데이터 및 지표 통계 (Fact)</strong>:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">타겟 모델 (Target model)</th>
+<th style="text-align:left">AUC</th>
+<th style="text-align:left">p-value ($p$)</th>
+<th style="text-align:left">페르소나 표준편차 (Persona SD)</th>
+<th style="text-align:left">신뢰도 (Reliability)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>큐원 3.6-35B-A3B (Qwen3.6-35B-A3B)</strong></td>
+<td style="text-align:left"><strong>0.866</strong></td>
+<td style="text-align:left"><strong>&lt;0.0001</strong></td>
+<td style="text-align:left">2.63</td>
+<td style="text-align:left">0.53</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>클로드 오퍼스 5 (Claude Opus 5)</strong></td>
+<td style="text-align:left"><strong>0.760</strong></td>
+<td style="text-align:left"><strong>&lt;0.0001</strong></td>
+<td style="text-align:left">3.18</td>
+<td style="text-align:left">0.92</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>GPT-5.6 루나 (GPT-5.6 Luna)</strong></td>
+<td style="text-align:left">0.546</td>
+<td style="text-align:left">0.51</td>
+<td style="text-align:left">0.65</td>
+<td style="text-align:left">0.32</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>라마 3.1 8B (Llama 3.1 8B)</strong></td>
+<td style="text-align:left">0.514</td>
+<td style="text-align:left">0.84</td>
+<td style="text-align:left">0.29</td>
+<td style="text-align:left">0.09</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>미스트랄 스몰 3.2 24B Inst. (Mistral Small 3.2 24B Inst.)</strong></td>
+<td style="text-align:left">0.503</td>
+<td style="text-align:left">0.96</td>
+<td style="text-align:left">0.72</td>
+<td style="text-align:left">0.16</td>
+</tr>
+<tr>
+<td style="text-align:left"><em>젬마 4 26B A4B (Gemma 4 26B A4B, 기준 탐색 모델)</em></td>
+<td style="text-align:left"><em>—</em></td>
+<td style="text-align:left"><em>—</em></td>
+<td style="text-align:left"><em>1.69</em></td>
+<td style="text-align:left"><em>0.69</em></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>평가 지표의 통계학적 정의 (Fact)</strong>:
+<ul>
+<li><strong>Persona SD</strong>: 실행 간 발생하는 임의 노이즈(Run noise)를 제거한 후 페르소나 부여 자체가 유발하는 pure 표준편차로, $\text{Persona SD} = \sqrt{V - W/10}$ 로 정의됩니다 (TABLE II 주석).</li>
+<li><strong>Reliability (신뢰도)</strong>: 실행 노이즈 대비 페르소나 특성의 변별력을 나타내는 지표로, $\text{Reliability} = (V - W/10)/V$ 로 정의됩니다 (TABLE II 주석).</li>
+<li>수식 내 $V$는 1,024개 페르소나 쌍 간 10회 평균 점수들의 분산(variance across persona pairs)을 의미하며, $W$는 페르소나 쌍 내 실행 간 분산의 평균(mean run-to-run variance within persona pairs)을 의미합니다 (TABLE II 주석).</li>
+</ul>
+</li>
+<li><strong>결과 해석 (Fact/Claim)</strong>:
+<ul>
+<li><strong>유의미한 전이 확인</strong>: 큐원 3.6-35B-A3B(AUC = 0.866, $p &lt; 0.0001$)와 클로드 오퍼스 5(AUC = 0.760, $p &lt; 0.0001$) 모델에서는 젬마에서 선별된 18개 최적 후보군이 탈락 집단보다 통계적으로 현저히 높은 점수를 기록하여 페르소나 전이성이 입증되었습니다 (Section IV-2, TABLE II).</li>
+<li><strong>전이 실패 원인 분석</strong>: GPT-5.6 루나, 라마 3.1 8B, 미스트랄 스몰 3.2 24B 인스트럭트 모델에서는 AUC가 0.5 근처에 머물러 전이 효과가 관찰되지 않았습니다. 통계 지표 분석 결과, 이들 모델은 페르소나 설정에 의해 발생하는 점수 분산(Persona SD: 0.29~0.72) 자체가 매우 작을 뿐만 아니라, 노이즈 대비 변별력을 나타내는 신뢰도(Reliability: 0.09~0.32)가 극히 낮아 시스템 프롬프트를 통한 페르소나 부여에 대한 민감도가 근본적으로 약한 특성을 보였습니다 (Section IV-2, TABLE II).</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-figures-speakers">3. 등장 인물 및 화자 (Figures &amp; Speakers)</h4>
+<p>본 소스 텍스트에서 확인되는 연구자, 연구 기관, 사용된 인공지능 모델 및 도구의 역할과 명칭은 다음과 같습니다.</p>
+<ul>
+<li><strong>연구 저자</strong>:
+<ul>
+<li>히로야 마키노 (Hiroya Makino) / 소속: 도요타 중앙 연구소 (Toyota Central R&amp;D Labs., Inc., 일본 아이치)</li>
+<li>히로유키 사카이 (Hiroyuki Sakai) / 소속: 도요타 중앙 연구소 (Toyota Central R&amp;D Labs., Inc., 일본 아이치)</li>
+</ul>
+</li>
+<li><strong>주요 탐색 실험 LLM 에이전트</strong>:
+<ul>
+<li>젬마 4 26B A4B (Gemma 4 26B A4B): 1,024개 페르소나 조합 탐색 및 적응형 경주 알고리즘 적용에 사용된 주 탐색 모델.</li>
+</ul>
+</li>
+<li><strong>전이성 검증 대상 LLM 에이전트</strong>:
+<ul>
+<li>큐원 3.6-35B-A3B (Qwen3.6-35B-A3B)</li>
+<li>클로드 오퍼스 5 (Claude Opus 5)</li>
+<li>GPT-5.6 루나 (GPT-5.6 Luna)</li>
+<li>라마 3.1 8B (Llama 3.1 8B)</li>
+<li>미스트랄 스몰 3.2 24B 인스트럭트 (Mistral Small 3.2 24B Inst.)</li>
+</ul>
+</li>
+<li><strong>보조 생성형 AI 도구 (AI Declaration)</strong>:
+<ul>
+<li>클로드 페이블 5 (Claude Fable 5): 원고 언어 교정 및 편집 보조.</li>
+<li>GPT-5.6 솔 (GPT-5.6 Sol): 실험 코드 생성 보조.</li>
+</ul>
+</li>
+<li><strong>기타 인물/화자</strong>:
+<ul>
+<li>확인 불가 (소스 내 추가 화자나 연구진 정보는 명시되지 않음).</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="4-수치-및-시점-numbers-points-in-time">4. 수치 및 시점 (Numbers &amp; Points in Time)</h4>
+<h5 id="4-1-실험-규모-및-파라미터-수치">4.1. 실험 규모 및 파라미터 수치</h5>
+<ul>
+<li><strong>탐색 공간 규모</strong>: 1,024개 페르소나 쌍 조합 ($2^5 \times 2^5$).</li>
+<li><strong>경주 알고리즘 통계 파라미터</strong>: $\rho = 30$, 유의수준 $\alpha = 5%$, Bonferroni 보정 오류율 $\delta' = \alpha / 1023$, 사전 설정 표준편차 $\sigma = 6.3369$, 불감대 마진 $\varepsilon = 2.0$.</li>
+<li><strong>사전 파일럿 실험 규모</strong>: 16개 조건 $\times$ 20회 실행 (최대 첨도 조건 대상 50회 추가 실행 및 100만 회 리샘플링 시뮬레이션 수행).</li>
+<li><strong>탐색 수행 데이터 (Gemma 4 26B A4B)</strong>: 총 905개 블록 진행, 총 101,231회 실행(runs), 최종 생존 후보 18개.</li>
+<li><strong>대화 턴 비교 관측치</strong>: 544개 ($a_1$ 첫 턴 평균 75.33점 vs $a_2$ 최종 턴 평균 82.60점 관측 수).</li>
+<li><strong>타겟 모델 전이 검증 데이터</strong>: 모델당 1,024개 페르소나 쌍 $\times$ 10회 실행 (모델당 10,240회 실행).</li>
+</ul>
+<h5 id="4-2-점수-및-통계-측정치">4.2. 점수 및 통계 측정치</h5>
+<ul>
+<li><strong>생존 18개 후보 점수</strong>: 평균 82.58점 ~ 83.54점 범위 (1위 <code>++-++</code> / <code>+-+-+</code> 83.54점).</li>
+<li><strong>$a_2$ 페르소나 주효과</strong>: 경험 개방성 O (+2.32), 적대성 A (-1.36), 성실성 C (+1.26), 외향성 E (+0.54), 정서적 안정성 N (-0.07).</li>
+<li><strong>$a_1$ 페르소나 주효과</strong>: 5개 특성 모두 $|\Delta| \le 0.42$.</li>
+<li><strong>코사인 유사도 및 상관계수</strong>: A+ 평균 유사도 0.420 vs A- 평균 유사도 0.405 (Cohen's d = 0.279), 유사도와 DAT 점수 간 상관계수 Pearson's r = -0.331.</li>
+<li><strong>타겟 모델 전이성 통계 지표</strong>:
+<ul>
+<li>큐원 3.6-35B-A3B: AUC 0.866, $p &lt; 0.0001$, Persona SD 2.63, Reliability 0.53</li>
+<li>클로드 오퍼스 5: AUC 0.760, $p &lt; 0.0001$, Persona SD 3.18, Reliability 0.92</li>
+<li>GPT-5.6 루나: AUC 0.546, $p = 0.51$, Persona SD 0.65, Reliability 0.32</li>
+<li>라마 3.1 8B: AUC 0.514, $p = 0.84$, Persona SD 0.29, Reliability 0.09</li>
+<li>미스트랄 스몰 3.2 24B Inst.: AUC 0.503, $p = 0.96$, Persona SD 0.72, Reliability 0.16</li>
+<li>젬마 4 26B A4B (기준 모델): Persona SD 1.69, Reliability 0.69</li>
+<li>Persona SD 계산식: $\sqrt{V - W/10}$ ($V$: 페르소나 간 분산, $W$: 페르소나 내 런 간 분산)</li>
+<li>Reliability 계산식: $(V - W/10)/V$</li>
+</ul>
+</li>
+</ul>
+<h5 id="4-3-시점-및-연도-표기">4.3. 시점 및 연도 표기</h5>
+<ul>
+<li><strong>논문 판권 연도</strong>: 2026년 (©2026 IEEE).</li>
+<li><strong>인용 문헌 출판 연도</strong>: 2006년 [4], 2021년 [2], 2024년 [1, 3], 2025년 [5].</li>
+<li><strong>구체적 실험 수행 기간 및 달/일 시점</strong>: 확인 불가 (소스 텍스트 내 명시되지 않음).</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<h5 id="5-1-확인-불가-사항-unconfirmed-items">5.1. 확인 불가 사항 (Unconfirmed Items)</h5>
+<ul>
+<li><strong>실험 수행의 정확한 날짜 및 기간</strong>: 실험이 몇 년 몇 월에 수행되었는지에 관한 구체적 시점 정보는 소스 텍스트에 포함되어 있지 않습니다 (확인 불가).</li>
+<li><strong>저자의 상세 정보 및 연구비 지원 출처</strong>: 연구 저자들의 직함 및 구체적인 연구비 지원(Funding) 출처는 기재되어 있지 않습니다 (확인 불가).</li>
+<li><strong>일부 타겟 모델의 전이 실패 내부 아키텍처 원인</strong>: GPT-5.6 루나, 라마 3.1 8B, 미스트랄 스몰 3.2 24B 인스트럭트 모델에서 페르소나 전이가 이뤄지지 않은 메커니즘에 대해, 소스는 낮은 Persona SD 및 Reliability 통계 수치만을 제시할 뿐, 모델 내부 구조나 훈련 방식상의 구체적 요인은 다루지 않습니다 (확인 불가).</li>
+</ul>
+<h5 id="5-2-연구의-한계-및-향후-과제-section-v">5.2. 연구의 한계 및 향후 과제 (Section V)</h5>
+<ul>
+<li><strong>에이전트 수 및 대화 구도의 제한성</strong>: 본 연구는 2개의 에이전트와 2라운드 대화라는 최소한의 다중 에이전트 환경(2-agent DAT)만을 대상으로 수행되었습니다.</li>
+<li><strong>창의성 과제의 한정성</strong>: 성과 검증이 언어적 발산적 사고 검사인 다각적 연상 과제(DAT) 하나에 한정되어 있어, 다른 유형의 창의성 과제(Creativity tasks)에서도 동일한 페르소나 최적화 법칙이 적용되는지는 검증되지 않았습니다.</li>
+<li><strong>향후 연구 필요성</strong>: 3개 이상의 에이전트가 개입하는 복잡한 다중 에이전트 구성 및 DAT 이외의 다양한 창의 과제에 대한 추가적인 최적화 및 전이성 연구가 수행되어야 합니다.</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/atzori/">Atzori</a></li>
+<li><a href="../../entities/people/hiroya-makino/">히로야 마키노</a></li>
+<li><a href="../../entities/people/hiroyuki-sakai/">히로유키 사카이</a></li>
+<li><a href="../../kinds/paper/">논문</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li></ul></section>
+</main>
+</body>
+</html>
