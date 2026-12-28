@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fujitsu Kozuchi PHOTON: From Coding Performance to Faster Vision-Language Models - fltech - Technology Blog of Fujitsu Research</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Fujitsu Kozuchi PHOTON: From Coding Performance to Faster Vision-Language Models - fltech - Technology Blog of Fujitsu Research</h1>
+<p class="page-meta">웹 · 2026-12-28</p>
+<h2 id="요약">요약</h2>
+<p>후지쯔이 35B PHOTON 모델과 VLM 포톤화로 코딩 성능·4K 이미지 추론 가속을 입증</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://blog-en.fltech.dev/entry//2026/12/28/fujitsu-kozuchi-photon-coding-vlm-photonization-en">출처</a> · <a href="https://www.youtube.com/watch?v=23NrP5UFHaI">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/jimenez/">Jimenez</a></li>
+<li><a href="../../entities/people/koji-hashimoto/">하시모토 코지</a></li>
+<li><a href="../../entities/people/kwon/">Kwon</a></li>
+<li><a href="../../entities/people/li/">리</a></li>
+<li><a href="../../entities/people/liu-q/">Liu, Q.</a></li>
+<li><a href="../../entities/people/liu-y/">Liu, Y.</a></li>
+<li><a href="../../entities/people/singh/">Singh</a></li>
+<li><a href="../../entities/people/xie/">Xie</a></li>
+<li><a href="../../entities/people/yuma-ichikawa/">이치카와 유마</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="후지쯔-코즈치-포톤-fujitsu-kozuchi-photon-심층-기술-해설-보고서">후지쯔 코즈치 포톤(Fujitsu Kozuchi PHOTON) 심층 기술 해설 보고서</h3>
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>후지쯔(Fujitsu) 연구진은 &quot;제한된 계산 자원 하에서 AI는 얼마나 강력해질 수 있는가?&quot;라는 근본적인 테크놀로지 질문에 답하기 위해 새로운 차세대 AI 아키텍처인 '후지쯔 코즈치 포톤(Fujitsu Kozuchi PHOTON, 이하 포톤)'을 개발하였다. 후지쯔 연구진은 2026년 10월부터 포톤 아키텍처에 기반한 350억 파라미터 규모의 파운데이션 모델(PHOTON 35B A3B) 개발에 본격 착수하였으며, 약 3개월 동안 학습 데이터 큐레이션, 데이터 혼합 탐색, 대규모 학습 인프라 구축, 사전 학습 및 사후 학습, 추론 가속, 모델 평가 전 과정을 자체적으로 추진하였다.</p>
+<p>현재 PHOTON 35B A3B 모델은 사후 학습 1단계(Phase 1)를 완료한 상태이다. 실제 소프트웨어 엔지니어링 벤치마크 평가 결과, 해당 모델의 코딩 능력과 문제 해결 성능은 동일한 규모의 주요 공개 가중치(Open-weight) 파운데이션 모델들과 대등한 수준에 도달한 것으로 확인되었다. 후지쯔 연구진은 사후 학습 인프라를 지속적으로 강화하는 한편, 한 단계 더 진화된 사후 학습 2단계(Phase 2) 개발 작업을 정교하게 진행하고 있다.</p>
+<p>또한 후지쯔 연구진은 포톤 아키텍처의 계산 방식을 기존 비전-언어 모델(VLM)의 이미지 이해 영역으로 확장 적용하는 <strong>'포톤화(Photonization)'</strong> 기술을 시연하였다. 기존 VLM 비전 인코더의 사전 학습 가중치를 재학습 없이 그대로 유지하면서 포톤화 기술을 적용한 결과, 4K급 고해상도 이미지 처리 속도가 9.7배 가속되는 성과를 거두었다.</p>
+<p>본 연구는 제한된 하드웨어 및 계산 예산 환경 속에서 AI 모델의 성능과 추론 효율성을 동시에 극대화하여 글로벌 AI 경계(Frontier) 수준의 기술 경쟁력을 확보하는 것을 목표로 한다. 나아가 공장 제어판 점검, 로봇 환경 인식, 장비 이상 탐지 등 고해상도 시각 정보 처리가 필수적인 실무 엣지 AI(Edge AI) 및 물리적 AI(Physical AI) 영역으로의 정밀한 확장 적용을 핵심 지향점으로 설정하고 있다.</p>
+<hr />
+<h4 id="2-주요-논점-main-key-points-technical-breakdown">2. 주요 논점 (Main Key Points &amp; Technical Breakdown)</h4>
+<h5 id="2-1-포톤-35b-photon-35b-a3b-의-코딩-성능-및-추론-효율성">2.1. 포톤 35B(PHOTON 35B A3B)의 코딩 성능 및 추론 효율성</h5>
+<h6 id="ai-에이전트-평가-환경">AI 에이전트 평가 환경</h6>
+<p>소프트웨어 엔지니어링 능력은 단순한 코드 생성을 넘어 자연어 요구사항 이해, 논리적 추론, 장문 문맥(Long-context) 처리, 도구 활용 능력, 자율적 탐색 및 자가 수정 과정을 종합적으로 평가할 수 있는 핵심 지표이다. 후지쯔 연구진은 사후 학습 Phase 1을 완료한 PHOTON 35B A3B의 코딩 및 과제 해결 능력을 엄격히 검증하기 위해 다음 3가지 소프트웨어 엔지니어링(SWE) 벤치마크를 활용하였다:</p>
+<ul>
+<li><strong>SWE-bench Verified:</strong> 사람 검수자가 정교하게 검증한 실제 오픈소스 소프트웨어 엔지니어링 과제를 바탕으로 저장소(Repository) 수준의 문제 해결 능력을 평가한다.</li>
+<li><strong>SWE-bench Multilingual:</strong> Go, Rust, Java, TypeScript 등 다양한 프로그래밍 언어 및 개발 환경에서의 문제 해결 능력을 다각도로 평가한다.</li>
+<li><strong>SWE-Bench Pro V2:</strong> 실제 오픈소스 저장소에서 광범위한 조사와 다단계 문제 해결이 요구되는 고난도 소프트웨어 엔지니어링 과제를 평가한다.</li>
+</ul>
+<p>평가의 통제성과 공정성을 확보하기 위해 모든 측정은 후지쯔 내부의 동일한 에이전트 평가 환경(vLLM 기반, mini-swe-agent 2.1.0)에서 수행되었다. 비교 대상이 된 6개 모델 전체에는 동일한 프롬프트, 자율 도구 access, 채점 테스트가 제공되었으며, 과제당 단 1회의 시도(One attempt per task) 조건이 적용되었다. 추론 시 사고 모드(Thinking mode)를 활성화하였고, 문맥 제한은 131,072 토큰, 턴당 최대 출력은 32,768 토큰, 과제당 해결 시간 제한은 50분(제출 후 채점 시간 50분 별도)으로 동일하게 설정되었다.</p>
+<h6 id="벤치마크-성과-비교">벤치마크 성과 비교</h6>
+<p>후지쯔가 통제된 동일 환경에서 측정한 6개 공개 모델의 벤치마크 과제 해결률(Task resolution rate) 비교 결과는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">모델명</th>
+<th style="text-align:center">Verified 해결률</th>
+<th style="text-align:center">Multilingual 해결률</th>
+<th style="text-align:center">Pro V2 해결률</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>PHOTON 35B A3B (Phase 1)</strong></td>
+<td style="text-align:center"><strong>65.17%</strong></td>
+<td style="text-align:center"><strong>53.30%</strong></td>
+<td style="text-align:center"><strong>69.70%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">Gemma 4 26B A4B IT</td>
+<td style="text-align:center">59.72%</td>
+<td style="text-align:center">41.12%</td>
+<td style="text-align:center">58.09%</td>
+</tr>
+<tr>
+<td style="text-align:left">Gemma 4 31B IT</td>
+<td style="text-align:center">67.06%</td>
+<td style="text-align:center">55.33%</td>
+<td style="text-align:center">66.51%</td>
+</tr>
+<tr>
+<td style="text-align:left">edama-petit-0.1-31b-a3b</td>
+<td style="text-align:center">39.34%</td>
+<td style="text-align:center">19.80%</td>
+<td style="text-align:center">31.21%</td>
+</tr>
+<tr>
+<td style="text-align:left">Qwen3.5-35B-A3B</td>
+<td style="text-align:center">68.48%</td>
+<td style="text-align:center">51.78%</td>
+<td style="text-align:center">68.56%</td>
+</tr>
+<tr>
+<td style="text-align:left">Qwen3.6-35B-A3B</td>
+<td style="text-align:center">70.85%</td>
+<td style="text-align:center">56.85%</td>
+<td style="text-align:center">75.63%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>핵심 성과:</strong> PHOTON 35B A3B(Phase 1)는 복잡한 실제 엔지니어링 과제를 다루는 <strong>SWE-Bench Pro V2에서 69.70%의 해결률을 기록하여, 평가 대상 6개 모델 중 Qwen3.6-35B-A3B에 이어 전체 2위</strong>를 차지하는 우수한 성과를 보였다. 또한 SWE-bench Verified에서 65.17%, Multilingual에서 53.30%를 기록함으로써 대등한 파라미터 규모의 글로벌 선두 모델들과 어깨를 견주는 코딩 성능을 입증하였다.</li>
+</ul>
+<h6 id="추론-효율성-및-계층적-정보-처리">추론 효율성 및 계층적 정보 처리</h6>
+<p>포톤 아키텍처는 고도화된 문제 해결 능력에 탁월한 추론 효율성을 결합한 것이 특징이다. 코딩 에이전트는 과제 수행 시 코드베이스 탐색, 실행 로그 확인, 실패 시 가설 수정 및 추론 기록 등이 누적되어 문맥이 매우 길어지므로 추론 계산 및 메모리 자원의 효율적 관리가 필수적이다.</p>
+<ul>
+<li><strong>계층적 문맥 접근 (Hierarchical Context Access):</strong> 포톤 아키텍처는 긴 문맥 정보를 계층적으로 표현하여 정보 접근 세부 수준(Level of detail)을 동적으로 조절한다. 전체 문서의 거시적 개요 및 대역 구조를 유지하면서 조회가 필요한 특정 세부 구역에만 선택적으로 고해상도 연산을 적용한다. 이 작동 메커니즘을 통해 정보의 손실 없이 어텐션 연산량과 캐시 메모리 요구량을 대폭 축소할 수 있다 (ACL 2026 논문 및 TV 도쿄 BIZ '리케이 통신' 화이트보드 토론 참조).</li>
+<li><strong>추론 처리량(Throughput) 가속:</strong> 후지쯔 공식 발표 기준, PHOTON 35B A3B는 <strong>Gemma 4 26B A4B 대비 최대 8.3배, Qwen3.5 35B A3B 대비 최대 4.9배</strong>의 추론 처리량을 달성하였다. 나아가 약 100만(1M) 토큰 수준의 장문 문맥을 병렬 처리할 경우 원본 아키텍처 대비 약 10배(10×)의 추론 처리량 가속을 제공한다. 이를 통해 동일한 GPU 인프라 자원 내에서 더 많은 에이전트를 동시 구동하거나 다각도의 탐색 시도를 효율적으로 수행할 수 있다.</li>
+</ul>
+<hr />
+<h5 id="2-2-파운데이션-모델-3개월-개발-프로세스-사전-학습부터-사후-학습까지">2.2. 파운데이션 모델 3개월 개발 프로세스: 사전 학습부터 사후 학습까지</h5>
+<h6 id="model-factory-모델-팩토리-접근법">Model Factory(모델 팩토리) 접근법</h6>
+<p>후지쯔 연구진은 파운데이션 모델 개발 프로세스 구축 과정에서 Poolside의 Laguna 연구에서 제안된 <strong>'Model Factory(모델 팩토리)'</strong> 개념을 핵심 개발 철학으로 채택하였다. 이는 데이터 준비, 소규모/중규모 실험, 대규모 학습, 체계적 평가를 단일 파이프라인으로 연결하여 개별 모델의 성능 향상뿐만 아니라 조직 전체의 파운데이션 모델 개발 역량 자체를 지속적으로 강화하는 구조적 접근법이다.</p>
+<h6 id="데이터-혼합-최적화-data-mixture-optimization">데이터 혼합 최적화 (Data Mixture Optimization)</h6>
+<ul>
+<li><strong>논점:</strong> 사전 학습 시 코드, 자연어, 수학 데이터의 수집 및 배합 비율(Data Mixture)을 어떻게 설계하느냐가 모델의 최종 코딩 능력 및 종합 추론 성능을 좌우한다.</li>
+<li><strong>근거:</strong> 소프트웨어 엔지니어링 성능은 코드 데이터뿐만 아니라 자연어로 작성된 요구사항을 이해하고 수학적·논리적 구조를 추론하는 능력이 유기적으로 결합되어야 확보된다 (DoReMi 및 RegMix 연구 참조).</li>
+<li><strong>사례 및 실험 구조:</strong> 연구진은 소형 모델을 대상으로 100개의 서로 다른 데이터 혼합 조합을 실험한 후, 중간 규모 모델에서 해당 결과의 확장성을 검증하였다. 재현성 확인을 위해 유망한 혼합 비율에 대해 무작위 시드(Random Seed) 변경 실험을 병행하였으며, 이 검증 체계를 기반으로 35B 전체 학습에 적용할 최종 데이터 배합 비율을 확정하였다.</li>
+</ul>
+<h6 id="ai-에이전트를-활용한-인프라-구축-및-최적화">AI 에이전트를 활용한 인프라 구축 및 최적화</h6>
+<ul>
+<li><strong>핵심 철학:</strong> <strong>&quot;AI를 사용하여 AI를 구축하고 개발 프로세스 자체를 가속화한다 (Using AI to build AI—and to accelerate the development process itself).&quot;</strong></li>
+<li><strong>근거 및 사례:</strong> 후지쯔 연구진은 대규모 학습 인프라의 최적화 과정 전체에 AI 에이전트를 자율 도구로 직접 투입하였다. AI 에이전트가 연산 병목을 시각화 분석하고 최적화 코드를 작성·테스트하도록 함으로써 인프라 개발 속도를 획기적으로 향상시켰다.</li>
+<li><strong>기술적 최적화 성과:</strong> 연산 효율 극대화를 위해 복수의 GPU 연산을 단일 커널로 융합하는 <strong>Kernel Fused</strong> 기술을 적용하였고, GPU 간 통신 지연을 극복하기 위해 통신과 연산 연산을 동기화 오버랩(<strong>Overlap</strong>)시켰다. 단일 시퀀스 내에 여러 문서를 배합하는 토큰화 파이프라인에서는 문서 경계(Document boundaries) 간 원치 않는 어텐션이 발생하지 않도록 엄격히 처리하여 학습 정밀도를 보존하였다.</li>
+</ul>
+<h6 id="안정적-대규모-학습-인프라">안정적 대규모 학습 인프라</h6>
+<ul>
+<li><strong>논점:</strong> 다수의 GPU 노드가 장기간 연속 작동하는 대규모 사전 학습 환경에서는 불의의 노드 장애 발생 시 학습 손실을 최소화하고 신속히 복구하는 자동화 메커니즘이 필수적이다.</li>
+<li><strong>근거 및 사례:</strong> 연구진은 모델 가중치, 학습 상태, 데이터셋 로딩 위치를 정밀 기록하는 체크포인팅 시스템을 구현하였다. 학습 중 특정 컴퓨팅 노드에 결함이 발생하면 예비 노드로 자동 교체된 후 최신 체크포인트 시점부터 복구되는 <strong>자동 장애 조치(Automatic Failover)</strong> 메커니즘을 검증 완료하여 대규모 장기 학습의 높은 안정성을 확보하였다.</li>
+</ul>
+<h6 id="사후-학습-post-training">사후 학습 (Post-training)</h6>
+<ul>
+<li><strong>논점:</strong> 사전 학습으로 축적된 지식을 실제 문제 해결 능력 및 고도화된 코딩 수행 역량으로 변환해야 한다.</li>
+<li><strong>근거 및 사례:</strong> 지도 미세 조정(SFT) 단계에서는 코딩 에이전트가 코드베이스를 탐색하고 수정하며 테스트를 실행하는 연속적 과정인 <strong>수행 궤적(Trajectory)</strong> 데이터를 학습에 반영하였다. 현재 보상 모델 설계 및 환경 병렬화를 포함한 강화 학습(RL) 인프라를 확장 구축하면서 사후 학습 Phase 2 연구를 활발히 진행 중이다.</li>
+</ul>
+<hr />
+<h5 id="2-3-기존-비전-언어-모델-vlm-에-대한-포톤화-photonization-및-공간-포톤-spatial-photon-적용">2.3. 기존 비전-언어 모델(VLM)에 대한 포톤화(Photonization) 및 공간 포톤(Spatial PHOTON) 적용</h5>
+<h6 id="고해상도-이미지-처리의-계산적-한계">고해상도 이미지 처리의 계산적 한계</h6>
+<p>기존 비전-언어 모델(VLM)은 입력 이미지를 소형 패치(Patch) 단위로 분할하여 비전 인코더에서 처리한다. 그러나 4K급 고해상도 이미지일수록 패치 수가 폭증하며, 패치 쌍 간 어텐션 스코어를 모두 계산하는 풀 셀프 어텐션(Dense Self-Attention) 아키텍처 특성상 가로·세로 해상도가 2배 증가할 때 어텐션 연산량은 16배(2차원 제곱 비례)로 폭증하여 엣지 연산의 주된 병목이 된다.</p>
+<h6 id="공간-포톤-spatial-photon-의-3가지-작동-원리-및-차원-확장성">공간 포톤(Spatial PHOTON)의 3가지 작동 원리 및 차원 확장성</h6>
+<p>포톤의 1차원 토큰 문맥 계층화 메커니즘을 2차원 이미지 공간 영역으로 확장한 <strong>공간 포톤(Spatial PHOTON)</strong> 기술을 도입하였다:</p>
+<ol>
+<li><strong>인접 패치 (Nearby Patches):</strong> 관심 영역 인근의 패치는 개별적이고 상세하게 어텐션을 수행한다.</li>
+<li><strong>원거리 패치 (Distant Patches):</strong> 공간적 거리가 멀어질수록 계층적으로 집계(Aggregate)하여 연산 대상 타깃을 축소한다.</li>
+<li><strong>중요도가 높은 패치 (Highly Relevant Patches):</strong> 거리와 관계없이 질의나 맥락상 중요도가 높은 패치는 개별적이고 상세하게 유지한다.</li>
+</ol>
+<p>이 방식을 통해 4K급 고해상도 이미지 처리 시 전체 어텐션 스코어 계산 횟수를 기존 대비 <strong>약 20분의 1(1/20)</strong> 수준으로 감축시켰다. 구체적 예시로 Gemma 4 E2B 모델의 레이어 6, 헤드 0 연산 시 <strong>3,456개에 달하던 어텐션 타깃을 단 415개로 축소</strong>하는 획기적인 압축 효율을 달성하였다. 나아가 연구진은 이 계층화 연산 구조를 1차원 토큰과 2차원 공간 영역을 넘어 시간 차원(Temporal dimension)으로 확장함으로써 향후 고해상도 비디오 처리(Video processing) 분야로 기술을 확장할 수 있는 명확한 비전을 제시하였다.</p>
+<h6 id="자동-패치-레이아웃-감지">자동 패치 레이아웃 감지</h6>
+<p>VLM 아키텍처마다 이미지 패치를 배열하고 처리하는 내부 공간 구조가 상이하다. 연구진은 캘리브레이션 이미지를 투입하여 모델의 내부 응답 반응을 해석하고 패치의 공간 레이아웃을 자동 감지하는 기술을 구현하였다. 본 기술은 소규모 테스트 환경에서 총 <strong>48개 비전 모델 유형</strong>을 대상으로 정상 동작이 확립되었다. 사전 학습된 기존 가중치를 수정하거나 재학습할 필요 없이 포톤 연산 아키텍처만 이식하는 <strong>포톤화(Photonization)</strong> 방식이라는 점이 핵심 기술적 우위성이다.</p>
+<h6 id="cpu-환경에서의-4k-이미지-처리-가속-성과">CPU 환경에서의 4K 이미지 처리 가속 성과</h6>
+<p>엣지 및 온프레미스 서버 환경을 고려하여, AMD EPYC 9534 프로세서의 8개 CPU 코어(BF16 정밀도) 조건에서 기존 VLM 모델인 <strong>Qwen3.5-0.8B의 비전 인코더</strong>를 대상으로 포톤화 전후 연산 시간을 측정한 결과는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">이미지 해상도</th>
+<th style="text-align:center">기존 처리 시간</th>
+<th style="text-align:center">포톤화(Photonization) 후 시간</th>
+<th style="text-align:center">가속 배율</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">1,280 × 704</td>
+<td style="text-align:center">1.37초</td>
+<td style="text-align:center">0.79초</td>
+<td style="text-align:center">1.7배</td>
+</tr>
+<tr>
+<td style="text-align:left">1,920 × 1,088</td>
+<td style="text-align:center">5.29초</td>
+<td style="text-align:center">1.85초</td>
+<td style="text-align:center">2.9배</td>
+</tr>
+<tr>
+<td style="text-align:left">2,560 × 1,440</td>
+<td style="text-align:center">15.9초</td>
+<td style="text-align:center">3.09초</td>
+<td style="text-align:center">5.2배</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3,840 × 2,176 (4K급)</strong></td>
+<td style="text-align:center"><strong>76.8초</strong></td>
+<td style="text-align:center"><strong>7.89초</strong></td>
+<td style="text-align:center"><strong>9.7배</strong></td>
+</tr>
+</tbody>
+</table>
+<p><em>참고: 위 표의 데이터는 Qwen3.5-0.8B VLM의 비전 인코더 전체 구동 시간을 AMD EPYC 9534 8코어 CPU(BF16 정밀도) 환경에서 비교 측정한 결과임.</em></p>
+<ul>
+<li><strong>결과 분석:</strong> 이미지 해상도가 높을수록 계산 절감 효율이 극대화되었으며, <strong>4K급(3,840×2,176) 이미지 처리 시 비전 인코더 구동 시간이 76.8초에서 7.89초로 대폭 단축되어 9.7배의 가속 성과</strong>를 입증하였다.</li>
+</ul>
+<h6 id="정확도-유지-및-ttft-감소">정확도 유지 및 TTFT 감소</h6>
+<ul>
+<li><strong>TTFT(Time to First Token) 감소:</strong> Gemma 4 E2B 모델(9,801개 패치 조건)을 CPU 환경에서 테스트한 결과, 첫 토큰 생성에 걸리는 시간(TTFT)이 기존 <strong>17.7초에서 6.27초로 감소</strong>(기존의 약 1/3 수준으로 단축)하여 시각적 질의 응답의 반응성을 대폭 향상시켰다.</li>
+<li><strong>벤치마크 정확도 보존:</strong> TextVQA, RealWorldQA, MMBench, POPE 등 4개 주요 비전 벤치마크 평가 결과, 포톤화 적용 전후 정확도 변화는 <strong>-1.18 ~ +0.93 퍼센트포인트(%p)</strong> 수준에 머물러 기존 모델 가중치의 고유 성능과 정확도를 원형 그대로 유지함이 실증되었다.</li>
+</ul>
+<hr />
+<h5 id="2-4-엣지-ai-확장-및-실무-시스템-연동-모듈-hayatequant-multi-llm-orchestrator">2.4. 엣지 AI 확장 및 실무 시스템 연동 모듈 (HayateQuant &amp; Multi LLM Orchestrator)</h5>
+<h6 id="엣지-ai-및-물리적-ai-physical-ai-활용-가능성">엣지 AI 및 물리적 AI(Physical AI) 활용 가능성</h6>
+<p>고해상도 이미지 처리 가속 기능은 클라우드 연결이 제한되거나 계산 자원이 한정된 현장의 엣지/물리적 AI 환경에 실질적 파급력을 가진다.</p>
+<ul>
+<li><strong>실무 적용 시나리오:</strong> 복잡한 공장 제어판의 소형 텍스트 및 경고등 점등 상태 정밀 점검, 로봇의 3차원 실시간 주변 환경 인식, 시설 장비의 미세한 이상 탐지 등 거시적 개요와 미세 디테일이 동시 요구되는 시스템에 적용된다.</li>
+<li><strong>퀄컴(Qualcomm) 엣지 플랫폼 시연:</strong> Gemma 4 E2B 모델에 포톤화를 적용하여 퀄컴 엣지 온디바이스 플랫폼상에서 고속 구동 시연에 성공함으로써 엣지 하드웨어 단에서의 실시간 적용 가능성을 증명하였다.</li>
+</ul>
+<h6 id="하야테퀀트-hayatequant-및-원컴프레션-onecompression">하야테퀀트(HayateQuant) 및 원컴프레션(OneCompression)</h6>
+<ul>
+<li><strong>HayateQuant:</strong> 장문 문맥 처리 시 급증하는 KV 캐시(KV Cache) 메모리 점유를 줄이기 위한 고도화 양자화 기술이다. <strong>'Folded Rotations(접힌 회전)'</strong> 기법과 어텐션 내 <strong>Key와 Value의 기능적 역할 차이에 맞춘 최적 비트 할당(Role-specific bit width assignment)</strong> 메커니즘을 도입하여, 여러 값을 함께 묶음 양자화함으로써 품질 저하 없이 메모리를 획기적으로 절감한다.</li>
+<li><strong>OneCompression 대 OneComp Plugin:</strong> 후지쯔의 기술력을 집약한 오픈소스 프로젝트 <strong>OneCompression</strong>을 통해 다양한 LLM 압축 기능을 제공하는 한편, 상용 고성능 버전인 <strong>OneComp Plugin</strong>을 통해 지식 증류(Knowledge Distillation), 더욱 높은 압축 정확도, 다각화된 하드웨어 최적화 지원 등 차별화된 엔터프라이즈 기능을 대조적으로 제공한다.</li>
+</ul>
+<h6 id="후지쯔-코즈치-멀티-llm-오케스트레이터-fujitsu-kozuchi-multi-llm-orchestrator">후지쯔 코즈치 멀티 LLM 오케스트레이터 (Fujitsu Kozuchi Multi LLM Orchestrator)</h6>
+<p>데이터 보안성과 최고 수준의 성능 구동을 동시에 만족시키기 위한 복합 모델 오케스트레이션 프레임워크이다.</p>
+<ul>
+<li><strong>동작 메커니즘:</strong> 민감 데이터가 포함되지 않은 일반 절차 및 개요 작성 과제는 외부의 강력한 대형 LLM에 할당하고, 장비 식별자, 사내 작업 이력 등 내부 민감 정보 처리는 기업 내부 전용 LLM에 전담 배치한다. 이를 통해 기업의 정보 보안 가이드라인을 엄격히 준수하면서 외부 첨단 AI 성능을 고스란히 결합·활용할 수 있다.</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-key-figures-and-speakers">3. 등장 인물 및 화자 (Key Figures and Speakers)</h4>
+<ul>
+<li><strong>이치카와 유마 (Yuma Ichikawa):</strong> 후지쯔(Fujitsu) 연구 디렉터(Research Director). 본 보고서 원문 기술 블로그의 작성자이자 화자. 생성형 AI 모델 개발, 압축 기술 연구 및 포톤(PHOTON) 프로젝트 전체를 주도함.</li>
+<li><strong>하시모토 코지 (Koji Hashimoto):</strong> TV 도쿄 BIZ 과학 프로그램 '리케이 통신(Rikei Tsushin)' 진행자. 포톤 35B A3B의 계층적 정보 처리 원리에 관한 화이트보드 기술 토론 진행.</li>
+<li><strong>참조 인용 연구진 및 핵심 관련 기관:</strong>
+<ul>
+<li><strong>Poolside 팀:</strong> Laguna 기술 보고서 저자진 (Model Factory 개발 철학 제안).</li>
+<li><strong>Jimenez 외:</strong> SWE-bench 벤치마크 논문 저자진 (ICLR 2024).</li>
+<li><strong>Xie 외:</strong> DoReMi 데이터 혼합 최적화 연구 저자진 (NeurIPS 2023).</li>
+<li><strong>Liu, Q. 외:</strong> RegMix 데이터 혼합 최적화 연구 저자진 (ICLR 2025).</li>
+<li><strong>Kwon 외:</strong> vLLM 및 PagedAttention 논문 저자진 (SOSP 2023).</li>
+<li><strong>Singh 외:</strong> TextVQA 비전-언어 벤치마크 논문 저자진 (CVPR 2019).</li>
+<li><strong>xAI:</strong> RealWorldQA 다중모달 데이터셋 제공 기관.</li>
+<li><strong>Liu, Y. 외:</strong> MMBench 다중모달 종합 평가 벤치마크 논문 저자진 (ECCV 2024).</li>
+<li><strong>Li 외:</strong> POPE 객체 환각(Object Hallucination) 평가 벤치마크 논문 저자진 (EMNLP 2023).</li>
+<li><strong>Microsoft AI:</strong> MAI Thinking 1 기술 보고서 저자진 및 지속적 개발 체계로서의 'Hill-Climbing Machine' 비유 제시 기관.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="4-수치-및-시점-key-metrics-figures-and-timestamps-timeline">4. 수치 및 시점 (Key Metrics, Figures, and Timestamps/Timeline)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">분류</th>
+<th style="text-align:left">항목</th>
+<th style="text-align:left">세부 수치 및 기술 데이터</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>시점 / 타임라인</strong></td>
+<td style="text-align:left"><strong>2026년 10월</strong></td>
+<td style="text-align:left">PHOTON 35B A3B 파운데이션 모델 본격 개발 착수 시점</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>지난 3개월 간</strong></td>
+<td style="text-align:left">35B 모델 사전/사후 학습 및 VLM 공간 포톤화 확장 개발 진행 기간</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>2026년 12월 4일</strong></td>
+<td style="text-align:left">후지쯔 공식 보도자료(Press Release) 발표일</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>2026년 12월 28일</strong></td>
+<td style="text-align:left">본 기술 보고서(원문 블로그 포스팅) 게시일</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>핵심 성능 수치</strong></td>
+<td style="text-align:left"><strong>35B A3B</strong></td>
+<td style="text-align:left">PHOTON 파운데이션 모델 파라미터 규모 (350억 개)</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>69.70%</strong></td>
+<td style="text-align:left">SWE-Bench Pro V2 과제 해결률 (비교 6개 모델 중 2위)</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>65.17%</strong></td>
+<td style="text-align:left">SWE-bench Verified 과제 해결률</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>53.30%</strong></td>
+<td style="text-align:left">SWE-bench Multilingual 과제 해결률</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>최대 8.3배</strong></td>
+<td style="text-align:left">Gemma 4 26B A4B 대비 추론 처리량(Throughput) 가속 비율</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>최대 4.9배</strong></td>
+<td style="text-align:left">Qwen3.5 35B A3B 대비 추론 처리량 가속 비율</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>약 10배 (10×)</strong></td>
+<td style="text-align:left">약 100만(1M) 토큰 병렬 처리 시 원본 대비 추론 처리량 가속 비율</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>9.7배</strong></td>
+<td style="text-align:left">4K급(3,840×2,176) 이미지 처리 시 비전 인코더 가속 비율 (76.8초 → 7.89초)</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>약 1/20</strong></td>
+<td style="text-align:left">공간 포톤 적용 시 4K 이미지 어텐션 스코어 계산 축소 비율</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>3,456개 → 415개</strong></td>
+<td style="text-align:left">Gemma 4 E2B (레이어 6, 헤드 0) 공간 어텐션 타깃 축소 실제 수치</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>17.7초 → 6.27초</strong></td>
+<td style="text-align:left">Gemma 4 E2B CPU 기준 TTFT(첫 토큰 생성 시간) 감소 측정값</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>48개</strong></td>
+<td style="text-align:left">자동 패치 레이아웃 감지가 소규모 테스트에서 검증된 비전 모델 유형 수</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>-1.18 ~ +0.93 %p</strong></td>
+<td style="text-align:left">VLM 포톤화 적용 전후 주요 벤치마크 정확도 변화 범위</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties-and-unverified-information">5. 한계와 불확실성 (Limitations, Uncertainties, and Unverified Information)</h4>
+<ul>
+<li><strong>포톤 35B 아키텍처의 상세 파라미터 구조:</strong> 계층(Layer) 수, 어텐션 헤드 수, 레이어 세부 연결 방식 등 PHOTON 35B A3B의 구체적인 수학적·명세적 내부 아키텍처 명세 <strong>(소스 내 미기술로 확인 불가)</strong>.</li>
+<li><strong>사후 학습 Phase 2의 구체적 일정 및 완료 시점:</strong> 사후 학습 Phase 2 작업이 진행 중이라는 사실 외에, 최종 모델의 일반 공개 일시나 구체적 출시 일정 <strong>(소스 내 미기술로 확인 불가)</strong>.</li>
+<li><strong>상용화 및 하드웨어 전력/비용 데이터:</strong> 포톤 모델 및 엣지 AI 포톤화 적용 기술을 실제 산업 현장에 대규모 도입할 때의 정량적 전력 소비 수치(Watt) 및 정확한 상용 라이선스/도입 비용 <strong>(소스 내 미기술로 확인 불가)</strong>.</li>
+<li><strong>VLM Photonization 적용 시 정확도 수치의 세부 조건:</strong> 전체 정확도 변화 범위(-1.18 ~ +0.93 %p) 외에 TextVQA, RealWorldQA, MMBench, POPE 각 벤치마크별 개별 세부 점수 및 구체적 입력 해상도 세팅과의 상세 상관관계 <strong>(일부 소스 내 미기술로 확인 불가)</strong>.</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>17개 페이지</summary><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/jimenez/">Jimenez</a></li>
+<li><a href="../../entities/people/koji-hashimoto/">하시모토 코지</a></li>
+<li><a href="../../entities/people/kwon/">Kwon</a></li>
+<li><a href="../../entities/people/li/">리</a></li>
+<li><a href="../../entities/people/liu-q/">Liu, Q.</a></li>
+<li><a href="../../entities/people/liu-y/">Liu, Y.</a></li>
+<li><a href="../../entities/people/singh/">Singh</a></li>
+<li><a href="../../entities/people/xie/">Xie</a></li>
+<li><a href="../../entities/people/yuma-ichikawa/">이치카와 유마</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></details></section>
+</main>
+</body>
+</html>

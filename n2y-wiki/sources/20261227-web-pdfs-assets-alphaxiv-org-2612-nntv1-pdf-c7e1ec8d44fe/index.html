@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural Network of Transformers</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Neural Network of Transformers</h1>
+<p class="page-meta">PDF · 2026-12-27</p>
+<h2 id="요약">요약</h2>
+<p>뇌 피질 통신에서 영감을 받은 다중 셀 NNT가 루프 트랜스포머의 길이 일반화 한계를 개선한 연구 보고서.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/pdf/">PDF</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://pdfs.assets.alphaxiv.org/2612.nntv1.pdf">출처</a> · <a href="https://www.youtube.com/watch?v=o0A5piUWsDQ">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/transformer/">Transformer</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/abderrahmene-hamdi/">압데라흐만 함디</a></li>
+<li><a href="../../entities/people/marvin-minsky/">마빈 민스키</a></li>
+<li><a href="../../entities/people/ryohei-sasano/">료헤이 사사노</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="nnt-neural-network-of-transformers-논문-종합-분석-해설-보고서">NNT(Neural Network of Transformers) 논문 종합 분석 해설 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>기존 트랜스포머(Transformer) 모델은 훈련 과정에서 접해보지 않은 긴 시퀀스 입력을 추론 시점에 제대로 처리하지 못하는 '길이 일반화(Length Generalization)' 한계를 지니고 있다. 이를 극복하기 위해 제안된 루프 트랜스포머(Looped Transformer)는 단일 트랜스포머 블록 또는 블록 스택을 동일한 상태(State)에 반복적으로 적용하여 전체 계산을 하나의 잔차 스트림(Residual Stream)으로 재사용하는 방식을 취한다. 이러한 파라미터 재사용은 길이 일반화를 향상시키는 유용한 방법이지만, 모델이 계산하는 모든 정보가 단일 상태 벡터라는 표현상의 병목 구조를 통과해야 한다는 구조적 제약을 가진다.</p>
+<p>본 연구는 대뇌 피질의 수상돌기(Cortical Dendrites) 연산 및 피질 영역 간 통신 서브스페이스(Communication Subspace) 개념에서 영감을 받아 수행되었다. 뇌의 서로 다른 영역들이 고유한 신경 활동 상태를 유지하면서도 낮은 차원의 서브스페이스를 통해 정보의 일부를 상호 공유한다는 생물학적 사실에 착안하여, 딥러닝 모델의 연산을 독립된 상태를 유지하고 상호 통신하는 여러 단위 셀(Cell)로 분산시켰을 때 길이 일반화 성능이 향상되는지 검증하고자 <strong>NNT(Neural Network of Transformers)</strong> 아키텍처를 제안하였다.</p>
+<p>NNT는 계층적 그리드(Grid) 구조로 배치된 셀들의 네트워크다. 각 셀은 입력 토큰별로 독립된 상태 벡터를 유지하며, 매 패스(Pass)마다 자신의 이전 상태, 하위 셀의 상태, 다른 셀들로부터 수신한 메시지 및 입력 토큰을 통합한 뒤 트랜스포머 블록을 적용하고 상태를 재스케일링(Rescaling)한다. 셀 간 정보 교환은 정적 선형 맵(Static Linear Map) 기반의 통신 채널(Channel)을 통해 이루어진다. 본 연구의 메인 모델은 8개 레이어와 8개 열로 구성된 총 64개 셀($8 \times 8$)이 단일 트랜스포머 블록을 공유하는 파라미터 공유 NNT(Shared-block NNT) 구조를 사용한다.</p>
+<p>본 보고서에서는 NNT의 아키텍처 및 수학적 통신 메커니즘을 살펴보고, 정렬(Sorting), 이진 가산(Binary Addition), 리스트 반전(List Reversal) 과제에서의 비트 정확도 및 전체 시퀀스 완벽 정답률 검증 결과를 분석한다. 또한 패리티(Parity) 과제를 통한 장기 상태 추적 능력, 언어 모델링(Language Modelling)에서의 성능, 구성 요소별 기여도 분석(Ablation Study) 및 모델이 가지는 스케일 확장성, 계산 효율성 측면의 주요 기술적 한계점을 종합적으로 해설한다.</p>
+<hr />
+<h4 id="2-주요-논점-main-points">2. 주요 논점 (Main Points)</h4>
+<h5 id="논점-1-nnt-아키텍처-구조-및-셀-간-통신-메커니즘">논점 1: NNT 아키텍처 구조 및 셀 간 통신 메커니즘</h5>
+<p><strong>[사실]</strong> NNT는 $L$개의 레이어와 $W$개의 셀로 이루어진 $L \times W$ 그리드 구조를 형성한다. 본 연구의 메인 모델은 8개 레이어 $\times$ 8개 셀로 구성된 총 64개 셀 그리드를 사용한다. 각 셀 $c$는 토큰 시퀀스 전체에 대해 상태 $H_c^p \in \mathbb{R}^{T \times d}$ ($T$는 시퀀스 길이, $d$는 셀 폭)를 유지한다. 동기적(Synchronous)으로 진행되는 $P$회의 패스 중 패스 $p$에서 셀 $c$의 조립된 입력 $u_c^p$와 다음 패스의 상태 $H_c^{p+1}$는 다음과 같이 업데이트된다:</p>
+<p>$$u_c^p = a_c H_c^p + b_c H_{\text{below}(c)}^p + \mathbf{1}[c \in \text{bottom}] E(x) + m_c^p$$</p>
+<p>$$H_c^{p+1} = N(F_c(u_c^p))$$</p>
+<p>여기서 $E(x)$는 입력 임베딩으로 최하단 레이어($c \in \text{bottom}$)에만 매 패스마다 주입되며, $H_{\text{below}(c)}^p$는 직하단 셀의 상태다. 최하단 셀의 경우 $H_{\text{below}(c)}^p = 0$으로 처리된다. $a_c$와 $b_c$는 학습 가능한 스칼라 가중치이고, $F_c$는 바이어스가 없는 사전 정규화(Pre-norm) 트랜스포머 블록이다. 트랜스포머 블록 $F_c$ 내부에서는 RMSNorm, RoPE(Rotary Position Embedding, 기본값 10,000)가 적용된 Causal Self-Attention, RMSNorm, GELU 기반 MLP가 순차적으로 적용된다. 파라미터가 없는 정규화 연산 $N$은 각 토큰 상태의 Root Mean Square 값을 1로 재스케일링한다. 최상단 레이어 셀들의 최종 패스 상태 평균에 RMSNorm을 적용하여 출력 헤드로 전달한다:</p>
+<p>$$\text{Read-out} = \text{RMSNorm}\left(\frac{1}{W} \sum_{c \in \text{top}} H_c^P\right)$$</p>
+<p><strong>[사실]</strong> 셀 간 통신 채널(Communication Subspace Channel)은 이전 패스의 상태로부터 메시지 $m_j^p$를 생성하는 정적 선형 맵이다. 수신 셀 $j$가 송신 셀 $i$의 토큰 위치 $t$에서 읽어들이는 메시지 $m_j(t)$ 수식은 다음과 같다:</p>
+<p>$$m_j(t) = \sum_{i \notin {j, \text{below}(j)}} a_{ji} h_i(t) + \sum_{i \in \mathcal{R}(j)} h_i(t) V_{ji} U_{ji}$$</p>
+<p>여기서 $h_i(t)$는 송신 셀 $i$의 토큰 위치 $t$에서의 상태 벡터이며, $a_{ji}$는 학습 가능한 스칼라 복사 가중치다. $V_{ji} \in \mathbb{R}^{d \times r}$, $U_{ji} \in \mathbb{R}^{r \times d}$ ($r \ll d$)는 랭크-one ($r=1$) 보정 맵(Rank-one Correction Map)을 구성하며, $\mathcal{R}(j)$는 셀 $j$로 랭크-one 맵을 전송하는 셀들의 집합이다. $U_{ji}$는 0으로 초기화되므로 훈련 초기에는 랭크-one 보정 맵의 기여가 0에서 시작하여 스케일된 복사본(Scaled copies) 상태로 동작하는 초기화 역동성(Initialization Dynamics)을 가진다. 랭크-one 보정 맵은 동일 레이어 또는 인접 레이어의 셀 간에만 연결된다. 통신 채널은 어텐션(Attention)이나 Softmax 연산을 포함하지 않으므로 내용 기반 선택을 수행하지 않으며 계산 복잡도는 시퀀스 길이 $T$에 대해 선형(Linear) 관계를 유지한다.</p>
+<p><strong>[소스의 주장]</strong> 대뇌 피질 영역들이 집단 활동(Population activity)의 저차원 서브스페이스를 통해 통신한다는 생물학적 연구 결과에 기반하여, 정적 선형 맵 형태의 채널을 구성함으로써 셀 간 유용한 정보 교환이 가능하며 이것이 길이 일반화 성능 향상에 기여한다.</p>
+<p><strong>[작성자 해석]</strong> NNT의 통신 구조는 각 셀 내부의 토큰 간 맥락 연산(Self-Attention)과 셀 간 정보 전파(Static Linear Channel)를 명확히 분리함으로써, 멀티 셀 구조 도입에 따른 계산 과부하를 최소화하면서도 독립적인 계산 상태를 동기화하도록 설계된 것으로 분석된다.</p>
+<hr />
+<h5 id="논점-2-길이-일반화-length-generalization-성능-검증">논점 2: 길이 일반화(Length Generalization) 성능 검증</h5>
+<p><strong>[사실]</strong> NNT와 비교 모델들은 훈련 길이 $N = 4 \sim 16$ 범위에서 학습된 후, $N = 20 \sim 50$ 범위의 긴 입력 시퀀스에 대해 평가되었다. 주요 검증 과제는 정렬(Sorting, 주요 평가 $N=50$), 이진 가산(Binary Addition, 주요 평가 $N=20$), 리스트 반전(List Reversal, 주요 평가 $N=20$)이다.</p>
+<h6 id="표-1-주요-모델-간-길이-일반화-성능-및-전체-시퀀스-정답률-비교">[표 1] 주요 모델 간 길이 일반화 성능 및 전체 시퀀스 정답률 비교</h6>
+<p><em>참고: 비트 정확도(Bit Accuracy) 및 전체 시퀀스 완벽 정답률(Whole-sequence Accuracy) 수치 포함. NNT shared block, NNT separate blocks, LT-12, LS-18은 10개 독립 평가 시드 기반, 다른 6개 시퀀스/외부 메모리 모델은 20개 독립 시드 기반 결과.</em></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">모델명</th>
+<th style="text-align:left">파라미터 수</th>
+<th style="text-align:left">정렬 비트 정확도 ($N=50$)</th>
+<th style="text-align:left">정렬 완벽 정답률 ($N=50$)</th>
+<th style="text-align:left">이진 가산 비트 정확도 ($N=20$)</th>
+<th style="text-align:left">이진 가산 완벽 정답률 ($N=20$)</th>
+<th style="text-align:left">리스트 반전 비트 정확도 ($N=20$)</th>
+<th style="text-align:left">리스트 반전 완벽 정답률 ($N=20$)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>본 연구 메인 모델</strong></td>
+<td style="text-align:left"><strong>NNT, shared block (단일 블록 공유)</strong></td>
+<td style="text-align:left"><strong>57K</strong></td>
+<td style="text-align:left"><strong>93.3%</strong></td>
+<td style="text-align:left"><strong>53.1%</strong></td>
+<td style="text-align:left"><strong>93.4%</strong></td>
+<td style="text-align:left"><strong>61.7%</strong></td>
+<td style="text-align:left"><strong>89.7%</strong></td>
+<td style="text-align:left"><strong>2.5%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">파라미터 비교 모델</td>
+<td style="text-align:left">NNT, separate blocks (독립 블록)</td>
+<td style="text-align:left">252K</td>
+<td style="text-align:left">89.9%</td>
+<td style="text-align:left">46.1%</td>
+<td style="text-align:left">87.5%</td>
+<td style="text-align:left">45.5%</td>
+<td style="text-align:left">89.3%</td>
+<td style="text-align:left">0.1%</td>
+</tr>
+<tr>
+<td style="text-align:left">루프 베이스라인</td>
+<td style="text-align:left">LT-12 (매칭 루프 트랜스포머)</td>
+<td style="text-align:left">232K</td>
+<td style="text-align:left">80.3%</td>
+<td style="text-align:left">17.1%</td>
+<td style="text-align:left">72.7%</td>
+<td style="text-align:left">6.2%</td>
+<td style="text-align:left">85.7%</td>
+<td style="text-align:left">0.1%</td>
+</tr>
+<tr>
+<td style="text-align:left">최강 루프 모델</td>
+<td style="text-align:left">LS-18 (최강 루프 트랜스포머)</td>
+<td style="text-align:left">232K</td>
+<td style="text-align:left">79.7%</td>
+<td style="text-align:left">18.7%</td>
+<td style="text-align:left">72.5%</td>
+<td style="text-align:left">1.1%</td>
+<td style="text-align:left">85.0%</td>
+<td style="text-align:left">0.0%</td>
+</tr>
+<tr>
+<td style="text-align:left">다중 상태 모델</td>
+<td style="text-align:left">HL-4 (Hyperloop 계열, 4개 스트림)</td>
+<td style="text-align:left">265K</td>
+<td style="text-align:left">76.2%</td>
+<td style="text-align:left">소스 미표기</td>
+<td style="text-align:left">57.0%</td>
+<td style="text-align:left">소스 미표기</td>
+<td style="text-align:left">82.3%</td>
+<td style="text-align:left">소스 미표기</td>
+</tr>
+<tr>
+<td style="text-align:left">다중 상태 모델</td>
+<td style="text-align:left">HL-26 (Hyperloop 계열, 26개 스트림)</td>
+<td style="text-align:left">315K</td>
+<td style="text-align:left">68.0%</td>
+<td style="text-align:left">소스 미표기</td>
+<td style="text-align:left">63.3%</td>
+<td style="text-align:left">소스 미표기</td>
+<td style="text-align:left">76.9%</td>
+<td style="text-align:left">소스 미표기</td>
+</tr>
+<tr>
+<td style="text-align:left">기타 시퀀스 모델</td>
+<td style="text-align:left">Standard Transformer</td>
+<td style="text-align:left">241K</td>
+<td style="text-align:left">63.7%</td>
+<td style="text-align:left">0.0%</td>
+<td style="text-align:left">49.9%</td>
+<td style="text-align:left">0.0%</td>
+<td style="text-align:left">53.4%</td>
+<td style="text-align:left">0.0%</td>
+</tr>
+<tr>
+<td style="text-align:left">기타 시퀀스 모델</td>
+<td style="text-align:left">RMT (Recurrent Memory Transformer)</td>
+<td style="text-align:left">238K</td>
+<td style="text-align:left">64.9%</td>
+<td style="text-align:left">0.3%</td>
+<td style="text-align:left">50.2%</td>
+<td style="text-align:left">0.0%</td>
+<td style="text-align:left">83.4%</td>
+<td style="text-align:left">0.3%</td>
+</tr>
+<tr>
+<td style="text-align:left">기타 시퀀스 모델</td>
+<td style="text-align:left">LSTM</td>
+<td style="text-align:left">242K</td>
+<td style="text-align:left">75.0%</td>
+<td style="text-align:left">4.1%</td>
+<td style="text-align:left">91.0%</td>
+<td style="text-align:left">19.5%</td>
+<td style="text-align:left">87.1%</td>
+<td style="text-align:left">0.0%</td>
+</tr>
+<tr>
+<td style="text-align:left">기타 시퀀스 모델</td>
+<td style="text-align:left">CTM (Continuous Thought Machine)</td>
+<td style="text-align:left">243K</td>
+<td style="text-align:left">53.1%</td>
+<td style="text-align:left">0.0%</td>
+<td style="text-align:left">49.7%</td>
+<td style="text-align:left">0.0%</td>
+<td style="text-align:left"><strong>91.8%</strong></td>
+<td style="text-align:left">0.1%</td>
+</tr>
+<tr>
+<td style="text-align:left">외부 메모리 모델</td>
+<td style="text-align:left">CMM (Continuous Memory Machine)</td>
+<td style="text-align:left">239K</td>
+<td style="text-align:left">67.3%</td>
+<td style="text-align:left">2.9%</td>
+<td style="text-align:left">63.5%</td>
+<td style="text-align:left">0.0%</td>
+<td style="text-align:left">소스 미표기</td>
+<td style="text-align:left">0.0%</td>
+</tr>
+<tr>
+<td style="text-align:left">외부 메모리 모델</td>
+<td style="text-align:left">DNC (Differentiable Neural Computer)</td>
+<td style="text-align:left">241K</td>
+<td style="text-align:left">62.0%</td>
+<td style="text-align:left">3.6%</td>
+<td style="text-align:left">94.8%</td>
+<td style="text-align:left">57.3%</td>
+<td style="text-align:left">99.5%</td>
+<td style="text-align:left"><strong>96.1%</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>[사실]</strong> 단일 트랜스포머 블록을 공유하는 파라미터 공유 NNT(Shared-block NNT)는 파라미터 수가 57K에 불과함에도 4배 이상 많은 파라미터(232K)를 가진 LT-12 대비 정렬에서 +13.0%p (93.3% vs 80.3%), 이진 가산에서 +20.6%p (93.4% vs 72.7%) 높은 비트 정확도를 기록하였다. 약 70개 루프 설정을 탐색하여 선정한 최강 루프 모델인 LS-18(79.7%, 72.5%, 85.0%)과 비교해도 정렬(+13.5%p), 이진 가산(+20.9%p), 리스트 반전(+4.7%p) 전 과제에서 유의미한 비트 정확도 우위를 보였다.</p>
+<p><strong>[사실]</strong> 전체 시퀀스 완벽 정답률(Whole-sequence Accuracy) 검증에서 공유 블록 NNT는 정렬($N=50$)과 이진 가산($N=20$) 과제에서 각각 53.1%와 61.7%를 기록하여, 최강 루프 모델 LS-18(18.7% / 1.1%), LT-12(17.1% / 6.2%), DNC(3.6% / 57.3%)를 크게 압도하였다. 다만 리스트 반전($N=20$)에서는 비트 정확도가 89.7%임에도 완벽 정답률은 2.5%에 머물러 외부 메모리를 사용하는 DNC(96.1%)에 미치지 못했다.</p>
+<p><strong>[사실]</strong> 토큰당 복수의 상태 벡터를 유지하고 혼합하는 Hyperloop 방식 모델인 HL-4(76.2%) 및 HL-26(68.0%)과의 비교에서, NNT는 더 높은 정렬 일반화 정확도를 달성하였다.</p>
+<p><strong>[사실]</strong> 모델 파라미터를 13M 스케일로 확장한 2차 재검증 실험(10개 신규 시드, 학습률 재조정 및 극단값 검증 지침 적용) 결과, NNT는 정렬 과제에서 루프 모델 대비 <strong>+7.4%p 유의미한 우위</strong>(Holm $p=0.033$, 10개 시드 전체 우세)를 나타냈다. 반면 이진 가산(-1.8%p, Holm $p=0.45$)과 리스트 반전(0.0%p, Holm $p=0.97$)에서는 루프 모델과 통계적으로 유의미한 차이가 검출되지 않았다.</p>
+<p><strong>[소스의 주장]</strong> 단일 상태에 연산을 반복 적용하는 루프 트랜스포머와 달리, NNT처럼 상호 통신하는 다중 상태로 연산을 분산시키는 구조 자체가 길이 일반화 능력을 근본적으로 향상시킨다.</p>
+<p><strong>[작성자 해석]</strong> NNT는 단순한 비트 단위 예측뿐만 아니라 전체 시퀀스의 정밀성을 유지하는 능력(Sorting 53.1%, Addition 61.7%)에서 기존 루프 트랜스포머 및 메모리 모델 대비 우월성을 입증하였으며, 이는 독립된 셀 간 상태 분산과 선형 통신 채널이 시퀀스 길이 확장에 따른 정보 교란을 억제함을 보여준다.</p>
+<hr />
+<h5 id="논점-3-장기-상태-추적-및-기타-과제-성과">논점 3: 장기 상태 추적 및 기타 과제 성과</h5>
+<p><strong>[사실]</strong> 시간 단계형(Time-stepped) $8 \times 2$ NNT(독립 블록 구조)는 토큰당 1비트씩 읽어 8패스로 처리하고 셀당 1개의 메모리 위치를 이월하는 방식으로 1~40 토큰 길이로 훈련되었다. 이후 평가 시 최대 1,000 토큰 길이의 패리티(Parity) 과제에서 10개 평가 시드 전체에 대해 99% 이상의 정확도(평균 100.0%)를 달성하였다. 2개 실험에 걸친 총 13개 시드 중 12개 시드에서 패리티 과제를 완벽히 해결하였다.</p>
+<p><strong>[사실]</strong> 훈련 범위를 벗어난 장기 복사(Copy, $T=200$) 및 연상 회상(Associative Recall, 16개 아이템) 과제에서 NNT의 성능은 제한적이었다. Copy 과제에서 NNT의 평균 제곱 오차(MSE)는 0.46으로 루프 모델(0.53)보다 우수했으나 0을 출력하는 무작위 예측 기준선보다 낮았다. Associative Recall에서 NNT의 정확도는 9.2%로 루프 모델(9.8%)과 유사하였으며, 외부 메모리 행렬을 사용하는 DNC(68.4%)에 크게 미치지 못했다.</p>
+<p><strong>[사실]</strong> 훈련 범위 내(Within-training range) 과제인 미로 길찾기($39 \times 39$ Mazes), 스도쿠(Sudoku-Extreme), 20샷/10샷 소수 샷 회귀(Few-shot Regression), 이미지 분류(ImageNet-100) 평가에서는 NNT와 루프 트랜스포머 간에 통계적으로 유의미한 성능 차이가 발견되지 않았다.</p>
+<p><strong>[소스의 주장]</strong> 시간 단계형 NNT는 입력 시퀀스가 훈련 범위를 대폭 초과하더라도 정밀한 상태 추적(State-tracking) 능력을 안정적으로 유지할 수 있다.</p>
+<p><strong>[작성자 해석]</strong> NNT는 패리티 과제와 같이 정보의 누적 상태 추적이 핵심인 연산에서는 강력한 일반화 성능을 발휘하지만, 복사나 연상 회상처럼 과거 입력의 고차원 패턴을 개별적으로 저장하고 인덱싱해야 하는 외부 메모리 중심 과제에서는 명시적 저장소의 부재로 인해 한계를 나타낸다.</p>
+<hr />
+<h5 id="논점-4-동등-계산량-조건에서의-언어-모델링-language-modelling">논점 4: 동등 계산량 조건에서의 언어 모델링(Language Modelling)</h5>
+<p><strong>[사실]</strong> OpenWebText 코퍼스(컨텍스트 길이 512) 기반으로 동등한 훈련 계산량(FLOPs) 조건에서 단일 패스 NNT(레이어당 2개 셀, 총 21개 레이어)와 표준 트랜스포머 간의 검증 손실(Validation Loss, nats)을 비교하였다.</p>
+<p><strong>[사실]</strong> 비인접 이전 레이어의 출력을 상위 레이어 입력에 가중 합산하는 Cross-layer skips(DenseFormer 스타일 연결)가 없는 조건에서는 NNT와 트랜스포머 간의 검증 손실 차이가 검출되지 않았다.</p>
+<p><strong>[사실]</strong> Cross-layer skips를 적용한 조건에서는 다음과 같은 성능 차이가 나타났다:</p>
+<ol>
+<li><strong>GPT-2 small 규모 (94M 파라미터, 2.5B 토큰 훈련)</strong>: NNT + skips가 <strong>3.156 nats</strong>를 기록하여 12레이어 트랜스포머 + skips (3.179 nats)보다 유의미하게 낮은 검증 손실을 달성하였다.</li>
+<li><strong>42M 파라미터 규모 (1B 토큰 훈련)</strong>: NNT + skips가 <strong>3.426 nats</strong>의 검증 손실을 달성하여 동등 FLOPs의 21레이어 트랜스포머 + skips (약 3.46 nats 수준)를 통계적으로 유의미하게 앞섰다.</li>
+<li><strong>채널 제거 효과</strong>: NNT에서 통신 채널을 제거하면 검증 손실이 94M 규모에서 0.064 nats, 42M 규모에서 0.096 nats 각각 증가하였다.</li>
+</ol>
+<p><strong>[소스의 주장]</strong> 단일 패스 언어 모델링 환경에서 NNT 셀 간의 통신 채널이 성능 향상에 기여하며, Cross-layer skips가 이러한 채널 통신 효과를 극대화하는 촉매 역할을 한다.</p>
+<p><strong>[작성자 해석]</strong> Cross-layer skips는 레이어 간 정보 흐름의 지연을 줄여 정적 선형 채널을 통한 셀 간 정보 공유 효율을 높임으로써, 트랜스포머의 깊이에 따른 표현력 한계를 보완하고 동일 FLOPs 대비 높은 언어 모델링 효율을 끌어내는 것으로 해석된다.</p>
+<hr />
+<h5 id="논점-5-핵심-구성-요소의-기여도-분석-ablation-study">논점 5: 핵심 구성 요소의 기여도 분석 (Ablation Study)</h5>
+<p><strong>[사실]</strong> NNT의 주요 아키텍처 구성 요소(채널 통신, 파라미터 공유) 제거 실험(Ablation Study) 결과는 다음과 같다:</p>
+<ol>
+<li><strong>채널 유무 (No Channel)</strong>: $8 \times 8$ 독립 블록 NNT에서 통신 채널을 제거한 결과, 정렬 정확도는 89.9%에서 84.2%로 (-5.6%p), 이진 가산 정확도는 87.5%에서 83.7%로 (-9.0%p) 유의미하게 하락하였다. 패리티 과제에서는 정확도가 100.0%에서 54.7%로 (-45.3%p) 급감하였다.</li>
+<li><strong>블록 공유 vs 독립 블록</strong>: 단일 트랜스포머 블록을 전체 셀이 공유(Shared block)하는 방식은 정렬(+1.6%p), 가산(+3.8%p), 반전(+2.8%p) 과제에서 독립 블록 NNT 대비 성능 하락이 없거나 오히려 우수한 비트 정확도를 유지하였다. 반면, 패리티 과제에서는 파라미터 공유 적용 시 1,000 토큰 성능이 100.0%에서 64.0%로 (-36.0%p) 하락하여 10개 시드 중 3개 시드만 성공하였다.</li>
+</ol>
+<p><strong>[소스의 주장]</strong> 셀 간 정적 선형 채널 통신과 파라미터 공유 전략은 NNT의 길이 일반화와 파라미터 효율성을 달성하는 핵심 요인이다.</p>
+<p><strong>[작성자 해석]</strong> 파라미터 공유 전략은 정렬, 가산, 반전과 같이 규칙 기반의 귀인 추론이 요구되는 알고리즘 과제에서는 과적합을 방지하는 강력한 정규화(Regularizer) 역할을 수행하여 57K라는 적은 파라미터로 높은 일반화를 가능하게 한다. 그러나 패리티과제처럼 시퀀스 단계별로 극도로 정밀한 상태 공간 추적이 요구되는 과제에서는 파라미터 공유가 셀 고유의 표현 역동성을 제한하여 성능 저하를 유발한다. 즉, &quot;상태 공간의 복잡도와 정밀 추적이 요구되는 과제(Parity) vs 규칙 일반화가 요구되는 과제(Sorting/Addition) 간의 아키텍처적 트레이드오프&quot;가 존재함을 보여준다.</p>
+<hr />
+<h4 id="3-등장-인물-및-화자-persons-speakers">3. 등장 인물 및 화자 (Persons &amp; Speakers)</h4>
+<ul>
+<li><strong>논문 저자</strong>:
+<ul>
+<li><strong>압데라흐만 함디 (Abderrahmene Hamdi)</strong>: 나고야 대학교 정보학연구과 (제1저자)</li>
+<li><strong>료헤이 사사노 (Ryohei Sasano)</strong>: 나고야 대학교 정보학연구과 (공저자)</li>
+</ul>
+</li>
+<li><strong>인용 화자/학자</strong>:
+<ul>
+<li><strong>마빈 민스키 (Marvin Minsky)</strong>: 인공지능 연구자, 저서 《The Society of Mind》(1986, p. 308) 인용. 서문 인용문: <em>&quot;우리 지능을 만드는 기적 같은 비결은 단일하고 완벽한 원리가 아닌, 우리의 엄청난 다양성에서 나온다.&quot;</em></li>
+</ul>
+</li>
+<li><strong>기타 역할/발화자</strong>:
+<ul>
+<li><code>소스에 다루어지지 않음</code> (본 소스 문서에 언급된 저자 2인 및 인용 학자 1인 외 추가 발화자/화자 없음)</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="4-주요-수치-및-시점-numbers-timestamps">4. 주요 수치 및 시점 (Numbers &amp; Timestamps)</h4>
+<ul>
+<li><strong>발표 시점</strong>: 2026년 12월 24일 (Preprint)</li>
+<li><strong>모델 파라미터 수 및 스케일</strong>:
+<ul>
+<li>공유 블록 NNT ($8 \times 8$ 그리드, 셀 폭 $d=16$): 56,628개 (약 57K)</li>
+<li>독립 블록 NNT ($8 \times 8$ 그리드, 셀 폭 $d=16$): 252,180개 (약 252K)</li>
+<li>LT-12 (12블록 루프 트랜스포머): 231,885개 (약 232K)</li>
+<li>LS-18 (18패스 최강 루프 트랜스포머): 231,885개 (약 232K)</li>
+<li>Hyperloop 계열: HL-4 265,503개, HL-26 314,643개</li>
+<li>스케일 확장 실험 모델: 0.89M, 3.34M (3.3M), 12.97M (13M) 파라미터</li>
+<li>언어 모델링: 42M (1B 토큰 훈련), 94M / GPT-2 small 규모 (2.5B 토큰 훈련)</li>
+</ul>
+</li>
+<li><strong>실험 데이터, 과제 설정 및 훈련 하이퍼파라미터</strong>:
+<ul>
+<li>길이 일반화 훈련 시퀀스 범위: $N = 4 \sim 16$개 아이템/비트</li>
+<li>길이 일반화 평가 시퀀스 범위: 정렬 주요 평가 $N=50$, 이진 가산 및 리스트 반전 주요 평가 $N=20$ (최대 $N=50$까지 측정)</li>
+<li>패리티 과제 시퀀스 길이: 훈련 $1 \sim 40$ 토큰, 평가 최대 $1,000$ 토큰</li>
+<li>알고리즘 과제 훈련 하이퍼파라미터: 3,000 에포크, 에포크당 13개 배치, 배치 크기 64, AdamW 옵티마이저 (학습률 $10^{-3}$, Weight Decay $10^{-4}$), Dropout 0.1, Gradient Clipping 50, 단정밀도 부동소수점(float32) 연산</li>
+</ul>
+</li>
+<li><strong>주요 성능 수치 (비트 정확도 % / 완벽 정답률 % / 검증 손실 nats)</strong>:
+<ul>
+<li>정렬 ($N=50$): 공유 블록 NNT 93.3% (정답률 53.1%) vs 독립 블록 NNT 89.9% (46.1%) vs LT-12 80.3% (17.1%) vs LS-18 79.7% (18.7%)</li>
+<li>이진 가산 ($N=20$): 공유 블록 NNT 93.4% (정답률 61.7%) vs 독립 블록 NNT 87.5% (45.5%) vs LT-12 72.7% (6.2%) vs LS-18 72.5% (1.1%)</li>
+<li>리스트 반전 ($N=20$): 공유 블록 NNT 89.7% (정답률 2.5%) vs 독립 블록 NNT 89.3% (0.1%) vs LT-12 85.7% (0.1%) vs LS-18 85.0% (0.0%) vs DNC 99.5% (96.1%)</li>
+<li>패리티 ($L=1,000$): time-stepped NNT 100.0% (13개 시드 중 12개 성공)</li>
+<li>언어 모델링 검증 손실 (94M, 2.5B 토큰): NNT + skips 3.156 nats vs Transformer 12L + skips 3.179 nats</li>
+<li>언어 모델링 검증 손실 (42M, 1B 토큰): NNT + skips 3.426 nats vs Transformer 21L + skips 약 3.46 nats</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<ol>
+<li><strong>스케일 확장성의 한계 (Model Scaling Limit)</strong>: 250K 파라미터 수준에서는 NNT가 루프 모델 대비 뚜렷한 우위를 보였으나, 셀 폭 및 파라미터를 3.3M 및 13M 수준으로 확충했을 때 우위가 일관되게 유지되지 않았다. 13M 2차 실험에서는 정렬 과제에서 NNT가 루프 모델 대비 +7.4%p 우세(Holm $p=0.033$)를 나타냈으나 이진 가산과 리스트 반전에서는 유의미한 차이가 없었다. 특히 3.3M 및 13M 스케일의 이진 가산 과제에서는 NNT와 루프 모델 모두 성능이 무작위 수준(Chance Level)으로 하락하는 한계를 보였다.</li>
+<li><strong>전체 시퀀스 완벽 정답률의 과제별 불균형</strong>: 정렬과 이진 가산에서는 공유 블록 NNT가 높은 완벽 정답률(53.1%, 61.7%)을 달성했으나, 리스트 반전($N=20$) 과제에서는 비트 정확도가 89.7%임에도 완벽 정답률이 2.5%에 불과해 외부 메모리 기반 DNC(96.1%) 대비 현저히 낮았다.</li>
+<li><strong>계산 및 메모리 효율성 (Memory &amp; Compute Efficiency)</strong>: 단일 시퀀스 추론 시에는 NNT가 빠르지만, 큰 배치 크기(Batch Size 256) 추론 및 훈련 시 GPU 메모리 사용량이 매우 크다. 언어 모델링 훈련 시 NNT의 스루풋(Throughput)은 동일 FLOPs 트랜스포머 대비 5배에서 13배 저하된다.</li>
+<li><strong>생물학적 타당성 검증 부재</strong>: 뇌 피질의 통신 서브스페이스 구조에서 아이디어를 얻었으나, 실제 학습된 NNT의 채널 연산이 뇌의 피질 간 정보 전달 메커니즘과 동일하게 작동하는지는 입증되지 않았다.</li>
+<li><strong>특정 아키텍처와의 직접 비교 부재</strong>: xLSTM, DeltaProduct 등 최신 상태 추적 선형 RNN 모델들과의 직접적인 실험 비교는 본 연구에 포함되지 않았다.</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/transformer/">Transformer</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/abderrahmene-hamdi/">압데라흐만 함디</a></li>
+<li><a href="../../entities/people/marvin-minsky/">마빈 민스키</a></li>
+<li><a href="../../entities/people/ryohei-sasano/">료헤이 사사노</a></li>
+<li><a href="../../kinds/pdf/">PDF</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li></ul></section>
+</main>
+</body>
+</html>
