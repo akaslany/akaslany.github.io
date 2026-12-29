@@ -12,6 +12,7 @@ permalink: /todays-report/
 
 오늘 GitHub Pages에 게시된 보고서입니다.
 
+- **01:46 KST** — [글로벌 경제 및 리스크 브리핑 — 2026-12-29](/2026/12/29/global-economic-risk-briefing/)
 - **01:33 KST** — [미국 정책 인텔리전스 데일리 — 2026-12-30](/us-policy-intel/2026-12-30/)
 - **01:00 KST** — [산업통상부 정책 투자 인텔리전스 v2 — 2026-12-29](/motir-policy/2026-12-29/)
 
