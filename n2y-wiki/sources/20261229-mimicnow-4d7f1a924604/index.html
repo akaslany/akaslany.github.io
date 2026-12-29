@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MimicNow 심층 분석 보고서</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>MimicNow 심층 분석 보고서</h1>
+<p class="page-meta">문서 · 2026-12-29</p>
+<h2 id="요약">요약</h2>
+<p>MimicNow는 단일 GPU 15분 학습으로 129,514개 모션의 잔여 실패를 0으로 줄였으나, 전제와 실로봇·일반화 한계가 크다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/document/">문서</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.youtube.com/watch?v=UGC0hZ-9W3E">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/haozhe-jiang/">Haozhe Jiang</a></li>
+<li><a href="../../entities/people/haozhi-qi/">Haozhi Qi</a></li>
+<li><a href="../../entities/people/pieter-abbeel/">Pieter Abbeel</a></li>
+<li><a href="../../entities/people/s-shankar-sastry/">S. Shankar Sastry</a></li>
+<li><a href="../../entities/people/shuying-deng/">Shuying Deng</a></li>
+<li><a href="../../entities/people/yen-jen-wang/">Yen-Jen Wang</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/ai-safety-governance/">AI 안전·거버넌스</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="mimicnow-심층-분석-보고서-기술적-성과-전제-조건-및-실질적-한계-검증">MimicNow 심층 분석 보고서: 기술적 성과, 전제 조건 및 실질적 한계 검증</h3>
+<hr />
+<h4 id="1-프로젝트-개요-및-핵심-판단">1. 프로젝트 개요 및 핵심 판단</h4>
+<h5 id="1-1-정체성-및-종합-평가-요약">1.1 정체성 및 종합 평가 요약</h5>
+<p>MimicNow 프로젝트는 UC Berkeley 및 University of Chicago 소속 저자진 6명(Yen-Jen Wang, Shuying Deng, Haozhe Jiang, S. Shankar Sastry, Haozhi Qi, Pieter Abbeel)이 주도하고, BAIR Humanoid Intelligence Center의 지원과 Bones Studio의 모션 데이터 협력을 통해 수행된 독립 연구 공개물(arXiv:2612.39768v1)이다. 본 프로젝트는 29 자유도를 가진 휴머노이드 로봇 Unitree G1을 대상으로 전신 모션 추적 정책을 단일 소비자 GPU 환경에서 15분 내에 학습시키는 것을 목표로 한다.</p>
+<p>본 검증 보고서는 2026년 12월 29일 기준 공개된 프로젝트 웹페이지, arXiv v1 논문, GitHub 저장소, 브라우저 WASM 데모, 공개 영상 27개 및 외부 데이터(BONES-SEED 카드, 경쟁자 XMimic 공식 저장소 등)를 전수 대조해 작성되었다. MimicNow는 상업적 제품이나 영리 법인의 서비스가 아닌 연구 단계의 기술 릴리스이며, 주요 6개 평가 축에 대한 종합 판정 결과는 아래 표와 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">평가 축</th>
+<th style="text-align:left">종합 판정 및 핵심 단서</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>방법론적 기여</strong></td>
+<td style="text-align:left"><strong>높음</strong> — 월드모델을 단순 '상상 학습기'뿐만 아니라 사전 '전수 시험관(스크리너)'으로 이중 활용하며, 접촉 전 기하학적 안전 장벽(GapNet)을 도입하여 신뢰 영역(Trust Region)을 제약하는 방법론적 패러다임 전환이 우수함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>시뮬레이션 내부 증거</strong></td>
+<td style="text-align:left"><strong>높음</strong> — 10개 시드 모두에서 129,514개 학습 부분집합 동작에 대해 0 실패를 달성함. 상세한 절제실험(Ablation Study) 및 꼬리 성능(Tail Performance) 지표를 투명하게 공개함. 단, 엄밀한 조건성 포함됨.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>외적 타당도</strong></td>
+<td style="text-align:left"><strong>낮음~중간</strong> — 단일 로봇(Unitree G1) 및 단일 시뮬레이터(MuJoCo Warp/Newton) 환경, 사전 노출된 학습 부분집합 내부에서의 커버리지 평가임. 미학습 동작, 외부 물체, 비정형 지형, 물리적 외란에 대한 정량 검증 부재.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>실로봇 검증</strong></td>
+<td style="text-align:left"><strong>제한적</strong> — 선택된 일부 동작에 대한 정성적 zero-shot 시연 수준임. 야외 환경에서 안전 테더/로프가 연결된 상태로 촬영되었으며, 반복 성공률, 정량 오차, 외부 교란 시험 보고가 부재함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>재현성</strong></td>
+<td style="text-align:left"><strong>중간</strong> — 50개 Python 코드, 완전한 학습 루프, 10개 시드 체크포인트가 공개됨. 그러나 23.5GB 승인제 데이터, 의존성 충돌 문제, 추론 전용 체크포인트 공개(학습 재개 불가) 등의 실질 장벽 존재.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>즉시 상용화 가능성</strong></td>
+<td style="text-align:left"><strong>해당 없음 / 연구 단계</strong> — 초기 상용 제품, 가격 구조, 배포 스택, API 서비스가 존재하지 않음. 본 연구의 가치는 하위 제어기 학습 프레임워크 및 개발 주기를 단축하는 연구 기반에 한정됨.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="1-2-핵심-판단-일곱-가지-및-최종-종합-판정">1.2 핵심 판단 일곱 가지 및 최종 종합 판정</h5>
+<ol>
+<li><strong>수치적 일관성 확보:</strong> 논문, 공개 저장소, 웹페이지의 주요 수치는 서로 부합한다. RTX 5090 1장, 900초(0.25 GPU-hour) 예산 내 10개 시드 모두 129,514개 클립 중 0 실패(평균 normalized return $0.9535 \pm 0.0009$)를 달성했으며, 이는 기존 SuperMimic의 19.6 GPU-hour 대비 산술적으로 78.4배 연산량이 절감된 결과다.</li>
+<li><strong>0 실패 수치의 조건성:</strong> '0 실패'는 평가 시 적용된 초기 자세 보정($P_{\text{init}}$)과 지수이동평균(EMA, 반감기 150) 정책을 전제로 성립한다. $P_{\text{init}}$을 끌 경우 10회 실행 중 5회에서 총 11건의 실패가 발생하며, 이는 시작부터 다리 메시가 겹쳐 있는 4개 클립에서 기인한다. EMA 정책을 제거하면 무실패 비율은 8/10으로 감소한다.</li>
+<li><strong>예측 악화 영역 회피 기제:</strong> 본 방법론은 월드모델의 정밀도를 무한히 올리는 방식이 아니라, 예측 및 행동 gradient 정렬이 무너지는 '자가접촉 영역'으로 정책이 진입하지 못하도록 제약한다. 접촉 전 기하학적 장벽(LegGapNet/BodyGapNet)은 자가접촉 비율을 13.75%에서 0.24%로 낮추어 잔여 실패를 17.2개에서 0개로 끌어내리지만, 평균 추적 오차를 직접 개선하지는 않는다.</li>
+<li><strong>0 실패와 완벽한 추적의 격차:</strong> 0 실패는 정책이 임계값(루트 높이 오차 0.25m, tilt 오차 0.8)을 넘어서 조기 종료되지 않았음을 의미할 뿐, 완벽한 궤적 일치를 뜻하지 않는다. 평균 return은 0.9535이며 최하위 클립 평균 return은 0.558, global MPJPE는 68.4mm 수준으로 수 cm의 전신 오차가 존재한다.</li>
+<li><strong>실로봇 증거의 한계:</strong> 129,514개 전수가 실로봇에서 검증된 것은 아니며, 선별된 시연 동작 중 하나인 웹페이지의 '러닝 플립(Running Flip)' 영상은 매끄러운 착지가 아닌 충돌 후 구르고 일어서는 '낙상 후 회복(Recovery)' 장면으로 확인된다.</li>
+<li><strong>공개 수준과 실질적 재현 장벽:</strong> 학술 연구로서 가중치와 전체 루프를 전면 공개했으나, 승인제 23.5GB 원본 데이터 확보, 고사양 VRAM GPU, CUDA 13, 약 8분의 사전 캐시 워밍 과정 및 별도 5.2분의 평가 과정이 요구되어 일반 개발자의 즉각적인 턴키 실행에는 한계가 있다.</li>
+<li><strong>경쟁 기록의 가변성:</strong> 2026년 12월 27일 공개된 XMimic v6 공식 저장소에 따르면 H100 GPU 환경에서 35~58초 만에 129,514개 동작 0 실패를 달성했다고 주장함에 따라, MimicNow의 '최단 시간' 서사는 가변적이다. MimicNow의 핵심 차별점은 소비자 GPU 1장 환경에서의 높은 접근성과 신뢰 영역 관리 방법론에 있다.</li>
+</ol>
+<blockquote>
+<p><strong>종합 평가 결론</strong><br />
+&quot;MimicNow는 명시된 시뮬레이션 경계 조건 및 15분 학습 예산 내에서 129,514개 동작 라이브러리의 잔여 실패를 완전히 제거할 수 있음을 이론적·실험적으로 강하게 입증한 뛰어난 연구 성과이다. 그러나 이는 현장의 모든 물리적 외란과 미학습 동작을 완벽히 수행하는 상용 추적기라는 의미는 아니며, 홍보성 문구는 엄밀한 명목적 전제 조건과 평가 범위를 결합하여 해석해야 한다.&quot;</p>
+</blockquote>
+<hr />
+<h4 id="2-문제-정의-및-연구-배경">2. 문제 정의 및 연구 배경</h4>
+<h5 id="2-1-전신-모션-추적의-꼬리-실패-tail-failures-문제">2.1 전신 모션 추적의 꼬리 실패(Tail Failures) 문제</h5>
+<p>대규모 모션 라이브러리를 단일 신경망 정책으로 학습시키는 휴머노이드 전신 제어 분야에서는 평균 성능이 아무리 높더라도 극소수의 실패 동작(Tail Failures)이 남아 치명적인 낙상으로 연결되는 문제가 지속되었다. 대규모 모션 추적 정책 개발 시 직면하는 핵심 난제 3 가지는 다음과 같다.</p>
+<ul>
+<li><strong>높은 연산 및 운영 비용:</strong> 기존 SONIC 방식은 128개 GPU로 약 7일(약 21,504 GPU-hours), SuperMimic은 2개의 H100 GPU로 9.8시간(19.6 GPU-hours)의 대규모 하드웨어 자원을 요구하여 일반 연구실이나 소규모 팀의 접근을 제한했다.</li>
+<li><strong>실패 동작의 비정상성 및 가변성(Heterogeneity):</strong> 난이도가 높은 동작이 특정 데이터로 고정되어 있지 않고, 시드(Seed) 및 실행마다 다르게 나타난다. 이에 따라 특정 어려운 클립을 사전에 수동 오버샘플링하는 방식으로는 마지막 잔여 실패를 완전하게 닫을 수 없다.</li>
+<li><strong>미분 가능한 월드모델의 자가접촉 부근 Dynamics 예측 붕괴:</strong> 물리 시뮬레이터 대신 학습된 월드모델 내부에서 롤아웃을 미분해 정책을 업데이트할 때, 로봇 관절의 자가접촉(Self-contact) 부근에서 차원 높은 dynamics 예측오차가 급증한다. 월드모델이 다리가 몸을 통과하는 물리적으로 불가능한 상상을 통해 잘못된 gradient를 제공하면, 실제 시뮬레이터 적용 시 관절 충돌로 인해 낙상이 일어난다.</li>
+</ul>
+<p>기존 15분 제한 학습 추적기들은 자가충돌(Self-collision)을 활성화한 상태에서 학습을 진행할 경우 129,514개 동작 중 평균 <strong>18개에서 496개</strong>의 잔여 실패 클립을 남겼다. MimicNow 연구는 고정된 15분(900초) 예산 안에서 이 잔여 실패 클립 수 $\Phi(\theta)$를 정밀하게 0으로 수렴시키는 것을 직접적인 목표로 설정한다.</p>
+<hr />
+<h5 id="2-2-데이터셋과-로봇의-경계-조건">2.2 데이터셋과 로봇의 경계 조건</h5>
+<p>본 연구 및 평가에 사용된 데이터셋과 로봇 플랫폼의 경계 조건은 다음과 같다.</p>
+<ul>
+<li><strong>대상 로봇:</strong> Unitree G1 (29 자유도 휴머노이드 로봇). 제어 주기 50Hz (0.02초), 물리 시뮬레이션 sub-step 4 $\times$ 5ms (200Hz), MuJoCo Warp/Newton 시뮬레이션 환경 기반.</li>
+<li><strong>전체 모션 데이터셋 (BONES-SEED):</strong> 총 142,220개 클립 (원본 71,132개 및 좌우 미러링 71,088개 포함), 총 모션 시간 약 288시간.</li>
+<li><strong>평지 학습 부분집합 (MimicNow 및 SuperMimic 벤치마크 대상):</strong> <strong>129,514개 클립</strong> (약 263시간).</li>
+<li><strong>제외된 클립의 구성 및 의미:</strong> 전체 142,220개 중 12,706개 클립(약 8.9%)이 제외되었다. 수직 계단, 상자, 사다리, 의자 등 지형 및 물체 상호작용 클립 12,553개와 Unitree G1의 구조적 기하 형태상 물리적으로 실행 불가능한 동작 153개가 필터링되었다.</li>
+<li><strong>'전체 커버리지' 표기의 한정어 필요성:</strong> 프로젝트 페이지의 &quot;129,514개 모션 전수 0 실패&quot;라는 표현은 이 평지 필터링 부분집합에 한정된다. 미학습 지형 및 물체 상호작용 클립 12,706개는 평가 범위 밖이다.</li>
+<li><strong>BONES-SEED 접근 절차:</strong> Hugging Face 플랫폼을 통한 정보 제공 및 라이선스 동의 후 23.5GB 원본 파일 다운로드가 가능하다. 코드 라이선스(Apache 2.0)와 데이터 라이선스는 별도로 규정된다.</li>
+<li><strong>숫자 표기의 미세한 불일치:</strong> 데이터 카드의 142,220개(288시간)가 공식 기준이나, 마케팅 문구에는 142,200개, 라이선스 문서 부속서에는 142,000개 등으로 미세하게 다르게 기재되어 있다. 본 보고서는 논문 및 데이터 카드의 142,220개 / 129,514개 수치를 정본으로 채택한다.</li>
+</ul>
+<hr />
+<h4 id="3-핵심-방법론-월드모델-커리큘럼과-접촉-전-안전-장벽">3. 핵심 방법론: 월드모델 커리큘럼과 접촉 전 안전 장벽</h4>
+<h5 id="3-1-정책의-입출력-및-추적기-구조">3.1 정책의 입출력 및 추적기 구조</h5>
+<p>MimicNow 정책 네트워크는 시각(비전) 또는 언어 지시를 처리하는 상위 인지 모델이 아닌, 고유수용감각과 미래 참조 궤적을 직접 입력받아 29개 관절의 PD 목표 잔여 행동(residual action)을 계산하는 하위 모션 추적기(Low-level Tracker)이다.</p>
+<pre><code>[입력 데이터]
+  ├─ 고유수용감각 관측 (99차원 x 10프레임 = 990차원)
+  └─ 미래 참조 궤적 Goal (73차원 x 10프레임 = 730차원)
+                       │
+                       ▼
+            [MimicNow Tracker Policy]
+                       │
+                       ▼
+[출력 데이터] 29개 관절 PD Target Residual Action (50Hz 제어)
+</code></pre>
+<ul>
+<li><strong>관측 공간 (Observation Space):</strong> 관절 위치·속도, 골반 각속도, 중력 투영 방향, 직전 행동 등 99차원 관측치를 과거 10프레임 동안 누적한 <strong>990차원</strong>.</li>
+<li><strong>목표 공간 (Goal Space):</strong> 미래 0.02초부터 0.20초까지의 참조 동작 궤적(프레임당 73차원)을 10프레임 누적한 <strong>730차원</strong>.</li>
+<li><strong>제어 구조:</strong> 20Hz timing / 50Hz 루프 제어 하에 기본 참조 자세에 더해지는 29차원 관절 PD offset을 출력.</li>
+<li><strong>실로봇 배포 시 요구되는 외부 시스템:</strong> 본 정책 단독으로는 실로봇 자율 운용이 불가능하며, 참조 모션 스케줄러, 정밀 상태 추정기(골반 위치·속도·자세 추정), 로봇 제어 인터페이스가 별도로 결합되어야 한다.</li>
+</ul>
+<hr />
+<h5 id="3-2-월드모델-이중-활용과-고회수-선별-메커니즘">3.2 월드모델 이중 활용과 고회수 선별 메커니즘</h5>
+<p>월드모델을 단순히 정책 학습의 미분 가능한 롤아웃 용도로만 사용하는 대신, 대규모 라이브러리의 취약점을 빠르게 찾아내는 전수 검사 '시험관'으로 이중 활용하는 5단계 커리큘럼 프로세스는 다음과 같다.</p>
+<ol>
+<li><strong>월드모델 기반 빠른 전수 스크리닝 (Fast Screening):</strong> 학습 도중 정책과 월드모델 가중치를 고정하고, 전체 129,514개 라이브러리를 월드모델 내에서 배치 롤아웃한다. 500프레임을 넘는 긴 클립은 100프레임 겹침을 둔 500프레임 창(총 159,040개 창)으로 나누어 검사한다. 물리 시뮬레이터 검사(314.5초) 대비 <strong>10.9배 빠른 28.9초 만에 전수 검사</strong>를 완료한다.</li>
+<li><strong>위험 점수 기준 97% 재현율(Recall) 선별:</strong> 창마다 예측 종료 오차 및 몸통 오차를 조합하여 위험 점수 $\psi_w$를 산출하고, 임계값을 0.6으로 낮추어 실제 실패 가능성이 있는 클립을 97% 재현율로 선별한다. 이 과정에서 거짓 양성(False Positive)이 다수 포함되며, 실제 실패 동작 비율은 선별된 그룹 내부에서 약 7.7배 농축된다.</li>
+<li><strong>Thompson Sampling 기반 Beta 사후분포 필터링 및 60/20/20 리셋 배분:</strong> 선별된 위험 클립과 물리 실패 클립을 후보군에 넣고, 물리 시뮬레이터에서의 실제 실패/성공 횟수를 Beta 사후분포 $\text{Beta}(\alpha, \beta)$로 관리한다. 후보 세그먼트 생성 시 <strong><code>60/20/20</code> 리셋 배분 비율</strong>(60% Thompson Sampling 우선 할당, 20% 최근 물리 시뮬레이터 실패 세그먼트, 20% 균일/Carried state) 및 성공 시 알파/베타 카운트 감쇠(decay) 로직을 적용한다. 이를 통해 지속적으로 실패하는 세그먼트는 샘플링 우선순위가 올라가고, 실제로는 성공하는 거짓 양성은 샘플링 기회가 급격히 감소하여 정밀하게 필터링된다.</li>
+<li><strong>드리프트 보존 Carried-state Reset:</strong> 실패 지점에서 단순 참조 자세로 로봇을 리셋하면 이전까지 누적된 실제 물리 드리프트가 사라져 동일 실패 원인을 재현하지 못한다. MimicNow는 시뮬레이터 내에서 실제로 도달했던 과거 상태와 이전 행동을 1초 경계마다 캐시(131,072개 해시 슬롯)해 두고, 실패 구간 리셋 시 해당 이력을 그대로 복원해 학습을 진행한다.</li>
+<li><strong>정확한 좌우 반사 Equivariance 구조:</strong> 정책 네트워크 입출력에 대칭 변환을 적용해 네트워킹을 두 번 통과시키는 구조를 채택한다. 가중치 초기화 상태나 학습 진행 상황과 무관하게 수학적 좌우 대칭성이 유지되므로, 한쪽 동작 학습 결과가 미러링 동작에 즉시 전이되어 미러 비대칭 실패를 근본적으로 차단한다.</li>
+</ol>
+<hr />
+<h5 id="3-3-기하학적-접촉-전-장벽-leggapnet-bodygapnet">3.3 기하학적 접촉 전 장벽 (LegGapNet &amp; BodyGapNet)</h5>
+<p>월드모델 내부 롤아웃 시 로봇 몸체 간 거리가 가까워질수록 유한차분 gradient와 BPTT gradient 사이의 alignment가 급격히 붕괴된다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">다리 간 실제 거리 ($d$)</th>
+<th style="text-align:center">Gradient Cosine Alignment</th>
+<th style="text-align:left">상태 및 신뢰도 해석</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">$d &gt; 5\text{cm}$</td>
+<td style="text-align:center"><strong>0.600</strong></td>
+<td style="text-align:left">월드모델 gradient 비교적 신뢰 가능</td>
+</tr>
+<tr>
+<td style="text-align:left">$1\text{cm} &lt; d \le 5\text{cm}$</td>
+<td style="text-align:center"><strong>0.419</strong></td>
+<td style="text-align:left">접촉 전 단계이나 Gradient 정렬 이미 악화</td>
+</tr>
+<tr>
+<td style="text-align:left">$0\text{cm} &lt; d \le 1\text{cm}$</td>
+<td style="text-align:center"><strong>0.371</strong></td>
+<td style="text-align:left">Gradient 오차 심화</td>
+</tr>
+<tr>
+<td style="text-align:left">$d \le 0\text{cm}$ (자가접촉 발생)</td>
+<td style="text-align:center"><strong>0.272</strong></td>
+<td style="text-align:left">정책 업데이트 신뢰 불가 (Dynamics 예측 붕괴)</td>
+</tr>
+</tbody>
+</table>
+<p>이미 접촉이 발생한 후 벌점을 주는 기존 반응형 벌점 방식의 한계를 극복하기 위해, 오프라인으로 3D 충돌 형상 간 signed distance를 학습한 두 신경망(LegGapNet: 31만 파라미터, BodyGapNet: 74만 파라미터)을 도입한다. 이후 상상 롤아웃 보상 함수에서 다음과 같은 Soft Barrier 손실 $c_V(q)$를 차감한다.</p>
+<p>$$c_V(q) = 0.1 \cdot \min\left(h_{0.05}(d_{\text{leg}}), 3\right) + 0.01 \cdot \min\left(\sum_{(i,j) \in P_{\text{body}}} h_{0.01}(d_{ij}), 3\right)$$</p>
+<p><em>(단, $h_\epsilon(d) = \max(0, 1 - d/\epsilon)$이며, Leg 마진 5cm에 0.1 가중치를 부여하여 Body 마진 1cm 대비 10배의 상대적 가중치를 차등 설정하고, 287개 전신 쌍에 대해 각 항의 차감 상한선 cap=3을 씌운 비선형 힌지 손실 구조를 취함)</em></p>
+<p>이 장벽 손실은 Critic target 및 평가 메트릭에는 영향을 주지 않으며, 오직 Actor의 행동 gradient 방향 선택에만 신뢰 영역 제약 조건으로 작용한다. 장벽 적용에 따른 성능 변화 수치는 다음과 같다.</p>
+<ul>
+<li><strong>자가접촉 스텝 비율:</strong> 13.75% $\rightarrow$ <strong>0.24%</strong> (57배 감소)</li>
+<li><strong>5시드 평균 실패 클립 수:</strong> 17.2개 $\rightarrow$ <strong>0개</strong></li>
+<li><strong>최하위 0.01% 클립 Return:</strong> 0.347 $\rightarrow$ <strong>0.633</strong> (꼬리 안전성 급증)</li>
+<li><strong>Global MPJPE (트레이드오프):</strong> 64.8mm $\rightarrow$ <strong>68.4mm</strong> (평균 관절 오차 소폭 증가)</li>
+</ul>
+<hr />
+<h5 id="3-4-절제실험-ablation-study-해부">3.4 절제실험(Ablation Study) 해부</h5>
+<p>동일한 900초 시간 예산 및 RTX 5090 하드웨어 조건에서 MimicNow의 각 구성요소를 단일하게 제거한 5개 시드 절제실험 결과는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">변형 모델 (Ablation Variant)</th>
+<th style="text-align:center">5시드 평균 실패 수 $\pm$ SD</th>
+<th style="text-align:center">무실패 실행 횟수</th>
+<th style="text-align:left">결과 해석 및 구성 요소의 기여</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>MimicNow (전체 구성)</strong></td>
+<td style="text-align:center"><strong>0</strong></td>
+<td style="text-align:center"><strong>10/10</strong></td>
+<td style="text-align:left">모든 핵심 메커니즘 결합 시 완전한 무실패 달성</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>월드모델 스크리닝 제거</strong> (연산 맞춤)</td>
+<td style="text-align:center">$18.8 \pm 4.5$</td>
+<td style="text-align:center">0/5</td>
+<td style="text-align:left">스크리닝 시간을 학습 업데이트로 전환해도 실패 동작 미감지</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>접촉 전 장벽(GapNet) 제거</strong></td>
+<td style="text-align:center">$17.2 \pm 6.3$</td>
+<td style="text-align:center">0/5</td>
+<td style="text-align:left">자가접촉 부근의 잘못된 gradient가 잔여 실패의 주원인</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>반응형 접촉 벌점 적용</strong></td>
+<td style="text-align:center">$15.6 \pm 3.8$</td>
+<td style="text-align:center">0/5</td>
+<td style="text-align:left">이미 접촉된 후의 벌점 부여는 충돌 회피 학습에 늦음</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>모든 부위 1cm 균일 마진 적용</strong></td>
+<td style="text-align:center">$14.0 \pm 4.6$</td>
+<td style="text-align:center">0/5</td>
+<td style="text-align:left">다리 부위(5cm 마진)에 대한 차등적 안전 영역 설정 필수</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>후보군에서 스크리닝 결과 제외</strong></td>
+<td style="text-align:center">$4.0 \pm 2.2$</td>
+<td style="text-align:center">0/5</td>
+<td style="text-align:left">월드모델의 빠른 실패 탐지 피드백이 샘플링 풀에 필수적임</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>TS 제거 (후보 세그먼트 균일 샘플링)</strong></td>
+<td style="text-align:center">$0.4 \pm 0.5$</td>
+<td style="text-align:center">3/5</td>
+<td style="text-align:left">거짓 양성 차단 및 실제 물리 실패 집중을 위해 TS 피드백 필요</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>참조 자세 리셋 (Carried State 제거)</strong></td>
+<td style="text-align:center">$1.0 \pm 1.7$</td>
+<td style="text-align:center">3/5</td>
+<td style="text-align:left">궤적 누적 드리프트를 보존하지 않으면 동일 실패 재현 불가</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>소프트 대칭 손실 (정확 대칭 제거)</strong></td>
+<td style="text-align:center">$1.4 \pm 0.9$</td>
+<td style="text-align:center">0/5</td>
+<td style="text-align:left">손실 함수 기반 대칭은 미러 동작 간 미세 비대칭 실패 남김</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-성과-및-한계의-정량적-해부">4. 성과 및 한계의 정량적 해부</h4>
+<h5 id="4-1-0-25-gpu-hour-및-0-실패-수치의-산술과-비교-공정성">4.1 0.25 GPU-hour 및 0 실패 수치의 산술과 비교 공정성</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">방법론 (Method)</th>
+<th style="text-align:left">하드웨어 및 소요 시간</th>
+<th style="text-align:center">GPU-hour</th>
+<th style="text-align:center">129,514개 중 실패 (평균)</th>
+<th style="text-align:center">Normalized Return</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>SONIC</strong> (기존 연구)</td>
+<td style="text-align:left">128 $\times$ L40, 약 7일</td>
+<td style="text-align:center">약 21,504</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">—</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>SuperMimic</strong> (원래 실행)</td>
+<td style="text-align:left">2 $\times$ H100, 9.8시간</td>
+<td style="text-align:center">19.6</td>
+<td style="text-align:center">0 (1회 단일 실행)</td>
+<td style="text-align:center">0.964</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>SuperMimic</strong> (15분 제한)</td>
+<td style="text-align:left">1 $\times$ RTX 5090, 15분</td>
+<td style="text-align:center">0.25</td>
+<td style="text-align:center">$495.8 \pm 86.2$</td>
+<td style="text-align:center">0.896</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>InstantTrack</strong></td>
+<td style="text-align:left">1 $\times$ RTX 5090, 15분</td>
+<td style="text-align:center">0.25</td>
+<td style="text-align:center">$196.6 \pm 47.9$</td>
+<td style="text-align:center">0.921</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>BlinkMimic</strong></td>
+<td style="text-align:left">1 $\times$ RTX 5090, 15분</td>
+<td style="text-align:center">0.25</td>
+<td style="text-align:center">$141.0 \pm 43.0$</td>
+<td style="text-align:center">0.928</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>XMimic</strong> (논문 당시 버전)</td>
+<td style="text-align:left">1 $\times$ RTX 5090, 15분</td>
+<td style="text-align:center">0.25</td>
+<td style="text-align:center">$120.2 \pm 12.4$</td>
+<td style="text-align:center">0.931</td>
+</tr>
+<tr>
+<td style="text-align:left">$\mathbf{\nabla PO}$</td>
+<td style="text-align:left">1 $\times$ RTX 5090, 15분</td>
+<td style="text-align:center">0.25</td>
+<td style="text-align:center">$27.8 \pm 3.6$</td>
+<td style="text-align:center">0.952</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>BlinkMimic 2</strong></td>
+<td style="text-align:left">1 $\times$ RTX 5090, 15분</td>
+<td style="text-align:center">0.25</td>
+<td style="text-align:center">$18.0 \pm 3.9$</td>
+<td style="text-align:center">0.948</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>MimicNow</strong></td>
+<td style="text-align:left">1 $\times$ RTX 5090, 15분</td>
+<td style="text-align:center"><strong>0.25</strong></td>
+<td style="text-align:center"><strong>0 (10/10 시드)</strong></td>
+<td style="text-align:center"><strong>$0.9535 \pm 0.0009$</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>산술적 계산 대조:</strong> SuperMimic의 19.6 GPU-hour 대비 MimicNow의 0.25 GPU-hour는 $19.6 / 0.25 = 78.4\text{배}$ 계산 자원 감소 산술과 일치한다.</li>
+<li><strong>이종 GPU 간 단순 GPU-hour 곱셈 산술의 불완전성:</strong> 서버급 H100과 플래그십 소비자용 RTX 5090은 메인 메모리 아키텍처, 텐서 코어 구성, 전력 소모(TDP), 메모리 대역폭이 판이하게 다른 이종 하드웨어이다. 단지 시간(Hour) 수치만을 1:1로 단순 곱셈하는 것은 전력 소비량 및 실질적 비용 관점에서 엄밀한 공학적 등가성을 보장하지 못한다.</li>
+<li><strong>1회 단일 수렴 실행 vs 15분 시간 제약 통제 재학습 간의 서사적 통제 조건 불일치:</strong> SuperMimic의 19.6 GPU-hour 수치는 수렴 시점까지 진행하여 0/129,514를 달성한 1회의 긴 실행 기록이다. 반면 타 경쟁 방법론들의 15분 수치는 동일 하드웨어 상에서 15분 예산을 강제로 적용해 수행한 시간 제약 재학습 결과이다. 따라서 '78.4배 연산 절감'은 동일 실험 조건에서의 통제된 대조 결과가 아니라, 문헌상 보고된 기존 무실패 수렴 실행과 본 연구의 제한된 15분 예산 간의 서사적 통합 대조로 해석해야 한다.</li>
+</ul>
+<hr />
+<h5 id="4-2-0-실패를-가능하게-한-3가지-전제-조건">4.2 0 실패를 가능하게 한 3가지 전제 조건</h5>
+<p>MimicNow의 '0 실패' 결과는 다음과 같은 3가지 기술적 전제 조건이 충실히 이행되었을 때만 발현된다.</p>
+<ol>
+<li><strong>$P_{\text{init}}$ (초기 다리 자세 보정):</strong> 전체 129,514개 동작 중 시작 프레임에서 다리 간격이 1cm 미만인 305개 클립(실제 메시 겹침 231개 포함)에 대해 LegGapNet 기반 <strong>12회의 Gauss-Newton 스텝</strong>을 적용하여 시작 간격을 1.2cm까지 벌려준다 (중앙값 관절 변화량 2.33도, <strong>평균 관절 변화량 4.57도</strong>).</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">학습 시 $P_{\text{init}}$ / 평가 시 $P_{\text{init}}$ 조건</th>
+<th style="text-align:center">무실패 실행 (시드 수)</th>
+<th style="text-align:left">시드별 실패 건수 (6회/10회)</th>
+<th style="text-align:center">평균 실패 수</th>
+<th style="text-align:left">비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>켬 / 켬 (공식 배포 조건)</strong></td>
+<td style="text-align:center"><strong>10/10</strong></td>
+<td style="text-align:left"><strong>0, 0, 0, 0, 0, 0, 0, 0, 0, 0</strong></td>
+<td style="text-align:center"><strong>0</strong></td>
+<td style="text-align:left"><strong>공식 발표 수치</strong></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>켬 / 끔</strong></td>
+<td style="text-align:center">5/10</td>
+<td style="text-align:left">0, 1, 0, 3, 2, 2, 0, 3, 0, 0</td>
+<td style="text-align:center">$1.1 \pm 1.3$</td>
+<td style="text-align:left">실패 11건 모두 초기 겹침 4개 클립에서 발생</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>끔 / 켬</strong></td>
+<td style="text-align:center">1/5</td>
+<td style="text-align:left">0, 1, 1, 2, 1</td>
+<td style="text-align:center">$1.0 \pm 0.7$</td>
+<td style="text-align:left">학습 시 교정 효과 일부 잔재</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>끔 / 끔</strong></td>
+<td style="text-align:center">0/5</td>
+<td style="text-align:left">3, 3, 1, 2, 1</td>
+<td style="text-align:center">$2.0 \pm 1.0$</td>
+<td style="text-align:left">초기 겹침에 의한 연속 충돌 발생</td>
+</tr>
+</tbody>
+</table>
+<p><em>(초기 겹침 4개 클립을 제외한 129,283개 비겹침 세트에서는 $P_{\text{init}}$ 없이도 10/10 무실패가 성립함)</em></p>
+<ol start="2">
+<li><strong>EMA (지수이동평균) 정책 가중치 사용:</strong> 롤아웃 업데이트를 수행하는 라이브 가중치를 직접 평가할 경우 무실패 비율은 8/10(평균 실패 $0.5 \pm 1.1$개)로 떨어진다. 반감기 150의 EMA 가중치를 적용해야 10/10 무실패가 완전하게 달성된다.</li>
+<li><strong>900초 예산 경계의 한정:</strong> 900초 예산은 메인 프로세스 시작부터 최종 체크포인트 저장까지이다. 그러나 이 실행 과정은 미리 생성된 컴파일 캐시 워밍 루틴(약 420초 / 8분)을 전제로 작동한다. 또한 오프라인 Signed Distance Network(SDN) 사전 적합, BONES-SEED 데이터 변환 및 전체 라이브러리 평가 프로세스(314.5초 / 5.2분)는 15분 예산 밖에서 별도로 소요된다.</li>
+</ol>
+<hr />
+<h5 id="4-3-0-실패-와-완벽한-추적-사이의-거리">4.3 '0 실패'와 '완벽한 추적' 사이의 거리</h5>
+<p>본 논문이 정의한 성공(무실패) 기준은 각 프레임에서 종료 오차 임계값 $\mu_t \le 1.0$을 넘지 않는 것이다.</p>
+<p>$$\mu_t = \max\left( \frac{|\text{Root Height Error}|}{0.25\text{m}}, \frac{|\text{Tilt Error}|}{0.8} \right)$$</p>
+<p>이 평가 기준은 로봇이 넘어지지 않고(골반 높이 오차 0.25m 이내), 뒤집히지 않았음(경사 오차 0.8 이내)을 측정할 뿐 동작의 완전성이나 미세 오차를 나타내지 않는다. 정량 지표 데이터 해부는 다음과 같다.</p>
+<ul>
+<li><strong>평균 Normalized Return:</strong> 0.9535 (1.0 만점 기준)</li>
+<li><strong>최하위 클립 평균 Return:</strong> <strong>0.558</strong> (어려운 동작의 추적 정확도는 상위권 대비 현저히 낮음)</li>
+<li><strong>최하위 1% 클립 평균 Return:</strong> <strong>0.773</strong></li>
+<li><strong>평균 최대 종료 오차 (Max Termination Error):</strong> <strong>0.807</strong> (임계값 1.0 대비 19%의 여유에 불과하여 한계선 근처에서 추적 수행)</li>
+<li><strong>전신 오차 지표:</strong> Global MPJPE <strong>68.4mm</strong>, Local (Pelvis-relative) MPJPE <strong>21.4mm</strong> (수 cm 수준의 위치 추적 오차 잔존)</li>
+<li><strong>잔여 자가접촉:</strong> 장벽 적용 후에도 스텝의 0.24%에서 자가접촉이 잔존하며, BodyGapNet의 $0 \sim 1\text{cm}$ 구간 MAE 오차는 2.66mm(p99 22.53mm) 수준으로 미세 접촉을 완전히 제거하지는 못함.</li>
+</ul>
+<hr />
+<h5 id="4-4-외적-타당도-및-미학습-데이터-일반화-한계">4.4 외적 타당도 및 미학습 데이터 일반화 한계</h5>
+<p>MimicNow의 0 실패 평가 실험은 <strong>학습 과정에서 이미 정책 및 월드모델에 노출된 동일한 129,514개 동작 라이브러리</strong>를 대상으로 수행된 '커버리지 및 최적화 검증(Optimization/Coverage Check)'이다.</p>
+<p>경쟁 프로젝트(XMimic)의 공개 기록 보고에 따르면, 학습에 사용되지 않은 클립을 포함한 전체 BONES-SEED 142,220개 모션에 MimicNow 공개 체크포인트를 평가한 결과 <strong>5,113개 실패 클립이 발생하고 Return이 0.9202로 하락</strong>했음이 보고되었다. 이는 사전 노출된 데이터에 대한 완전한 커버리지와 미학습 궤적에 대한 일반화 능력 사이에 명확한 질적 격차가 존재함을 명증한다. 또한 제외된 12,706개 클립은 계단, 의자, 물체 상호작용 등 구조가 다른 동작이므로 단순 보간으로 일반화될 수 없다.</p>
+<hr />
+<h5 id="4-5-최신-경쟁-동향-xmimic-v6-2026-12-27-와의-대조">4.5 최신 경쟁 동향: XMimic v6 (2026-12-27)와의 대조</h5>
+<p>MimicNow arXiv v1 공개(2026-12-23) 직후인 2026년 12월 27일, XMimic 공식 저장소는 v6 업데이트를 통해 더 단축된 학습 시간을 공개 주장하였다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">평가 항목</th>
+<th style="text-align:center">MimicNow (본 보고서 대상)</th>
+<th style="text-align:center">XMimic v6 (2026-12-27 공개 주장)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>학습 하드웨어</strong></td>
+<td style="text-align:center">1 $\times$ RTX 5090</td>
+<td style="text-align:center">1 $\times$ H100 또는 4 $\times$ H100</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>학습 소요 시간</strong></td>
+<td style="text-align:center">900초 (워밍 캐시 포함)</td>
+<td style="text-align:center"><strong>1 $\times$ H100: 58초 / 4 $\times$ H100: 35초</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>129,514개 실패 수</strong></td>
+<td style="text-align:center"><strong>0 (10/10 시드)</strong></td>
+<td style="text-align:center"><strong>0 (5/5 시드, 자체 보고)</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Normalized Return</strong></td>
+<td style="text-align:center">$0.9535 \pm 0.0009$</td>
+<td style="text-align:center"><strong>0.966 (1 GPU) / 0.965 (4 GPU)</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>평가 프로토콜</strong></td>
+<td style="text-align:center">자체 Newton/MJWarp 평가</td>
+<td style="text-align:center">MimicNow의 Newton 평가 스크립트 그대로 교차 적용</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>공개 형태 및 검증 수준</strong></td>
+<td style="text-align:center">arXiv v1 논문 및 저장소 가중치</td>
+<td style="text-align:center">GitHub 릴리스 노트 및 코드 (피어리뷰 미거침)</td>
+</tr>
+</tbody>
+</table>
+<p>XMimic 저장소 내부 실험 기록(<code>TRIED.md</code>)을 정밀 감사해 본 결과, 시드 조건이나 시간 스케줄에 따라 5시드 실행 중 <code>0, 0, 0, 1, 0</code> 또는 <code>1, 0, 1, 1, 4</code>와 같이 일부 시드에서 잔여 실패가 발생하는 기록이 확인된다. 이는 동일 알고리즘일지라도 하드웨어 및 수치 컴파일러 환경에 따라 0 실패 재현이 가변적일 수 있음을 시사한다. XMimic v6의 출현으로 MimicNow의 '최단 시간' 기록 서사는 다변화되었으나, <strong>단일 소비자 GPU(RTX 5090) 1장 환경에서의 뛰어난 접근성</strong>은 MimicNow만의 고유한 차별점으로 유지된다.</p>
+<hr />
+<h4 id="5-실로봇-검증과-실사용-관점의-격차">5. 실로봇 검증과 실사용 관점의 격차</h4>
+<h5 id="5-1-실로봇-시연-영상-판독-및-질적-일치성">5.1 실로봇 시연 영상 판독 및 질적 일치성</h5>
+<p>공개된 실로봇(Unitree G1) 시연 영상 판독 결과는 다음과 같다.</p>
+<ul>
+<li><strong>촬영 환경 조건:</strong> 야간 또는 주간의 야외 타일 바닥 환경에서 진행됨. 로봇 상부에는 작업자가 직접 손으로 쥐고 있는 안전 로프(테더 케이블)가 지속적으로 동반됨.</li>
+<li><strong>영상 편집 분석:</strong> 84.15초 분량의 <code>real_onetake.mp4</code> 수신 영상 분석 결과, 장면 전환 컷(Threshold 0.30 기준)이 검출되지 않은 <strong>원테이크(Uncut) 무편집 영상</strong>으로 확인됨.</li>
+<li><strong>동작 재현성:</strong> 바닥에서 일어나기(Stand up), 좁은 다리·웅크린 보행, 뒤로 오리걸음, 댄스, 테니스 스윙, 뒤집기 착지 등 정성적 동작 형태는 시뮬레이션-실물 간 고도의 유사성을 보여줌.</li>
+<li><strong>정량적 검증 부재:</strong> 실로봇 환경에서의 정량적 추적 오차(mm 단위), 시도 횟수 대비 반복 성공률(%), 관절 오차, 외부 외란 마진 등의 데이터는 논문과 웹페이지 모두에서 완전히 부재함. 실로봇 결과는 통계적 검증이 아닌 정성적 '존재 증명(Proof of Concept)' 수준이다.</li>
+</ul>
+<hr />
+<h5 id="5-2-러닝-플립-running-flip-장면의-정밀-판독">5.2 러닝 플립(Running Flip) 장면의 정밀 판독</h5>
+<p>웹페이지 상단 타일 및 시연에 수록된 <code>real_runflip.mp4</code> (총 4.8초)의 0.1~0.2초 단위 프레임 판독 결과는 다음과 같다.</p>
+<pre><code>[0.0s ~ 1.2s]  달리기 주행 시작
+      │
+[1.6s ~ 2.8s]  도움닫기 및 도약, 공중 회전 준비
+      │
+[3.0s ~ 3.2s]  공중 360도 뒤집기 회전 수행
+      │
+[3.3s ~ 3.4s]  착지 실패: 로봇의 측면/어깨 부위가 지면과 강력하게 충돌하며 넘어짐
+      │
+[3.5s ~ 3.7s]  지면에서 구르며(Roll) 손과 무릎을 짚고 기어오르는 회복 자세 취함
+      │
+[3.8s ~ 4.4s]  완전 기립 성공 후 다시 달리기 모션 재개
+</code></pre>
+<ul>
+<li><strong>프레이밍 격차 분석:</strong> 논문은 해당 동작을 &quot;Airborne landings (Flip 360 Hero Landing and an outdoor running flip)&quot;으로 분류 및 서술하였으나, 실제 영상은 <strong>'착지 실패 후 넘어짐 및 기립 회복(Recovery)'</strong> 과정이다.</li>
+<li><strong>재생 속도 표기 불일치:</strong> 웹페이지 Real 섹션 메인에는 &quot;All real-robot clips play at 1x speed&quot;라고 명시되어 있으나, 해당 필름 프레임 내부에는 <strong>&quot;1.2x&quot;</strong> 속도 변경 라벨이 직접 각인되어 있다.</li>
+<li><strong>판독 결론:</strong> 충돌 후 무너지지 않고 재기립하여 추적을 이어가는 제어 정책의 회복 능력(Recovery System)은 매우 인상적이나, 이를 '성공적인 공중 착지'로 홍보하는 것은 실제 영상 증거 대비 문구 과장에 해당한다.</li>
+</ul>
+<hr />
+<h5 id="5-3-실사용-배포-관점에서-빠진-요소-및-외란-강건성">5.3 실사용 배포 관점에서 빠진 요소 및 외란 강건성</h5>
+<p>MimicNow 논문의 '0 실패'는 물리적 외란이나 외력이 전혀 없는 명목(Nominal) 시뮬레이션 환경의 측정값이다. 경쟁 XMimic 연구진이 Newton 환경에서 완성된 MimicNow 정책에 외부 물리 강풍/밀치기 외란을 가한 독립 실험 결과는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">외부 교란 조건 (External Disturbance Test)</th>
+<th style="text-align:center">MimicNow (5시드 평균 실패 수)</th>
+<th style="text-align:center">XMimic v6 (5시드 평균 실패 수)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>가벼운 랜덤 밀치기 (Light Push)</strong></td>
+<td style="text-align:center"><strong>83.3개 실패</strong></td>
+<td style="text-align:center">62.6개 실패</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>강한 랜덤 밀치기 (Heavy Push)</strong></td>
+<td style="text-align:center"><strong>406.8개 실패</strong></td>
+<td style="text-align:center">305.0개 실패</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>지속적인 힘 외란 (Continuous Force)</strong></td>
+<td style="text-align:center"><strong>155.6개 실패</strong></td>
+<td style="text-align:center">74.0개 실패</td>
+</tr>
+</tbody>
+</table>
+<p>실사용 현장 배포 관점에서 MimicNow 스택에 결여되어 있는 핵심 요소는 다음과 같다.</p>
+<ol>
+<li><strong>상용 배포 제어 스택 미공개:</strong> 공개 저장소에는 모션 추적 하위 제어기만 존재하며, 센서 융합 상태 추정기, 모션 스케줄러, 비상정지 루틴, 관절 안전 감독 시스템 코드가 부재함.</li>
+<li><strong>센서 및 상태 추정 의존성:</strong> 본 정책은 골반의 정밀 3차원 위치·속도·자세를 입력 전제로 요구하므로, 옥외 모션 캡처 장비나 초고정밀 VIO 없이 하드웨어 자체 IMU/엔코더만으로 작동하는지에 관한 검증 데이터가 없음.</li>
+<li><strong>학습 시 외란 무작위화 범위 제한:</strong> 학습 시 마찰력 및 질량 무작위화는 포함되었으나, 모터 이득(Gain) 무작위화, 제어 행동 지연(Action Delay), 외부 물리 밀치기는 학습 항목에서 완전히 제외됨.</li>
+<li><strong>외부 지형 및 물체 상호작용 부재:</strong> 기하학적 장벽(GapNet)은 오직 로봇 자기 신체 간 충돌만 계산하므로, 외부 장애물, 계단, 타인과의 충돌은 인식 및 회피가 불가능함.</li>
+</ol>
+<hr />
+<h4 id="6-코드-재현성-및-개발-비용-감사">6. 코드, 재현성 및 개발 비용 감사</h4>
+<h5 id="6-1-저장소-공개-수준-및-체크포인트-감사">6.1 저장소 공개 수준 및 체크포인트 감사</h5>
+<p>공개된 GitHub 저장소(2026-12-29 기준 14개 커밋, 50개 Python 파일)의 주요 모듈별 구현 상태 감사는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구성요소 (Component)</th>
+<th style="text-align:center">구현 상태</th>
+<th style="text-align:left">감사 비고 및 한계점</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>전체 학습 루프</strong></td>
+<td style="text-align:center"><strong>구현 완료</strong></td>
+<td style="text-align:left">Data Collection $\rightarrow$ WM Fit $\rightarrow$ Actor BPTT $\rightarrow$ Critic $\rightarrow$ EMA 루틴 포함</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>월드모델 전수 스크리닝</strong></td>
+<td style="text-align:center"><strong>구현 완료</strong></td>
+<td style="text-align:left">500프레임 Window, 100프레임 Warm-up, 위험점수 계산 로직 포함</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Thompson Sampling</strong></td>
+<td style="text-align:center"><strong>구현 완료</strong></td>
+<td style="text-align:left">Beta 사후분포 기반 카운터 감쇠 및 60/20/20 리셋 비율 적용</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Carried-state Reset</strong></td>
+<td style="text-align:center"><strong>구현 완료</strong></td>
+<td style="text-align:left">131,072개 해시 슬롯 기반 상태/이전 행동 캐싱 모듈 구현</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Equivariance 대칭 네트워크</strong></td>
+<td style="text-align:center"><strong>구현 완료</strong></td>
+<td style="text-align:left">입력/출력 2회 통과 구조로 가중치 독립적 대칭 구조 보장</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>신뢰 영역 장벽 (GapNet)</strong></td>
+<td style="text-align:center"><strong>구현 완료</strong></td>
+<td style="text-align:left">LegGapNet/BodyGapNet 힌지 손실 및 행동 Gradient 적용 모듈</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>전체 라이브러리 평가 스크립트</strong></td>
+<td style="text-align:center"><strong>구현 완료</strong></td>
+<td style="text-align:left">프레임 0 시작, Height/Tilt 종료 임계값 평가 스크립트 동봉</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>데이터 준비 및 SDN 학습 도구</strong></td>
+<td style="text-align:center"><strong>구현 완료</strong></td>
+<td style="text-align:left">BONES-SEED 변환 도구 및 SDN Fitting 코드 포함</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>10개 시드 정책 가중치</strong></td>
+<td style="text-align:center"><strong>공개 완료</strong></td>
+<td style="text-align:left">시드 0~9 가중치 공개 (파일당 약 36.5MB, float16/float32)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>실로봇 이식/배포 스택</strong></td>
+<td style="text-align:center"><strong>미구현 (없음)</strong></td>
+<td style="text-align:left">실로봇 ROS/C++ 제어 래퍼 및 상태 추정 인터페이스 미공개</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>테스트 코드 및 CI/CD 워크플로</strong></td>
+<td style="text-align:center"><strong>미구현 (없음)</strong></td>
+<td style="text-align:left"><code>tests/</code> 폴더 부재, CI 빌드 자동화 및 학습 원시 로그 JSON 미동봉</td>
+</tr>
+</tbody>
+</table>
+<p>공개된 10개 체크포인트 메타데이터를 정밀 감사한 결과, <strong>RTX 5090 1장 환경에서 시드당 평균 약 892초 소요, 4,934 ~ 5,151회 Iteration, 5,356만 ~ 5,591만 Environment Steps</strong>가 기록되어 있다. 그러나 이들 체크포인트는 오직 추론 전용 Actor 가중치(각 9,118,225개 파라미터, 약 36.5MB)만 포함하고 있다. 월드모델(8.82M), Critic(0.53M), Optimizer 상태, Replay Buffer, RNG 시드 상태가 완전히 제외되어 있어, 공개 체크포인트에서 중단된 학습을 재개하거나 논문 8.5분 시점의 스크리닝 재현율을 중간 검증하는 것이 구조적으로 불가능하다.</p>
+<hr />
+<h5 id="6-2-문서와-구현-간-불일치-및-불확실성">6.2 문서와 구현 간 불일치 및 불확실성</h5>
+<ol>
+<li><strong><code>start_memory</code> 할당 단위 불일치:</strong> 논문 부록 A에는 &quot;세그먼트당 시작 메모리 비율 25% (per-segment start memory 25%)&quot;로 기재되어 있으나, 실제 파이썬 코드 구현체는 모션 클립당 단 1개의 시작 슬롯을 저장하는 방식으로 작성되어 있다. 이는 상상 롤아웃 초기 상태의 다변성에 영향을 주는 실질적 불일치이다.</li>
+<li><strong>$t_1$ 스케줄 강제 수렴 안전장치(Fallback):</strong> 코드 내부에는 학습 예산의 80% 시점까지 실패 감소 속도가 기준치에 미달할 경우 $t_1$ 스케줄을 강제로 조이는 Fallback 로직이 존재한다. 이는 논문 본문에 기술되지 않은 공학적 구현이다.</li>
+<li><strong>평가 스크립트 진행 JSON 카운터 버그:</strong> 평가 코드 실행 시 중간 결과를 기록하는 JSON 작성 루틴에서 <code>failed_so_far</code> 카운터가 플래그 리셋 후 누적 더하기되어 중간 출력이 과소 집계될 수 있는 버그가 관찰된다. (최종 <code>n_failed</code> 결괏값은 보존된 배열에서 따로 계산되므로 최종 0 실패 수치 산출 자체를 훼손하지는 않음).</li>
+<li><strong>Blackwell GPU 아키텍처 오컴파일 크래시 이슈:</strong> RTX PRO 6000 Blackwell 등 최신 카드에서 Critic 입력 커널 오컴파일로 학습 초기 크래시가 발생하는 현상이 지적되었으며, 저장소 관리자에 의해 2026-12-29 자로 수정 PR이 병합 완료되었다.</li>
+</ol>
+<hr />
+<h5 id="6-3-15분-학습의-전체-실제-비용-및-환경-의존성">6.3 15분 학습의 전체 실제 비용 및 환경 의존성</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">학습 및 준비 단계 (Phase)</th>
+<th style="text-align:center">15분 예산 포함 여부</th>
+<th style="text-align:left">대략적 소요 시간 및 리소스 비용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>프로세스 시작 및 PyTorch CUDA Graph 포착</strong></td>
+<td style="text-align:center"><strong>포함</strong></td>
+<td style="text-align:left">수초 ~ 수십 초 (사전 컴파일 캐시 존재 전제)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>실제 메인 학습 루프 (수집·상상·업데이트)</strong></td>
+<td style="text-align:center"><strong>포함</strong></td>
+<td style="text-align:left"><strong>정확히 900초 (15분 이내)</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>PyTorch / Isaac Lab 컴파일 캐시 워밍</strong></td>
+<td style="text-align:center"><strong>미포함 (별도)</strong></td>
+<td style="text-align:left"><strong>약 420초 (약 8분)</strong> 소요</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>LegGapNet / BodyGapNet 오프라인 학습</strong></td>
+<td style="text-align:center"><strong>미포함 (별도)</strong></td>
+<td style="text-align:left">레그 560만 / 바디 225만 포즈 사전 계산 학습 필요</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>BONES-SEED 데이터 다운로드 및 준비</strong></td>
+<td style="text-align:center"><strong>미포함 (별도)</strong></td>
+<td style="text-align:left">23.5GB 다운로드, 압축 해제, 인덱스 변환 시간 소요</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>129,514개 전체 라이브러리 검증 평가</strong></td>
+<td style="text-align:center"><strong>미포함 (별도)</strong></td>
+<td style="text-align:left"><strong>$314.5 \pm 4.8$초 (약 5.2분)</strong> 소요</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>실로봇 하드웨어 이식 및 안전 감독</strong></td>
+<td style="text-align:center"><strong>미포함 (별도)</strong></td>
+<td style="text-align:left">정량 비용 산출 불가 (공개 자료 없음)</td>
+</tr>
+</tbody>
+</table>
+<p>개발 환경 설치 의존성 문제 역시 복잡하다. Linux 환경, CUDA 13 드라이버, Isaac Lab 고정 커밋 클론이 강제되며, <code>cmeel-boost</code> 라이브러리가 <code>numpy&lt;2.4</code>를 요구함에도 환경 지정은 <code>numpy 2.5.1</code>로 상충되어 설치 시 <code>--no-deps</code> 옵션으로 강제 bypass 해야 하는 결함이 존재한다. Docker 컨테이너나 자동 빌드 CI가 제공되지 않으므로, 일반 개발자가 아무 환경에서나 15분 만에 재현할 수 있는 턴키 솔루션은 아니다.</p>
+<hr />
+<h4 id="7-다각도-함의-위험-매트릭스-및-권고-사항">7. 다각도 함의, 위험 매트릭스 및 권고 사항</h4>
+<h5 id="7-1-학술적-산업적-안전-규제적-함의">7.1 학술적·산업적·안전/규제적 함의</h5>
+<ul>
+<li><strong>학술적 함의:</strong> 월드모델의 정밀도 향상에 집착하는 대신 불완전한 월드모델의 '신뢰 영역(Trust Region)'을 기하학적 장벽(GapNet)으로 제약하고, 스크리너와 시뮬레이터 간 역할을 분담(Thompson Sampling)시킨 설계는 모듈식 강화학습의 훌륭한 학술적 모범이다. 본 선행 연구 요소들(BlinkMimic 2, $\nabla\text{PO}$ 등)의 공학적 통합 및 절제실험을 통한 증명 가치가 높다.</li>
+<li><strong>산업적 함의:</strong> 단일 RTX 5090 소비자 GPU 수준에서 15분 만에 고성능 추적기를 훈련시킬 수 있다는 점은 개발 반복 주기를 '수일'에서 '수분'으로 줄여 휴머노이드 제어 연구의 진입 장벽을 대폭 낮춘다. 그러나 BONES-SEED 데이터 라이선스는 비영리 학술 연구자 및 연매출 100만 달러 미만의 자격 있는 스타트업(Qualifying Startup)에게만 무상 제공되며, 대기업 상용화 시 별도 계약이 요구된다. 또한 코드가 완전 공개되어 있어 연구 알고리즘 자체만으로는 상업적 독점 해자(Moat)를 구축할 수 없다.</li>
+<li><strong>안전 및 규제적 함의:</strong> 본 보고서 작성 기준일인 2026년 12월 29일, 대한민국 산업통상자원부와 고용노동부는 「휴머노이드 로봇 안전 가이드」를 공식 배포하였다. 해당 가이드는 현장 배포 시 전도 방지 자세 제어, 작업자 접근 감지(이격거리 감시), 속도·힘 제한, 비상정지 조치를 요구한다. MimicNow의 야외 테더 시연은 이러한 산업안전보건법 제36조(위험성평가) 및 국제 규격(ISO 10218, ISO 13482, EU 기계류 규정 2023/1230) 법적 준수 요구를 자동 만족하지 못하므로 추가적인 안전 계층 설계가 필수적이다.</li>
+</ul>
+<hr />
+<h5 id="7-2-위험-매트릭스-risk-matrix">7.2 위험 매트릭스 (Risk Matrix)</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">위험 요인 (Risk Factor)</th>
+<th style="text-align:center">가능성</th>
+<th style="text-align:center">영향도</th>
+<th style="text-align:left">현재 증거 및 완화 / 확인 과제</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>1. 홍보 문구로 인한 실로봇 성능 과대평가</strong></td>
+<td style="text-align:center">높음</td>
+<td style="text-align:center">높음</td>
+<td style="text-align:left">실로봇은 일부 정성 시연이며 러닝 플립은 낙상임. 정확한 한정어 표기 및 실로봇 정량 성공률 데이터 요구 필요.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2. 이종 GPU/환경에서의 무실패 재현 실패</strong></td>
+<td style="text-align:center">중간</td>
+<td style="text-align:center">높음</td>
+<td style="text-align:left">XMimic의 H100 재학습 시 일부 시드 실패 보고 존재. 동일 프로토콜 기반 다기관 독립 재현 verification 필요.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3. 미학습 동작 라이브러리 일반화 실패</strong></td>
+<td style="text-align:center">높음</td>
+<td style="text-align:center">중간</td>
+<td style="text-align:left">미학습 포함 142k 데이터 적용 시 5,113개 실패 발생. 미학습 궤적 및 신규 모션캡처 입력에 대한 일반화 평가 필요.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>4. 외부 물체·비정형 지형 상호작용 충돌</strong></td>
+<td style="text-align:center">높음</td>
+<td style="text-align:center">높음</td>
+<td style="text-align:left">논문 명시 한계점. 장벽은 자가충돌만 회피함. 외부 비전 인식 및 외생 충돌 감지 안전계층 결합 필요.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>5. 외부 물리 밀치기 외란 시 연속 낙상</strong></td>
+<td style="text-align:center">높음</td>
+<td style="text-align:center">높음</td>
+<td style="text-align:left">XMimic 외란 평가 시 강한 밀치기 406.8개 실패. 물리적 외란 조건에서의 정량적 마진 평가 및 런타임 감독 필요.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>6. 데이터 라이선스 및 상업적 사용 제약</strong></td>
+<td style="text-align:center">높음</td>
+<td style="text-align:center">중간</td>
+<td style="text-align:left">BONES-SEED는 연매출 $1M 이상 상용 사용 및 고위험/무기 용도 금지. 법무 검토 및 데이터 라이선스 확인 필요.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>7. 복잡한 환경 의존성으로 인한 설치 실패</strong></td>
+<td style="text-align:center">높음</td>
+<td style="text-align:center">중간</td>
+<td style="text-align:left">Isaac Lab 고정 커밋, CUDA 13, <code>--no-deps</code> 강제 조치 필요. Docker 컨테이너 및 자동 CI/CD 패키징 요구됨.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>8. 실로봇 자율 배포 중 안전사고 발생</strong></td>
+<td style="text-align:center">중간</td>
+<td style="text-align:center">매우 높음</td>
+<td style="text-align:left">안전 테더 기반 시연 및 러닝 플립 낙상 확인. 산업 안전 가이드에 따른 물리적 이격 및 비상정지 루틴 구축 필요.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>9. 속도 기록 상실로 인한 기술 가치 하락</strong></td>
+<td style="text-align:center">높음</td>
+<td style="text-align:center">낮음</td>
+<td style="text-align:left">XMimic v6의 35~58초 무실패 주장 출현. 단순 학습 속도 수치보다 신뢰 영역 관리 방법론 및 코드 자산에 집중 필요.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="7-3-대상별-실행-권고-사항-및-최종-한-문장-결론">7.3 대상별 실행 권고 사항 및 최종 한 문장 결론</h5>
+<h6 id="대상별-실행-권고-사항">대상별 실행 권고 사항</h6>
+<ul>
+<li><strong>연구자 및 심사위원:</strong>
+<ul>
+<li>MimicNow의 '0 실패'를 인용할 때 반드시 $P_{\text{init}}$, EMA 적용, 사전 학습셋 대상 평가라는 3가지 전제 조건을 명시하라.</li>
+<li>하드웨어 세대(RTX 5090 vs H100)가 다른 실행 시간을 단순 1:1 GPU-hour 비율로 선형 비교하지 말라.</li>
+<li>후속 연구에서는 미학습 궤적 일반화, 모터 이득 무작위화, 외부 물리 외란 하에서의 성공률을 필수 검증 지표로 포함하라.</li>
+</ul>
+</li>
+<li><strong>로봇 개발팀 및 엔지니어:</strong>
+<ul>
+<li>통제된 평지 환경에서 사전 정의된 참조 모션을 추적하는 파일럿 하위 제어기(Low-level Tracker)로 도입을 검토하라.</li>
+<li>실로봇 배포 시 센서 융합 기반 상태 추정기, 모션 스케줄러, 비상정지 감독 시스템을 별도로 구축해야 함을 명심하라.</li>
+<li>BONES-SEED 데이터셋 라이선스(Academic/Startup 범위)를 사전에 법무 검토하고, 고위험 용도 제외 조항을 확인하라.</li>
+</ul>
+</li>
+<li><strong>의사결정자 및 투자자:</strong>
+<ul>
+<li>프로젝트 자체는 독립 연구 릴리스이며 상용 제품이나 회사가 아니므로 &quot;즉시 배포 가능한 완벽한 제어 소프트웨어&quot;로 오인하지 말라.</li>
+<li>15분 학습 속도 수치 자체는 빠르게 모방·경쟁되는 영역이므로 기술적 독점 해자(Moat)로 평가해서는 안 된다. 가치는 제어기 반복 개발 주기의 단축 효과에서 찾으라.</li>
+</ul>
+</li>
+<li><strong>프로젝트 팀 및 커뮤니케이터:</strong>
+<ul>
+<li>&quot;All 129,514 motions&quot;, &quot;Zero failures&quot;, &quot;On a real robot&quot; 문구를 나란히 배치하여 실로봇 전수 성공으로 오해되지 않도록 라벨링을 명확히 하라.</li>
+<li>러닝 플립 영상을 '매끄러운 착지'가 아닌 '충돌 후 기립 회복(Recovery)'으로 정직하게 라벨링하고 필름 내 1.2x 속도 표기와 웹 문구의 범위를 일치시키라.</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p><strong>최종 총평</strong><br />
+&quot;MimicNow는 시뮬레이션 벤치마크 환경에서 전신 모션 추적 정책의 '꼬리 실패(Tail Failures)'를 닫는 정교한 방법론을 명증한 우수한 연구 성과이지만, 실세계의 모든 환경과 외란을 완벽히 소화하는 상용 제품과는 거리가 존재하며, 그 격차는 속도 수치 경쟁이 아닌 안전·일반화·정량적 실로봇 증거로 채워져야 한다.&quot;</p>
+</blockquote>
+<hr />
+<h4 id="부록-appendix">부록 (Appendix)</h4>
+<h5 id="부록-a-주요-주장별-기술-판정표">부록 A. 주요 주장별 기술 판정표</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">웹페이지 및 논문의 핵심 주장</th>
+<th style="text-align:center">기술적 판정</th>
+<th style="text-align:left">상세 근거 및 한정어</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>1. &quot;15분 만에 학습 완료&quot;</strong></td>
+<td style="text-align:center"><strong>조건부 사실</strong></td>
+<td style="text-align:left">메인 루프 900초(15분)는 맞으나, 약 8분의 컴파일 캐시 워밍, SDN 오프라인 적합, 5.2분의 최종 평가 시간은 예산 밖 별도임.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2. &quot;소비자 GPU 1장 사용&quot;</strong></td>
+<td style="text-align:center"><strong>사실</strong></td>
+<td style="text-align:left">단일 RTX 5090 사용. 단, 32GB VRAM을 갖춘 플래그십 고가 카드이며 CUDA 13/Linux 환경 전제.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3. &quot;129,514개 모션 전수 달성&quot;</strong></td>
+<td style="text-align:center"><strong>조건부 사실</strong></td>
+<td style="text-align:left">BONES-SEED 전체 142,220개 중 평지 학습 부분집합 129,514개에 한정됨. 제외된 12,706개(계단·물체 접촉 등)는 미포함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>4. &quot;0 실패, 10/10 시드&quot;</strong></td>
+<td style="text-align:center"><strong>조건부 사실</strong></td>
+<td style="text-align:left">초기 자세 보정($P_{\text{init}}$) 및 EMA 정책 적용 조건 하에서만 성립. 타 환경 H100 재학습 시 잔여 실패 발생 보고 존재.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>5. &quot;SuperMimic 대비 78.4배 연산 절감&quot;</strong></td>
+<td style="text-align:center"><strong>산술적 사실 / 해석 주의</strong></td>
+<td style="text-align:left">$19.6 / 0.25 = 78.4$ 산술은 맞으나, 이종 GPU(H100 vs RTX 5090) 간 단순 곱이며 SuperMimic의 1회 수렴 실행과의 비교임.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>6. &quot;97% 실제 실패 감지&quot;</strong></td>
+<td style="text-align:center"><strong>사실 (재현율 기준)</strong></td>
+<td style="text-align:left">위험 점수 상위 12.6% 선별 시 실제 물리 실패 클립의 97%를 포함한다는 의미임 (High Recall, Low Precision).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>7. &quot;스크리닝 속도 10배 이상 우수&quot;</strong></td>
+<td style="text-align:center"><strong>사실</strong></td>
+<td style="text-align:left">월드모델 배치 스크리닝(28.9초) 대 물리 시뮬레이터 전수 평가(314.5초) 대조 결과로 10.9배 빠름.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>8. &quot;안전 장벽이 실패를 17.2개에서 0개로 감소&quot;</strong></td>
+<td style="text-align:center"><strong>사실 (5시드 절제실험)</strong></td>
+<td style="text-align:left">자가접촉 비율 13.75% $\rightarrow$ 0.24% 감소. 평균 MPJPE 오차는 64.8mm $\rightarrow$ 68.4mm로 소폭 나빠지는 트레이드오프 수반.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>9. &quot;장벽이 월드모델 오차를 2.35배 줄임&quot;</strong></td>
+<td style="text-align:center"><strong>문구 오독 주의</strong></td>
+<td style="text-align:left">장벽이 오차를 줄이는 것이 아니라, &quot;자가접촉 시 월드모델 1스텝 오차가 비접촉 시보다 2.35배 높다&quot;는 현상을 의미함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>10. &quot;실로봇에서 Zero-shot 이식&quot;</strong></td>
+<td style="text-align:center"><strong>정성적 진술</strong></td>
+<td style="text-align:left">선별된 일부 동작의 시연 비디오가 존재하며 미세조정 없음. 단 정량 오차, 반복 성공률, 배포 스택 미공개.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>11. &quot;실로봇 러닝 플립 성공적 착지&quot;</strong></td>
+<td style="text-align:center"><strong>표현 과장 소지</strong></td>
+<td style="text-align:left">비디오 프레임 판독 결과 착지 순간 측면/어깨 충돌 후 넘어져 구른 뒤 다시 일어서는 '낙상 후 기립 회복' 장면임.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>12. &quot;모든 실로봇 영상 1배속 재생&quot;</strong></td>
+<td style="text-align:center"><strong>부분 불일치</strong></td>
+<td style="text-align:left">웹페이지 Real 타일 라벨은 1x로 되어 있으나, 시연 필름 내부 러닝 플립 구간에는 &quot;1.2x&quot; 라벨이 각인되어 있음.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>13. &quot;완벽한 추적기 (Perfect Tracker)&quot;</strong></td>
+<td style="text-align:center"><strong>수사적 표현</strong></td>
+<td style="text-align:left">종료 오차 임계값 통과 의미임. 평균 Return 0.9535, 최하위 Return 0.558, MPJPE 수 cm 오차가 존재함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>14. &quot;학습 라이브러리 전체 커버&quot;</strong></td>
+<td style="text-align:center"><strong>사실 (조건부)</strong></td>
+<td style="text-align:left">이미 학습 중에 노출된 129,514개 동작에 대한 최적화 커버리지임. 미학습 142k 평가 시 5,113개 실패 발생.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="부록-b-검증-로그-및-독립-확인-요약">부록 B. 검증 로그 및 독립 확인 요약</h5>
+<p>본 보고서 작성자가 직접 수행한 정적 감사 및 검증 데이터 항목은 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">검증 및 감사 항목</th>
+<th style="text-align:center">측정 및 독립 확인 결괏값</th>
+<th style="text-align:left">비고 및 판독 상세</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>프로젝트 웹사이트 리소스 감사</strong></td>
+<td style="text-align:center">122개 자산, 총 <strong>108,430,175 바이트</strong> 다운로드</td>
+<td style="text-align:left">HTTP 200 OK 전건 확인. MP4 27개 (총 285.85초), JPEG 31개</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>웹 브라우저 WASM 데모 실행</strong></td>
+<td style="text-align:center">Chrome 159 렌더링, 로드 시간 <strong>6.43초</strong></td>
+<td style="text-align:left">네트워크 전송 22.89MB. JS 예외 0건. 44개 모션 디코딩 정상</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>데모 모션 전환 스팟 체크</strong></td>
+<td style="text-align:center">&quot;Stand up from the back&quot; 선택 후 재생</td>
+<td style="text-align:left">Margin $0.13 \sim 0.16$, Falls 0 관찰 (단일 모션 스팟 체크)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>원테이크 영상 (<code>real_onetake.mp4</code>)</strong></td>
+<td style="text-align:center">총 길이 <strong>84.15초</strong>, 컷 검출 0건</td>
+<td style="text-align:left">Scene-change threshold 0.30 기준 컷 없음 (&quot;uncut&quot; 확인)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>대표 실로봇 영상 (<code>hero_real.mp4</code>)</strong></td>
+<td style="text-align:center">총 길이 <strong>74초</strong> 메타데이터 판독</td>
+<td style="text-align:left"><strong>1.4초 부근 컷 1회(몽타주) 검출</strong> 확인</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>real_runflip.mp4</code> 프레임 분석</strong></td>
+<td style="text-align:center">총 4.8초 (0.1초 프레임 스캔)</td>
+<td style="text-align:left">3.3s 측면 충돌 $\rightarrow$ 3.5s 구르기 $\rightarrow$ 3.8s 기립 (낙상 회복)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>GitHub 저장소 정적 감사</strong></td>
+<td style="text-align:center">50개 Python 파일, 10개 <code>.pt</code> 가중치 확인</td>
+<td style="text-align:left">가중치 파일당 36,485,893 바이트. 추론 전용 Actor만 포함</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>체크포인트 SHA-256 해시 검증</strong></td>
+<td style="text-align:center">10개 시드 가중치 해시 전건 상이함 확인</td>
+<td style="text-align:left">시드 0~9 독립 체크포인트 확인. Critic/WM/Optimizer 누락</td>
+</tr>
+</tbody>
+</table>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/haozhe-jiang/">Haozhe Jiang</a></li>
+<li><a href="../../entities/people/haozhi-qi/">Haozhi Qi</a></li>
+<li><a href="../../entities/people/pieter-abbeel/">Pieter Abbeel</a></li>
+<li><a href="../../entities/people/s-shankar-sastry/">S. Shankar Sastry</a></li>
+<li><a href="../../entities/people/shuying-deng/">Shuying Deng</a></li>
+<li><a href="../../entities/people/yen-jen-wang/">Yen-Jen Wang</a></li>
+<li><a href="../../kinds/document/">문서</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/ai-safety-governance/">AI 안전·거버넌스</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></section>
+</main>
+</body>
+</html>

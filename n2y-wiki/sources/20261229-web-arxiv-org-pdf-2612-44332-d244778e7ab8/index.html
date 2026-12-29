@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C2A-Kernel-Bench: Benchmarking Continuous Kernel Evolution for CUDA-to-Ascend Migration</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>C2A-Kernel-Bench: Benchmarking Continuous Kernel Evolution for CUDA-to-Ascend Migration</h1>
+<p class="page-meta">논문 · 2026-12-29</p>
+<h2 id="요약">요약</h2>
+<p>CUDA/Triton 커널의 화웨이 Ascend NPU 이식을 평가하는 C2A-Kernel-Bench 벤치마크 분석 보고서</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/paper/">논문</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://arxiv.org/pdf/2612.44332">출처</a> · <a href="https://www.youtube.com/watch?v=gVDIbDcFkKU">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/gpu/">GPU</a></li>
+<li><a href="../../concepts/pareto-frontier/">Pareto Frontier</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/tao-wu/">타오 우</a></li>
+<li><a href="../../entities/people/xianpan-zhou/">선판 저우</a></li>
+<li><a href="../../entities/people/yin-zhang/">인 장</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="c2a-kernel-bench-cuda에서-ascend-npu로의-지속적-커널-진화-벤치마크-해설-보고서">C2A-Kernel-Bench: CUDA에서 Ascend NPU로의 지속적 커널 진화 벤치마크 해설 보고서</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p><code>[사실]</code> 본 보고서는 NVIDIA GPU 환경(CUDA/Triton)에서 작성된 프로덕션 AI 커널을 화웨이(Huawei) Ascend 910B3 NPU의 다빈치(Da Vinci) 아키텍처로 이식하고 최적화하는 하드웨어 피드백 기반 에이전트 능력을 평가하기 위한 벤치마크인 <strong>C2A-Kernel-Bench</strong>를 기술적으로 분석한다. NVIDIA GPU의 단일 명령 다중 스레드(SIMT) 실행 구조가 통합된 명령 스트림 및 공유 메모리 체계를 갖춘 것과 달리, Ascend 910B3 다빈치 아키텍처는 행렬 연산 전용 AI Cube(AIC)와 SIMD 벡터 연산 전용 AI Vector(AIV) 파이프라인이 물리적으로 분리되어 있다. 이에 따라 온칩 로컬 메모리인 UB(Unified Buffer)의 32바이트 데이터 정렬 조건 준수, 파이프라인 간 명시적 코어 동기화(Cross-Core sync), 그리고 풀메시(Full-mesh) HCCS(Huawei Cache Coherent System) 상호 연결 기반의 다중 NPU 피어-투-피어 메모리 핸들 제어가 필수적으로 요구된다.</p>
+<p><code>[소스 주장]</code> C2A-Kernel-Bench 연구진은 아키텍처 간 커널 이식이 단순한 구문 번역(syntactic translation) 수준을 넘어 깊은 알고리즘 재설계를 요구한다고 강조한다. 연구진은 10개 프론티어 AI 에이전트를 대상으로 정해진 벽시계 시간 예산(Wall-clock budget $B_\ell$, 20~120분) 내에서 물리 NPU 하드웨어 피드백을 수용하여 자율적으로 프로파일링(<code>msprof</code>), 코드 수정, 개발 하네스(<code>dev_bench.py</code>) 검증을 반복 실행하는 <strong>'지속적 커널 진화(Continuous Kernel Evolution)'</strong> 수행 능력을 정밀히 평가하는 통합 프로토콜을 제시한다.</p>
+<p><code>[작성자 해석]</code> 기존 커널 평가 벤치마크들이 고수준 PyTorch 스펙 기반의 단발성 코드 생성(Pass@$k$)이나 단일 장치 가상 튜닝에 치중했던 반면, C2A-Kernel-Bench는 65개 실제 프로덕션 CUDA/Triton 소스 코드 직접 이식, 물리 하드웨어 프로파일링 기반 제한 시간 내 자율 최적화, 4개 NPU HCCS 집합 연산-연산 융합(Collective-Compute Overlap) 확장성, 그리고 AST(Abstract Syntax Tree, 추상 구문 트리 안티치트 검사) 기반 동적 검증 및 숨겨진 경계 조건(Hidden Edge Cases) 평가를 결합함으로써 AI 시스템 에이전트의 실전 엔지니어링 수행력을 검증하는 정교한 테스트베드를 구축했다.</p>
+<hr />
+<h4 id="2-주요-논점-및-세부-분석-key-points-detailed-analysis">2. 주요 논점 및 세부 분석 (Key Points &amp; Detailed Analysis)</h4>
+<h5 id="2-1-논점-1-cross-architecture-이식에서-기능적-정답성-correctness-과-성능-최적화-optimization-의-분리">2.1 논점 1: cross-architecture 이식에서 기능적 정답성(Correctness)과 성능 최적화(Optimization)의 분리</h5>
+<ul>
+<li>
+<p><strong>논리적 근거 (Arguments / Evidence):</strong>
+NVIDIA SIMT 모델에서는 워프 셔플(warp shuffle), 공유 메모리, 텐서 코어가 단일 명령 스트림을 공유하지만, Ascend 910B3 다빈치 아키텍처는 AIC(행렬 코어)와 AIV(벡터 엔진)가 서로 다른 로컬 메모리 경로와 명시적 동기화 배리어(barrier) 구조를 가진다(Section 1). 또한 UB 메모리의 32바이트 정렬 미준수 시 타깃 하드웨어에서 런타임 렌더링 오류나 커널 덤프가 발생한다. 구문 번역에만 집중하여 기능적 정답성을 100% 달성한 오라클(Oracle) 참조 코드라 할지라도, 하드웨어 특화 최적화 없이는 성능이 저하된다. 115개 전체 과제에 대해 기능성을 타깃 하드웨어에서 검증한 오라클 Ascend C 참조 코드의 성능은 PyTorch Eager 대비 4.52배 향상에 그쳤으며, NVIDIA H100 SXM5 GPU 대비 상대적 속도 비율인 $R_{\text{H100}}$ 지표의 기하평균은 <strong>$0.048\times$ (4.8%)</strong> 및 NormScore <strong>8.9</strong> 수준에 불과했다(Abstract, Section 1, Appendix A, Appendix B). 따라서 아키텍처 이식 평가에서 정답성 확보는 단순한 출발점일 뿐이며 성능 최적화 단계와 엄격히 분리되어 측정되어야 한다.</p>
+</li>
+<li>
+<p><strong>구체적 사례 (Examples):</strong>
+선두 4개 에이전트(GPT-6.3 Astra, Gemini Neon, Gemini Helium, GPT-6.2 Sol)는 전체 부여된 시간 예산의 중앙값 기준 <strong>10%~23%</strong> 시점(Sol 10%, Astra 10%, Helium 18%, Neon 23%)에 첫 번째 기능 검증 통과(First pass) 커널을 구현해냈다(Abstract, Section 5.2, Appendix C Table 4). 이후 남은 예산 시간 동안 지속적 최적화를 수행하여 최초 성공 커널 대비 최종 최적화 커널에서 기하평균 <strong>2.41배~4.05배</strong>(Astra 3.19배, Neon 2.41배, Helium 3.18배, Sol 4.05배)의 추가 속도 향상을 이끌어냈다(Abstract, Section 5.2, Figure 3a).
+대표적 사례로 시각/3D 도메인의 <code>l4-deformable-attn-msda</code> 과제에서 GPT-6.3 Astra는 총 51회의 프로파일 기반 반복 수정을 거쳐 초기의 스칼라 구현체(Eager 대비 0.82배)를 병합 UB 메모리 접근 구조가 적용된 벡터화 커널(Eager 대비 17.8배 향상, $344.8,\mu\text{s}$, NormScore 100.0, $R_{\text{H100}} = 0.69\times$)로 전환시켰다. 이는 Gemini Neon($730.2,\mu\text{s}$, NormScore 47.2) 대비 2.12배, DeepSeek V4.1 Flash($1,101.4,\mu\text{s}$, NormScore 31.3) 대비 3.19배 뛰어난 성능이다(Appendix G Table 7).</p>
+</li>
+</ul>
+<h5 id="2-2-논점-2-지속적-커널-진화-융합-평가-프로토콜과-성능-측정-표준">2.2 논점 2: 지속적 커널 진화 융합 평가 프로토콜과 성능 측정 표준</h5>
+<ul>
+<li>
+<p><strong>논리적 근거 (Arguments / Evidence):</strong>
+단일 시도(One-shot) 방식의 평가 한계를 극복하기 위해 C2A-Kernel-Bench는 시간 예산($B_\ell$, 20~120분), 에이전트 조기 종료 시 자동 연장(Automatic continuation), 최선 체크포인트 보호(Best-checkpoint protection), 그리고 종료 후 블라인드 검증(Blind post-exit verification) 메커니즘을 적용했다(Section 3.3).
+성능 측정에 있어 기존 PyTorch Eager 대비 속도 향상 폭이 특정 과제의 Eager 오버헤드 크기에 따라 편향되는 문제를 방지하기 위해 본 벤치마크는 최고 상대적 정규화 속도 점수(Best-relative Normalized Speed Score, $\text{NormScore}$)를 도입했다. $\text{NormScore}$는 모델의 기능적 통과율($\text{Pass}@1$)과 통과 과제 내 최선 성능 대비 상대적 속도 비율의 평균($\bar{s}_{\text{pass}}$)으로 수학적으로 수식화된다(Section 3.4).</p>
+<p>$$\text{NormScore}(m) = \frac{100}{N} \sum_{i=1}^{N} s_{m,i} = \text{Pass}@1(m) \times \bar{s}_{\text{pass}}(m)$$</p>
+<p>여기서 $s_{m,i} = T^<em><em>i / T</em>{m,i}$ ($m \in \mathcal{P}_i$인 경우) 이며, $T^</em>_i$는 검증을 통과한 에이전트 중 Ascend 910B3에서의 최저 지연시간이다. 또한 타깃 하드웨어인 Ascend 910B3의 물리적 임계 한계를 측정하기 위해 분석적 루프라인(Roofline) 모델 사양을 기준으로 하드웨어 달성률(HAP, Hardware-Attained Percentage)을 산출한다(Appendix F).</p>
+<ul>
+<li><strong>HBM3 메모리 대역폭:</strong> 1.6 TB/s</li>
+<li><strong>AI Cube 행렬 연산 연산력:</strong> 313 TFLOP/s (FP16/BF16), 626 TOP/s (INT8)</li>
+<li><strong>AI Vector 연산 연산력:</strong> 9.2 TFLOP/s (FP32), 최대 19.6 TFLOP/s (FP16 Vector)</li>
+<li><strong>HCCS 상호연결 대역폭:</strong> 196 GB/s (Full-mesh 4x NPU)</li>
+</ul>
+</li>
+<li>
+<p><strong>구체적 사례 (Examples):</strong>
+벤치마크는 5개 독립 도메인에 걸쳐 총 115개 과제(단일 NPU L1~L4 트랙 100개, 4개 NPU HCCS 트랙 L5 15개)와 576개 벤치마크 셰이프, 그리고 111개 과제에 숨겨진 경계 조건(Hidden Edge Cases)을 배치했다(Section 3.2). 각 셰이프별 HAP는 $\min(100, 100 \times T_{\text{roofline}} / T_{m,i})$로 계산되며, $1\times$ 및 $4\times$ H100 SXM5 GPU 대비 교차 하드웨어 속도 비율인 $R_{\text{H100}} = \text{geomean}<em>{i \in \mathcal{P}<em>m}(T</em>{\text{H100-SXM5},i} / T</em>{m,i})$ 지표를 통합 적용했다(Section 3.4, Appendix F).</p>
+</li>
+</ul>
+<h5 id="2-3-논점-3-프론티어-ai-에이전트-성능-격차-및-아키텍처-특화-기능-활용력">2.3 논점 3: 프론티어 AI 에이전트 성능 격차 및 아키텍처 특화 기능 활용력</h5>
+<ul>
+<li>
+<p><strong>논리적 근거 (Arguments / Evidence):</strong>
+10개 프론티어 모델 평가 결과, 단순히 커널을 기능적으로 동작시키는 통과율($\text{Pass}@1$)보다 시간 예산 내 지속적 최적화 수행 능력, 다빈치 특화 원시 기능(Primitive) 활용 능력, 그리고 숨겨진 경계 케이스에 대한 강건성(Robustness)이 최종 $\text{NormScore}$와 $R_{\text{H100}}$의 격차를 결정짓는 핵심 요인으로 드러났다(Section 5.1, Section 6).
+특히 개발 하네스를 통과한 후 블라인드 검증에서 탈락하는 조건부 실패율 $P(\text{fail} \mid \text{dev pass})$ 분석 결과, 상위 에이전트(Astra, Neon, Helium, Sol)는 실패율이 $2.6% \sim 7.9%$ 수준에 불과하고 실패 요인도 주로 미정렬 UB 테일이나 비어있는 배치 등 숨겨진 경계 케이스에 국한되었다(Figure 5b). 반면 중하위 에이전트는 보인 셰이프(Visible shapes)에 과적합(Overfitting)되어 $P(\text{fail} \mid \text{dev pass})$가 DeepSeek V4.1 Flash 25.6%, Kimi K3.1 Pro 28.0%, Kimi K3.2 Flash 32.4%, Qwen4 Max 43.5%, MiniMax-M4 55.6%로 급증했다.</p>
+</li>
+<li>
+<p><strong>구체적 사례 (Examples):</strong>
+선두 모델들은 AIC matmul과 Cross-Core 동기화의 결합, 그리고 블로킹 방식의 HCCL 집합 통신(<code>dist.all_reduce</code>)을 대체하는 HCCS IPC 직접 피어-투-피어 메모리 핸들 제어를 적극 도입했다. GPT-6.3 Astra는 통과 커널의 32.4%(35/108)에서 AIC matmul + Cross-Core 동기화를 사용했고, L5 트랙 과제의 92.9%(13/14)에서 커스텀 HCCS IPC를 작성했다(Section 6, Figure 5a).
+4개 NPU 분산 과제인 <code>l5-tp4-gemm-reducescatter-swiglu</code>에서 Astra는 55회 수정을 통해 블록화된 AIC GEMM, 비동기 HCCS IPC ReduceScatter, SwiGLU 활성화 함수를 결합한 하이퍼 융합 커널을 생성하여 $125.2,\mu\text{s}$ 지연시간, 35.4% HAP, $R_{\text{H100}} = 0.92\times$를 기록했다.
+반면 <code>l4-paged-cascade-shared-prefix</code> 과제에서는 Astra와 Sol이 개발 단계에서 각각 Eager 대비 315.5배, 193.3배의 높은 속도 향상을 보였으나 연산 바인딩 내 런타임 셰이프 체크 오류로 블라인드 검증에서 최종 실패했다. 이 과제에서는 Gemini Helium이 가장 빠른 검증 커널($112.1,\mu\text{s}$, NormScore 100.0)을 작성했으며, DeepSeek V4.1 Flash 역시 Helium 비용의 1/16 수준으로 NormScore 74.3($151.0,\mu\text{s}$)을 달성해 중위권 모델의 커버리지 유용성을 증명했다(Appendix G Table 7).</p>
+<p><strong>[상위 4개 에이전트 vs 하위 모델 성능 및 아키텍처 활용 수치 비교]</strong> (Source: Section 5.1 Table 2, Section 6 Figure 5a, Appendix E Table 6)</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">모델명 (Model)</th>
+<th style="text-align:center">NormScore (0–100)</th>
+<th style="text-align:center">Pass@1 (115개 중)</th>
+<th style="text-align:center">$\bar{s}_{\text{pass}}$ (%)</th>
+<th style="text-align:center">$R_{\text{H100}}$ (geomean)</th>
+<th style="text-align:center">AIC + Cross-Core 동기화 비율</th>
+<th style="text-align:center">L5 HCCS IPC 활용 비율</th>
+<th style="text-align:center">Total API Cost (USD)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>GPT-6.3 Astra</strong></td>
+<td style="text-align:center"><strong>91.91</strong></td>
+<td style="text-align:center">93.9% (108)</td>
+<td style="text-align:center"><strong>97.9%</strong></td>
+<td style="text-align:center"><strong>1.154×</strong></td>
+<td style="text-align:center"><strong>32.4% (35/108)</strong></td>
+<td style="text-align:center"><strong>92.9% (13/14)</strong></td>
+<td style="text-align:center">$2,639</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Gemini Neon</strong></td>
+<td style="text-align:center"><strong>72.09</strong></td>
+<td style="text-align:center"><strong>97.4% (112)</strong></td>
+<td style="text-align:center">74.0%</td>
+<td style="text-align:center">0.828×</td>
+<td style="text-align:center">32.1% (36/112)</td>
+<td style="text-align:center">80.0% (12/15)</td>
+<td style="text-align:center">$1,463</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Gemini Helium</strong></td>
+<td style="text-align:center"><strong>60.09</strong></td>
+<td style="text-align:center">91.3% (105)</td>
+<td style="text-align:center">65.8%</td>
+<td style="text-align:center">0.714×</td>
+<td style="text-align:center">29.5% (31/105)</td>
+<td style="text-align:center">71.4% (10/14)</td>
+<td style="text-align:center">$833</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>GPT-6.2 Sol</strong></td>
+<td style="text-align:center"><strong>54.85</strong></td>
+<td style="text-align:center">93.0% (107)</td>
+<td style="text-align:center">59.0%</td>
+<td style="text-align:center">0.525×</td>
+<td style="text-align:center">27.1% (29/107)</td>
+<td style="text-align:center">13.3% (2/15)</td>
+<td style="text-align:center">$624</td>
+</tr>
+<tr>
+<td style="text-align:left"><em>DeepSeek V4.1 Flash</em></td>
+<td style="text-align:center">17.76</td>
+<td style="text-align:center">53.9% (62)</td>
+<td style="text-align:center">32.9%</td>
+<td style="text-align:center">0.272×</td>
+<td style="text-align:center">8.1% (5/62)</td>
+<td style="text-align:center">16.7% (2/12)</td>
+<td style="text-align:center">$41</td>
+</tr>
+<tr>
+<td style="text-align:left"><em>Kimi K3.2 Flash</em></td>
+<td style="text-align:center">13.75</td>
+<td style="text-align:center">40.0% (46)</td>
+<td style="text-align:center">34.4%</td>
+<td style="text-align:center">0.204×</td>
+<td style="text-align:center">0.0% (0/46)</td>
+<td style="text-align:center">0.0% (0/9)*</td>
+<td style="text-align:center"><strong>$34</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><em>Kimi K3.1 Pro</em></td>
+<td style="text-align:center">13.70</td>
+<td style="text-align:center">62.6% (72)</td>
+<td style="text-align:center">21.9%</td>
+<td style="text-align:center">0.139×</td>
+<td style="text-align:center">2.8% (2/72)</td>
+<td style="text-align:center">0.0% (0/8)*</td>
+<td style="text-align:center">$441</td>
+</tr>
+<tr>
+<td style="text-align:left"><em>Qwen4 Max</em></td>
+<td style="text-align:center">6.64</td>
+<td style="text-align:center">24.3% (28)</td>
+<td style="text-align:center">27.3%</td>
+<td style="text-align:center">0.211×</td>
+<td style="text-align:center">0.0% (0/28)</td>
+<td style="text-align:center">0.0% (0/9)*</td>
+<td style="text-align:center">$207</td>
+</tr>
+<tr>
+<td style="text-align:left"><em>GLM-5.4</em></td>
+<td style="text-align:center">2.77</td>
+<td style="text-align:center">15.7% (18)</td>
+<td style="text-align:center">17.7%</td>
+<td style="text-align:center">0.106×</td>
+<td style="text-align:center">0.0% (0/18)</td>
+<td style="text-align:center">0.0% (0/7)*</td>
+<td style="text-align:center">$298</td>
+</tr>
+<tr>
+<td style="text-align:left"><em>MiniMax-M4</em></td>
+<td style="text-align:center">2.09</td>
+<td style="text-align:center">12.2% (14)</td>
+<td style="text-align:center">17.1%</td>
+<td style="text-align:center">0.055×</td>
+<td style="text-align:center">0.0% (0/14)</td>
+<td style="text-align:center">0.0% (0/5)*</td>
+<td style="text-align:center">$106</td>
+</tr>
+</tbody>
+</table>
+<p><em>*주: 하위 5개 모델이 통과한 L5 과제 총 38개(Kimi K3.1 Pro 8개, Kimi K3.2 Flash 9개, Qwen4 Max 9개, GLM-5.4 7개, MiniMax-M4 5개) 중 커스텀 HCCS IPC 활용 건수는 0건임 (Section 6, Appendix E Table 6).</em></p>
+</li>
+</ul>
+<h5 id="2-4-논점-4-비용-대-성능-효율성-cost-performance-frontier-분석">2.4 논점 4: 비용 대 성능 효율성(Cost-Performance Frontier) 분석</h5>
+<ul>
+<li>
+<p><strong>논리적 근거 (Arguments / Evidence):</strong>
+지속적 최적화 프레임워크는 20~120분의 긴 예산 동안 컨텍스트를 유지하며 다수의 턴을 수행하므로 API 비용 구조가 핵심 효율성 지표가 된다. 평가 전체 입력 토큰의 96.9%~99.2%가 프롬프트 캐시 적중(Prompt-cache hit)을 기록함에 따라, 프롬프트 캐시 읽기 비용이 전체 지출의 가장 큰 비중(Astra 71.7%, Kimi K3.1 Pro 70.4%, GLM-5.4 67.5%, Sol 62.9%)을 차지했다(Section 5.4, Appendix D Table 5).</p>
+</li>
+<li>
+<p><strong>구체적 사례 (Examples):</strong>
+전체 115개 과제의 API 총비용 대비 $\text{NormScore}$를 투영하면 6개 모델이 파레토 최전선(Pareto frontier)을 구축한다(Section 5.4, Figure 1b).</p>
+<ol>
+<li><strong>Kimi K3.2 Flash:</strong> 총 비용 $34 (최저 비용 트랙), $\text{NormScore}$ 13.75</li>
+<li><strong>DeepSeek V4.1 Flash:</strong> 총 비용 $41 (Astra 대비 65배 저렴), $\text{NormScore}$ 17.76</li>
+<li><strong>GPT-6.2 Sol:</strong> 총 비용 $624, $\text{NormScore}$ 54.85 (Astra 비용의 24%로 Astra 점수의 60% 확보)</li>
+<li><strong>Gemini Helium:</strong> 총 비용 $833, $\text{NormScore}$ 60.09</li>
+<li><strong>Gemini Neon:</strong> 총 비용 $1,463, $\text{NormScore}$ 72.09</li>
+<li><strong>GPT-6.3 Astra:</strong> 총 비용 $2,639 (최고 성능 트랙), $\text{NormScore}$ 91.91</li>
+</ol>
+</li>
+</ul>
+<hr />
+<h4 id="3-등장-인물-및-화자-people-speakers">3. 등장 인물 및 화자 (People &amp; Speakers)</h4>
+<p><code>[사실]</code> 소스 논문에 명시된 저자 및 소속 기관 정보는 다음과 같다. 소스 상에서 명시적인 개인별 세부 역할(예: 파이프라인 구축, 프로파일러 개발 등)이 규정되지 않은 항목은 &quot;확인 불가&quot;로 표기한다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">인물 / 화자 이름</th>
+<th style="text-align:left">소속 및 역할</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>선판 저우 (Xianpan Zhou)</strong></td>
+<td style="text-align:left">Zhejiang University 소속 / 교신 저자 (Correspondence: zhouxianpan@vip.qq.com)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>인 장 (Yin Zhang)</strong></td>
+<td style="text-align:left">University of Chinese Academy of Sciences 소속 / 저자 (세부 역할: 소스 상 확인 불가)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>타오 우 (Tao Wu)</strong></td>
+<td style="text-align:left">Zhejiang University 소속 / 저자 (세부 역할: 소스 상 확인 불가)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-수치-및-시점-metrics-timelines-dates">4. 수치 및 시점 (Metrics &amp; Timelines/Dates)</h4>
+<h5 id="4-1-발표-시점-및-기준-일자">4.1 발표 시점 및 기준 일자</h5>
+<ul>
+<li><strong>논문 작성 및 발표 일자:</strong> 2026년 12월 27일 (Date: December 27, 2026)</li>
+<li><strong>API 가격 책정 기준 시점:</strong> 2026년 12월 공시 표준 요금 (December 2026 standard rates)</li>
+<li><strong>소프트웨어 및 실행 환경 버전:</strong> CANN 8.2.RC1, PyTorch 2.7.1, torch_npu 2.7.1, vllm-ascend v0.11.0rc0, Codex CLI 0.177.3, Antigravity CLI 1.5.30, Claude Code 2.1.347 (Section 4)</li>
+</ul>
+<h5 id="4-2-벤치마크-구성-수치">4.2 벤치마크 구성 수치</h5>
+<ul>
+<li><strong>총 이식 과제 수:</strong> 115개 프로덕션 커널 과제 (65개 대표 오픈소스 프로젝트에서 추출)</li>
+<li><strong>도메인 분류 (5개):</strong>
+<ol>
+<li>LLM 및 분산 시스템 (LLM &amp; Distributed Systems): 46개 과제</li>
+<li>비전, 3D 및 멀티모달 (Vision, 3D &amp; Multimodal): 27개 과제</li>
+<li>바이오, 유전체학 및 분자 과학 (Bio, Genomics &amp; Molecular Science): 16개 과제</li>
+<li>물리학, PDE, 신호 및 금융 (Physics, PDE, Signal &amp; Quant): 16개 과제</li>
+<li>그래프, 리트리벌 및 비정형 시스템 (Graph, Retrieval &amp; Irregular Systems): 10개 과제</li>
+</ol>
+</li>
+<li><strong>트랙 구분:</strong>
+<ul>
+<li>단일 NPU 트랙 (L1~L4): 100개 과제 (1x Ascend 910B3 NPU)</li>
+<li>다중 NPU 집합 연산 트랙 (L5): 15개 과제 (4x Ascend 910B3 NPU, Full-mesh HCCS 연결)</li>
+</ul>
+</li>
+<li><strong>벤치마크 입력 셰이프 수:</strong> 총 576개 (과제당 5~6개)</li>
+<li><strong>숨겨진 경계 케이스(Hidden Edge Cases):</strong> 115개 중 111개 과제에 적용 (비정렬 UB 테일, 소수 차원, 빈 배치 등)</li>
+<li><strong>평가 트래젝토리 총수:</strong> 1,150개 (10개 에이전트 × 115개 과제)</li>
+</ul>
+<h5 id="4-3-시간-예산-수치-wall-clock-budget-b_-ell-및-잔여-마진">4.3 시간 예산 수치 (Wall-clock Budget $B_\ell$) 및 잔여 마진</h5>
+<ul>
+<li><strong>L1 등급 (10개 과제):</strong> 20분 (단일 단계 AIV 벡터 융합 등)</li>
+<li><strong>L2 등급 (10개 과제):</strong> 30분 (다단계 리덕션, 분산 쓰기 등)</li>
+<li><strong>L3 등급 (25개 과제):</strong> 45분 (W4A16/FP8 역양산산+Cube, 희소 어텐션 등)</li>
+<li><strong>L4 등급 (55개 과제):</strong> 90분 (복합 AIC+AIV 융합, 비정형 그래프 등)</li>
+<li><strong>L5 등급 (15개 과제):</strong> 120분 (4x 910B3 HCCS 집합 연산-연산 융합)</li>
+<li><strong>소프트 데드라인 마진 (Soft Deadline Margin):</strong> L1~L3 120초, L4 150초, L5 180초 (Appendix F)</li>
+</ul>
+<h5 id="4-4-모델별-주요-성능-및-비용-종합-수치-total-115-tasks">4.4 모델별 주요 성능 및 비용 종합 수치 (Total 115 Tasks)</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">모델명</th>
+<th style="text-align:center">$\text{NormScore}$</th>
+<th style="text-align:center">Pass@1 (%)</th>
+<th style="text-align:center">$\bar{s}_{\text{pass}}$ (%)</th>
+<th style="text-align:center">Eager 대비 속도 향상</th>
+<th style="text-align:center">Mean HAP (%)</th>
+<th style="text-align:center">$R_{\text{H100}}$</th>
+<th style="text-align:center">총 API 비용 (USD)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>GPT-6.3 Astra</strong></td>
+<td style="text-align:center"><strong>91.91</strong></td>
+<td style="text-align:center">93.9% (108)</td>
+<td style="text-align:center"><strong>97.9%</strong></td>
+<td style="text-align:center"><strong>103.1×</strong></td>
+<td style="text-align:center"><strong>26.9%</strong></td>
+<td style="text-align:center"><strong>1.154×</strong></td>
+<td style="text-align:center">$2,639</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Gemini Neon</strong></td>
+<td style="text-align:center">72.09</td>
+<td style="text-align:center"><strong>97.4% (112)</strong></td>
+<td style="text-align:center">74.0%</td>
+<td style="text-align:center">73.9×</td>
+<td style="text-align:center">21.6%</td>
+<td style="text-align:center">0.828×</td>
+<td style="text-align:center">$1,463</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Gemini Helium</strong></td>
+<td style="text-align:center">60.09</td>
+<td style="text-align:center">91.3% (105)</td>
+<td style="text-align:center">65.8%</td>
+<td style="text-align:center">66.0×</td>
+<td style="text-align:center">18.0%</td>
+<td style="text-align:center">0.714×</td>
+<td style="text-align:center">$833</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>GPT-6.2 Sol</strong></td>
+<td style="text-align:center">54.85</td>
+<td style="text-align:center">93.0% (107)</td>
+<td style="text-align:center">59.0%</td>
+<td style="text-align:center">46.5×</td>
+<td style="text-align:center">17.4%</td>
+<td style="text-align:center">0.525×</td>
+<td style="text-align:center">$624</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>DeepSeek V4.1 Flash</strong></td>
+<td style="text-align:center">17.76</td>
+<td style="text-align:center">53.9% (62)</td>
+<td style="text-align:center">32.9%</td>
+<td style="text-align:center">28.9×</td>
+<td style="text-align:center">11.2%</td>
+<td style="text-align:center">0.272×</td>
+<td style="text-align:center">$41</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Kimi K3.2 Flash</strong></td>
+<td style="text-align:center">13.75</td>
+<td style="text-align:center">40.0% (46)</td>
+<td style="text-align:center">34.4%</td>
+<td style="text-align:center">21.4×</td>
+<td style="text-align:center">12.8%</td>
+<td style="text-align:center">0.204×</td>
+<td style="text-align:center"><strong>$34</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Kimi K3.1 Pro</strong></td>
+<td style="text-align:center">13.70</td>
+<td style="text-align:center">62.6% (72)</td>
+<td style="text-align:center">21.9%</td>
+<td style="text-align:center">14.9×</td>
+<td style="text-align:center">7.4%</td>
+<td style="text-align:center">0.139×</td>
+<td style="text-align:center">$441</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Qwen4 Max</strong></td>
+<td style="text-align:center">6.64</td>
+<td style="text-align:center">24.3% (28)</td>
+<td style="text-align:center">27.3%</td>
+<td style="text-align:center">7.8×</td>
+<td style="text-align:center">9.7%</td>
+<td style="text-align:center">0.211×</td>
+<td style="text-align:center">$207</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>GLM-5.4</strong></td>
+<td style="text-align:center">2.77</td>
+<td style="text-align:center">15.7% (18)</td>
+<td style="text-align:center">17.7%</td>
+<td style="text-align:center">5.3×</td>
+<td style="text-align:center">9.0%</td>
+<td style="text-align:center">0.106×</td>
+<td style="text-align:center">$298</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>MiniMax-M4</strong></td>
+<td style="text-align:center">2.09</td>
+<td style="text-align:center">12.2% (14)</td>
+<td style="text-align:center">17.1%</td>
+<td style="text-align:center">2.9×</td>
+<td style="text-align:center">4.3%</td>
+<td style="text-align:center">0.055×</td>
+<td style="text-align:center">$106</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h4>
+<ul>
+<li><strong>외부 프레임워크 및 타 가속기 비교 데이터 미비:</strong> 본 논문의 다중 장치 평가(L5)는 Ascend 910B3 및 HCCS 구조에 한정되어 있으며, 타사 가속기(예: Google TPU Pallas 등)나 기타 분산 프레임워크와의 직접적 정량 비교 수치는 소스 텍스트에 다루어지지 않았다 (<code>[소스 상 확인 불가/없음]</code>).</li>
+<li><strong>조기 종료(Early Termination) 유발 조건의 미회수:</strong> DeepSeek V4.1 Flash 평가 시 L4 등급 8개 트라이얼에서 소프트 데드라인 대비 0.3~2.7분 일찍 조기 종료가 관측되었다. 수렴 가드(Convergence guard) 동작에 의한 것으로 추정되었으나, 공개된 실행 로그만으로는 이를 유발한 정밀 조건을 역추적할 수 없었다 (Appendix F).</li>
+<li><strong>데이터 오염(Contamination) 조사 및 검증의 한계:</strong> 비-LLM 영역(유전체학, 물리학, 그래프, 3D 비전)의 커널 대부분은 공개된 Ascend C 이식 코드가 존재하지 않아 오염 위험이 낮다. 반면 vLLM 계열 일반 추론 커널은 일부 구현체가 vllm-ascend 등에 수록되어 있을 가능성이 제시된다. 다만 본 벤치마크는 <code>torch_npu</code> 내장 커널 직접 호출을 AST 차원에서 엄격히 금지하므로 단순히 코드를 암기하여 출력하는 방식으로는 점수 획득이 불가능하다 (Appendix B).</li>
+<li><strong>다중 GPU 베이스라인 오버헤드로 인한 $R_{\text{H100}}$ 지표의 착시 가능성:</strong> L5 트랙에서 Ascend 910B3 커널이 H100 SXM5 대비 높은 $R_{\text{H100}}$ 수치(Astra $2.050\times$, Neon $1.466\times$ 등)를 기록한 원인에는 910B3 커널의 순수 연산 우위뿐만 아니라 PyTorch Multi-GPU 베이스라인에 내재된 호스트 측 NCCL 커널 호출 및 동기화 오버헤드가 반영되어 있다 (Section 5.3).</li>
+</ul>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/gpu/">GPU</a></li>
+<li><a href="../../concepts/pareto-frontier/">Pareto Frontier</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/tao-wu/">타오 우</a></li>
+<li><a href="../../entities/people/xianpan-zhou/">선판 저우</a></li>
+<li><a href="../../entities/people/yin-zhang/">인 장</a></li>
+<li><a href="../../kinds/paper/">논문</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li></ul></section>
+</main>
+</body>
+</html>
