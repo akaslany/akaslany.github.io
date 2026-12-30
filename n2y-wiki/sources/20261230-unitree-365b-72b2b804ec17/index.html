@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>365바이트 펜 돌리기 정책, 어디까지 놀라운가</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>365바이트 펜 돌리기 정책, 어디까지 놀라운가</h1>
+<p class="page-meta">문서 · 2026-12-30</p>
+<h2 id="요약">요약</h2>
+<p>365바이트 펜 회전 정책의 개루프·형태 계산 효율성은 재현됐지만, 공정한 신경망 비교가 아니어서 '신경망 격파' 주장은 기각됐다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/document/">문서</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.youtube.com/watch?v=oeaGYx2dfB0">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="unitree-dex5-s-365바이트-펜-돌리기-정책-심층-분석-보고서-메커니즘-재현성-그리고-신경망-비교의-실제">Unitree Dex5-S 365바이트 펜 돌리기 정책 심층 분석 보고서: 메커니즘, 재현성, 그리고 신경망 비교의 실제</h3>
+<hr />
+<h4 id="1-요약-및-핵심-주장-검증-executive-summary-claim-verification">1. 요약 및 핵심 주장 검증 (Executive Summary &amp; Claim Verification)</h4>
+<h5 id="1-1-핵심-요약-및-종합-판정">1.1 핵심 요약 및 종합 판정</h5>
+<p>본 분석 보고서는 Unitree Dex5-S 22자유도 다지(Multi-fingered) 로봇 손의 펜 자유 회전(Free Spin) 제어 정책인 <code>365b.py</code> 파일의 수학적·물리적 메커니즘, 독립적 CPU 재현 실험 결과, 그리고 &quot;신경망 제어기를 압도했다&quot;는 저자 주장의 과학적 실체를 정밀 검증한 결과를 담고 있다.</p>
+<p>본 성과의 핵심 본질은 손목이 고정된 시뮬레이션 환경에서, 8개의 22관절 목표 자세표를 순환하는 개루프(Open-loop) 제어기와 펜 낙하 직전 단 1회 측정되는 6차원 관측으로부터 3비트급 위상 선택을 수행하는 논리가 상호 결합하여 물리적 접촉 동역학 기반의 안정적 한계주기(Limit Cycle)를 형성한다는 점에 있다. 본 분석팀이 공개 CPU 평가 하네스를 통해 128개 독립 시드로 재현 평가를 수행한 결과, 원본 정책은 86.7%의 성공률(저자 보고 89.2%)을 기록하여 저자의 주장 수치가 통계적 표본 오차 범주 내에서 정확히 재현됨을 확인하였다.</p>
+<p>그러나 &quot;365바이트 정책이 신경망을 이겼다&quot;는 평가 주장은 과학적 타당성을 결여하고 있다. 대조군으로 제시된 Unitree 공식 신경망은 데모 추종(Demo-following) 프로토콜에 특화 훈련된 정책을 초기 조건과 목표가 완전히 다른 무작위 자유 낙하 과제로 제로샷 전이(Zero-shot transfer)한 것에 불과하며, 동일 과제 조건에서 처음부터 학습된(Trained from scratch) 신경망 기준선(Baseline)이 부재하다. 따라서 본 성과는 초소형 개루프 제어기의 극단적 표현 효율성과 형태 계산(Morphological Computation)의 우수성을 보여주는 모범적 사례일 뿐, 신경망 기반 제어 기법 대비 제어 성능이나 범용 조작 지능의 우위를 입증하는 근거가 될 수 없다.</p>
+<h5 id="1-2-주장별-검증-판정표-claims-vs-verdicts-table">1.2 주장별 검증 판정표 (Claims vs. Verdicts Table)</h5>
+<p>저자가 제시한 7개 핵심 주장 및 기술적 질문에 대한 정밀 검증 판정과 실증적 근거는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">질문</th>
+<th style="text-align:left">판정</th>
+<th style="text-align:left">근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>정책 파일이 정말 365바이트인가?</strong></td>
+<td style="text-align:left"><strong>사실 (Verified Fact)</strong></td>
+<td style="text-align:left">Git Blob 및 물리적 체크아웃 파일 모두 정확히 365바이트임. UTF-8 기준 330문자(비ASCII 2바이트 문자 35개 포함)가 365바이트를 정밀하게 구성함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>176개 관절 목표가 모두 포함되어 있는가?</strong></td>
+<td style="text-align:left"><strong>사실 (Verified Fact)</strong></td>
+<td style="text-align:left">8개 자세 × 22관절 = 176개 목표각이 단일 인코딩 문자열 내에 양자화되어 저장되어 있으며, 자세 순환에 따라 22개 모든 관절의 목표각이 유기적으로 변화함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>1,024개 낙하 시뮬레이션에서 89.2% 성공률인가?</strong></td>
+<td style="text-align:left"><strong>저자 보고 + 간접 재현 (Reported &amp; Replicated)</strong></td>
+<td style="text-align:left">저자의 913/1,024(89.2%) GPU 원시 로그는 미공개 상태이나, 공개 CPU 평가기를 통한 128개 독립 시드 재현 결과 111/128(86.7%, Wilson 95% CI: 79.8–91.5%)을 확인하여 통계적으로 양립함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>“신경망을 이겼다”는 주장이 성립하는가?</strong></td>
+<td style="text-align:left"><strong>동일 과제 비교 아님 (Invalid Comparison)</strong></td>
+<td style="text-align:left">대조된 Unitree 공식 신경망은 시연 추종 모델로 과제 프로토콜이 다름. Unitree 공식 벤치마크 프로토콜 조건에서 해당 신경망은 93.4% 성공률을 달성함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>10% 두꺼운 펜(17.6mm)으로 일반화되었는가?</strong></td>
+<td style="text-align:left"><strong>제한적 강건성 (Localized Robustness)</strong></td>
+<td style="text-align:left">펜 지름(16mm $\rightarrow$ 17.6mm) 변경 시 재학습 없이 저자 84.9%, CPU 재현 88.3% 성공률을 기록함. 단, 조정 정책(<code>365b-thick.py</code>)의 16mm 역적용 시 성공률이 75.0%로 유의하게 하락(McNemar $p \approx 0.008$)하여 국소 특화임이 입증됨.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>1.3초 만에 새 그립을 적응 탐색했는가?</strong></td>
+<td style="text-align:left"><strong>미검증 (Unverified Gap)</strong></td>
+<td style="text-align:left">적응 스크립트, 실행 로그 및 측정 프로토콜이 저장소에 미공개됨. 실체는 처음부터의 학습이 아닌 기존 176개 목표 중 62개를 $\pm 0.014\text{ rad}$ 수준으로 국소 미세 조정한 결과임.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>사람 시연 및 외부 데이터 없이 개발되었는가?</strong></td>
+<td style="text-align:left"><strong>최종 산출물 검증 / 개발 과정 감사 불가</strong></td>
+<td style="text-align:left">최종 정책 파일 및 평가 코드 내에 시연 데이터가 포함되어 있지 않음. 단, 탐색 과정에서 LLM 에이전트의 대화 로그, 프롬프트, 외부 자료 참조 여부를 입증할 원시 증거는 미공개됨.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="2-과제-정의-및-물리-평가-메커니즘-task-definition-evaluation-mechanics">2. 과제 정의 및 물리·평가 메커니즘 (Task Definition &amp; Evaluation Mechanics)</h4>
+<h5 id="2-1-과제-환경-및-제어-파라미터-상세">2.1 과제 환경 및 제어 파라미터 상세</h5>
+<p>과제 명세(<a href="https://github.com/Trinkle23897/beating-neural-nets/blob/bbf62bc062c414a93d293769867ca0a9adfae2ae/prompts/unitree/TASK.md">TASK.md</a>)에 규정된 물리 환경, 관측 조건 및 제어 파라미터의 상세 사양은 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">평가 항목</th>
+<th style="text-align:left">세부 규격 및 물리 파라미터 설정</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>로봇 핸드 사양</strong></td>
+<td style="text-align:left">Unitree Dex5-S 오른손 (손목 완전 고정, 22개 관절), 초기 상태는 모든 관절 각도 $0\text{ rad}$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>펜(Object) 규격</strong></td>
+<td style="text-align:left">원통형 강체, 지름 $16\text{ mm}$, 길이 $230\text{ mm}$, 질량 $35\text{ g}$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>낙하 초기 상태 범위</strong></td>
+<td style="text-align:left">세계 좌표계 기준 펜 중심 위치: $x \in [-0.115, -0.085]\text{ m}$, $y \in [-0.015, 0.015]\text{ m}$, $z \in [0.35, 0.65]\text{ m}$. 회전: Yaw 균일 무작위($0\sim 2\pi$), Pitch $\pm 10^\circ$, Roll $0^\circ$. 초깃값 속도 $0\text{ m/s}$ (정지 낙하)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>관측 체계 (Observation)</strong></td>
+<td style="text-align:left">낙하 직전 단 1회(Single Observation) 측정되는 6차원 스칼라 벡터. 손바닥 좌표계 기준 펜 중심 위치 3개 + 펜 긴 축 단위벡터 3개</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>관측 잡음 조건</strong></td>
+<td style="text-align:left">위치 오차: $\pm 8\text{ mm}$ 및 $\pm 2\text{ mm}$ 균일 무작위 잡음. 방향 오차: 두 축 회전 오차 $\pm 0.05\text{ rad}$ 및 $\pm 0.015\text{ rad}$ 적용</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>제어 및 물리 시뮬레이션</strong></td>
+<td style="text-align:left">제어 주파수 $50\text{ Hz}$ ($20\text{ ms}$ 간격 절대 관절 목표각 전송). 물리 엔진 CPU MuJoCo 3.15.0 ($5\text{ ms}$ 서브스텝, $200\text{ Hz}$, 100회 솔버 반복)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>성공 평가 기준</strong></td>
+<td style="text-align:left">$60\text{초}$ 시뮬레이션 동안 손-펜 접촉 1회 이상 발생, 바닥 미접촉, 유효 회전 수 10회 이상 달성 (물리 연산 경고 발생 시 실패 처리)</td>
+</tr>
+</tbody>
+</table>
+<p>본 과제 메커니즘의 결함이자 주요 특성은 $t=0\text{초}$ 시점에 단 한 번의 관측값만을 제공받으며, <strong>시뮬레이션이 진행되는 60초 동안 추가적인 상태 피드백이 전무</strong>하다는 점이다. 정책은 단일 관측값을 바탕으로 3,000개의 제어 타임스텝 명령을 사전에 정의된 위상 리듬에 따라 개루프 형태로 분출한다.</p>
+<h5 id="2-2-펜-회전-의-정의와-유효성-검증">2.2 '펜 회전'의 정의와 유효성 검증</h5>
+<p>평가기(<code>eval.py</code>)에서 계산하는 '회전 수(Rotations)' 지표는 펜의 긴 축을 중심으로 회전하는 롤(Roll) 운동이 아니다.</p>
+<p>수학적으로 평가기는 매 $5\text{ ms}$ 물리 타임스텝마다 세계 좌표계에서 정의된 펜의 긴 축 단위벡터 $\mathbf{v}<em>t = (v</em>{x,t}, v_{y,t}, v_{z,t})^T$의 수평면 투영 성분을 복소수 $z_t = v_{x,t} + i v_{y,t}$로 표현한다. 연속된 표본 간의 $xy$ 평면 투영 벡터 $\mathbf{v}<em>{xy,t} = (v</em>{x,t}, v_{y,t})^T$와 $\mathbf{v}<em>{xy,t+1} = (v</em>{x,t+1}, v_{y,t+1})^T$ 사이의 2차원 외적(Cross Product) $z$ 성분 누적값을 합산한 후, 이를 $2\pi$로 나누어 순 회전수를 산출한다.
+$$\text{Rotations} = \frac{1}{2\pi} \left| \sum_{t} (v_{x,t} v_{y,t+1} - v_{y,t} v_{x,t+1}) \right|$$
+즉, 본 지표는 수평에 가깝게 누워 있는 펜이 연직축(Vertical axis)을 중심으로 프로펠러처럼 수평면 위를 휩쓸고 지나가는 방위각 순변화량(Azimuth sweep)을 정밀 측정한다. initial pitch 오차가 $\pm 10^\circ$ 수준으로 제한되어 펜의 긴 축이 수평면에 가깝게 유지되므로($v_{z,t} \approx 0$), 이 외적 누적 수식은 펜의 종방향 롤(Roll) 운동이나 미세한 3차원 흔들림에 의해 회전수가 부풀려지는 허상 오류(Artifact)를 수학적으로 완벽히 차단한다.</p>
+<p>이 지표의 타당성을 검증하기 위해 대표적 성공 케이스인 <strong>시드 845230</strong>의 연속 궤적 데이터를 추적·분석하였다.</p>
+<ul>
+<li>평가기 공식 유효 회전 산출값: <strong>30.736회</strong></li>
+<li>방위각 궤적을 직접 언랩(Unwrap)하여 통합한 순 방위각 회전량: <strong>31.074회</strong></li>
+<li>종료 직전 5초간(55초~60초) 회전량: <strong>2.56회</strong> (초당 $0.51\text{회}$의 각속도 유지)</li>
+</ul>
+<p>이 데이터는 성공 시드에서 펜이 60초 내내 일정한 각속도로 수평면 위를 지속적으로 휩쓰는 프로펠러 회전을 안정적으로 유지했음을 증명한다. 10회 성공 문턱은 진동이나 충돌에 의한 착시로 넘어설 수 없으며, 물리적으로 정착된 한계주기 회전 상태를 판별하는 엄밀한 평가 지표임을 확인하였다.</p>
+<hr />
+<h4 id="3-365바이트-정책의-구조-해부-및-제어-원리-anatomy-of-the-365-byte-policy">3. 365바이트 정책의 구조 해부 및 제어 원리 (Anatomy of the 365-Byte Policy)</h4>
+<h5 id="3-1-파일-바이트-구성-및-목표각-양자화-byte-composition-encoding">3.1 파일 바이트 구성 및 목표각 양자화 (Byte Composition &amp; Encoding)</h5>
+<p><code>365b.py</code> 파일은 한 줄의 Python 코드로 구성되어 있으며, 물리적 바이트 구조는 정확히 365바이트다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구 분</th>
+<th style="text-align:center">문자 수</th>
+<th style="text-align:center">UTF-8 바이트 크기</th>
+<th style="text-align:left">세부 구성 요소 및 역할</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>제어 논리 및 연산 구문</strong></td>
+<td style="text-align:center">154자</td>
+<td style="text-align:center">154 B</td>
+<td style="text-align:left">람다 표현식, 관측 위상 선택 로직, 배열 슬라이싱, 루프 제어</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>목표각 인코딩 데이터</strong></td>
+<td style="text-align:center">176자</td>
+<td style="text-align:center">211 B</td>
+<td style="text-align:left">8개 자세 × 22개 관절 (비ASCII 2바이트 문자 35개 포함)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>합 계</strong></td>
+<td style="text-align:center"><strong>330자</strong></td>
+<td style="text-align:center"><strong>365 B</strong></td>
+<td style="text-align:left">Git Blob 저장소 직렬화 크기와 정확히 일치</td>
+</tr>
+</tbody>
+</table>
+<p>목표 관절각 문자열의 각 문자 $c$는 다음 해독 수식을 거쳐 라디안 단위의 관절 목표각으로 복원된다.
+$$\text{Target Angle (rad)} = (( \operatorname{ord}(c) + 26 ) \bmod 226 - 127) \times 0.014$$</p>
+<p>이 수식은 continuous 관절각 영역을 226단계(약 7.82비트)로 양자화하며, 각도 분해능은 $0.014\text{ rad} \approx 0.80^\circ$이다. 데이터 인코딩 영역의 실제 복원 관절각 범위는 $-1.778\text{ rad}$에서 $+1.372\text{ rad}$ 사이에 분포한다.</p>
+<p>메모리와 해석 공간의 극대화를 위해 문자열은 관절 우선 순서로 정렬되어 있으며, 실행 시 <code>payload[start::8]</code> 배열 슬라이싱을 적용한다. 이 기법은 동적 배열 메모리 할당 없이 211바이트 문자열에서 8개 자세 중 특정 위상 자세의 22개 관절 목표값을 바이트 단위에서 즉시 추출한다. 외부 가중치 파일이나 네트워크 통신 요소는 일절 존재하지 않는다.</p>
+<h5 id="3-2-관측-선택-논리와-3비트-위상-결정-알고리즘">3.2 관측 선택 논리와 3비트 위상 결정 알고리즘</h5>
+<p>정책은 입력받은 6차원 관측 벡터 $\mathbf{e} = (e_0, e_1, e_2, e_3, e_4, e_5)^T$ 중 오직 3개 요소만 이용한다. 위치 데이터의 $x, y$ 성분($e_0, e_1$)과 방향 단위벡터의 $z$ 성분($e_5$)은 무시된다.</p>
+<p><strong>[관측 기반 위상 선택 알고리즘 파이프라인]</strong></p>
+<pre><code class="language-text">6차원 관측 벡터 입력 (e0, e1, e2, e3, e4, e5)
+                     │
+                     ▼ (e0, e1, e5 파기: 오직 e2, e3, e4만 추출)
+   e2: 손바닥 좌표계 z축 위치 (낙하 높이)
+   e3, e4: 펜 긴 축 수평 방향 단위벡터 (x, y 성분)
+                     │
+                     ▼
+ [복소수 거듭제곱 비선형 각도 근사 및 base 산출]
+   z = e3 + i * e4 (단위 복소수)
+   Im(z^(10^-6)) ≈ 10^-6 * atan2(e4, e3)
+   base = 18.299 - 139.94 * e2 - 15.278875 * Im(z^(10^-6)) * 10^6
+   ※ 계수 -15.278875 ≈ (-48 / π)로 연속 방위각을 48틱 주기에 정렬
+                     │
+                     ▼
+ [매 타임스텝 i (0 ~ 47) 마다 반복]
+   k = floor(((base + i) mod 48) / 6)  -----&gt; k ∈ {0, 1, 2, 3, 4, 5, 6, 7}
+                     │
+                     ▼
+ 8개 자세표 중 k번째 자세 (22개 관절 목표각) 추출 후 20 ms 동안 액추에이터 전송
+ (48틱 = 0.96초 주기로 60초간 무한 반복 개루프 실행)
+</code></pre>
+<p>코드 golf 기법의 정수는 <code>atan2</code> 함수 호출을 365바이트 제한 내에서 대체하기 위한 <strong>복소수 거듭제곱 복소수부 근사(Complex Power Approximation)</strong> 수학적 유도에 있다.</p>
+<p>펜의 수평 단위벡터 $z = e_3 + i e_4 = e^{i\theta}$ (여기서 $\theta = \operatorname{atan2}(e_4, e_3)$)에 대해 아주 작은 극소값 $\epsilon = 10^{-6}$을 적용하면 다음 오일러 공식의 테일러 전개가 성립한다.
+$$z^{\epsilon} = e^{i \epsilon \theta} = \cos(\epsilon \theta) + i \sin(\epsilon \theta) \approx 1 + i \epsilon \theta = 1 + i 10^{-6} \operatorname{atan2}(e_4, e_3)$$
+따라서 허수부 산출 결과는 $\operatorname{Im}(z^{10^{-6}}) \approx 10^{-6} \operatorname{atan2}(e_4, e_3)$가 된다. 여기에 계수 $-15,278,875 \approx -\frac{48}{\pi} \times 10^6$를 곱해주면 다음과 같이 정밀하게 귀결된다.
+$$-15,278,875 \times \operatorname{Im}(z^{10^{-6}}) \approx -\frac{48}{\pi} \operatorname{atan2}(e_4, e_3)$$</p>
+<p>이 연산은 연속적인 펜 방위각 $\theta \in [-\pi, \pi]$를 48틱 주기 공간($2\pi \rightarrow 48\text{ ticks}$)으로 직결한다. 여기에 낙하 높이($e_2$) 보정항을 가산하여 48틱 분할 주기 내 시작 위치를 정하고, 6틱(120 ms) 단위 디바이드 연산을 거쳐 $k = \lfloor (( \text{base} + i ) \bmod 48) / 6 \rfloor \in {0, \dots, 7}$ 공간으로 압축한다. 즉, 이 메커니즘은 낙하 높이와 방향 관측값을 조합하여 가장 적합한 시작 위상을 선택하는 3비트 결정기(Decision-maker)로 작동한다.</p>
+<h5 id="3-3-형태-계산-morphological-computation-과-개루프-제어의-강점-및-대가">3.3 형태 계산(Morphological Computation)과 개루프 제어의 강점 및 대가</h5>
+<p>본 제어기는 피드백 제어 구조가 없으나, 시뮬레이션 물리계 전체 관점에서는 손가락 표면과 펜 간의 충돌 및 마찰 동역학이 펜의 궤적을 제어하고, 변경된 펜의 위치가 다음 충돌 기하를 결정하는 형태 계산(Morphological Computation)을 수행한다. 손가락 관절의 반복적인 수동 리듬이 물리적 표면 마찰과 결합하여 펜의 회전 한계주기(Limit Cycle)를 안정화한다.</p>
+<h6 id="형태-계산-기반-개루프-제어기의-제어이론적-대조-분석">형태 계산 기반 개루프 제어기의 제어이론적 대조 분석</h6>
+<ul>
+<li><strong>극단적 표현 및 추론 효율성 (장점):</strong>
+<ul>
+<li><strong>zero-inference 연산:</strong> 신경망의 가중치 행렬 곱셈이나 심층 전방 계산이 완전 배제됨.</li>
+<li><strong>초소형 파라미터 구조:</strong> 단 176개의 고정 관절각 상수의 순환 복사 및 3비트 위상 선택 연산만으로 60초간 안정적 회전 유지.</li>
+<li><strong>결정론적 실행:</strong> 런타임 계산 부하 및 메모리 점유율이 무시 가능한 수준임.</li>
+</ul>
+</li>
+<li><strong>복구 불가능성 및 구조적 대가 (단점):</strong>
+<ul>
+<li><strong>상태 피드백 부재로 인한 외란 복구 불가:</strong> $t=0\text{초}$ 시점의 단 1회 관측 이후 피드백이 전무하므로, 회전 도중 이탈이나 미끄러짐 발생 시 위상을 재조정하지 못하고 즉시 펜이 낙하함.</li>
+<li><strong>끌개 영역(Basin of Attraction) 의존성:</strong> 제어 지능이 아닌 물리계가 갖는 수동 안정화 영역의 크기에 완충 성능이 전적으로 얽매임.</li>
+<li><strong>환경 변형에 대한 파라미터 재설계 필요성:</strong> 물리 파라미터가 끌개 영역을 벗어나면 8개 목표 자세표 전체를 새로 탐색해야 함.</li>
+</ul>
+</li>
+</ul>
+<h5 id="3-4-바이트-크기-비교의-맥락-serialization-vs-system-size">3.4 바이트 크기 비교의 맥락 (Serialization vs. System Size)</h5>
+<p>동일 제어 정보를 직렬화(Serialization) 형식 및 표현 수준별로 대조한 결과는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">제어 정보 표현 방식</th>
+<th style="text-align:center">직렬화 데이터 크기</th>
+<th style="text-align:left">구성 요소 및 비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>176개 고유 목표각 (float32 raw array)</strong></td>
+<td style="text-align:center">704 B</td>
+<td style="text-align:left">$8 \times 22 \times 4\text{ Bytes}$ (코드 및 관측 위상 선택기 미포함)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>48틱 전체 주기 목표각 (float32 array)</strong></td>
+<td style="text-align:center">4,224 B</td>
+<td style="text-align:left">$48 \times 22 \times 4\text{ Bytes}$ (코드 및 관측 위상 선택기 미포함)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>60초 전체 3,000 타임스텝 (float32 trajectory)</strong></td>
+<td style="text-align:center">264,000 B</td>
+<td style="text-align:left">$3,000 \times 22 \times 4\text{ Bytes}$ (전개된 궤적 데이터)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>365b.py</code> 정책 소스 파일</strong></td>
+<td style="text-align:center"><strong>365 B</strong></td>
+<td style="text-align:left"><strong>8비트 목표 인코딩 + 위상 선택 + 제어 루프 포함</strong></td>
+</tr>
+</tbody>
+</table>
+<p>365바이트 정책은 전개된 전체 궤적 표(264KB) 대비 약 723배 압축된 표현이다. 그러나 이 수치는 <strong>직렬화 방식 및 주기성을 활용한 코드 표현 크기</strong>일 뿐이며, 파이썬 인터프리터, MuJoCo 시뮬레이션 엔진, 그리고 4.35 MB(해제 시 4.79 MB) 크기의 장면 바이너리 파일(<code>scene.npz</code>)에 시스템 복잡도를 의존하고 있다. 또한 이는 제어기 발굴 후 사후적인 코드 골프(Code-golf)로 압축된 결과이므로 바이트 크기 자체가 제어기의 본질적 물리 지능 크기를 정량 입증하는 절대 척도가 될 수 없다.</p>
+<hr />
+<h4 id="4-독립적-cpu-재현-실험-및-고정-위상-소거실험-independent-cpu-reproduction-ablation">4. 독립적 CPU 재현 실험 및 고정 위상 소거실험 (Independent CPU Reproduction &amp; Ablation)</h4>
+<h5 id="4-1-조건별-성공률-대조-및-신뢰구간-분석-wilson-95-ci">4.1 조건별 성공률 대조 및 신뢰구간 분석 (Wilson 95% CI)</h5>
+<p>공개된 평가 스크립트(<code>eval.py</code>)를 활용하여 본 분석팀의 CPU 환경(Python 3.12.14, MuJoCo 3.15.0, NumPy 2.3.5)에서 128개 시드(845230~845357)를 바탕으로 독립적인 재현 평가를 수행하였다. 저자의 1,024개 결과와 본 재현 결과의 대조표는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">실험 조건</th>
+<th style="text-align:left">정책 소스 파일</th>
+<th style="text-align:center">저자 보고 1,024개 GPU 결과 (Wilson 95% CI)</th>
+<th style="text-align:center">본 CPU 128개 재현 결과 (Wilson 95% CI)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>16 mm 펜 (원본 규격)</strong></td>
+<td style="text-align:left"><code>365b.py</code></td>
+<td style="text-align:center"><strong>913 / 1,024 (89.2%)</strong> [87.1% – 90.9%]</td>
+<td style="text-align:center"><strong>111 / 128 (86.7%)</strong> [79.8% – 91.5%]</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>17.6 mm 펜 (두꺼운 펜)</strong></td>
+<td style="text-align:left"><code>365b.py</code></td>
+<td style="text-align:center"><strong>869 / 1,024 (84.9%)</strong> [82.5% – 86.9%]</td>
+<td style="text-align:center"><strong>113 / 128 (88.3%)</strong> [81.6% – 92.8%]</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>17.6 mm 펜 (두꺼운 펜)</strong></td>
+<td style="text-align:left"><code>365b-thick.py</code></td>
+<td style="text-align:center"><strong>923 / 1,024 (90.1%)</strong> [88.2% – 91.8%]</td>
+<td style="text-align:center"><strong>118 / 128 (92.2%)</strong> [86.2% – 95.7%]</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>16 mm 펜 (상호 역검증)</strong></td>
+<td style="text-align:left"><code>365b-thick.py</code></td>
+<td style="text-align:center"><em>저자 보고 데이터 부재</em></td>
+<td style="text-align:center"><strong>96 / 128 (75.0%)</strong> [66.8% – 81.7%]</td>
+</tr>
+</tbody>
+</table>
+<p>128개 표본 재현 결과는 저자 보고 수치의 95% 윌슨 신뢰구간 내에 수렴하여 통계적으로 상호 양립한다. 두꺼운 펜 원본 정책 적용 시 저자 데이터는 4.3%p 하락한 반면 CPU 재현은 1.6%p 상승했으나, 동일 128개 표본 불일치 쌍(12개)에 대한 맥니마 검정(McNemar's test) 결과 양측 $p \approx 0.77$로 통계적으로 유의미한 차이가 없었다.</p>
+<p>반면, 16mm 펜 규격에 두꺼운 펜 조정본(<code>365b-thick.py</code>)을 역적용한 <strong>상호 검증(Cross-check)</strong> 결과, 성공률이 75.0%로 급락했다. 원본 정책(86.7%)과의 비교에서 29개 불일치 쌍이 발생하였으며, 맥니마 검정 결과 양측 $p \approx 0.008$로 유의미한 성능 하락이 확인되었다. 이는 조정본이 보편적 성능 개선이 아닌 두꺼운 기하 조건에 맞춰진 국소 특화(Local adaptation)임을 증명한다.</p>
+<h5 id="4-2-성공-및-실패의-이분법적-분포">4.2 성공 및 실패의 이분법적 분포</h5>
+<p>16mm 펜 환경에서 128개 시드를 정밀 추적한 결과, 시스템 응답은 엄격한 이분법적 분포를 보였다.</p>
+<ul>
+<li><strong>성공 시드 (111개):</strong> 유효 회전 수가 모두 <strong>30.69회 ~ 30.86회</strong> 범위 내에 조밀하게 집적됨.</li>
+<li><strong>실패 시드 (17개):</strong> 유효 회전 수가 <strong>0.00회 ~ 0.40회</strong>로 낙하 직후 1초 이내에 바닥으로 떨어짐.</li>
+</ul>
+<p>성공 궤적에서는 10회 문턱 근처의 애매한 중도 낙하 사례가 일절 관찰되지 않았다. 시스템이 일단 회전 한계주기에 진입하면 60초간 30회 이상 회전을 완주하고, 진입 실패 시 초반에 즉시 이탈하는 양상을 보인다.</p>
+<h6 id="대표-시드-궤적-특성-대조">대표 시드 궤적 특성 대조</h6>
+<ul>
+<li><strong>성공 케이스 (시드 845230):</strong> $t=0.225\text{ s}$ 시점에 최초 손가락 접촉 발생. 펜 높이가 손바닥 위 $11\sim 15\text{ cm}$ 위치를 유지하며 60초간 연속 회전함. 유효 회전 30.736회 달성.</li>
+<li><strong>실패 케이스 (시드 845239):</strong> $t=0.270\text{ s}$ 시점에 최초 접촉이 일어났으나, 초기 위상 불일치로 인해 $t=0.970\text{ s}$ 시점에 펜이 바닥에 낙하함. 유효 회전 0.286회로 즉시 종료됨.</li>
+</ul>
+<h5 id="4-3-관측-위상-선택-소거실험-fixed-phase-ablation-study">4.3 관측 위상 선택 소거실험 (Fixed Phase Ablation Study)</h5>
+<p>단 1회 관측에 기반한 3비트 위상 선택 논리의 기여도를 분리 검증하기 위해, 동일 64개 시드(845230~845293) 환경에서 관측 로직을 제거하고 시작 위상(Phase 0~7)을 고정한 소거실험(총 512회 실행)을 수행하였다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">시작 위상 ($k$)</th>
+<th style="text-align:center">고정 위상 적용 시 성공률</th>
+<th style="text-align:center">관측 선택 정책이 해당 위상을 선택했을 때의 성공률</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>Phase 0</strong></td>
+<td style="text-align:center">12 / 64 (18.8%)</td>
+<td style="text-align:center">4 / 5 (80.0%)</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>Phase 1</strong></td>
+<td style="text-align:center">21 / 64 (32.8%)</td>
+<td style="text-align:center">7 / 8 (87.5%)</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>Phase 2</strong></td>
+<td style="text-align:center">26 / 64 (40.6%)</td>
+<td style="text-align:center">11 / 11 (100.0%)</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>Phase 3</strong></td>
+<td style="text-align:center"><strong>28 / 64 (43.8%)</strong></td>
+<td style="text-align:center">9 / 9 (100.0%)</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>Phase 4</strong></td>
+<td style="text-align:center">23 / 64 (35.9%)</td>
+<td style="text-align:center">7 / 7 (100.0%)</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>Phase 5</strong></td>
+<td style="text-align:center">14 / 64 (21.9%)</td>
+<td style="text-align:center">7 / 7 (100.0%)</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>Phase 6</strong></td>
+<td style="text-align:center">13 / 64 (20.3%)</td>
+<td style="text-align:center">10 / 13 (76.9%)</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>Phase 7</strong></td>
+<td style="text-align:center">12 / 64 (18.8%)</td>
+<td style="text-align:center">2 / 4 (50.0%)</td>
+</tr>
+</tbody>
+</table>
+<p>동일 64개 시드 조건에서 관측 위상 선택 정책의 성공률은 89.1% (57/64)였다. 가장 우수한 고정 위상(Phase 3: 43.8%) 대비 관측 선택 정책은 성공률을 약 <strong>2배 이상 향상</strong>시켰다.</p>
+<h6 id="위상-6-및-7의-국소-취약성-분석">위상 6 및 7의 국소 취약성 분석</h6>
+<p>관측 선택 정책에서도 Phase 6(76.9%)과 Phase 7(50.0%)을 선택한 시드의 성공률이 상대적으로 낮게 나타났다. 제어 동역학 관점에서 Phase 6과 7은 손가락 마디가 펜을 받아 올려 회전 궤적으로 튕겨 넘기는 전이 상태(Transition state)에 해당한다. 이 위상 영역에서는 손가락-펜 간의 기하학적 접촉면이 형성하는 수동 끌개 영역(Basin of Attraction)의 크기가 타 위상 대비 좁아진다. 따라서 낙하 위치 오차가 경계 조건에 인접할 경우 초기 접촉 안정성이 깨지며 낙하 실패로 이어지는 취약성을 드러낸다.</p>
+<hr />
+<h4 id="5-두꺼운-펜-17-6mm-적응-일반화인가-국소-특화인가-thick-pen-adaptation">5. 두꺼운 펜(17.6mm) 적응: 일반화인가, 국소 특화인가 (Thick Pen Adaptation)</h4>
+<h5 id="5-1-물리-파라미터-및-관성-변화-분석">5.1 물리 파라미터 및 관성 변화 분석</h5>
+<p>시뮬레이션 환경에서 펜 지름을 16mm에서 17.6mm(반지름 8.0mm $\rightarrow$ 8.8mm)로 10% 증가시켰을 때, 질량(35g)과 길이(230mm) 및 마찰 파라미터는 일정하게 유지된다.</p>
+<p>그러나 형상 변화에 따른 물리 엔진 내부 관성 모멘트(Inertia Tensor) 분석 결과는 다음과 같다.</p>
+<ul>
+<li><strong>축방향 관성 모멘트 ($I_{zz}$):</strong> $1.120 \times 10^{-6} \text{ kg}\cdot\text{m}^2 \longrightarrow 1.355 \times 10^{-6} \text{ kg}\cdot\text{m}^2$ (<strong>약 21% 증가</strong>)</li>
+<li><strong>가로방향 관성 모멘트 ($I_{xx}, I_{yy}$):</strong> 약 $1.549 \times 10^{-4} \text{ kg}\cdot\text{m}^2$ 유지 (<strong>0.08% 미만 변화</strong>)</li>
+</ul>
+<p>지름 10% 증가는 축방향 회전 관성의 21% 변화를 의미한다. 원본 정책(<code>365b.py</code>)이 재학습 없이 두꺼운 펜에서 84.9%(CPU 재현 88.3%) 성공률을 유지한 것은 형태 계산 체계가 일정 수준의 물리적 동역학 변형을 완충할 수 있음을 보여준다.</p>
+<h5 id="5-2-1-3초-적응-정책의-코드-해부-및-상호-검증-cross-check">5.2 1.3초 적응 정책의 코드 해부 및 상호 검증 (Cross-check)</h5>
+<p>저자는 1.3초 만에 두꺼운 펜에 적응 탐색을 완료했다고 주장하며 <code>365b-thick.py</code>를 제시하였다. 두 파이프라인의 인코딩 데이터를 정밀 비교 디코딩한 결과는 다음과 같다.</p>
+<ul>
+<li>176개 전체 관절 목표 중 <strong>62개(35.2%)가 수정됨</strong>.</li>
+<li>수정된 62개 중 55개는 단 1단계 양자화 단위인 $\pm 0.014\text{ rad} \approx \pm 0.8^\circ$ 변화함. 6개는 $\pm 0.028\text{ rad}$, 1개는 $+0.042\text{ rad}(\approx 2.4^\circ)$ 수정됨.</li>
+<li>22개 관절 중 21개 관절의 목표값이 미세 조정되었으며, 8개 자세 전체에 고르게 분산됨.</li>
+<li>위상 선택 수식 및 연산 구조는 $100%$ 동일하며, 문자열 치환을 통해 365바이트 크기를 보존함.</li>
+</ul>
+<h6 id="상호-검증-cross-check-에-의한-특화-입증">상호 검증(Cross-check)에 의한 특화 입증</h6>
+<p>조정 정책(<code>365b-thick.py</code>)을 얇은 원본 펜(16mm)에 적용한 상호 검증 결과, 성공률이 75.0% (96/128)로 감소하였다(원본 정책 86.7% 대비 $11.7%$p 하락, McNemar $p \approx 0.008$).</p>
+<p>이 결과는 1.3초 적응의 실체가 근본적 해법의 재학습이 아니라, 기존 한계주기 궤적표를 특정 형상 파라미터에 맞추어 조정한 기하학적 국소 미세 조정(Local Fine-tuning)임을 명백히 증명한다.</p>
+<h5 id="5-3-일반화-주장의-미검증-경계">5.3 일반화 주장의 미검증 경계</h5>
+<p>10% 두꺼운 펜 데이터는 단일 물리 파라미터(지름) 변형에 대한 국소 강건성으로 제한하여 해석해야 한다. 다음 영역은 전혀 검증되지 않았다.</p>
+<ul>
+<li>펜의 길이, 질량, 질량 중심 위치의 독립적 변화 및 마찰 계수 변동</li>
+<li>20% 이상의 큰 형상 파라미터 변형 조건</li>
+<li>연속적 관측 잡음, 제어 지연, 관측 누락 및 제어 주파수 변동</li>
+<li>손목 및 팔 자유도의 회동 조건</li>
+<li>외부 외력 충격 및 질량 불균형 환경</li>
+<li>실물(Physical) 로봇 액추에이터 지연, 백래시 및 관절 유연성(Flexibility)</li>
+</ul>
+<hr />
+<h4 id="6-신경망-비교의-공정성-및-beating-neural-nets-의-실체-neural-network-comparison-fairness">6. 신경망 비교의 공정성 및 &quot;Beating Neural Nets&quot;의 실체 (Neural Network Comparison Fairness)</h4>
+<h5 id="6-1-과제-프로토콜-대조표-task-protocol-comparison-table">6.1 과제 프로토콜 대조표 (Task Protocol Comparison Table)</h5>
+<p>저자는 365바이트 정책(89.2%)이 Unitree 공식 신경망(6.9%)을 능가했다고 주장한다. 그러나 두 제어기가 풀도록 설계된 과제 프로토콜은 완전히 상이하다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">평가 항목</th>
+<th style="text-align:left">본 과제 (<code>beating-neural-nets</code>)</th>
+<th style="text-align:left">Unitree 공식 과제 (<code>unitree_dex5s_pen_spin</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>과제 목적</strong></td>
+<td style="text-align:left">공중에서 무작위 자유 낙하하는 펜을 받아 60초간 유효 회전 10회 이상 유지</td>
+<td style="text-align:left">사전 등록된 사람의 시연(Demo) 궤적 10개를 정밀 추종 완주</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>초기 상태</strong></td>
+<td style="text-align:left">모든 관절 각도 0에서 시작, 공중에서 무작위 자유 낙하하는 펜</td>
+<td style="text-align:left">시연 궤적 첫 프레임 자세에서 시작, 펜이 이미 손 안에 잡힌 상태</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>관측 체계</strong></td>
+<td style="text-align:left">낙하 직전 단 1회, 6차원 스칼라 입력</td>
+<td style="text-align:left">관절 위치·속도, 잡음 카메라, 이전 행동, 참조 궤적 포함 연속 폐루프 관측</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>성공 조건</strong></td>
+<td style="text-align:left">손 접촉, 바닥 미접촉, 60초간 10회 수평 방위각 회전</td>
+<td style="text-align:left">시연 완주, 펜 위치 오차 5.5 cm 이내, 기울기 오차 $65^\circ$ 이내</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>공식 보고 성능</strong></td>
+<td style="text-align:left"><strong>89.2%</strong> ( 저자 보고 1,024 시드 기준 )</td>
+<td style="text-align:left"><strong>93.4%</strong> ( 공식 벤치마크 1,195 / 1,280 평가 기준 )</td>
+</tr>
+</tbody>
+</table>
+<h5 id="6-2-6-9-전이-성과의-정확한-해석">6.2 6.9% 전이 성과의 정확한 해석</h5>
+<p>Unitree 신경망 모델이 저자의 과제에서 기록한 6.9%(71/1,024) 성공률은 &quot;데모 추종 목적으로 학습된 폐루프 신경망을 초기 조건과 과제 목표가 상이한 자유 낙하 과제로 제로샷 전이했을 때 발생하는 전이 실패&quot;를 의미한다.</p>
+<p>이 결과는 신경망 제어 기법의 한계를 증명하지 않는다. 동일한 6차원 단일 관측과 낙하 조건을 바탕으로 처음부터 학습된(Trained from scratch) 공정한 신경망 기준선(Baseline)이 대조군에 존재하지 않는다. 본 벤치마크는 규정상 &quot;신경망 사용 금지&quot;를 전제로 설계되어 공정한 신경망 대조군이 부재하다.</p>
+<h5 id="6-3-탐색-비용-search-cost-대-배포-모델-크기의-분리">6.3 탐색 비용(Search Cost) 대 배포 모델 크기의 분리</h5>
+<p>Unitree의 신경망 체크포인트 파일 크기는 123.7 MB에 달하는 반면, 본 정책은 365바이트로 수천 배 소형화되어 배포 모델 크기 및 런타임 추론 연산량 면에서 매우 효율적이다.</p>
+<p>그러나 이러한 배포 표현의 우위가 <strong>지능 생성 및 탐색 비용의 우위</strong>를 의미하지 않는다. 365바이트 소스 코드를 발굴하고 176개 관절 목표를 탐색한 주체는 대규모 시뮬레이션 계산 예산과 프런티어 코딩 에이전트(Astra 6.3 LLM)이다. 오프라인 탐색 단계에서 막대한 신경망 추론 연산이 투입되었으므로 &quot;신경망 없이 만들어졌다&quot;는 해석은 오해이며, 거대한 탐색 연산 결과값을 초소형 결정론적 코드 정책으로 저장한 <strong>역할 분업 구조</strong>로 평가해야 한다.</p>
+<hr />
+<h4 id="7-독립-검증-사실-증거의-빈칸-그리고-sim-to-real-한계-evidence-gaps-sim-to-real">7. 독립 검증 사실, 증거의 빈칸, 그리고 Sim-to-Real 한계 (Evidence Gaps &amp; Sim-to-Real)</h4>
+<h5 id="7-1-독립-검증-항목-vs-저장소-미공개-미검증-항목">7.1 독립 검증 항목 vs. 저장소 미공개 미검증 항목</h5>
+<p>본 분석 보고서를 통해 직접 검증된 사실과 미공개 영역의 대조 리스트는 다음과 같다.</p>
+<h6 id="1-독립-검증-완료-항목">1) 독립 검증 완료 항목</h6>
+<ul>
+<li><code>365b.py</code> 파일 크기 365바이트, UTF-8 330문자 및 176개 관절 목표 인코딩 확인.</li>
+<li>디코딩 수식의 $0.014\text{ rad} \approx 0.80^\circ$ 분해능 및 목표 범위 검증.</li>
+<li>관측 6개 중 3개만 활용하는 복소수 거듭제곱 각도 근사 및 3비트 위상 선택 메커니즘 해부.</li>
+<li>공개 CPU 평가기 기반 128개 시드 재현 성공률(16mm: 86.7%, 17.6mm 조정본: 92.2%) 확인.</li>
+<li>64개 시드 고정 위상 소거실험을 통한 위상 선택 로직의 2배 성능 향상 입증.</li>
+<li><code>365b-thick.py</code> 상호 역검증에 따른 성공률 하락(75.0%) 및 국소 미세 조정 특성 입증.</li>
+</ul>
+<h6 id="2-저장소-미공개-독립-미검증-항목">2) 저장소 미공개 / 독립 미검증 항목</h6>
+<ul>
+<li>저자가 보고한 1,024개 GPU 시뮬레이션(MuJoCo-Warp) 원시 시드별 로그.</li>
+<li>Unitree 신경망 전이 평가 시 적용된 '참조 동작 선택기' 코드 및 스크립트.</li>
+<li>1.3초 적응을 실행한 알고리즘 스크립트, 목적함수 및 최적화 로그.</li>
+<li>LLM 에이전트 개발 과정의 대화 프롬프트, 소요 토큰 수 및 탐색 시뮬레이션 타임스텝 연산 예산.</li>
+<li>시뮬레이션 대회 원본 제출 인터페이스(<code>plan(eye)</code>)와 공개 실행 코드(<code>play(eye)</code>) 간의 일치성.</li>
+</ul>
+<h5 id="7-2-평가-설계-및-시뮬레이터-차이">7.2 평가 설계 및 시뮬레이터 차이</h5>
+<ul>
+<li><strong>시뮬레이터 솔버 이질성:</strong> CPU MuJoCo 3.15.0과 GPU MuJoCo-Warp 간의 비스무스(Contact) 솔버 연산 오차로 인해 성공률에 $2\sim 3%$ 수준의 변동이 발생할 수 있음.</li>
+<li><strong>고정 평가 표본:</strong> 공개된 128개 CPU 시드는 고정 홀드아웃 세트이므로 개발 과정에서의 과적합(Overfitting) 가능성을 완전히 배제할 수 없음.</li>
+<li><strong>결정론적 정책:</strong> 본 정책은 무작위성이 없는 확정적(Deterministic) 함수이며, 시드별 성공률 차이는 정책의 확률적 동요가 아닌 낙하 초기 조건의 분포 특성에 기인함.</li>
+</ul>
+<h5 id="7-3-sim-to-real-미검증-요소">7.3 Sim-to-Real 미검증 요소</h5>
+<p>본 저장소에는 실물(Physical) 로봇 대상 실험 결과가 부재하다. 실물 전이 시 다음 요인들에 의해 시뮬레이션의 한계주기가 파괴될 위험이 존재한다.</p>
+<ul>
+<li>액추에이터 제어 지연 및 토크 출력 한계</li>
+<li>관절 백래시(Backlash) 및 구조적 유연성</li>
+<li>실물 펜과 손가락 피부 표면 간의 실제 마찰 계수 불일치</li>
+<li>시각 센서의 관측 지연 및 시차 오차</li>
+</ul>
+<hr />
+<h4 id="8-종합-결론-및-향후-검증을-위한-제언-final-verdict-future-recommendations">8. 종합 결론 및 향후 검증을 위한 제언 (Final Verdict &amp; Future Recommendations)</h4>
+<h5 id="8-1-최종-판정-및-지능-캐시-cache-로서의-코드-평가">8.1 최종 판정 및 지능 캐시(Cache)로서의 코드 평가</h5>
+<p>본 분석 보고서의 종합 판정은 다음과 같다.</p>
+<p><strong>365바이트 펜 돌리기 정책은 고정 손목과 시뮬레이션이라는 통제된 환경에서 형태 계산과 3비트 관측 선택을 결합하여 86~92%의 높은 성공률을 달성한 인상적인 기술적 성과이다. 그러나 이는 공정한 대조군 조건에서 신경망 제어기를 이긴 것이 아니며, 범용 로봇 조작 성능의 우위를 입증하지도 않는다.</strong></p>
+<p>본 성과의 핵심 학술적 가치는 <strong>&quot;지능의 캐시(Reflex Cache)로서의 코드 정책&quot;</strong> 개념의 실증에 있다. 온라인 추론 시점에 수십 MB 규모의 신경망 모델 전방 계산(MLP Forward pass)을 수행하는 대신, 오프라인 단계에서 거대한 LLM 에이전트 탐색 연산 비용을 투입하여 얻은 해를 365바이트 크기의 초소형 결정론적 코드 정책(Single CPU cycle string slicing)으로 압축·배포할 수 있음을 보여준다.</p>
+<h5 id="8-2-과학적-입증을-위한-6대-추가-실험-과제-recommendations">8.2 과학적 입증을 위한 6대 추가 실험 과제 (Recommendations)</h5>
+<p>&quot;신경망과의 공정한 비교&quot; 주장을 과학적으로 정당화하기 위해 다음 6가지 추가 실험을 제안한다.</p>
+<ol>
+<li><strong>공정한 신경망 기준선(Baseline) 구축:</strong> 동일 6차원 단일 관측, 동일 낙하 분포, 동일 성공 지표를 적용하여 처음부터 학습시킨 소형 신경망 제어기와 직접 대조할 것.</li>
+<li><strong>원시 로그 및 탐색 연산 예산 공개:</strong> 1,024개 시드별 평가 원시 로그와 탐색에 투입된 LLM 토큰 수, 시뮬레이션 연산량을 명시할 것.</li>
+<li><strong>다차원 강건성(Robustness) 평가:</strong> 펜 지름 외에도 길이, 질량, 마찰 계수, 제어 지연, 임의 외력 충격에 대한 다차원 성공률 곡선을 제시할 것.</li>
+<li><strong>과제 범위 확장:</strong> 손목 자유도 허용, 궤적 변경, 장시간 유지 및 연속 펜 낙하 수용 과제로 평가 범위를 확장할 것.</li>
+<li><strong>폐루프 소형 코드 정책과의 비교:</strong> 지속적인 관측 피드백을 수용하는 소형 룰 기반 코드 정책과의 성능 경계선을 지도화할 것.</li>
+<li><strong>표준화된 정책 크기 보고 체계 도입:</strong> 런타임 엔진, 시뮬레이터, 제어기 직렬화 크기를 명확히 분리하여 공정하게 비교 보고할 것.</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../kinds/document/">문서</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li></ul></section>
+</main>
+</body>
+</html>

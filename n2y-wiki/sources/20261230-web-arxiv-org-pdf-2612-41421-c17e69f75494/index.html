@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning to Trade Efficiently with Financial World Models</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Learning to Trade Efficiently with Financial World Models</h1>
+<p class="page-meta">논문 · 2026-12-30</p>
+<h2 id="요약">요약</h2>
+<p>금융 월드 모델 LeJEPA-WM이 직접 정책 학습보다 적은 연산으로 우수한 샤프 지수와 위험 관리를 달성했다는 연구 해설.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/paper/">논문</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://arxiv.org/pdf/2612.41421">출처</a> · <a href="https://www.youtube.com/watch?v=ChpCsezxQ3I">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/world-model/">World Model</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/a-guthrie/">알렉스 거스리</a></li>
+<li><a href="../../entities/people/bradford-levy/">브래드포드 레비</a></li>
+<li><a href="../../entities/people/humzah-merchant/">험자 머천트</a></li>
+<li><a href="../../entities/people/randall-balestriero/">랜달 발레스트리에로</a></li>
+<li><a href="../../entities/people/s-mahns/">스티븐 만스</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/capital-markets/">자본시장</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="금융-월드-모델-기반-효율적-트레이딩-연구-해설-보고서">금융 월드 모델 기반 효율적 트레이딩 연구 해설 보고서</h3>
+<hr />
+<h5 id="1-개요-overview">1. 개요 (Overview)</h5>
+<p>[사실] 본 연구 보고서는 금융 시장처럼 신호 대 잡음비(Signal-to-Noise Ratio, SNR)가 극도로 낮은 환경에서 고정된 연산 예산(Compute budget)이 주어졌을 때, '세상의 동역학을 예측하도록 학습하는 모델(World Modeling)'이 '목적 함수에 따라 행동을 직접 학습하는 모델(Direct Policy Learning)'보다 연산 효율성 및 최적화 성과 측면에서 우수한가에 대한 근본적인 질문을 다룹니다.</p>
+<p>[소스의 주장] 연구진은 &quot;모델이 최종적으로 평가받는 목적 함수가 반드시 모델이 가장 효과적으로 학습하는 목적 함수일 필요는 없다(The objective by which a model is ultimately evaluated need not be the objective under which it most effectively learns)&quot;는 철학적 명제를 제시합니다. 금융 시장에서는 최종 경제적 목표(예: 포트폴리오 샤프 지수 최적화)가 명확하고 미래 수익률 데이터라는 직접적인 지도 신호가 존재함에도 불구하고, 비예측성 잡음이 지배적인 특성으로 인해 직접 지도학습 모델은 극심한 그래디언트 잡음 속에서 예측 구조와 의사결정 규칙을 동시에 학습해야 하는 한계에 직면합니다. 소스는 이러한 문제를 해결하기 위해 작업 불가지론적 예측 구조 학습(Task-agnostic predictive learning)과 작업 특화 정책 학습(Task-specific policy learning)을 분리하는 이론적 프레임워크와 이를 실증한 금융 월드 모델 'LeJEPA-WM'을 제시합니다.</p>
+<p>[작성자 해석] 퀀트 트레이딩 실무 관점에서 이는 고차원 시장 관측 데이터로부터 재사용 가능한 시장 동역학 표현을 학습하는 과정과, 거래 비용 및 위험을 고려하여 포트폴리오 비중을 결정하는 단계를 연산 구조적으로 격리함을 의미합니다. 높은 신호 대 잡음비를 갖는 잠재 표현 예측 단계에 연산 예산의 대부분을 할당하고, 잡음이 심한 포트폴리오 샤프 지수 최적화 단계는 경량화된 정책 헤드(Policy head)에 한정시킴으로써 그래디언트 추정 오차를 최소화하는 메커니즘입니다.</p>
+<p>[사실] 10개년(2015~2024년) 백테스팅 및 엄격한 주식별 실효 호가 스프레드 비율(Effective-to-Quoted spread ratio, EFQ) 거래 비용 모델 평가 결과, LeJEPA-WM은 기존의 직접 지도학습 모델(Supervised baseline) 및 수익률 직접 예측 모델(Frozen return baseline) 대비 현저히 적은 트레이닝 연산량(FLOPs)으로 우수한 아웃오브샘플(Out-of-sample) 순 샤프 지수(Net Sharpe ratio)와 포트폴리오 위험 관리 성과를 달성했습니다.</p>
+<hr />
+<h5 id="2-주요-논점-main-key-arguments">2. 주요 논점 (Main Key Arguments)</h5>
+<h6 id="2-1-논점-1-연산-예산-분리와-그래디언트-신호-대-잡음비-snr-의-이론적-이점">2.1. 논점 1: 연산 예산 분리와 그래디언트 신호 대 잡음비(SNR)의 이론적 이점</h6>
+<p>[사실] 소스는 예측 학습과 정책 학습의 분리가 제공하는 연산 이점을 국소 그래디언트 추정 기준(Local gradient-estimation criterion)을 통해 수학적으로 정형화합니다.</p>
+<ol>
+<li>
+<p><strong>작업 불가지론적(Task-agnostic) 예측 학습의 유용성</strong></p>
+<ul>
+<li>[사실] 하위 목표가 명확하더라도, 잡음이 많은 작업 특화 손실 함수를 거쳐 대규모 모델 전체로 그래디언트를 역전파하는 것은 연산 비용이 매우 높습니다.</li>
+<li>[소스의 주장] 예측 월드 모델링은 최종 경제적 목적과 독립적으로 고차원 시장 관측 데이터로부터 재사용 가능한 시장 동역학 구조를 효율적으로 습득하게 합니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>그래디언트 SNR과 상대 평균제곱오차(Relative MSE)의 관계</strong></p>
+<ul>
+<li>[사실] 파라미터 $\vartheta$에 대한 미니배치 손실의 그래디언트를 $G$, 참 참값 그래디언트를 $g = \mathbb{E}[G]$, 그래디언트 공분산을 $\Sigma = \text{Cov}(G)$라 할 때, 그래디언트 신호 대 잡음비(SNR)는 다음과 같이 정의됩니다.
+$$SNR = \frac{|g|^2}{\text{tr}(\Sigma)}$$</li>
+<li>[사실] $N$번의 독립적인 그래디언트 평가를 수행할 때 상대 평균제곱오차 $V$는 다음과 같습니다.
+$$V = \frac{\mathbb{E}[|\hat{g}_N - g|^2]}{|g|^2} = \frac{1}{N \cdot SNR}$$</li>
+<li>[사실] 평가당 연산 비용이 $c$ FLOPs이고 총 연산 예산이 $C$일 때, $N \approx C/c$가 되어 상대 오차는 $\frac{c}{C \cdot SNR}$ 비율로 결정됩니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>최적 연산 배분율($\alpha^*$) 및 요구량 비교 비율 도출</strong></p>
+<ul>
+<li>[사실] 전체 연산 예산 $C$ 중 예측 학습에 배분하는 비율을 $\alpha$, 정책 학습에 배분하는 비율을 $1-\alpha$라 하고, 각 단계의 비용과 SNR을 $(c_f, S_f)$, $(c_h, S_h)$라 할 때, 총 상대 그래디언트 추정 오차 $V_{\text{hier}}(\alpha) = V_f + V_h$를 최소화하는 최적 배분율 $\alpha^<em>$는 다음과 같습니다.
+$$\alpha^</em> = \frac{1}{1 + \sqrt{\frac{c_h}{c_f} \frac{S_f}{S_h}}}$$</li>
+<li>[사실] 이를 바탕으로 도출된 계층적 학습과 직접 지도학습($V_s = \frac{c_s}{C S_s}$) 간의 연산 요구량 비교 비율은 다음과 같습니다.
+$$\frac{V_{\text{hier}}(\alpha^*)}{V_s} = \left( \sqrt{\frac{c_f}{c_s} \frac{S_s}{S_f}} + \sqrt{\frac{c_h}{c_s} \frac{S_s}{S_h}} \right)^2$$</li>
+</ul>
+</li>
+<li>
+<p><strong>1단계 대비 2단계 평가 횟수 비율 공식 및 연산 배분 메커니즘</strong></p>
+<ul>
+<li>[사실] 최적 연산 배분율 하에서 예측 단계 평가 횟수 $N_f^<em>$와 정책 단계 평가 횟수 $N_h^</em>$의 비율(Equation 6)은 다음과 같이 산출됩니다.
+$$\frac{N_h^<em>}{N_f^</em>} = \frac{1-\alpha^<em>}{\alpha^</em>} \frac{c_f}{c_h} = \sqrt{\frac{c_f}{c_h} \frac{S_f}{S_h}}$$</li>
+<li>[작성자 해석] 이 공식은 월드 모델 구조의 연산적 본질을 명확히 보여줍니다. 예측 단계의 SNR이 매우 높고($S_f \gg S_h$), 정책 헤드가 매우 경량화되어 있을수록($c_h \ll c_f$), 연산 예산(FLOPs)의 대부분은 예측 학습($\alpha^* \approx 0.95\sim 0.98$)에 배분되지만, 실제 그래디언트 업데이트 평가 횟수($N_h^*$) 측면에서는 경량화된 정책 헤드를 예측 단계보다 훨씬 더 많이(약 20~47배) 수행함을 의미합니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>고정 고정 비용($F$) 및 연산량 의존적 그래디언트 통계로의 확장</strong></p>
+<ul>
+<li>[사실] 예측 잠재 표현 생성 등 사전 준비에 고정 비용 $F$가 발생할 경우($0 \le F &lt; C$), 총 예측 연산 비율은 $\frac{F}{C} + \left(1 - \frac{F}{C}\right)\alpha^*$가 되며, 연산 요구량 비교 비율에는 $\frac{C}{C-F}$의 보정 계수가 곱해집니다(Appendix A.1).</li>
+<li>[사실] 연산 진행 및 체크포인트 변경에 따라 local SNR과 연산 비용이 변화하는 연산 의존적 비율 $A(\alpha) = \frac{c_f(\alpha)}{S_f(\alpha)}$, $D(\alpha) = \frac{c_h(\alpha)}{S_h(\alpha)}$를 고려할 때, 최적 조건식은 $- \frac{A(\alpha)}{\alpha^2} + \frac{D(\alpha)}{(1-\alpha)^2} + \frac{A'(\alpha)}{\alpha} + \frac{D'(\alpha)}{1-\alpha} = 0$으로 확장됩니다(Appendix A.2).</li>
+</ul>
+</li>
+<li>
+<p><strong>정책 헤드 SNR 상승 없이 발생하는 연산적 이점 메커니즘</strong></p>
+<ul>
+<li>[소스의 주장] 만약 정책 헤드의 SNR이 직접 지도학습과 동일하더라도($S_h = S_s$), $\frac{V_{\text{hier}}(\alpha^*)}{V_s} = \left(\sqrt{\frac{c_f}{c_s} \frac{S_s}{S_f}} + \sqrt{\frac{c_h}{c_s}}\right)^2$ 이므로, 예측 단계의 SNR이 충분히 높고($S_f \gg S_s$) 정책 헤드가 경량화되어 있다면($c_h \ll c_s$), 이 비율은 1 미만이 되어 확실한 연산 예산 절감 이점을 획득합니다.</li>
+<li>[작성자 해석] 계층적 학습의 핵심 이점은 정책 최적화 자체의 잡음을 줄이는 것뿐만 아니라, 잡음이 지배적인 지도 신호가 처리되는 연산 공간을 전체 대형 트랜스포머 아키텍처가 아닌 극히 경량화된 MLP 구조로 국한시킴으로써 시스템 전체의 그래디언트 추정 오차 효율성을 극대화하는 데 있습니다.</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h6 id="2-2-논점-2-lejepa-wm-프레임워크의-3단계-구조와-작동-메커니즘">2.2. 논점 2: LeJEPA-WM 프레임워크의 3단계 구조와 작동 메커니즘</h6>
+<p>[사실] LeJEPA-WM 프레임워크는 사전 학습된 인코더, 인과 트랜스포머(Causal Transformer) 기반 다이내믹스 모델, 경량 정책 헤드(Policy head)의 3단계 파이프라인으로 구성되며, 각 단계 완료 후 이전 단계 파라미터는 동결(Frozen)됩니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">단계 (Stage)</th>
+<th style="text-align:left">구성 요소 (Component)</th>
+<th style="text-align:left">입력 및 증강 기법</th>
+<th style="text-align:left">학습 목표 및 손실 함수 (Loss)</th>
+<th style="text-align:left">동결 사유 및 연산 특성</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>1단계</strong></td>
+<td style="text-align:left"><strong>인코더 (Encoder)</strong></td>
+<td style="text-align:left">15분 단위 주식 뷰 (호가/체결 데이터), 시간 워핑(Time warping) 증강</td>
+<td style="text-align:left">LeJEPA 자기지도학습 손실 ($|z_a - z_b|^2 + \lambda \text{SIGReg}(z)$)</td>
+<td style="text-align:left">주가 변화 신호 보존 (동합동 학습 시 변동성·스프레드 등 고정 특징으로의 붕괴 방지)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2단계</strong></td>
+<td style="text-align:left"><strong>다이내믹스 모델 (Dynamics Model)</strong></td>
+<td style="text-align:left">백투백(Back-to-back) 윈도우 표현 시퀀스 (당일 + 이전 2 거래일)</td>
+<td style="text-align:left">MSE Loss (상위 64개 화이트닝 주성분 대상 백워드 예측 $\hat{z}_{k+1}$)</td>
+<td style="text-align:left">비액션 조건부(Action-agnostic) 인과 트랜스포머, 2단계 완료 후 동결</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3단계</strong></td>
+<td style="text-align:left"><strong>정책 헤드 (Policy Head)</strong></td>
+<td style="text-align:left">예측 잠재 표현 $\hat{z}_i$ + 부가 입력 $a_i$ (스프레드, 변동성, 시간, 비용)</td>
+<td style="text-align:left">거래 비용 공제 후 포트폴리오 순 샤프 지수 최적화 ($\mathcal{L} = -\hat{\mu}/\hat{\sigma}$)</td>
+<td style="text-align:left">2개 은닉층 MLP, 128일 대규모 미니배치 사용, 헤드 파라미터만 업데이트</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>[소스 상세 설명 - 1단계 인코더]: 15분 단위 주식 뷰를 독립적으로 정규화하여 절대 가격 수준에 의한 편향을 제거하고 시간 워핑 증강을 적용해 LeJEPA 구조로 사전 학습합니다. 인코더와 다이내믹스 모델을 엔드투엔드(End-to-End)로 공동 학습할 경우, 인코더가 가격 변화 신호를 버리고 변동성이나 호가 스프레드 같은 지속적 특징만 학습하는 표상 붕괴(Representation collapse) 현상이 발생하므로 인코더를 동결합니다.</li>
+<li>[소스 상세 설명 - 2단계 다이내믹스 모델]: 동결된 인코더의 표현 시퀀스를 인과 트랜스포머에 입력하여 다음 윈도우의 잠재 표현 $\hat{z}_{k+1}$을 예측합니다. 개인의 거래가 시장 전체 동역학에 영향을 미치지 않는다는 외생적 동역학(Exogenous dynamics) 가정에 따라 액션 조건(Action conditioning)은 제외됩니다.</li>
+<li>[소스 상세 설명 - 3단계 정책 헤드 수식 및 최적화]: 정책 헤드는 2개 은닉층을 가진 경량 MLP로 구성됩니다. 예측 표현 $\hat{z}_i$와 부가 정보 $a_i$(스프레드, 변동성, 거래 시간대, 비용 수준)를 입력받아 최종 거래 규모 $w_i$를 산출합니다.
+<ul>
+<li>[사실] 정책 헤드의 출력 수식(Equation 7)은 다음과 같습니다.
+$$(u_i, v_i, s_i) = \text{MLP}_\theta(\hat{z}_i, a_i), \quad w_i = \kappa e^{s_i} \frac{(1+u_i) \beta^\top \hat{z}<em>i + \sigma</em>\beta v_i}{\tilde{\sigma}_i}$$
+여기서 $\tilde{\sigma}<em>i$는 중앙값 대비 주식의 과거 변동성, $\sigma</em>\beta$는 $\beta^\top \hat{z}_i$의 표준편차, $\kappa$는 고정 스케일입니다. $\beta$는 잠재 표현과 ML-MLP 최종 레이어의 릿지 회귀(Ridge regression)를 통해 초기화되어 &quot;변동성 대비 수익률 예측&quot; 지점에서 학습을 시작합니다.</li>
+<li>[사실] 포트폴리오 샤프 손실 함수 분해식(Appendix B): 15분 윈도우 $t$, 거래일 $d$의 손익 $\pi_i = w_i(r_i - c(h_i^{\text{in}} + h_i^{\text{out}}))$에 대해 배치 손실 $\mathcal{L} = -\hat{\mu}/\hat{\sigma}$의 개별 샘플 그래디언트 가중치 $\ell_i$는 다음과 같이 분해됩니다.
+$$\ell_i = -\omega_{d(i),t(i)} \pi_i, \quad \omega_{d,t} = \frac{1}{T\hat{\sigma}} \left( 1 - \frac{\hat{\mu}}{\hat{\sigma}} \frac{P_{d,t} - \hat{\mu}}{\hat{\sigma}} \right)$$
+이 가중치 $\omega_{d,t}$는 해당 윈도우의 손익 $P_{d,t}$가 배치 평균을 초과할 때 축소되며, 배치 평균보다 $\hat{\sigma}/\hat{\mu}$ 표준편차 이상 높아지면 음수로 전환되어 과도한 위험 집중을 자동 억제합니다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h6 id="2-3-논점-3-10개년-백테스팅-성과-및-기준-모델과의-연산-효율-비교">2.3. 논점 3: 10개년 백테스팅 성과 및 기준 모델과의 연산 효율 비교</h6>
+<p>[사실] 2015년부터 2024년까지 10개년에 걸쳐 유동성 주식(Liquid stocks) 및 전체 주식(Full sample)을 대상으로 수행한 백테스팅 성과 및 학습 연산량 비교 결과는 다음과 같습니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">평가 대상 모델</th>
+<th style="text-align:left">유동성 주식 순 샤프 지수 (Net Sharpe)</th>
+<th style="text-align:left">전체 주식 순 샤프 지수 (Net Sharpe)</th>
+<th style="text-align:left">거래 참여율 (% Traded)</th>
+<th style="text-align:left">학습 연산량 (Training FLOPs)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>LeJEPA-WM (본 연구)</strong></td>
+<td style="text-align:left"><strong>8.55</strong> (최고 ~12 이상)</td>
+<td style="text-align:left"><strong>11.86</strong></td>
+<td style="text-align:left"><strong>0.353</strong> (35.3%)</td>
+<td style="text-align:left"><strong>낮음</strong> ($\approx 3.8 \times 10^{17}$)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Frozen Return baseline</strong></td>
+<td style="text-align:left">6.81</td>
+<td style="text-align:left">8.71</td>
+<td style="text-align:left">0.285 (28.5%)</td>
+<td style="text-align:left">중간 ($\approx 1.2 \times 10^{18}$)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Supervised (Sharpe) baseline</strong></td>
+<td style="text-align:left">7.43</td>
+<td style="text-align:left">9.43</td>
+<td style="text-align:left">0.211 (21.1%)</td>
+<td style="text-align:left">높음 ($\approx 1.4 \times 10^{18}$)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>[소스의 주장] LeJEPA-WM은 비교 대상 기준 모델들이 최대 3.5배 이상 많은 트레이닝 연산량(FLOPs)을 사용하더라도 전 연산 예산 구간에서 더 높은 아웃오브샘플 순 샤프 지수 및 거래 참여율을 기록했습니다.</li>
+</ul>
+<h6 id="핵심-어블레이션-연구-분석-core-ablation-studies">[핵심 어블레이션 연구 분석 (Core Ablation Studies)]</h6>
+<ol>
+<li>
+<p><strong>다이내믹스 모델의 필요성 검증 (Table 3)</strong></p>
+<ul>
+<li>[사실] 다이내믹스 모델을 제외하고 동결된 인코더의 최신 임베딩만 직접 정책 헤드에 입력하거나 과거 이력의 단순 평균을 입력하여 평가한 결과, 순 샤프 지수는 0.56~3.22 수준으로 급격히 붕괴되었으며 거래 참여율도 1.1%~4.2%로 저하되었습니다.</li>
+<li>[작성자 해석] 인코더 단독으로는 미래 가격 변동 신호를 충분히 포착하지 못하며, 시퀀스 예측을 수행하는 다이내믹스 트랜스포머 모델이 월드 모델 성과 창출의 필수 불가결한 핵심 요소임을 증명합니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>잠재 표현과 수익률 예측 특성의 결합 효과 (Table 2)</strong></p>
+<ul>
+<li>[사실] 월드 모델의 잠재 표현 $\hat{z}$와 Frozen Return 모델의 수익률 예측 특성을 결합(Concatenation)하여 정책 헤드를 재학습한 결과, 순 샤프 지수가 <strong>9.61(유동성 주식)</strong> / 12.66(전체 주식)으로 상승하고 거래 참여율 역시 각각 44%, 42%로 증가했습니다.</li>
+<li>[작성자 해석] 이는 자기지도 잠재 표현 예측과 직접적인 수익률 랭킹 예측이 시장 동역학의 서로 다른 상보적(Complementary) 정보 집합을 포착하고 있음을 보여주는 중요한 실무적 시사점입니다.</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h6 id="2-4-논점-4-시점-경과에-따른-성과-저하-원인-및-거래-전략-분석">2.4. 논점 4: 시점 경과에 따른 성과 저하 원인 및 거래 전략 분석</h6>
+<p>[사실] 2015년부터 2024년 백테스팅 기간 동안 평가된 모든 모델에서 순 샤프 지수와 거래 참여율이 시간에 따라 하락하는 경향이 관찰되었습니다 (Figure 4 참조).</p>
+<h6 id="성과-감소-요인-및-배치-크기-편향-분석">[성과 감소 요인 및 배치 크기 편향 분석]</h6>
+<ol>
+<li><strong>하이퍼파라미터 고정 문제</strong>: 2014년 검증 폴드에서 선택한 하이퍼파라미터(학습률, 배치 크기 등)를 10년간 재검증 없이 고정 적용함에 따라 시장 구조 변화에 대응하지 못했을 가능성이 존재합니다.</li>
+<li><strong>기술적 선행 편향(Technological look-ahead bias) 및 시장 효율성 증가</strong>: 과거 데이터 분석 시 후대에 개발된 알고리즘 아키텍처를 적용함에 따라 초기 성과가 인위적으로 높게 나타날 수 있습니다. 특히 비전 트랜스포머(ViT)가 도입된 2020년 말 직후인 2021년부터 성과 하락이 가장 뚜렷한데, 이는 기술 보급에 따른 시장 효율성 증대와 관련이 깊습니다.</li>
+<li><strong>재학습 부재 시 모델 진부화(Staleness)</strong>: 모델을 연도별로 재학습하지 않고 후속 연도에 그대로 평가할 경우 성과가 급격히 저하되었습니다 (Figure 8 참조).</li>
+<li><strong>미니배치 샤프 지수의 편향(Bias) 구조 (Figure 6)</strong>:
+<ul>
+<li>[사실] 정책 학습 시 미니배치 크기가 작으면 일간 손익 변동성이 과소평가되어 미니배치 샤프 지수가 모집단 샤프 지수보다 인위적으로 부풀려지는 편향이 발생합니다 (1일 배치의 경우 비용 미반영 시 약 1.4배, 비용 반영 시 1.7~1.9배 인플레이션 발생).</li>
+<li>[사실] 미니배치 크기 감도 실험(Figure 7) 결과, 정책 헤드는 128일 배치에서 최고 성과를 보인 반면, 지도학습 baseline은 4~16일의 소형 배치에서 성과가 높고 배치가 커질수록 성과가 급감했습니다.</li>
+</ul>
+</li>
+</ol>
+<h6 id="포트폴리오-레벨-실증-성과-및-꼬리-위험-분석-table-4-기준">[포트폴리오 레벨 실증 성과 및 꼬리 위험 분석 (Table 4 기준)]</h6>
+<p>[사실] 10개년 백테스트 데이터를 바탕으로 일간 포트폴리오 단위로 집계한 포트폴리오 레벨의 성과 및 파마-프렌치(Fama-French) 팩터 회귀 분석 결과는 다음과 같습니다 (유동성 주식 기준).</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">평가 지표 (Portfolio Metrics)</th>
+<th style="text-align:left">LeJEPA-WM (본 연구)</th>
+<th style="text-align:left">Frozen Return Baseline</th>
+<th style="text-align:left">Supervised (Sharpe) Baseline</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>연간 수익률 (Annual Return)</strong></td>
+<td style="text-align:left"><strong>14.25%</strong></td>
+<td style="text-align:left">10.49%</td>
+<td style="text-align:left">11.43%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>연간 변동성 (Annual Volatility)</strong></td>
+<td style="text-align:left"><strong>2.40%</strong></td>
+<td style="text-align:left">1.53%</td>
+<td style="text-align:left">4.50%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>일간 샤프 지수 (Daily Sharpe)</strong></td>
+<td style="text-align:left"><strong>5.93</strong></td>
+<td style="text-align:left">6.84</td>
+<td style="text-align:left">2.54</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>6-Factor Alpha (연율화, t-stat)</strong></td>
+<td style="text-align:left"><strong>12.59% (9.4)</strong></td>
+<td style="text-align:left">8.83% (12.3)</td>
+<td style="text-align:left">9.71% (6.1)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>시장 베타 (Market $\beta$, s.e.)</strong></td>
+<td style="text-align:left"><strong>-0.004 (0.009)</strong></td>
+<td style="text-align:left">-0.003 (0.005)</td>
+<td style="text-align:left">0.000 (0.005)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>6-Factor $R^2$ (%)</strong></td>
+<td style="text-align:left"><strong>1.2%</strong></td>
+<td style="text-align:left">0.6%</td>
+<td style="text-align:left">0.2%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>최악의 일간 수익률 (Worst Day)</strong></td>
+<td style="text-align:left"><strong>-0.42%</strong></td>
+<td style="text-align:left">-0.44%</td>
+<td style="text-align:left"><strong>-7.86%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>최악의 월간 수익률 (Worst Month)</strong></td>
+<td style="text-align:left"><strong>-0.46%</strong></td>
+<td style="text-align:left">-0.67%</td>
+<td style="text-align:left"><strong>-7.23%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>수익 기록 월 비중 (Positive Months %)</strong></td>
+<td style="text-align:left"><strong>92.5%</strong></td>
+<td style="text-align:left">93.3%</td>
+<td style="text-align:left">83.3%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>상위 10개 종목 수익 기여도 (%)</strong></td>
+<td style="text-align:left"><strong>4.2%</strong></td>
+<td style="text-align:left">6.0%</td>
+<td style="text-align:left"><strong>25.8%</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>[작성자 해석] 직접 지도학습 모델(Supervised baseline)은 연간 수익률 11.43% 대비 최악의 일간 수익률이 -7.86%, 최악의 월간 수익률이 -7.23%에 달하고 상위 10개 종목이 전체 수익의 25.8%를 차지하는 극심한 종목 집중 위험과 꼬리 위험(Tail risk)을 노출했습니다. 반면 LeJEPA-WM은 상위 10개 종목 기여도가 4.2%에 불과하여 우수한 다변화 효과를 보였으며, 최악의 일간 손실이 -0.42%에 불과해 압도적인 리스크 관리 역량을 입증했습니다.</li>
+<li>[사실] 파마-프렌치 요인 회귀 분석 결과, 모든 모델의 시장 베타는 0에 가깝고 팩터 설명력($R^2 \le 1.2%$)이 극히 낮아 시장 지수 변동과 무관한 순수 앙상블 알파를 창출함이 확인되었습니다.</li>
+</ul>
+<hr />
+<h5 id="3-등장-인물-및-연구진-정보-key-authors-entities">3. 등장 인물 및 연구진 정보 (Key Authors &amp; Entities)</h5>
+<p>[사실] 소스 문서의 기재 사항을 바탕으로 작성된 연구진 및 인용 저자 정보는 다음과 같습니다. 소스에 구체적인 역할 설명이나 소속이 표기되지 않은 항목은 &quot;<strong>확인 불가</strong>&quot;로 명시합니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">이름 (한글 표기)</th>
+<th style="text-align:left">이름 (로마자 원문)</th>
+<th style="text-align:left">소속 기관 (Affiliation)</th>
+<th style="text-align:left">역할 및 기여도 (Role/Contribution)</th>
+<th style="text-align:left">이메일 및 연락처 (Contact Information)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">험자 머천트</td>
+<td style="text-align:left">Humzah Merchant</td>
+<td style="text-align:left">브라운 대학교 (Brown University)</td>
+<td style="text-align:left">주저자 (Equal contribution *)</td>
+<td style="text-align:left">humzah_merchant@brown.edu</td>
+</tr>
+<tr>
+<td style="text-align:left">브래드포드 레비</td>
+<td style="text-align:left">Bradford Levy</td>
+<td style="text-align:left">시카고 대학교 (University of Chicago)</td>
+<td style="text-align:left">공동 저자 및 지도 (Equal contribution *, Equal advising †)</td>
+<td style="text-align:left">bll@uchicago.edu</td>
+</tr>
+<tr>
+<td style="text-align:left">랜달 발레스트리에로</td>
+<td style="text-align:left">Randall Balestriero</td>
+<td style="text-align:left">브라운 대학교 (Brown University)</td>
+<td style="text-align:left">공동 지도 (Equal advising †)</td>
+<td style="text-align:left">randall_balestriero@brown.edu</td>
+</tr>
+<tr>
+<td style="text-align:left">알렉스 거스리</td>
+<td style="text-align:left">A. Guthrie</td>
+<td style="text-align:left"><strong>확인 불가</strong></td>
+<td style="text-align:left">인용 문헌 저자 (Towards Financial World Modeling)</td>
+<td style="text-align:left"><strong>확인 불가</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">스티븐 만스</td>
+<td style="text-align:left">S. Mahns</td>
+<td style="text-align:left"><strong>확인 불가</strong></td>
+<td style="text-align:left">인용 문헌 저자 (Towards Financial World Modeling)</td>
+<td style="text-align:left"><strong>확인 불가</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="4-주요-수치-및-시점-데이터-quantitative-data-timeline">4. 주요 수치 및 시점 데이터 (Quantitative Data &amp; Timeline)</h5>
+<h6 id="4-1-시점-및-기간-데이터">4.1. 시점 및 기간 데이터</h6>
+<ul>
+<li>[사실] <strong>백테스팅 전체 기간</strong>: 2015년 ~ 2024년 (총 10개년 아웃오브샘플 평가)</li>
+<li>[사실] <strong>검증 폴드 (Validation fold)</strong>: 2014년 (하이퍼파라미터 탐색 및 튜닝에 활용)</li>
+<li>[사실] <strong>학습 윈도우</strong>: 각 테스트 연도별 이전 5개 거래 연도 데이터 기반 롤링 학습 (예: 2015년 테스트 시 2010~2014년 데이터 활용)</li>
+<li>[사실] <strong>데이터 분할 단위</strong>: 15분 단위 주식 뷰(Window), 일일 22개 거래 결정 윈도우 (장 시작 3개 윈도우는 컨텍스트용, 마지막 윈도우 미거래)</li>
+<li>[사실] <strong>데이터 해상도 및 지연</strong>: Market-1T 데이터셋, 1Hz 상한 호가(Top-of-book) 및 캔들스틱 데이터. 거래 진입은 윈도우 시작 10초 후 실행하여 호가 바운싱 전략 배제.</li>
+</ul>
+<h6 id="4-2-연산량-및-파라미터-수치">4.2. 연산량 및 파라미터 수치</h6>
+<ul>
+<li>[사실] <strong>인코더 사전 학습 연산량</strong>: 약 $10^{17}$ FLOPs (공유 인코더)</li>
+<li>[사실] <strong>모델별 총 트레이닝 연산량 범위</strong>:
+<ul>
+<li>LeJEPA-WM: 약 $2.2 \times 10^{17} \sim 3.8 \times 10^{17}$ FLOPs</li>
+<li>Frozen Return Baseline: 약 $3.5 \times 10^{17} \sim 1.2 \times 10^{18}$ FLOPs</li>
+<li>Supervised (Sharpe) Baseline: 약 $1.8 \times 10^{17} \sim 1.4 \times 10^{18}$ FLOPs</li>
+</ul>
+</li>
+</ul>
+<h6 id="4-3-실증적-파라미터-및-거래-비용-산출-기준">4.3. 실증적 파라미터 및 거래 비용 산출 기준</h6>
+<ul>
+<li>[사실] <strong>거래 비용 램핑 (Cost Ramping)</strong>: 정책 헤드는 학습 초기 10% 동안 거래 비용을 0에서 100%로 선형 증가시킴. 지도학습 baseline은 학습 초기 50% 동안 선형 증가시킴 (두 방식 모두 약 25,000 거래일 분량).</li>
+<li>[사실] <strong>시간 시프트 복사본 (Time-shifted copies)</strong>: 정책 헤드 및 월드 모델은 롤링 연도의 <strong>10개 무작위 시간 시프트 복사본</strong>(1~899초 임의 오프셋)을 사용. 지도학습 baseline은 <strong>38개 복사본</strong>을 사용.</li>
+<li>[사실] <strong>최소 포지션 임계값 (Minimum Position Threshold)</strong>: 각 모델별 학습 기간 동안의 RMS(Root Mean Square) 포지션 크기 미만은 0으로 처리하는 포지션 필터링 적용.</li>
+<li>[사실] <strong>거래 비용 모델 (EFQ)</strong>: WRDS Intraday Indicators 기반 실효 스프레드 대비 매수/매도 호가 스프레드 비율($EFQ = \text{Effective Spread} / \text{Quoted Spread}$) 적용.</li>
+</ul>
+<h6 id="4-4-이론적-vs-실증적-연산-배분-비율-table-1-기준">4.4. 이론적 vs 실증적 연산 배분 비율 (Table 1 기준)</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분 (Category)</th>
+<th style="text-align:left">예측 단계 연산 비율 ($\alpha$)</th>
+<th style="text-align:left">연산 요구량 비율 ($V_{\text{hier}}/V_s$)</th>
+<th style="text-align:left">1단계 대비 2단계 평가 횟수 비율 ($N_h/N_f$)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>World Model (이론치)</strong></td>
+<td style="text-align:left">0.95 (범위: 0.92 ~ 0.97)</td>
+<td style="text-align:left">0.29 (범위: 0.19 ~ 0.63)</td>
+<td style="text-align:left">47 (범위: 25 ~ 60)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>World Model (실증치)</strong></td>
+<td style="text-align:left"><strong>0.98</strong></td>
+<td style="text-align:left"><strong>0.27</strong></td>
+<td style="text-align:left"><strong>20</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Frozen Return (이론치)</strong></td>
+<td style="text-align:left">0.93 (범위: 0.88 ~ 0.98)</td>
+<td style="text-align:left">0.16 (범위: 0.03 ~ 1.15)</td>
+<td style="text-align:left">55 (범위: 17 ~ 143)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Frozen Return (실증치)</strong></td>
+<td style="text-align:left"><strong>0.99</strong></td>
+<td style="text-align:left"><strong>0.83</strong></td>
+<td style="text-align:left"><strong>5</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="5-한계와-불확실성-limitations-uncertainties">5. 한계와 불확실성 (Limitations &amp; Uncertainties)</h5>
+<p>[사실 및 소스의 한계 명시]</p>
+<ol>
+<li>
+<p><strong>유한 연산 대 점근적 성과 (Finite Compute vs. Asymptotic Performance)</strong></p>
+<ul>
+<li>[사실] 본 연구의 우위는 고정된 유한 연산 예산(Finite compute budget) 하에서의 효율성을 입증한 것입니다.</li>
+<li>[소스의 주장] 연산량이 무한히 증가하는 점근적(Asymptotic) 상황에서도 월드 모델의 우위가 유지될지는 불확실합니다. 실험 데이터(Figure 2)에 따르면 연산량이 극대로 증가할 때 직접 지도학습(Supervised baseline) 모델의 성과가 급격히 상승하므로, 충분한 연산이 주어질 경우 지도학습 모델이 월드 모델을 역전할 가능성을 배제할 수 없습니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>탐색 공간의 한계 (Design Space Constraints)</strong></p>
+<ul>
+<li>[사실] 본 연구는 통제된 비교를 위해 모델 아키텍처, 예측 목표, 학습 전략의 탐색 공간을 제한적으로 구성했습니다. 각 학습 방법론별 최적화된 아키텍처 탐색이 추가될 경우 연산 효율성의 상대적 순위가 변동될 수 있습니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>인코더-다이내믹스 모델 엔드투엔드(End-to-End) 합동 학습의 어려움</strong></p>
+<ul>
+<li>[사실] 인코더와 다이내믹스 모델을 동시에 지도 학습할 경우 인코더가 가격 변화 신호를 버리고 변동성이나 호가 스프레드처럼 예측하기 쉬운 지속적 특징 중심으로 편향되는 표상 붕괴 문제가 발생하므로, 본 연구에서는 인코더를 동결하는 방식을 채택했습니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>확인 불가 사항 (Uncertainties)</strong></p>
+<ul>
+<li><strong>실전 실시간 매매 적용 결과</strong>: 소스 데이터는 10개년 백테스팅 결과만 제공하며, 실제 프롭 트레이딩이나 라이브 실전 매매 환경에서의 체결 불확실성, 시장 충격 비용(Market impact cost), 추가적인 슬리피지(Slippage) 및 시점 간 실행 오차 등은 [확인 불가]합니다.</li>
+<li><strong>거시 경제 및 뉴스 외부 변수 반영 여부</strong>: 거시 경제 지표, 뉴스 심리 지수 등 백테스트 데이터 외 외부 데이터가 모델 성과에 미치는 영향은 소스에 명시되지 않아 [확인 불가]합니다.</li>
+<li><strong>재학습 부재 시 성과 감쇄의 세부 기전</strong>: 연도별 재학습을 수행하지 않았을 때 일어나는 성과 감소 현상에 대해 시장 거시 구조 변화의 구체적 영향 정도는 소스에서 구체적으로 다루지 않아 [확인 불가]합니다.</li>
+</ul>
+</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/world-model/">World Model</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/a-guthrie/">알렉스 거스리</a></li>
+<li><a href="../../entities/people/bradford-levy/">브래드포드 레비</a></li>
+<li><a href="../../entities/people/humzah-merchant/">험자 머천트</a></li>
+<li><a href="../../entities/people/randall-balestriero/">랜달 발레스트리에로</a></li>
+<li><a href="../../entities/people/s-mahns/">스티븐 만스</a></li>
+<li><a href="../../kinds/paper/">논문</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/capital-markets/">자본시장</a></li></ul></section>
+</main>
+</body>
+</html>
