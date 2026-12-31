@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introducing River-1-Base: Beyond Frontier Efficiency — River</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Introducing River-1-Base: Beyond Frontier Efficiency — River</h1>
+<p class="page-meta">웹 · 2026-12-31</p>
+<h2 id="요약">요약</h2>
+<p>River AI가 2.66조 파라미터·50.4배 희소성의 오픈웨이트 River-1-Base와 57.3% MFU 학습 인프라를 공개했다.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://river.ai/river-1-base">출처</a> · <a href="https://www.youtube.com/watch?v=-bVeB99V7Dc">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/mixture-of-experts/">Mixture-of-Experts</a></li>
+<li><a href="../../concepts/reinforcement-learning/">Reinforcement Learning</a></li>
+<li><a href="../../concepts/sparsity/">Sparsity</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/defa-zhu/">Defa Zhu</a></li>
+<li><a href="../../entities/people/greg-yang/">Greg Yang</a></li>
+<li><a href="../../entities/people/keller-jordan/">Keller Jordan</a></li>
+<li><a href="../../entities/people/noah-amsel/">Noah Amsel</a></li>
+<li><a href="../../entities/people/wei/">Wei</a></li>
+<li><a href="../../entities/people/xin-cheng/">Xin Cheng</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="해설-보고서-river-1-base-오픈웨이트-파운데이션-모델의-기술적-구조와-성과">[해설 보고서] River-1-Base 오픈웨이트 파운데이션 모델의 기술적 구조와 성과</h3>
+<hr />
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>2026년 12월 31일, River AI 팀은 총 2.66조(2.66-trillion) 파라미터 규모를 보유하면서 토큰당 52.8B 파라미터를 활성화하는 50.4배(50.4×) 희소성(Sparsity) 기반의 오픈웨이트(Open-weight) 파운데이션 모델인 <strong>River-1-Base</strong>를 발표했다. 이 모델은 1,048,576(1M) 토큰의 네이티브 컨텍스트(Native Context)를 지원하며, 사전 학습 연산 예산을 2배에서 10배 이상 투입한 프론티어 상용 모델 및 사후 학습(Post-trained) 모델들을 상회하는 성능을 달성했다.</p>
+<p>River-1-Base 프로젝트는 미국 내에서 세계 최고 수준의 오픈웨이트 파운데이션 모델을 구축하고, 개별 기업 및 연구 기관이 폐쇄형(Proprietary) 프론티어 모델에 의존하지 않고 독자적으로 소유·개선할 수 있는 기술적 기반을 제공하는 것을 목표로 추진되었다.</p>
+<p>본 모델의 개발은 4명으로 구성된 River AI 전담 팀에 의해 약 60일이라는 단기간에 완료되었다. NVIDIA GB300 GPU 2,304대로 구성된 클러스터 상에서 독자 개발한 학습 엔진과 집합 통신 라이브러리를 적용하여, 16K 컨텍스트 구간에서 57.3%의 MFU(Hardware Flop Utilization) 및 97.7%의 24시간 중앙값 Goodput을 달성하며 사전 학습 효율성의 새로운 기준을 제시했다.</p>
+<hr />
+<h4 id="2-주요-논점-key-technical-points-evidence">2. 주요 논점 (Key Technical Points &amp; Evidence)</h4>
+<h5 id="2-1-극단적-희소성-50-4배-과-높은-하드웨어-효율성-57-mfu-의-동시-달성">2.1. 극단적 희소성(50.4배)과 높은 하드웨어 효율성(57% MFU)의 동시 달성</h5>
+<p>파운데이션 모델 사전 학습의 효율성을 극대화하기 위해서는 연산 자원을 고정한 상태에서 토큰당 표현 능력을 극대화하는 샘플 효율성(Sample Efficiency)과 가용한 GPU 연산 자원을 최대로 활용하는 하드웨어 효율성(Hardware Efficiency)을 동시에 확보해야 한다.</p>
+<ul>
+<li><strong>샘플 효율성과 하드웨어 효율성의 결합 원리</strong>: 토큰당 활성화 파라미터 연산량(FLOPs)을 고정한 채 전체 파라미터 용량을 확장하면 토큰당 학습 효율이 비약적으로 증가한다. 그러나 기존 오픈 MoE(Mixture-of-Experts) 모델들은 희소성이 10배~35배 수준에 머물렀으며, 희소성이 높아질수록 레이어당 전문가 크기(Matrix Multiply)가 작아지고 전문가 간 All-to-All 통신 병목이 발생하여 MFU가 20%~35% 수준으로 저하되는 한계가 존재했다. River-1-Base는 레이어당 1,536개의 세분화된 전문가(Fine-grained Experts) 중 상위 16개를 라우팅하는 구조와 Engram 조건부 메모리를 결합하여 50.4배의 희소성을 구현함과 동시에 통신 구조를 개혁하여 MFU 저하 문제를 완전히 해결했다.</li>
+<li><strong>기존 공개 MoE 모델들과의 기술 수치 비교</strong>:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">모델명 (Model)</th>
+<th style="text-align:left">전체 / 활성화 파라미터 (Total / Active)</th>
+<th style="text-align:left">희소성 (Total : Active)</th>
+<th style="text-align:left">레이어당 라우팅 전문가 (Routed Experts / Layer)</th>
+<th style="text-align:left">밀집 레이어 수 (Dense Layers)</th>
+<th style="text-align:left">공개 MFU (Published MFU)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>River-1-Base</strong></td>
+<td style="text-align:left"><strong>2.66T / 52.8B</strong></td>
+<td style="text-align:left"><strong>50.4×</strong></td>
+<td style="text-align:left"><strong>1,536 (top-16 · 96:1)</strong></td>
+<td style="text-align:left"><strong>0 / 62</strong></td>
+<td style="text-align:left"><strong>57.3% (GB300)</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">DeepSeek-V4.1 Flash</td>
+<td style="text-align:left">749B / 16B</td>
+<td style="text-align:left">46.8× (34.5× neural)</td>
+<td style="text-align:left">384 (top-6 · 64:1)</td>
+<td style="text-align:left">0 / 40</td>
+<td style="text-align:left">—</td>
+</tr>
+<tr>
+<td style="text-align:left">Inkling-2-Small</td>
+<td style="text-align:left">594B / 17B</td>
+<td style="text-align:left">34.9×</td>
+<td style="text-align:left">384 (top-8 · 48:1)</td>
+<td style="text-align:left">0 / 48</td>
+<td style="text-align:left">—</td>
+</tr>
+<tr>
+<td style="text-align:left">DeepSeek-V4 Pro</td>
+<td style="text-align:left">1.60T / 49B</td>
+<td style="text-align:left">32.7×</td>
+<td style="text-align:left">384 (top-6 · 64:1)</td>
+<td style="text-align:left">0 / 61</td>
+<td style="text-align:left">—</td>
+</tr>
+<tr>
+<td style="text-align:left">Kimi K3.1 Pro</td>
+<td style="text-align:left">2.78T / 104B</td>
+<td style="text-align:left">26.9×</td>
+<td style="text-align:left">896 (top-16 · 56:1)</td>
+<td style="text-align:left">1 / 93</td>
+<td style="text-align:left">—</td>
+</tr>
+<tr>
+<td style="text-align:left">Qwen3.8-Max (2.4T-A95B)</td>
+<td style="text-align:left">2.40T / 95B</td>
+<td style="text-align:left">25.3×</td>
+<td style="text-align:left">512 (top-10 · 51:1)</td>
+<td style="text-align:left">0 / 92</td>
+<td style="text-align:left">—</td>
+</tr>
+<tr>
+<td style="text-align:left">Marin Mochi 535B-A23B</td>
+<td style="text-align:left">535B / 22.8B</td>
+<td style="text-align:left">23.5×</td>
+<td style="text-align:left">384 (top-8 · 48:1)</td>
+<td style="text-align:left">0 / 48</td>
+<td style="text-align:left">21%–24% (GB200)</td>
+</tr>
+<tr>
+<td style="text-align:left">Muse Spark Open</td>
+<td style="text-align:left">816B / 42B</td>
+<td style="text-align:left">19.4×</td>
+<td style="text-align:left">256 (top-8 · 32:1)</td>
+<td style="text-align:left">0 / 62</td>
+<td style="text-align:left">—</td>
+</tr>
+<tr>
+<td style="text-align:left">Qwen4-35B-A3B</td>
+<td style="text-align:left">55.5B / 3B</td>
+<td style="text-align:left">18.5× (11.7× neural)</td>
+<td style="text-align:left">256 (top-8 · 32:1)</td>
+<td style="text-align:left">0 / 40</td>
+<td style="text-align:left">—</td>
+</tr>
+<tr>
+<td style="text-align:left">DeepSeek-V3</td>
+<td style="text-align:left">671B / 37B</td>
+<td style="text-align:left">18.1×</td>
+<td style="text-align:left">256 (top-8 · 32:1)</td>
+<td style="text-align:left">3 / 61</td>
+<td style="text-align:left">~35% 추정 (H800)</td>
+</tr>
+<tr>
+<td style="text-align:left">Nemotron 3 Ultra</td>
+<td style="text-align:left">550B / 55B</td>
+<td style="text-align:left">10.0×</td>
+<td style="text-align:left">512 (top-22 · 23:1)</td>
+<td style="text-align:left">0 / 48 MoE</td>
+<td style="text-align:left">—</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>학습 비용 절감 성과</strong>: 2,304대의 NVIDIA GB300 GPU 환경에서 총 15.42조 토큰을 학습하는 데 약 138만 GPU 시간(GB300 GPU-hours)이 소요되었다. 시장 임대율(시간당 $5.45 기준)을 적용한 총비용은 약 750만 달러(정상 상태 연산 속도 기준 약 600만 달러)로 계산된다.</li>
+</ul>
+<hr />
+<h5 id="2-2-모델-아키텍처-혁신-latent-moe-engram-메모리-및-복합-주의력-메커니즘">2.2. 모델 아키텍처 혁신: Latent MoE, Engram 메모리 및 복합 주의력 메커니즘</h5>
+<p>River-1-Base는 62개의 레이어로 구성되어 있으며, 모든 레이어에 동일한 Latent MoE 구조를 적용하여 밀집(Dense) 레이어를 완전히 제거했다. 전체 체크포인트 용량은 4.96 TiB(254개 샤드)에 달한다.</p>
+<h6 id="river-1-base-아키텍처-세부-명세表">River-1-Base 아키텍처 세부 명세表</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구성 요소 (Component)</th>
+<th style="text-align:left">세부 아키텍처 설정 (Configuration)</th>
+<th style="text-align:left">전체 파라미터</th>
+<th style="text-align:left">토큰당 활성화 파라미터</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>전체 체크포인트</strong></td>
+<td style="text-align:left">62개 Latent MoE 레이어 · $H = 8,192$ · 네이티브 1M(1,048,576) 컨텍스트</td>
+<td style="text-align:left">2,661.50B</td>
+<td style="text-align:left">52.80B (비임베딩 active matmul 기준, gated norm/conv 포함 시 53.10B, LM head 포함 시 54.15B)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>라우팅 Latent MoE</strong></td>
+<td style="text-align:left">62개 전 레이어 · 8,192 → 4,096 병목 · 1,536개 SwiGLU 전문가 ($d_{ff} = 2,048$), 상위 16개 선택</td>
+<td style="text-align:left">2,401.53B</td>
+<td style="text-align:left">29.91B</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>공유 전문가 (Shared)</strong></td>
+<td style="text-align:left">레이어당 2개의 풀 위드(Full-width) SwiGLU 전문가 ($d_{ff} = 4,096$)</td>
+<td style="text-align:left">12.48B</td>
+<td style="text-align:left">12.48B</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>국소 주의력 (46개 레이어)</strong></td>
+<td style="text-align:left">슬라이딩 윈도우 GQA ($W = 2,048$) · 64 Q / 16 KV 헤드 ($d_h = 128$) · Half-RoPE + XSA</td>
+<td style="text-align:left">7.72B</td>
+<td style="text-align:left">7.72B</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>전역 주의력 (16개 레이어)</strong></td>
+<td style="text-align:left">투영 MLA ($d_c = 512$, 32개 논리적 KV 헤드) · NoPE + Clipped 10th-root SSMax + XSA</td>
+<td style="text-align:left">2.28B</td>
+<td style="text-align:left">2.28B</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Engram 메모리 (L1, L30)</strong></td>
+<td style="text-align:left">2-, 3-, 4-그램 프라임 해시 테이블 ($2 \times 733.3\text{M}$ 행 $\times 160$ 차원) + wkv 투영 · 스무스 게이트</td>
+<td style="text-align:left">234.98B</td>
+<td style="text-align:left">0.31B</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>잔차, 정규화 &amp; 어휘집</strong></td>
+<td style="text-align:left">4-스트림 DS-mHC (20단계 Sinkhorn) · Rank-128 Gated RMSNorm · $k = 4$ 숏 콤볼루션 · $V = 128,256$</td>
+<td style="text-align:left">2.50B</td>
+<td style="text-align:left">0.40B + Head</td>
+</tr>
+</tbody>
+</table>
+<h6 id="보조-손실-없는-라우팅-loss-free-routing-과-latent-moe-메커니즘">보조 손실 없는 라우팅(Loss-Free Routing)과 Latent MoE 메커니즘</h6>
+<p>라우터는 8,192 차원의 히든 상태를 참조하여 1,536개 SwiGLU 전문가 중 상위 16개(top-16)를 선택한다.</p>
+<ul>
+<li><strong>Latent MoE 디스패치 구조 및 아키텍처적 당위성</strong>: 라우팅 연산 시 토큰의 히든 상태는 4,096 차원의 잠재 연산 공간(Latent Space)으로 압축된 후 전문가 연산을 수행하고 다시 8,192 차원으로 복원된다. 전문가 피드포워드 연산을 축소된 잠재 공간에서 실행하는 구조는 NVLink 상에서 이뤄지는 노드 간/카트리지 간 All-to-All 디스패치 페이로드(Dispatch Payload)를 정확히 절반으로 줄여준다. 이는 과거 MoE 모델들에서 All-to-All 통신 병목으로 인해 MFU가 20%~35%로 급감했던 구조적 한계를 극복하고 57% MFU를 달성하게 만든 핵심 원동력이다.</li>
+<li><strong>보조 손실 제거</strong>: 전문가 수가 1,000개를 초과할 때 보조 손실(Auxiliary Loss)을 적용하면 언어 모델링 성능이 저하된다. River-1-Base는 보조 손실을 전면 배제하고, 매 스텝 글로벌 FP32 로드 히스토그램 기반으로 전문가 선택 편향(Bias)을 업데이트했다. 레이어 0의 라우터는 FP32 정밀도를 유지하여 BF16 타이브레이킹 왜곡을 방지했다.</li>
+</ul>
+<h6 id="3-1-하이브리드-주의력-hybrid-attention-1m-컨텍스트">3:1 하이브리드 주의력(Hybrid Attention) &amp; 1M 컨텍스트</h6>
+<p>3개의 국소 슬라이딩 윈도우 GQA 레이어($W = 2,048$)와 1개의 전역 Projected MLA(Multi-Head Latent Attention) 레이어를 교대로 배치(총 16개 전역 레이어)하는 3:1 비율 아키텍처를 도입했다.</p>
+<ul>
+<li><strong>KV 캐시 절감</strong>: FP8 서빙 시 전역 레이어의 토큰당 KV 캐시는 576바이트(512B 잠재 벡터 + 64B FP16 스케일)에 불과하며, 이는 기존 32-KV 헤드 FP8 또는 16-KV 헤드 BF16 GQA 대비 14.2배의 캐시 메모리 절감 효과를 제공한다.</li>
+<li><strong>1M 네이티브 컨텍스트 및 위치 인코딩</strong>: YaRN과 같은 주파수 변형 기술 없이 1M 토큰으로 확장하기 위해 전역 레이어에서 위치 임베딩(NoPE)을 제거하고 Clipped Scalable Softmax (SSMax)를 적용했다.</li>
+</ul>
+<p>$$\text{Global NoPE + Clipped SSMax: } s(p) = \max\left(1, \left(\frac{1 + (p + 1) / 2048}{3}\right)^{0.1}\right)$$</p>
+<p>이 스케일링 함수는 4,096 토큰까지 1.0을 유지하며 262K 및 1M 컨텍스트까지 안정적으로 확장된다. 또한 독자적인 Exclusive Self-Attention (XSA)을 도입하여 자기 자신 토큰의 값(Value) 벡터를 투영 제거함으로써 동일 토큰 복사가 아닌 교차 토큰 검색에 집중하도록 설계했다.</p>
+<h6 id="다중-스트림-잔차-ds-mhc-및-engram-메모리">다중 스트림 잔차(DS-mHC) 및 Engram 메모리</h6>
+<p>단일 스트림 잔차 연결의 정보 덮어쓰기 문제를 해결하기 위해 <strong>4개의 병렬 잔차 스트림</strong>을 구축하고, 20단계 FP32 Sinkhorn-Knopp 연산을 적용한 Doubly-Stochastic Hyper-Connections (DS-mHC)로 스트림 가중치 정규화를 유지하여 발산을 방지했다.</p>
+<p>레이어 1과 레이어 30에는 <strong>Engram 조건부 메모리</strong>가 탑재되었다. 이 메모리는 정규화된 2-그램, 3-그램, 4-그램 프라임 해시 테이블로 구성된 총 234.98B 파라미터 규모($2 \times 733.3\text{M}$ 행 $\times 160$ 차원 및 wkv 투영)의 테이블이다. Engram 메모리는 Grace 호스트 메모리에 상주하면서 NVLink-C2C를 통해 스위시 게이팅 방식으로 레이어 히든 상태에 전달되며, 활성화 연산량 증가(토큰당 0.31B만 활성화) 없이 어휘 및 API 리콜 능력을 극대화한다.</p>
+<hr />
+<h5 id="2-3-하이퍼파라미터-스케일링-및-최적화-기법">2.3. 하이퍼파라미터 스케일링 및 최적화 기법</h5>
+<p>소규모 프록시 모델에서 하이퍼파라미터를 최적화한 후 2.66조 파라미터 모델에 제로샷 전이(Zero-shot Transfer)를 성공적으로 적용하기 위해 4가지 핵심 기법을 정밀하게 운용했다.</p>
+<ol>
+<li><strong>Hyperball $\mu$P</strong>: 구면 상수를 유지하는 <strong>MuonH</strong> 및 <strong>AdamH</strong> 옵티마이저와 $\mu$P(Maximal Update Parametrization)를 결합하여 모델 폭(Width) 변경 시에도 은닉층의 학습률이 불변하도록 설정했다. 폭 512에서 3,072 범위의 프록시 실험에서 최적 학습률 드래프트 지수는 <strong>−0.0035</strong>로 편차 없이 8,192 폭까지 성공적으로 전이되었다.</li>
+<li><strong>Polar Express</strong>: 기존 5단계 5차(Quintic) 반복 대신 <strong>6단계 Polar Express 다항식</strong>을 사용하여 주의력 투영 가중치를 헤드별로 독립적으로 직교화했다. 이를 실시간 적용한 결과 SwiGLU 뉴런의 휴면율(Dormancy Rate)이 <strong>40배에서 70배 감소</strong>하고 검증 손실이 대폭 개선되었다.</li>
+<li><strong>실시간 뉴런 되살리기 (Live Neuron Revival)</strong>: 구면 제약 조건 하에서 활성도가 낮아진 SwiGLU 유닛이 초기 18.0%까지 휴면 상태에 도달함에 따라, 학습 중 4차례 개입을 실시했다. 성능 손실 없이 고활성 뉴런을 분할하여 휴면 슬롯에 배치함으로써 <strong>총 269.6B 파라미터를 재활성화</strong>했으며, 최종 뉴런 휴면율을 8.8%로 낮췄다.</li>
+<li><strong>긴 컨텍스트 커리큘럼 (Long-Context Curriculum)</strong>:
+<ul>
+<li><strong>1단계</strong>: 16K 컨텍스트 환경에서 14.05조(14.05T) 토큰 학습 (Git 기록의 보일러플레이트 마스킹 처리).</li>
+<li><strong>2단계</strong>: 코드, STEM, 도서 위주의 262K 컨텍스트 환경에서 1.19조(1.19T) 토큰 추가 학습.</li>
+<li><strong>3단계</strong>: 네이티브 1M 컨텍스트 환경에서 1,780억(178B) 토큰으로 선형 쿨다운 완료.</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h5 id="2-4-분산-학습-인프라-시스템-엔지니어링-cork-ruccl">2.4. 분산 학습 인프라 시스템 엔지니어링 (Cork &amp; RuCCL)</h5>
+<p>NVIDIA GB300 NVL72 랙 2,304대 환경에서 57.3%의 MFU와 97.7%의 Goodput을 달성하기 위해 5대 엔지니어링 지지대를 구축했다.</p>
+<h6 id="사전-학습-시스템-성능-비교-sustained-bf16-equivalent-mfu">사전 학습 시스템 성능 비교 (Sustained BF16-equivalent MFU)</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">학습 실행 및 단계 (Run / Stage)</th>
+<th style="text-align:left">가용 하드웨어 및 모델 규모</th>
+<th style="text-align:left">Sustained MFU</th>
+<th style="text-align:left">비고 (Notes)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>River-1-Base (16K)</strong></td>
+<td style="text-align:left"><strong>2,304 GB300s · 2.66T MoE</strong></td>
+<td style="text-align:left"><strong>57.3%</strong></td>
+<td style="text-align:left">피크 MFU 57.7% 달성 (GB300 기준)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>River-1-Base (262K)</strong></td>
+<td style="text-align:left"><strong>2,304 GB300s · 262K Context</strong></td>
+<td style="text-align:left"><strong>52.3%</strong></td>
+<td style="text-align:left">긴 문서 배치 시 피크 57.7% 달성</td>
+</tr>
+<tr>
+<td style="text-align:left">Llama 3.1 405B</td>
+<td style="text-align:left">16,384 H100s · Dense</td>
+<td style="text-align:left">40.0%</td>
+<td style="text-align:left">공개 문서 명시 38%–43%의 중간값</td>
+</tr>
+<tr>
+<td style="text-align:left">DeepSeek-V3</td>
+<td style="text-align:left">2,048 H800s · 671B MoE</td>
+<td style="text-align:left">35.0%</td>
+<td style="text-align:left">BF16 상당 MFU 추정치</td>
+</tr>
+<tr>
+<td style="text-align:left">River-0-Base</td>
+<td style="text-align:left">2,048 GB300s · 6.5T Run</td>
+<td style="text-align:left">29.2%</td>
+<td style="text-align:left">이전 버전 대비 River-1에서 2배 향상</td>
+</tr>
+<tr>
+<td style="text-align:left">Marin Mochi 535B-A23B</td>
+<td style="text-align:left">768 GB200s · 535B MoE</td>
+<td style="text-align:left">24.0%</td>
+<td style="text-align:left">GB200 NVL72 랙 공개 수치 (21%–24%)</td>
+</tr>
+<tr>
+<td style="text-align:left">초기 최적화 전 베이스라인</td>
+<td style="text-align:left">512 GB300s</td>
+<td style="text-align:left">24.4%</td>
+<td style="text-align:left">최적화 후 2.35배 MFU 향상 기록</td>
+</tr>
+</tbody>
+</table>
+<h6 id="5대-엔지니어링-지지대-상세">5대 엔지니어링 지지대 상세</h6>
+<ol>
+<li><strong>Rust 컴파일러 및 CUDA 그래프 재플레이 (Cork)</strong>: 62개 레이어 전체의 순전파, 역전파, 옵티마이저, 집합 통신 일정을 AOT Rust 컴파일러로 단일 사전 할당 메모리 아레나 기반의 정적 GPU CUDA 그래프로 변환하여 학습 루프 내 Python 오버헤드를 제거했다.</li>
+<li><strong>대역폭 예산 설정 집합 통신 라이브러리 (RuCCL)</strong>: 통신 스레드 블록을 1~16개로 제한하여 행렬 연산과의 자원 경합을 방지했다. CUDA 그래프 내부에서 호스트 동기화 없이 디바이스 측 All-to-All 연산을 수행함으로써 NCCL 2.29 대비 <strong>AllReduce 속도 1.30배 향상</strong> 및 <strong>지연 시간 1.92배 감소</strong>를 달성했다.</li>
+<li><strong>지속형 MoE 메가커널 및 동적 전문가 복제</strong>: 단일 Blackwell 지속형(Persistent) 메가커널이 텐서 코어 연산, 피어 간 데이터 반환, SwiGLU 양산화를 중첩(Overlap) 처리했다. 매 스텝 동일 NVLink 도메인 내에서 부하가 높은 전문가의 잔여 토큰을 부하가 적은 GPU로 동적 복제 할당하여 전문가 간 부하 편차(Skew)를 1.38배에서 1.08배로 완화했다.</li>
+<li><strong>NVFP4 / MXFP8 혼합 정밀도 및 Grace C2C 오프로드</strong>: 레이어 0~50의 Gate/Up 투영에는 행별 확률적 반올림을 적용한 <strong>NVFP4</strong>를, 레이어 51~61에는 <strong>MXFP8</strong>을 적용하고, Down/Gradient 투영에는 FP32 마스터 가중치를 활용했다. 이를 통해 융합 활성화 기울기 클리핑 연산 시간을 스텝당 1.55초에서 51ms로 단축시켰다. 1M 컨텍스트 단계에서는 Grace-Blackwell C2C 호스트 오프로드를 적용하여 1,728대 GPU에서 재연산(Recomputation) 없이 학습을 진행했다.</li>
+<li><strong>버디 랙(Buddy-rack) 메모리 스냅샷 및 비트 반전 격리</strong>: 544,577 스텝의 학습 과정 중 발생한 <strong>2건의 하드웨어 BF16 비트 반전(Bit-flip)</strong> 현상을 기울기 검증 단계에서 포착하여 자동 스텝 재플레이로 격리했다. 주기적으로 인접 '버디 랙' 메모리로 <strong>22.3 TB의 스냅샷을 동기화</strong>하여 복구 시간을 500ms 수준(오브젝트 스토리지 복구 시 3분 이상 소요)으로 단축했으며, 비동기 스토리지 체크포인트 오버헤드는 스텝당 300ms 이내로 관리했다.</li>
+</ol>
+<hr />
+<h5 id="2-5-무오염-평가-zero-leakage-evals-및-다운스트림-성능-비교">2.5. 무오염 평가(Zero-Leakage Evals) 및 다운스트림 성능 비교</h5>
+<p>학습 데이터 오염(Data Contamination)을 차단하기 위해 평가 대상 모델들의 데이터 컷오프 이후인 2026년 12월에 신규 작성된 2,000개의 오픈소스 코드 파일 및 arXiv 논문으로 구성된 Private Eval Set (Dec 2026)을 구축하고 UTF-8 BPB(Bits Per Byte, 낮을수록 우수) 손실 평가를 진행했다.</p>
+<h6 id="비오염-4k-손실-평가-private-eval-set-dec-2026-수치-비교">비오염 4K 손실 평가 (Private Eval Set, Dec 2026) 수치 비교</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">평가 데이터셋 분할 (Split)</th>
+<th style="text-align:left">River-1-Base</th>
+<th style="text-align:left">Kimi K3.1 Pro (rec.)*</th>
+<th style="text-align:left">Inkling-2-Small (rec.)*</th>
+<th style="text-align:left">DeepSeek-V4-Pro-Base</th>
+<th style="text-align:left">River-1-Base 우위 수치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>OSS NewFiles (≥ Dec 23, n=444)</strong></td>
+<td style="text-align:left"><strong>0.1856</strong></td>
+<td style="text-align:left">0.2057</td>
+<td style="text-align:left">0.2176</td>
+<td style="text-align:left">0.2413</td>
+<td style="text-align:left">Kimi 대비 86.0% 승, $\Delta = -0.0201$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>OSS NewFiles · 12 Langs (≥ Dec 5, n=814)</strong></td>
+<td style="text-align:left"><strong>0.1850</strong></td>
+<td style="text-align:left">0.2063</td>
+<td style="text-align:left">0.2194</td>
+<td style="text-align:left">0.2463</td>
+<td style="text-align:left">Kimi 대비 82.4% 승, $\Delta = -0.0213$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>OSS Multi-File Repos (≥ Dec 5, n=43)</strong></td>
+<td style="text-align:left"><strong>0.1601</strong></td>
+<td style="text-align:left">0.1761</td>
+<td style="text-align:left">0.1920</td>
+<td style="text-align:left">0.2117</td>
+<td style="text-align:left">Kimi 대비 95.3% 승, $\Delta = -0.0159$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>arXiv LaTeX (≥ Dec 23, n=500)</strong></td>
+<td style="text-align:left"><strong>0.3924</strong></td>
+<td style="text-align:left">0.4005</td>
+<td style="text-align:left">0.4277</td>
+<td style="text-align:left">0.4439</td>
+<td style="text-align:left">Kimi 대비 69.0% 승, $\Delta = -0.0081$</td>
+</tr>
+</tbody>
+</table>
+<p><em>*Kimi K3.1 Pro 및 Inkling-2-Small은 베이스 모델 미공개 상태의 사후 학습 모델이므로, 동일한 56 MB 검증 코퍼스 상에서 Rank-16 LoRA 어댑터를 적용하여 복원(recovered) 후 평가함.</em></p>
+<h6 id="컨텍스트-길이-스케일링-특성-및-paloma100-분석">컨텍스트 길이 스케일링 특성 및 Paloma100 분석</h6>
+<p>Private Eval Set의 문맥 길이에 따른 평가(4K $\rightarrow$ 16K $\rightarrow$ 64K)에서 River-1-Base는 모든 구간에서 가장 낮은 손실 수치를 보였다. 특히 길이별로 계층화된 Paloma100 평가(Paloma100len)에 따르면, 단문 영역에서 복원된 Kimi가 가졌던 손실 우위가 문서 길이가 길어짐에 따라 단조 감소하는 경향을 나타냈다.</p>
+<ul>
+<li><strong>Paloma100 길이별 BPB 격차 (River-1-Base vs. Kimi K3.1 Pro rec.)</strong>:
+<ul>
+<li>$\le 1\text{ KB}$: $+0.0833$ BPB (Kimi 우세)</li>
+<li>$1\text{–}4\text{ KB}$: $+0.0387$ BPB</li>
+<li>$4\text{–}16\text{ KB}$: $+0.0261$ BPB</li>
+<li>$16\text{–}64\text{ KB}$: $+0.0038$ BPB</li>
+<li>$&gt; 64\text{ KB}$: <strong>$-0.0003$ BPB (River-1-Base 역전 및 우세)</strong></li>
+</ul>
+</li>
+</ul>
+<p>이 경향성은 River-1-Base의 3:1 하이브리드 주의력 메커니즘과 Clipped SSMax 구조가 초장문 텍스트 분석에 뛰어난 성능을 발휘함을 입증한다.</p>
+<h6 id="다운스트림-문제-해결-역량-벤치마크-base-model-간-비교">다운스트림 문제 해결 역량 벤치마크 (Base Model 간 비교)</h6>
+<p>탐욕적 디코딩(Greedy Decoding, $T=0$) 환경에서 실시된 주요 벤치마크 평가 결과는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">평가 분야 (Domain)</th>
+<th style="text-align:left">벤치마크 (Benchmark)</th>
+<th style="text-align:left">River-1-Base (15.42T)</th>
+<th style="text-align:left">DSv4 Pro Base (33T)</th>
+<th style="text-align:left">River-0-Base (6.50T)</th>
+<th style="text-align:left">DSv4 Pro Base 대비 차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>소프트웨어 공학</strong></td>
+<td style="text-align:left">SWE-bench Verified Func (n=232)</td>
+<td style="text-align:left"><strong>59.91%</strong></td>
+<td style="text-align:left">44.40%</td>
+<td style="text-align:left">43.97%</td>
+<td style="text-align:left"><strong>+15.52 pp</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Aider Polyglot (6개 언어, n=225)</td>
+<td style="text-align:left"><strong>50.22%</strong></td>
+<td style="text-align:left">48.44%</td>
+<td style="text-align:left">29.78%</td>
+<td style="text-align:left"><strong>+1.78 pp</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">LiveCodeBench Base (n=454)</td>
+<td style="text-align:left"><strong>43.17%</strong></td>
+<td style="text-align:left">39.43%</td>
+<td style="text-align:left">37.44%</td>
+<td style="text-align:left"><strong>+3.74 pp</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">SciCode v3 (sub / full, n=288/65)*</td>
+<td style="text-align:left"><strong>30.90% / 10.77%</strong></td>
+<td style="text-align:left">30.21% / 6.15%</td>
+<td style="text-align:left">26.04% / 10.77%</td>
+<td style="text-align:left"><strong>+0.69 / +4.62 pp</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">HumanEval+ (raw, n=164)</td>
+<td style="text-align:left"><strong>64.63%</strong></td>
+<td style="text-align:left">58.54%</td>
+<td style="text-align:left">67.07%</td>
+<td style="text-align:left"><strong>+6.09 pp</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">MBPP+ (raw, n=378)</td>
+<td style="text-align:left"><strong>65.08%</strong></td>
+<td style="text-align:left">59.26%</td>
+<td style="text-align:left">62.43%</td>
+<td style="text-align:left"><strong>+5.82 pp</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>수학 및 고급 과학</strong></td>
+<td style="text-align:left">MATH 4-shot (n=5,000)</td>
+<td style="text-align:left"><strong>82.18%</strong></td>
+<td style="text-align:left">71.24%</td>
+<td style="text-align:left">75.58%</td>
+<td style="text-align:left"><strong>+10.94 pp</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">GPQA Diamond Base (n=198)</td>
+<td style="text-align:left"><strong>57.07%</strong></td>
+<td style="text-align:left">51.52%</td>
+<td style="text-align:left">48.48%</td>
+<td style="text-align:left"><strong>+5.56 pp</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">MMLU-Pro 5-shot (n=12,032)</td>
+<td style="text-align:left"><strong>74.34%</strong></td>
+<td style="text-align:left">71.98%</td>
+<td style="text-align:left">73.19%</td>
+<td style="text-align:left"><strong>+2.36 pp</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">GSM8K 8-shot (Wei)</td>
+<td style="text-align:left"><strong>86.13%</strong></td>
+<td style="text-align:left">80.29%</td>
+<td style="text-align:left">—</td>
+<td style="text-align:left"><strong>+5.84 pp</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>긴 컨텍스트 이해</strong></td>
+<td style="text-align:left">LongBench-v2 Base 256K (전체, n=503)</td>
+<td style="text-align:left"><strong>50.50%</strong></td>
+<td style="text-align:left">47.71%</td>
+<td style="text-align:left">—</td>
+<td style="text-align:left"><strong>+2.78 pp</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">LongBench-v2 256K (&gt;256K 문서, n=96)</td>
+<td style="text-align:left"><strong>58.33%</strong></td>
+<td style="text-align:left">45.83%</td>
+<td style="text-align:left">—</td>
+<td style="text-align:left"><strong>+12.50 pp</strong></td>
+</tr>
+</tbody>
+</table>
+<p>SciCode v3 성능 세부사항: 프리픽스 캐시 라딕스 배치(Prefix-cache radix batching) 적용 시 30.90% / 10.77%를 기록하였으며, 배치 지터(Batching jitter)가 없는 단일 스트림(Single-stream) 평가 환경에서는 34.72% / 12.31%*<em>를 달성하여 DeepSeek-V4 Pro Base 대비 전체 문제 해결율(Full-problem solve rate)에서 <strong>2.0배 우위</strong>를 점했다.</em></p>
+<hr />
+<h5 id="2-6-라이선스-정책-및-river-api-생태계">2.6. 라이선스 정책 및 River API 생태계</h5>
+<ul>
+<li><strong>River Open Model License</strong>: River-1-Base 가중치는 상업적 이용, 연구, 파인튜닝, 강화학습(RL), 모델 증류(Distillation), 재배포에 제한이 없는 오픈 라이선스로 제공된다. 단, <strong>파생되거나 재배포되는 모든 다운스트림 모델 명칭에 &quot;River&quot;를 포함해야 함</strong>을 의무 조건으로 명시하고 있다.</li>
+<li><strong>River API 생태계 및 강화학습(RL) 원시 타입</strong>:
+기업 엔지니어링 팀이 자체 코드베이스나 도메인 보상 모델을 기반으로 파이썬 환경에서 모델을 고도로 전문화할 수 있도록 커스텀 학습 인터페이스를 제공한다.
+<ul>
+<li><strong>핵심 기능 및 RL 프라이머리</strong>: 지도 학습 파인튜닝(SFT), 온폴리시 증류, 및 <code>AsyncTrainer</code> 기반의 비동기 강화학습을 지원한다. RL 환경 구축 시 <code>RolloutEngine</code>과 결합하여 <code>GroupCentered()</code> 장점(Advantage) 추정, <code>loss=&quot;cispo&quot;</code>, 그룹 당 step 설정, 및 최대 지연 허용치(<code>max_staleness=4</code>) 등의 파라미터를 유연하게 조율할 수 있다.</li>
+<li><strong>배포 형태</strong>: 사용량 기반의 'River Cloud'와 자체 GPU 클러스터 내부 배포 방식인 'River Cluster'를 동시에 지원하여 가중치와 데이터의 완전한 소유권을 보장한다.</li>
+</ul>
+</li>
+</ul>
+<pre><code class="language-python">import os
+import river_client as river
+from river_client import rl
+from river_client.renderers import get_renderer
+
+BASE_MODEL = &quot;riverai-org/river-1-base&quot;
+renderer = get_renderer(BASE_MODEL)
+
+client = river.Client(api_key=os.environ[&quot;RIVER_API_KEY&quot;])
+with client.session(experiment=&quot;domain-specialist&quot;) as session:
+    model = session.create_model(
+        base_model=BASE_MODEL,
+        tokenizer=renderer.tokenizer,
+        lora=river.LoraConfig(rank=32, seed=0),
+    )
+    engine = rl.RolloutEngine(
+        model,
+        env=DomainEnv,
+        renderer=renderer,
+        budget=rl.Budget(max_turns=8, max_generated_tokens=16384, max_context_tokens=65536),
+        schedule=rl.Schedule(concurrency=64),
+    )
+    trainer = rl.AsyncTrainer(
+        engine=engine,
+        optimizer=rl.Adam(lr=1e-5),
+        advantage=rl.GroupCentered(),
+        completion=rl.GroupCompletion(mode=&quot;wait&quot;),
+        normalize=&quot;token&quot;,
+        loss=&quot;cispo&quot;,
+        groups_per_step=16,
+        group_size=8,
+        max_staleness=4,
+    )
+    rl.run(trainer, task_rows, steps=200)
+    checkpoint = model.save_weights(&quot;specialist-v1&quot;, mode=&quot;inference&quot;)
+</code></pre>
+<hr />
+<h4 id="3-등장-인물-및-화자-key-entities-speakers">3. 등장 인물 및 화자 (Key Entities &amp; Speakers)</h4>
+<ul>
+<li><strong>River AI 팀 (The River AI Team)</strong>: River-1-Base 모델의 설계, 인프라 구축, 학습, 평가를 주도한 개발 주체로 <strong>4인으로 구성된 팀</strong>이다. (※ 소스 문맥상 개별 팀원의 구체적 성명은 '확인 불가')</li>
+<li><strong>Marin 프로젝트 (The Marin Project)</strong>: Open Athena 및 Stanford CRFM 등의 연구진이 참여한 오픈 파운데이션 모델 연구 커뮤니티로, 오픈 연구 및 투명한 학습 파이프라인 참고 대상으로 언급되었다.</li>
+<li><strong>참고 문헌 저자 연구진</strong>:
+<ul>
+<li><strong>DeepSeek-AI 연구진</strong>: MLA 주의력 및 보조 손실 없는 라우터 스케일링 관련 기술 제공.</li>
+<li><strong>Defa Zhu 등</strong>: Doubly-Stochastic 하이퍼 커넥션(DS-mHC) 기술 제공.</li>
+<li><strong>Xin Cheng 등 (DeepSeek-AI)</strong>: Engram 조건부 메모리 아키텍처 제공.</li>
+<li><strong>Keller Jordan 등</strong>: Muon 옵티마이저 및 Hyperball 프로젝션 기술 제공.</li>
+<li><strong>Greg Yang 등</strong>: $\mu$P(Maximal Update Parametrization) 스케일링 이론 제공.</li>
+<li><strong>Noah Amsel 등</strong>: Polar Express 행렬 직교화 다항식 제공.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="4-핵심-수치-및-시점-정리-key-metrics-timeline">4. 핵심 수치 및 시점 정리 (Key Metrics &amp; Timeline)</h4>
+<h5 id="4-1-주요-시점-정리-timeline">4.1. 주요 시점 정리 (Timeline)</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분 (Category)</th>
+<th style="text-align:left">일자 및 기간</th>
+<th style="text-align:left">관련 내용 (Context)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>발표일</strong></td>
+<td style="text-align:left">2026년 12월 31일</td>
+<td style="text-align:left">River-1-Base 모델 및 가중치 공개일</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>개발 기간</strong></td>
+<td style="text-align:left">약 60일 (~60 days)</td>
+<td style="text-align:left">4인 팀이 아키텍처 검증부터 GB300 완결 학습까지 수행한 총 기간</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>평가 데이터 수집 시점</strong></td>
+<td style="text-align:left">2026년 12월</td>
+<td style="text-align:left">오염 없는 평가를 위한 Private Eval Set 구축 및 비교 평가 시점</td>
+</tr>
+</tbody>
+</table>
+<h5 id="4-2-주요-수치-명세-key-metrics">4.2. 주요 수치 명세 (Key Metrics)</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">수치 항목 (Metric)</th>
+<th style="text-align:left">수치 및 단위</th>
+<th style="text-align:left">비고 및 세부 설명 (Notes)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>전체 파라미터 (Total Params)</strong></td>
+<td style="text-align:left">2.66조 (2.66T / 2,661.50B)</td>
+<td style="text-align:left">체크포인트 4.96 TiB (254개 샤드) 규모</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>활성화 파라미터 (Active Params)</strong></td>
+<td style="text-align:left">52.8B (52.80B)</td>
+<td style="text-align:left">표준 행렬 곱셈 스케일링 기준 ($316.8\text{ GFLOP/token}$)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>비임베딩 활성화 파라미터</strong></td>
+<td style="text-align:left">53.10B</td>
+<td style="text-align:left">Gated norms, gates 및 short convs 포함 수치</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>LM 헤드 포함 활성화 파라미터</strong></td>
+<td style="text-align:left">54.15B</td>
+<td style="text-align:left">분리된 128,256-vocab LM head 포함 수치</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>희소성 비율 (Sparsity Ratio)</strong></td>
+<td style="text-align:left">50.4배 (50.4×)</td>
+<td style="text-align:left">전체 대비 활성화 파라미터 비율 ($2.66\text{T} / 52.8\text{B}$)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>네이티브 컨텍스트 길이</strong></td>
+<td style="text-align:left">1,048,576 (1M) 토큰</td>
+<td style="text-align:left">NoPE 및 Clipped SSMax 적용</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>총 사전 학습 토큰 수</strong></td>
+<td style="text-align:left">15.42조 (15.42T) 토큰</td>
+<td style="text-align:left">16K(14.05T) + 262K(1.19T) + 1M(178B)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>연산량 (Pretraining Compute)</strong></td>
+<td style="text-align:left">$4.88 \times 10^{24}$ FLOPs</td>
+<td style="text-align:left">$6 \times N_{\text{active}} \times D$ 계산 기준</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>사용 하드웨어</strong></td>
+<td style="text-align:left">2,304대</td>
+<td style="text-align:left">NVIDIA GB300 GPUs</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>sustained MFU (16K)</strong></td>
+<td style="text-align:left">57.3%</td>
+<td style="text-align:left">2,304대 GB300 기준 sustained MFU (피크 57.7%)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>sustained MFU (262K)</strong></td>
+<td style="text-align:left">52.3%</td>
+<td style="text-align:left">262K 컨텍스트 구간 MFU</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>rolling Goodput (24h median)</strong></td>
+<td style="text-align:left">97.7%</td>
+<td style="text-align:left">정상 상태 24시간 중앙값 (피크 99.7%)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>전체 단계 통합 Goodput</strong></td>
+<td style="text-align:left">89.7%</td>
+<td style="text-align:left">커널 업그레이드 및 뉴런 되살리기 개입을 포함한 전 과정 통합 수치</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>총 학습 소요 시간</strong></td>
+<td style="text-align:left">약 138만 GPU 시간</td>
+<td style="text-align:left">GB300 GPU-hours</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>총 사전 학습 비용</strong></td>
+<td style="text-align:left">약 750만 달러 ($7.5M)</td>
+<td style="text-align:left">시간당 $5.45 기준 (정상 상태 연산 속도 유지 시 $6M)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>전문가 수 (Experts)</strong></td>
+<td style="text-align:left">레이어당 1,536개</td>
+<td style="text-align:left">상위 16개 활성화 + 2개 공유 전문가</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Engram 메모리 파라미터</strong></td>
+<td style="text-align:left">234.98B (약 235B)</td>
+<td style="text-align:left">L1 및 L30 레이어 탑재 ($2 \times 733.3\text{M}$ 행 $\times 160$ 차원)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>재활성화 뉴런 수</strong></td>
+<td style="text-align:left">269.6B 파라미터</td>
+<td style="text-align:left">4차례 실시간 개입을 통한 뉴런 분할</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>최종 뉴런 휴면율</strong></td>
+<td style="text-align:left">8.8%</td>
+<td style="text-align:left">초기 18.0%에서 감소</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="5-한계점-및-불확실성-limitations-uncertainties">5. 한계점 및 불확실성 (Limitations &amp; Uncertainties)</h4>
+<h5 id="5-1-모델의-알려진-한계점-및-트레이드오프">5.1. 모델의 알려진 한계점 및 트레이드오프</h5>
+<ol>
+<li><strong>초기 레이어 휴면 용량 (Early-layer dormant capacity)</strong>: 실시간 뉴런 되살리기(Live Neuron Revival) 기법을 통해 20~61번 레이어의 휴면율은 2.2% 미만으로 낮추고 전체 휴면율을 8.8%로 개선했으나, 초기 20개 레이어 내 SwiGLU 유닛의 <strong>25.5%는 여전히 휴면 상태</strong>로 남아있다.</li>
+<li><strong>상식/트리비아 회상 및 다국어 웹 성능 트레이드오프</strong>: 15.42조 토큰 예산을 코드, STEM, 긴 문서 데이터에 집중 배분함에 따라, closed-book trivia 벤치마크(SimpleQA, TriviaQA) 및 광범위한 비영어권 웹 문맥 회상 능력에서는 33조 토큰을 학습한 DeepSeek-V4-Pro-Base에 비해 열세를 보인다.</li>
+</ol>
+<h5 id="5-2-소스-기반-불확실성-및-확인-불가-사항">5.2. 소스 기반 불확실성 및 확인 불가 사항</h5>
+<ol>
+<li><strong>개발 팀원 세부 정보</strong>: 사전 학습을 주도한 4인의 개발 팀원 개별 인명, 세부 역할 분담 및 이력 등은 소스 문맥에 기재되어 있지 않아 <strong>확인 불가</strong>하다.</li>
+<li><strong>외부 모델의 원본 Base 점수</strong>: 성능 비교 대상인 Kimi K3.1 Pro 및 Inkling-2-Small 모델의 사후 학습 적용 전 원본 Base 모델 자체 점수는 소스에 기재되어 있지 않다(Rank-16 LoRA 어댑터를 학습 코퍼스 상에서 복원한 점수만 기재됨).</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>17개 페이지</summary><ul><li><a href="../../concepts/mixture-of-experts/">Mixture-of-Experts</a></li>
+<li><a href="../../concepts/reinforcement-learning/">Reinforcement Learning</a></li>
+<li><a href="../../concepts/sparsity/">Sparsity</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/defa-zhu/">Defa Zhu</a></li>
+<li><a href="../../entities/people/greg-yang/">Greg Yang</a></li>
+<li><a href="../../entities/people/keller-jordan/">Keller Jordan</a></li>
+<li><a href="../../entities/people/noah-amsel/">Noah Amsel</a></li>
+<li><a href="../../entities/people/wei/">Wei</a></li>
+<li><a href="../../entities/people/xin-cheng/">Xin Cheng</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/semiconductors-infra/">반도체·인프라</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></details></section>
+</main>
+</body>
+</html>

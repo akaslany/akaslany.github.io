@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The State of LLMs 2026: What Changed, What Worked, and What’s Next</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>The State of LLMs 2026: What Changed, What Worked, and What’s Next</h1>
+<p class="page-meta">웹 · 2026-12-31</p>
+<h2 id="요약">요약</h2>
+<p>2026년 LLM 아키텍처·학습·의사결정 모델 변화와 2027년 전망을 정리한 기술 보고서.</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://magazine.sebastianraschka.com/p/the-state-of-llms-2026">출처</a> · <a href="https://www.youtube.com/watch?v=xs28Dg3EiFw">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/recursive-self-improvement/">Recursive Self-Improvement</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/z-ai/">Z.ai</a></li>
+<li><a href="../../entities/people/avery-yen/">Avery Yen</a></li>
+<li><a href="../../entities/people/elon-musk/">일론 머스크</a></li>
+<li><a href="../../entities/people/erdos/">에르되시</a></li>
+<li><a href="../../entities/people/hengyuan-hu/">헵유안 후</a></li>
+<li><a href="../../entities/people/levent-alpoge-857e4f618b/">레벤트 알푀게</a></li>
+<li><a href="../../entities/people/nikunj-handa/">니쿤지 한다</a></li>
+<li><a href="../../entities/people/rikiya-takehi/">리키야 타케히</a></li>
+<li><a href="../../entities/people/sebastian-raschka/">세바스찬 라슈카</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="기술-보고서-2026년-llm-기술-동향-분석-아키텍처-혁신-학습-방법론-의사결정-모델-및-2027년-전망">[기술 보고서] 2026년 LLM 기술 동향 분석: 아키텍처 혁신, 학습 방법론, 의사결정 모델 및 2027년 전망</h3>
+<hr />
+<h5 id="1-개요-overview">1. 개요 (Overview)</h5>
+<p>본 보고서는 인공지능 연구자 세바스찬 라슈카(Sebastian Raschka) 박사의 연례 기술 분석 보고서인 &quot;The State of LLMs 2026: What Changed, What Worked, and What's Next&quot;를 바탕으로, 2026년 한 해 동안 거대 언어 모델(LLM) 분야에서 일어난 주요 아키텍처 혁신, 학습 방법론의 변화, 텍스트 분류기 기반 의사결정 모델의 재부상, 그리고 2027년 향후 전망을 종합적으로 분석 및 정리한 문서입니다. <strong>[사실]</strong></p>
+<p>2026년은 오픈웨이트(Open-weight) LLM의 성능이 고도로 향상되고 아키텍처적 연산 및 메모리 효율성이 대폭 개선된 해였습니다. <strong>[소스의 주장]</strong> 특히 키-값(KV) 캐시 메모리 병목 현상을 해결하기 위해 그룹 쿼리 어텐션(GQA), 다중 헤드 잠재 어텐션(MLA), 순환 하이브리드 어텐션(Recurrent Hybrids) 등이 적극적으로 채택되었습니다. 또한 가중치 추가 없이 모델의 깊이를 확장하는 루프형 트랜스포머(Looped Transformers)와 빅그램/트라이그램 조합을 활용하는 엔그램(N-gram) 토큰 임베딩, 100만(1M) 토큰 컨텍스트의 표준화가 주요 기술 트렌드로 자리 잡았습니다. <strong>[사실]</strong></p>
+<p>학습 및 응용 측면에서는 사전학습(Pretraining) 토큰 데이터 규모가 지속적으로 확대되었으며, 사후학습(Post-training), 추론 시점 확장(Inference-time scaling), 코딩 하네스 엔지니어링(Harness Engineering)이 모델의 실질적 성능 격차를 결정짓는 핵심 요소로 부상했습니다. <strong>[소스의 주장]</strong> 나아가 재귀적 자기 개선(RSI)에 대한 실험적 논의, 경사하강법 없는 가중치 공간 프로그래밍(Weight-space programming), 고난도 수학적 난제 해결 응용, 그리고 프롭라이어터리(Proprietary) 개발사의 정책적 제약 및 국가별 규제 동향이 주요 이슈로 다루어졌습니다. <strong>[사실]</strong></p>
+<hr />
+<h5 id="2-주요-논점-key-arguments-analysis">2. 주요 논점 (Key Arguments &amp; Analysis)</h5>
+<h6 id="2-1-오픈웨이트-llm-현황-및-활용-진영-open-weight-llm-landscape-3-camps">2.1. 오픈웨이트 LLM 현황 및 활용 진영 (Open-weight LLM Landscape &amp; 3 Camps)</h6>
+<ul>
+<li>
+<p><strong>출시 통계</strong>: <strong>[사실]</strong> 저자가 집계한 2026년 오픈웨이트 LLM 아키텍처 갤러리 기준, 2026년 한 해 동안 총 98개의 주요 오픈웨이트 LLM이 출시되었으며, 12월에 가장 많은 출시가 집중되었습니다. 동일 아키텍처이더라도 사후학습(Post-training) 방법론 개량을 통해 성능이 향상된 모델(예: 딥시크 V4.1 플래시(DeepSeek-V4.1-Flash)의 10월 17일 버전과 12월 14일 버전)은 별개 엔트리로 카운트되었습니다.</p>
+</li>
+<li>
+<p><strong>세 가지 활용 진영 (Three Camps)</strong>: <strong>[소스의 주장]</strong> 라슈카 박사는 최신 오픈웨이트 LLM의 활용 목적과 인프라 환경에 따라 시장이 세 가지 진영으로 구분된다고 분석합니다.</p>
+<ol>
+<li><strong>로컬 하드웨어 실행 모델 (Local Hardware Camp)</strong>:
+<ul>
+<li><strong>특징</strong>: 인터넷 연결 독립성, 개인정보 및 소스코드 보안 유지, 사용자가 원하는 시점에 모델 업데이트를 결정할 수 있는 제어권 제공. <strong>[사실]</strong></li>
+<li><strong>사례</strong>: 맥북 프로(MacBook Pro) 48GB 메모리 환경 또는 DGX 스파크(DGX Spark)에서 4비트 양자화로 실행되는 큐웬3.8 27B(Qwen3.8 27B) 및 뮤즈 글리머 1.5(Muse Glimmer 1.5). <strong>[사실]</strong></li>
+</ul>
+</li>
+<li><strong>저비용 API 활용 모델 (Inexpensive API Camp)</strong>:
+<ul>
+<li><strong>특징</strong>: 로컬 하드웨어의 병렬 처리 제약을 극복하고, 클라우드 인프라를 통해 프롭라이어터리 최고 성능 모델 대비 극히 저렴한 비용으로 대규모 병렬 에이전트 작업을 수행. <strong>[사실]</strong></li>
+<li><strong>사례</strong>: 인공지능 분석(Artificial Analysis) 코딩 에이전트 지수 기준 동일한 49점을 기록한 딥시크 V4.1 플래시(DeepSeek V4.1 Flash)와 키미 K3.1 프로(Kimi K3.1 Pro)의 작업당 평균 비용 비교($0.43 대 $2.94). 키미 1회 작업 비용으로 딥시크 약 6회 작업을 수행 가능. <strong>[사실]</strong></li>
+</ul>
+</li>
+<li><strong>프롭라이어터리 최고 성능 대등 모델 (Proprietary Competitor Camp)</strong>:
+<ul>
+<li><strong>특징</strong>: 높은 실행 비용에도 불구하고 버그 발견, 사이버 보안 감사, 과학적 발견 등 난이도가 극도로 높은 문제를 해결하기 위한 목적. <strong>[사실]</strong></li>
+</ul>
+</li>
+</ol>
+</li>
+<li>
+<p><strong>오픈웨이트 격차 (Open-weight Gap)</strong>: <strong>[사실]</strong> 인공지능 분석 진행 지수 v1(Artificial Analysis Progress Index v1) 기준, 최고 성능 오픈웨이트 모델인 키미 K3.1 프로(Kimi K3.1 Pro, 336.8점)의 성능 수준은 2026년 9월 1일에 출시된 프롭라이어터리 모델 클로드 피블 5.1(Claude Fable 5.1)과 대등합니다.</p>
+</li>
+<li>
+<p><strong>[소스의 주장]</strong> 이는 프롭라이어터리 선두 모델과 최고 성능 오픈웨이트 모델 간의 시차(Gap)가 약 3~6개월(2026년 12월 23일 집계 시점 기준 64일+49일 = 113일) 수준으로 유지되고 있음을 보여줍니다. 한편 에포크 AI(Epoch AI) 연구진의 에포크 역량 지수(Epoch Capabilities Index) 분석에 따르면, 일반적인 로컬 실행 가능 모델 기준의 평균 시차는 약 11개월로 산출됩니다. <strong>[사실]</strong> 실제로 2025년 8월 7일에 출시된 GPT-5(150.0점)와 2026년 8월 14일에 출시된 큐웬3.8 27B(150.7점) 간의 일자 차이는 정확히 372일(약 12.2개월)이 소요되었습니다. <strong>[사실]</strong></p>
+</li>
+</ul>
+<hr />
+<h6 id="2-2-llm-아키텍처의-핵심-변화-llm-architecture-innovations">2.2. LLM 아키텍처의 핵심 변화 (LLM Architecture Innovations)</h6>
+<p>2026년 LLM 아키텍처 혁신은 새로운 구조의 창출보다는 기존 트랜스포머 구조에서 연산 및 메모리 효율성(특히 KV 캐시 압축)을 극대화하는 방향으로 집중되었습니다. <strong>[소스의 주장]</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">주요 기술 아키텍처</th>
+<th style="text-align:left">핵심 작동 원리 및 효율성 메커니즘</th>
+<th style="text-align:left">2026년 채택 비율 및 특징</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>어텐션</strong></td>
+<td style="text-align:left">그룹 쿼리 어텐션 (GQA)</td>
+<td style="text-align:left">여러 쿼리 헤드가 키(K)와 값(V) 헤드를 공유하여 KV 캐시 저장 용량 절감</td>
+<td style="text-align:left">전체 110개 모델 중 65.5%(72개) 채택. SWA와 결합 유효 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>어텐션</strong></td>
+<td style="text-align:left">다중 헤드 잠재 어텐션 (MLA)</td>
+<td style="text-align:left">레이어당 단일 압축 벡터(잠재 박스)를 캐싱하여 KV 캐시를 MHA 대비 최대 4% 수준으로 절감</td>
+<td style="text-align:left">딥시크 V2 도입. 서서히 증가 추세. DSA(희소 어텐션)와 결합 확산 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>어텐션</strong></td>
+<td style="text-align:left">순환 하이브리드 (Recurrent Hybrids)</td>
+<td style="text-align:left">고정 크기 메모리 행렬을 토큰 진행에 따라 업데이트하여 캐시 증가 억제 (Gated DeltaNet 등)</td>
+<td style="text-align:left">2026년 하반기 모델의 40.0%까지 급증 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>모듈</strong></td>
+<td style="text-align:left">잠재 전문가 혼합 (Latent MoE)</td>
+<td style="text-align:left">MoE 라우팅 전 입력 벡터 차원 축소(예: 4096→1024)로 연산 및 통신 병목 절감</td>
+<td style="text-align:left">전체 MoE(74.5%) 중 Latent MoE 비중은 15.9% <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>구조</strong></td>
+<td style="text-align:left">루프형 트랜스포머 (Looped Transformers)</td>
+<td style="text-align:left">동일 가중치 레이어 블록을 반복 통과(Loop)시켜 가중치 증가 없이 깊이 확장</td>
+<td style="text-align:left">하반기 5개 모델 출현 (Nanbeige 4.2 3B, Inkling 2 Mini 등) <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>임베딩</strong></td>
+<td style="text-align:left">엔그램 토큰 임베딩 (N-gram Embeddings)</td>
+<td style="text-align:left">단일 토큰 외 빅그램/트라이그램 조합 벡터를 검색하여 표현력 강화 (Engram 기법)</td>
+<td style="text-align:left">Qwen4, LongCat 등에 적용. SSD 오프로딩으로 메모리 절약 <strong>[사실]</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>
+<p><strong>어텐션 메커니즘 상세 분석</strong>:</p>
+<ul>
+<li><strong>GQA &amp; SWA</strong>: 뮤즈 글리머 1.5(Muse Glimmer 1.5)의 경우 32개 쿼리 헤드당 2개의 KV 헤드를 사용하여 KV 캐시를 1/16 크기로 줄였습니다. GQA 사용 모델 72개 중 34개가 슬라이딩 윈도우 어텐션(SWA)을 함께 채택했습니다. <strong>[사실]</strong></li>
+<li><strong>크로스 레이어 KV 공유 (Cross-layer KV Sharing)</strong>: 젬마 4 E4B(Gemma 4 E4B) 모델의 경우 상위 24개 레이어가 계산한 키와 값을 전체 42개 레이어가 재사용하여 공유하는 레이어 간 KV 공유 구조를 채택함으로써 메모리 소모를 극적으로 줄였습니다. <strong>[사실]</strong></li>
+<li><strong>MLA &amp; DSA</strong>: MLA는 딥시크(DeepSeek)가 개발한 기술로, 벤치마크 성능 저하 없이 KV 캐시 크기를 대폭 축소합니다. 2026년 하반기에는 번개 인덱서(Lightning Indexer)로 토큰 점수를 매겨 어텐션 대상을 선택하는 딥시크 희소 어텐션(DSA)과의 결합이 늘어났으며, MLA 채택 모델 34개 중 14개가 희소 어텐션을 결합했습니다. <strong>[사실]</strong></li>
+<li><strong>순환 하이브리드 어텐션</strong>: 72KiB/토큰 이상의 큰 KV 캐시를 소모하는 46개 모델 중 순환 하이브리드를 채택한 모델은 단 하나도 없었으며, 이는 순환 하이브리드 구조가 메모리 효율성 측면에서 매우 뛰어남을 입증합니다. <strong>[사실]</strong></li>
+</ul>
+</li>
+<li>
+<p><strong>잠재 모듈 및 구조적 혁신</strong>:</p>
+<ul>
+<li><strong>잠재 MoE (Latent MoE)</strong>: 엔비디아(NVIDIA)가 2025년 12월 논문으로 발표하고 네모트론 3 슈퍼(Nemotron 3 Super) 등에 적용된 기술로, 22개 선택된 전문가로 전달되는 차원을 줄여 통신 비용을 대폭 낮췄습니다. <strong>[사실]</strong></li>
+<li><strong>루프형 트랜스포머 (Looped Transformers)</strong>: 중간 레이어(Middle layers)를 반복 통과시키는 것이 추상적 추론 성능 향상에 가장 효과적인 것으로 나타났습니다. (띵킹 머신즈 랩(Thinking Machines Lab)의 잉클링 2 미니(Inkling 2 Mini) 실험 결과, 중간 12개 레이어 반복이 하위 12개 반복보다 28개 평가 중 27개에서 우수한 정확도를 보임). <strong>[사실]</strong> 또한 MATH-500 벤치마크 실험 결과, 레이어 루핑 통과 횟수(Passes)가 증가할수록 문제 해결을 위한 생각(Thinking) 토큰 소비량이 감소하고 정확도가 상승하는 경향을 보였습니다. <strong>[사실]</strong></li>
+<li><strong>엔그램 임베딩과 SSD 오프로딩</strong>: 큐웬4 35B-A3B(Qwen4 35B-A3B)는 엔그램 임베딩 테이블 저장을 위해 200억 개의 추가 파라미터를 사용하지만, <code>llama.cpp</code>의 <code>--lazy-mode</code> 옵션을 통해 해당 테이블을 SSD로 오프로딩함으로써 디코딩 처리량 손실을 단 3.5%로 낮추면서 10.9 GiB의 Peak RAM을 절약할 수 있었습니다. <strong>[사실]</strong></li>
+<li><strong>1M 컨텍스트 표준화</strong>: 2026년 하반기 출시 모델의 50% 이상이 기본적(Native/Config)으로 100만(1M) 토큰 컨텍스트를 지원합니다. 이는 코딩 및 연구 에이전트 하네스(Harness) 사용 환경에서 수만~수십만 토큰의 문맥이 빠르게 소모되는 현실적 필요성에 기인합니다. <strong>[사실]</strong></li>
+</ul>
+</li>
+</ul>
+<hr />
+<h6 id="2-3-사전학습-사후학습-하네스-및-재귀적-자기-개선-training-post-training-progress">2.3. 사전학습, 사후학습, 하네스 및 재귀적 자기 개선 (Training &amp; Post-Training Progress)</h6>
+<ul>
+<li>
+<p><strong>사전학습 토큰 규모</strong>: 오픈웨이트 LLM의 사전학습 토큰 중앙값은 2025년 14.8조(Trillion) 토큰에서 2026년 18.8조 토큰으로 크게 증가했습니다. <strong>[사실]</strong></p>
+</li>
+<li>
+<p><strong>[소스의 주장]</strong> 일론 머스크(Elon Musk)의 언급에 따르면, 그록(Grok)의 3.6T 파라미터 루프형 트랜스포머 모델은 130조 토큰 데이터로 학습되었습니다. 이는 엔비디아 GB300 GPU 22만 대를 투입하여 20일간 연산한 규모로, 공용 임대 가격(시간당 $18) 기준 19억 80만 달러(약 19억 달러), 장비 직접 구매 비용 기준(Epoch AI의 GB300 NVL72 렉당 385만 달러 적용 시) 약 117억 6천만 달러에 달하는 천문학적 비용입니다. <strong>[사실]</strong></p>
+</li>
+<li>
+<p><strong>오픈AI 로그 Perplexity 손실 곡선 분석</strong>: <strong>[사실]</strong> 오픈AI가 공개한 자사 코드베이스 기반 사전학습 손실(Log-perplexity) 지표 분석 결과, GPT-3.5(0.99)에서 GPT-5.2(0.89)까지 0.10을 낮추는 데 약 3년이 소요된 반면, 2026년 한 해 동안 GPT-5.2(0.89)에서 GPT-6.2 아스트라(0.76)로 0.13이 감소하였습니다. 사전학습 손실 감소는 사후학습(Post-training)을 거친 최종 모델의 고난도 문제 해결 능력을 예측하는 핵심 지표로 작동합니다. <strong>[소스의 주장]</strong></p>
+</li>
+<li>
+<p><strong>사후학습 및 하네스 엔지니어링</strong>:</p>
+<ul>
+<li>지아이(Z.ai)의 GLM-5.2와 GLM-5.3은 동일한 사전학습 베이스 모델을 공유하지만, 강화학습 및 사후학습 연산을 확대한 GLM-5.3이 8개 모든 코딩 벤치마크에서 큰 폭의 성능 향상을 기록했습니다. DeepSWE 벤치마크 Max 추론 노력 설정 시 GLM-5.3은 GLM-5.2 대비 25.2%p 우수한 정확도를 달성했습니다. <strong>[사실]</strong></li>
+<li>인공지능 분석(Artificial Analysis)의 15개 코딩 에이전트 하네스 평가에 따르면, 동일한 모델(GPT-6 루나 대 GLM-5.3-플래시)이라도 데빈 CLI(Devin CLI) 하네스에서는 18.4점의 격차가 난 반면, 코덱스(Codex) 하네스에서는 격차가 1.9점으로 감소했습니다. <strong>[사실]</strong></li>
+<li><strong>[소스의 주장]</strong> 이는 2026년 LLM의 실질적 성능 향상이 모델 자체뿐만 아니라 컨텍스트 및 도구 관리 Wrapper인 하네스 엔지니어링(Harness Engineering)에 크게 의존하고 있음을 증명합니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>재귀적 자기 개선 (RSI, Recursive Self-Improvement)</strong>: <strong>[소스의 주장]</strong> RSI는 LLM이 자율적으로 자가 개량 모델을 개발하는 순환 루프를 의미합니다. 라슈카 박사는 완전한 RSI, 사람이 연구 방향을 결정하고 실험만 자동화하는 소프트 RSI, 그리고 비재귀적 자동화 연구(Automated Research)를 연속적인 스펙트럼으로 바라보아야 한다고 주장합니다. 한정된 연산 예산(Compute Budget)하에서는 무조건적인 자율 루프 도입보다 유효한 아키텍처적 시도(예: 반복 레이어 구체화)를 선택하는 연구적 판단이 성능 향상 폭을 결정짓는 핵심 요소입니다. <strong>[소스의 주장]</strong></p>
+</li>
+</ul>
+<hr />
+<h6 id="2-4-텍스트-분류기-기반-의사결정-모델의-부활-decision-models">2.4. 텍스트 분류기 기반 의사결정 모델의 부활 (Decision Models)</h6>
+<p>2026년 하반기 텍스트 분류 기술이 범용 의사결정 모델(Decision Models)의 형태로 재부상하였습니다. <strong>[사실]</strong></p>
+<ul>
+<li>
+<p><strong>개념 및 필요성</strong>: <strong>[사실]</strong> 텍스트를 한 토큰씩 생성하는 기존 LLM과 달리, 의사결정 모델은 입력 텍스트와 후보 옵션 목록을 받아 정교하게 보정된 확률(Calibrated Probabilities)과 최적의 선택을 즉시 반환하는 일반 목적 텍스트 분류기입니다. (예: 타입세이프 AI의 제브(Jev), 글라이드(GLiDE) V1.2/V1.3).</p>
+</li>
+<li>
+<p><strong>작동 메커니즘 비교</strong>:</p>
+<ol>
+<li><strong>모던버트(ModernBERT) 기반 분류 구조</strong>: 입력 티켓과 후보 옵션을 매 행마다 변경하여 배치(Batch)로 입력하고, 단일 공유 출력 노드에서 나온 점수들에 소프트맥스(Softmax)를 취해 확률을 계산합니다. 옵션 수가 많아질수록 동일 티켓의 반복 입력 연산 부담이 증가합니다. <strong>[사실]</strong></li>
+<li><strong>글라이드(GLiDE) 기반 구조</strong>: 프롬프트 내에 모든 후보 옵션 텍스트를 한 번에 포함시켜 입력한 뒤, 출력 가중치 행렬의 특정 행들을 선택하여 소프트맥스를 계산함으로써 연산 효율성을 극대화합니다. <strong>[사실]</strong> (오픈AI의 Decisions API 담당자 니쿤지 한다(Nikunj Handa)는 1차 버전에서 GPT-6 루나 가중치를 활용했음을 언급함 <strong>[사실]</strong>).</li>
+</ol>
+</li>
+<li>
+<p><strong>비용 및 경제적 효율성</strong>: 생성형 LLM을 분류 작업에 사용할 때보다 속도가 월등히 빠르며 비용이 매우 저렴합니다. 저자의 실제 장부 정리 작업 적용 사례에서 제브(Jev)에 561회 API 요청을 수행한 결과 총비용은 3센트(USD) 미만에 불과했습니다. <strong>[사실]</strong></p>
+</li>
+</ul>
+<hr />
+<h6 id="2-5-2026년-기타-주요-발전-및-2027년-예측-other-developments-2027-predictions">2.5. 2026년 기타 주요 발전 및 2027년 예측 (Other Developments &amp; 2027 Predictions)</h6>
+<ul>
+<li>
+<p><strong>기타 주요 발전</strong>:</p>
+<ul>
+<li><strong>가중치 공간 프로그래밍 (Weight-Space Programming)</strong>: MIT의 리키야 타케히(Rikiya Takehi) 연구진은 경사하강법(Gradient Descent)을 사용하지 않고, GPT-6 아스트라가 파이썬 코드를 작성하여 큐웬3.5-0.8B 모델의 가중치 중 단 0.016%를 직접 수정하도록 하여 MATH-500 정확도를 획기적으로 향상시켰습니다. <strong>[사실]</strong> (비용 산출 시 아스트라 가중치 수정 시출 비용은 약 $35로, GRPO 50 스텝 학습 비용 약 $2 대비 높음 <strong>[사실]</strong>).</li>
+<li><strong>수학 연구 응용</strong>: 2026년 5월 폴 에르되시(Paul Erdős)의 80년 된 단위 거리 추측 반박, 9월 나비에-스톡스(Navier-Stokes) 방정식 강제 버전 증명 논문 발표, 11월 레벤트 알퓌게(Levent Alpöge)와 클로드의 리만 가설 Lean 검증 성공 등 고난도 수학 연구에 LLM 에이전트가 성공적으로 활용되었습니다. <strong>[사실]</strong> 특히 나비에-스톡스 증명의 경우 10,000개의 에이전트가 병렬 작동하여 1,300억(130B) 토큰을 생성했으며, API 출력 토큰 비용만 약 520만 달러($5.2M)에 달하는 거대한 연산 예산이 투입되었습니다. <strong>[사실]</strong></li>
+<li><strong>프롭라이어터리 락인 및 규제</strong>: 앤스로픽(Anthropic)은 2026년 12월 18일 자사 모델을 사용한 타사 LLM 사전학습 연구를 제한하는 정책을 발표했으며, 클로드 데스크톱 앱의 사용자 컴퓨터 핑거프린팅 논란이 발생했습니다. <strong>[사실]</strong> 한편 중국 상무부의 수출 통제 안안 발표와 미국 내 TRACE 법안 및 오픈소스 AI 리더십 법안 발의 등 오픈소스 가중치 배포에 관한 국가적 규제 법안이 등장했습니다. <strong>[사실]</strong></li>
+</ul>
+</li>
+<li>
+<p><strong>라슈카 박사의 2027년 5대 예측</strong>: <strong>[소스의 주장]</strong></p>
+<ol>
+<li><strong>루프형 트랜스포머 채택 확산</strong>: 2027년 하반기 출시될 오픈웨이트 LLM의 30~50%가 레이어 루핑(Looping) 구조를 적용할 것입니다.</li>
+<li><strong>오픈웨이트 성능 격차 유지</strong>: 최고 성능 오픈웨이트 모델과 프롭라이어터리 모델 간의 성능 격차는 3~6개월 수준을 지속적으로 유지할 것입니다.</li>
+<li><strong>인간 리뷰어(Reviewers)의 부각</strong>: AI 기반 소프트웨어 및 콘텐츠 양산(Slop)으로 인해, 훌륭한 취향과 검증 능력을 갖춘 인간 리뷰어 및 테스터의 가치가 크게 상승할 것입니다.</li>
+<li><strong>컴퓨터 사용 에이전트 기반 로봇공학 확장</strong>: 별도의 전문 VLA(Vision-Language-Action) 모델을 훈련하는 대신(헵유안 후(Hengyuan Hu) 연구진이 Codex와 Astra로 Stretch 4 로봇을 직접 제어한 사례처럼), 아스트라(Astra)와 같은 범용 컴퓨터 사용 에이전트가 화면 캡처 및 원격 제어로 로봇 제어 소프트웨어를 직접 조작하는 방식이 보편화될 것입니다.</li>
+<li><strong>AI 콘텐츠 피로감 증대</strong>: 업무 공간 외 비번(Off-hours) 시간에는 AI 생성 콘텐츠에 대한 피로감으로 인해 인간이 작성한 책, 팟캐스트, 게임 등 인간 제작 콘텐츠 선호도가 높아질 것입니다.</li>
+</ol>
+</li>
+</ul>
+<hr />
+<h5 id="3-등장-인물-및-화자-entities-authors-and-roles">3. 등장 인물 및 화자 (Entities, Authors, and Roles)</h5>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구 분</th>
+<th style="text-align:left">명 칭 (한글/원문)</th>
+<th style="text-align:left">역할 및 소속/특징</th>
+<th style="text-align:left">비고 (확인 여부)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>저자/화자</strong></td>
+<td style="text-align:left">세바스찬 라슈카 (Sebastian Raschka)</td>
+<td style="text-align:left">&quot;Ahead of AI&quot; 박사/저자, 기술 보고서 작성자</td>
+<td style="text-align:left">확인 가능 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>인물</strong></td>
+<td style="text-align:left">일론 머스크 (Elon Musk)</td>
+<td style="text-align:left">X/xAI, Grok 3.6T 모델 학습 예산(130조 토큰, GB300 22만 대) 언급</td>
+<td style="text-align:left">확인 가능 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>인물</strong></td>
+<td style="text-align:left">리키야 타케히 (Rikiya Takehi)</td>
+<td style="text-align:left">MIT 연구원, 가중치 공간 프로그래밍(Weight-space programming) 실험 주도</td>
+<td style="text-align:left">확인 가능 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>인물</strong></td>
+<td style="text-align:left">레벤트 알퓌게 (Levent Alpöge)</td>
+<td style="text-align:left">연구자, Claude와 함께 리만 가설의 Lean 증명 발표</td>
+<td style="text-align:left">확인 가능 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>인물</strong></td>
+<td style="text-align:left">니쿤지 한다 (Nikunj Handa)</td>
+<td style="text-align:left">OpenAI 담당자, Decisions API 1차 버전 가중치 구성 발언</td>
+<td style="text-align:left">확인 가능 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>인물</strong></td>
+<td style="text-align:left">헵유안 후 (Hengyuan Hu)</td>
+<td style="text-align:left">연구자, Codex 및 Astra 기반 Stretch 4 로봇 제어 연구 주도</td>
+<td style="text-align:left">확인 가능 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>인물</strong></td>
+<td style="text-align:left">폴 에르되시 (Paul Erdős)</td>
+<td style="text-align:left">수학자, 80년 된 단위 거리 추측 제기 (LLM에 의해 반박됨)</td>
+<td style="text-align:left">확인 가능 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>인물</strong></td>
+<td style="text-align:left">에포크 AI 연구진 (Avery Yen, Epoch AI)</td>
+<td style="text-align:left">연구진, 오픈웨이트와 프롭라이어터리 모델 간 11개월 격차 산출</td>
+<td style="text-align:left">확인 가능 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>기업/기관</strong></td>
+<td style="text-align:left">딥시크 (DeepSeek)</td>
+<td style="text-align:left">MLA, DSA, Engram, V4.1 Flash 개발사</td>
+<td style="text-align:left">확인 가능 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>기업/기관</strong></td>
+<td style="text-align:left">앤스로픽 (Anthropic)</td>
+<td style="text-align:left">Claude 시리즈 개발사, 연구 이용 제한 및 핑거프린팅 논란</td>
+<td style="text-align:left">확인 가능 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>기업/기관</strong></td>
+<td style="text-align:left">오픈AI (OpenAI)</td>
+<td style="text-align:left">GPT-6 Astra, o1, Decisions API 개발사, 사전학습 손실 곡선 공개</td>
+<td style="text-align:left">확인 가능 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>기업/기관</strong></td>
+<td style="text-align:left">씽킹 머신즈 랩 (Thinking Machines Lab)</td>
+<td style="text-align:left">Inkling 2 Mini 및 변수 루프 연구 체크포인트 개발사</td>
+<td style="text-align:left">확인 가능 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>기업/기관</strong></td>
+<td style="text-align:left">지아이 (Z.ai)</td>
+<td style="text-align:left">GLM-5.2 및 GLM-5.3 개발사</td>
+<td style="text-align:left">확인 가능 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>기업/기관</strong></td>
+<td style="text-align:left">타입세이프 AI (TypeSafe AI)</td>
+<td style="text-align:left">범용 텍스트 분류 의사결정 모델 Jev 개발사</td>
+<td style="text-align:left">확인 가능 <strong>[사실]</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>기타 역할</strong></td>
+<td style="text-align:left">각 모델별 세부 내부 개발진 명단</td>
+<td style="text-align:left">개별 모델의 구체적 프로그래머 및 엔지니어 직책</td>
+<td style="text-align:left"><strong>확인 불가</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="4-수치-및-시점-key-figures-and-timestamps">4. 수치 및 시점 (Key Figures and Timestamps)</h5>
+<ol>
+<li>
+<p><strong>주요 날짜 및 시점</strong>: <strong>[사실]</strong></p>
+<ul>
+<li><strong>2025년 8월 7일</strong>: GPT-5 출시 (Epoch 지수 150.0).</li>
+<li><strong>2026년 3월</strong>: 세바스찬 라슈카 박사가 'LLM 아키텍처 갤러리' 개설.</li>
+<li><strong>2026년 8월 14일</strong>: Qwen3.8 27B 출시 (Epoch 지수 150.7, GPT-5 출시 후 372일 만에 동등 점수 도달).</li>
+<li><strong>2026년 9월 1일</strong>: Claude Fable 5.1 출시 (Progress Index v1 336.8점 도달점).</li>
+<li><strong>2026년 10월</strong>: 중국 상무부의 LLM 수출 통제 및 라이선스 조안 발표.</li>
+<li><strong>2026년 10월 17일 / 12월 14일</strong>: DeepSeek-V4.1-Flash 각각 출시 (사후학습 변경으로 분리 집계).</li>
+<li><strong>2026년 12월 9일 / 10일</strong>: 미국 TRACE 법안 및 오픈소스 AI 리더십 법안 발의 시점.</li>
+<li><strong>2026년 12월 17일</strong>: Mistral 5 Flash 및 Nano 동시 출시.</li>
+<li><strong>2026년 12월 18일</strong>: Anthropic의 사전학습 AI 연구 이용 제한 정책 발표.</li>
+<li><strong>2026년 12월 23일 / 27일 / 29일</strong>: 본 기술 보고서의 통계 데이터 집계 및 분석 시점.</li>
+<li><strong>2026년 12월 25일</strong>: 일론 머스크의 Grok 모델 학습 규모 및 예산 공개.</li>
+</ul>
+</li>
+<li>
+<p><strong>통계 및 평가 수치</strong>: <strong>[사실]</strong></p>
+<ul>
+<li><strong>오픈웨이트 모델 출시 수</strong>: 2026년 총 98개 (갤러리 내 아키텍처 엔트리 기준 110개).</li>
+<li><strong>Progress Index v1 최고 점수</strong>: Kimi K3.1 Pro (336.8점), DeepSeek V4.1 Flash 1214 (332.9점).</li>
+<li><strong>Coding Agent Index 점수 및 비용</strong>: DeepSeek과 Kimi 모두 49점 (평균 비용: DeepSeek $0.43 대 Kimi $2.94).</li>
+<li><strong>사전학습 토큰 수 중앙값</strong>: 2025년 14.8조 토큰 $\rightarrow$ 2026년 18.8조 토큰.</li>
+<li><strong>Grok pretraining 데이터 및 예산</strong>: 3.6T 파라미터, 130조 토큰, GB300 GPU 220,000대, 20일 연산 (대여비 19억 80만 달러(약 19억 달러), 구매비 약 117억 6천만 달러).</li>
+<li><strong>Navier-Stokes 증명 연산 규모 및 비용</strong>: 10,000개 병렬 에이전트, 1,300억(130B) 토큰 생성, API 출력 토큰 비용 약 520만 달러($5.2M).</li>
+<li><strong>아키텍처 채택 비율</strong>: GQA (65.5%), MoE (74.5%), Latent MoE (MoE 중 15.9%), 2026년 하반기 순환 하이브리드 (40.0%), 2026년 하반기 1M 컨텍스트 지원 (50% 이상).</li>
+<li><strong>가중치 공간 프로그래밍 오프로딩 및 비용</strong>: Qwen4 엔그램 테이블 오프로딩 시 디코딩 성능 감소 3.5%, Peak RAM 10.9 GiB 절감. Astra 가중치 수정 비용 $35 대 GRPO 50 스텝 비용 $2.</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h5 id="5-한계와-불확실성-limitations-and-uncertainties">5. 한계와 불확실성 (Limitations and Uncertainties)</h5>
+<ol>
+<li>
+<p><strong>확인 불가능한 정보 (Unconfirmable Items)</strong>:</p>
+<ul>
+<li>Jev 모델의 구체적인 파라미터 크기, 내부 레이어 수 및 상세 아키텍처 명세. <strong>[사실]</strong></li>
+<li>GLiDE v1.3 벤치마크 평가에 사용된 정확한 모델 파라미터 크기 (저자 추정 27B이나 소스상 검증 불가: <strong>확인 불가</strong>). <strong>[사실]</strong></li>
+<li>OpenAI Decisions API 1차 버전의 세부 아키텍처 및 별도 분류 헤드 장착 여부 (<strong>확인 불가</strong>). <strong>[사실]</strong></li>
+<li>앤스로픽(Anthropic) 내부 연구진이 비공개로 사용하는 내부 자체 연구용 모델의 구체적 성능 스펙 및 파라미터. <strong>[사실]</strong></li>
+<li>프롭라이어터리 AI 개발사(OpenAI, Anthropic, Google 등)의 상용 모델에 사용된 정확한 훈련 데이터셋 구성 및 토큰 수. <strong>[사실]</strong></li>
+<li>2025년 전 세계 오픈웨이트 모델의 완전한 전수 조사 데이터 (저자가 2026년에 갤러리를 본격 구축했으므로 2025년 수치는 일부 유실됨). <strong>[사실]</strong></li>
+<li>Step-5 Preview 모델의 정확한 KV 캐시 크기 (데이터 미공개). <strong>[사실]</strong></li>
+</ul>
+</li>
+<li>
+<p><strong>소스의 한계 및 한계점 표명</strong>:</p>
+<ul>
+<li><strong>Pretraining Loss 지표의 한계</strong>: 사전학습 손실 곡선은 모델의 최종 잠재력을 예측하는 지표이나, 사후학습(Post-training)의 미세조정 및 강화학습 효과를 완벽히 대변하는 대리 지표(Proxy)가 될 수는 없음. <strong>[소스의 주장]</strong></li>
+<li><strong>1M 컨텍스트 품질의 불확실성</strong>: 모델 구성 파일(Config)상 100만 토큰 컨텍스트 지원이 명시되어 있더라도, 100만 토큰 전체 구간에서 동일한 정보 검색(Retrieval) 및 인지 정확도를 보장하지는 않음. <strong>[소스의 주장]</strong></li>
+<li><strong>실증 데이터의 단편성</strong>: 가중치 공간 프로그래밍 및 루프형 트랜스포머의 생각 토큰 감소 실험(MATH-500 및 잉클링 3회 패스 데이터)은 특정 단일 연구 체크포인트 및 500개 샘플 기반의 단편적 실증에 기반함. <strong>[소스의 주장]</strong></li>
+<li><strong>법적/규제적 변수</strong>: 미국 TRACE 법안 및 중국 수출 통제 조안의 최종 통과 여부 및 2027년 오픈웨이트 생태계에 미칠 실질적 영향력은 법안 처리 경과에 따라 불확실함. <strong>[소스의 주장]</strong></li>
+</ul>
+</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>18개 페이지</summary><ul><li><a href="../../concepts/recursive-self-improvement/">Recursive Self-Improvement</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/z-ai/">Z.ai</a></li>
+<li><a href="../../entities/people/avery-yen/">Avery Yen</a></li>
+<li><a href="../../entities/people/elon-musk/">일론 머스크</a></li>
+<li><a href="../../entities/people/erdos/">에르되시</a></li>
+<li><a href="../../entities/people/hengyuan-hu/">헵유안 후</a></li>
+<li><a href="../../entities/people/levent-alpoge-857e4f618b/">레벤트 알푀게</a></li>
+<li><a href="../../entities/people/nikunj-handa/">니쿤지 한다</a></li>
+<li><a href="../../entities/people/rikiya-takehi/">리키야 타케히</a></li>
+<li><a href="../../entities/people/sebastian-raschka/">세바스찬 라슈카</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></details></section>
+</main>
+</body>
+</html>

@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 수학 증명에서 고차항은 왜 사라지는가</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>AI 수학 증명에서 고차항은 왜 사라지는가</h1>
+<p class="page-meta">문서 · 2026-12-31</p>
+<h2 id="요약">요약</h2>
+<p>OpenAI의 722편 수학 공개와 고차항 상쇄 주장을 수치 이력·형식 검증·반례·선별 편향으로 검증한 보고서</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/document/">문서</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://www.youtube.com/watch?v=fVkUKw3zjrg">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/arkani-hamed/">Arkani-Hamed</a></li>
+<li><a href="../../entities/people/bernard-dwork/">Bernard Dwork</a></li>
+<li><a href="../../entities/people/cowan/">Cowan</a></li>
+<li><a href="../../entities/people/grothendieck/">그로텐디크</a></li>
+<li><a href="../../entities/people/j-jardine/">J. Jardine</a></li>
+<li><a href="../../entities/people/miller/">Miller</a></li>
+<li><a href="../../entities/people/oc/">勃勃OC</a></li>
+<li><a href="../../entities/people/parke/">Parke</a></li>
+<li><a href="../../entities/people/pierre-deligne/">피에르 들리뉴</a></li>
+<li><a href="../../entities/people/taylor/">테일러</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="openai-722개-수학-연구-공개-및-고차항-상쇄-주장에-대한-종합-검증-보고서">OpenAI 722개 수학 연구 공개 및 고차항 상쇄 주장에 대한 종합 검증 보고서</h3>
+<hr />
+<h5 id="1-게시물-출처-및-메타분석-요약">1. 게시물 출처 및 메타분석 요약</h5>
+<h6 id="1-1-게시물-출처와-전재-repost-관계-검증">1.1 게시물 출처와 전재(Repost) 관계 검증</h6>
+<p>본 검증 보고서의 1차 분석 대상은 2026년 12월 31일 한국 표준시(KST) 기준 X(Twitter)에 게시된 중국어 기술 논설이다.</p>
+<ul>
+<li><strong>게시자 계정:</strong> <code>勃勃OC</code> (<code>@bboczeng</code>)</li>
+<li><strong>게시물 ID:</strong> <code>2138365550271275514</code></li>
+<li><strong>게시 시각 대조:</strong> UTC 2026-12-30 20:04:10 / KST 2026-12-31 05:04:10 (게시물 ID 기반 정밀 산출 시각: 2026-12-31 05:04:10.752 KST)</li>
+<li><strong>인용 게시물 ID:</strong> <code>2138210796392116285</code> (추정 시각: KST 2026-12-30 18:49:14.552)</li>
+</ul>
+<p>인용 게시물(<code>2138210796392116285</code>)과 게시물(<code>2138365550271275514</code>) 사이에는 약 10시간 14분 56초의 시차(KST 기준 전일 18:49:14 vs 당일 05:04:10)가 존재한다. 게시물의 첫 문장은 &quot;为了帮助外国推友翻译，现转述全文如下&quot; (&quot;외국인 이용자들의 번역을 돕기 위해 전문을 옮겨 적는다&quot;)로 시작하며, 이는 계정 소유자인 <code>勃勃OC</code>가 해당 논설의 최초 저작자가 아니라 타 출처의 텍스트를 전재·번역한 전재자(reposter)일 가능성을 강력히 시사한다.</p>
+<p>또한 2026년 10월 30일 OpenAI Developer Community에 게시된 분석글(<em>Could Latent Representation Geometry Guide AI Mathematical Reasoning?</em>, §2–3) 등 사전 논의 정황을 대조해 볼 때, AI 생성 수학 증명의 고차항 접촉 조건(Taylor contact condition)과 잠재 표현 공간의 기하학적 구조에 대한 학술적 논의는 2026년 12월 이전부터 커뮤니티상에 이미 형성되어 있었다.</p>
+<h6 id="1-2-핵심-주장-종합-평가-요약표">1.2 핵심 주장 종합 평가 요약표</h6>
+<p>원문이 제시한 11가지 핵심 기술적 주장에 대해 독립 검산, 확률적·수학적 반례 검증, 기하학적 유도 및 자료 대조를 적용한 최종 판정 결과는 다음과 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">핵심 주장</th>
+<th style="text-align:left">판정</th>
+<th style="text-align:left">판단 근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>1. OpenAI가 722개의 수학 결과를 공개했다</strong></td>
+<td style="text-align:left"><strong>부분 확인</strong></td>
+<td style="text-align:left">초기 저장소 카탈로그 카운팅은 722편의 원고(manuscripts)와 372개의 결과군(families)으로 구분된다. 722라는 수치가 722개의 독립된 정리나 미해결 문제 해결을 의미하지 않는다.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2. 2026년 12월 31일 기준 722편이 전체 유지된다</strong></td>
+<td style="text-align:left"><strong>자료와 불일치</strong></td>
+<td style="text-align:left">GitHub 이력 검산 결과, 2026년 12월 27일 최종 병합 판본의 최신 전체 목록은 원고 764편, 382개 결과군으로 확장되어 722편 수치는 초기 상태에 국한된 역사적 기록이다.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3. 상당수 증명이 고차항의 정확한 상쇄에 의존한다</strong></td>
+<td style="text-align:left"><strong>미확인</strong></td>
+<td style="text-align:left">Catalan's constant 및 Smooth isometric immersions 등 구체적 정밀 사례는 존재하나, 전체 722편(또는 764편) 모집단 대비 실제 발생 비율을 결정할 전수 조사 데이터가 부족하다.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>4. 수십 항 상쇄는 고여차원 영측도(measure-zero) 사건이다</strong></td>
+<td style="text-align:left"><strong>수학적으로 반증</strong></td>
+<td style="text-align:left">항의 개수와 독립 제약 조건의 수는 구별된다. $m$개 항의 단일 합 소거식은 공간 차원과 무관하게 항상 여차원(codimension)이 1이며, 확률변수의 분포에 따라 영측도가 아니다.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>5. 상쇄 원인은 대칭성 및 보존법칙이 유일하다</strong></td>
+<td style="text-align:left"><strong>반증</strong></td>
+<td style="text-align:left">Taylor 계수 맞춤(matching), 보간, 생성함수 항등식, 대수적 대합, 재귀 관계 등 물리적 보존법칙이나 공간 대칭성 없이도 고차항의 정확한 소거를 유도하는 수학적 메커니즘이 다양하게 성립한다.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>6. Stokes 정리 및 교환자(commutator) 비유의 적절성</strong></td>
+<td style="text-align:left"><strong>조건부 확인</strong></td>
+<td style="text-align:left">외미분 $d^2=0$ 및 스칼라 의사미분 연산자 교환자의 차수 감소 현상은 타당하나, Stokes 정리의 경계 조건 여부 및 행렬 연산자에서의 최고차 유지 등 가정이 상충하는 반례가 존재한다.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>7. Parke–Taylor 공식을 통한 고차 섭동 계산 상쇄 설명</strong></td>
+<td style="text-align:left"><strong>역사적·물리적 범위 수정 필요</strong></td>
+<td style="text-align:left">1986년 Parke–Taylor 원논문은 고차 루프 섭동이 아닌 tree level 결합상수 최저차 계산을 다루며, Amplituhedron 등 양의 기하학 적용 이론 역시 평면 극한의 $\mathcal{N}=4$ SYM 이론으로 한정된다.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>8. AI는 새로운 수학 언어를 창안할 수 없다</strong></td>
+<td style="text-align:left"><strong>근거 부족</strong></td>
+<td style="text-align:left">고정된 토큰 어휘(Token Vocabulary) 집합 내에서도 수식 및 코호몰로지적 정의 생성이 원리적으로 가능하며, 토큰 유한성과 개념 창안 능력 간의 연관성에 직접적 증거가 없다.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>9. 1만 개 병렬 분기 및 선형계획법(Linear Programming) 사용 여부</strong></td>
+<td style="text-align:left"><strong>미확인</strong></td>
+<td style="text-align:left">약 1만 개 동시 에이전트 수치는 2026년 9월 Navier–Stokes Millennium Prize 발표 자료에 귀속되며, 선형계획법은 Mahler 추측 요약 문서의 기하학적 해석 용도로만 언급된다.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>10. 공개 목록에는 강한 선별 과정(Selection Bias)이 존재한다</strong></td>
+<td style="text-align:left"><strong>자료상 확인</strong></td>
+<td style="text-align:left">OpenAI 공식 문서는 약 4,000개 후보 문제 시도 후 원고 및 결과군 정리, 연구 중요도(importance) 평가에 따른 필터링을 거쳐 저장소를 구성했음을 명시하고 있다.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>11. 거의 전부 기존 이론의 마지막 계산만 남았던 문제다</strong></td>
+<td style="text-align:left"><strong>미확인</strong></td>
+<td style="text-align:left">카탈로그 내 Zariski cancellation, Griffiths positivity 등 반례 구성 연구가 포함되어 있으나, 선행 연구 대비 신규 기여도에 대한 체계적 전수 대조 자료가 존재하지 않는다.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="2-722개-수학-결과-의-실체-및-github-변경-이력-분석">2. ‘722개 수학 결과’의 실체 및 GitHub 변경 이력 분석</h5>
+<h6 id="2-1-공식-발표-내용과-공개-목록의-수치적-불일치">2.1 공식 발표 내용과 공개 목록의 수치적 불일치</h6>
+<p>OpenAI는 2026년 10월 6일 공식 발표(<em>Sharing AI progress in mathematics</em>)를 통해 수학적 추론 성과를 공개했다. 그러나 매체 발표문에는 총 수량의 세부적인 구조가 명시되지 않았으며, 722와 372라는 수치의 직접 출처는 OpenAI 공식 GitHub 저장소(<code>openai/math</code>)의 초기 파일인 <code>README.md</code>, <code>CONTENTS.md</code>, 그리고 <code>overview.pdf</code> (p. 1)이다.</p>
+<p>초기 카탈로그 카운팅의 수치적 관계는 다음과 같이 산출된다.</p>
+<ul>
+<li><strong>초기 공개 원고 수 (Manuscripts):</strong> $N_{\mathrm{ms}} = 722$</li>
+<li><strong>초기 결과군 수 (Families):</strong> $N_{\mathrm{fam}} = 372$</li>
+</ul>
+<p>결과군 당 평균 원고 수($\mu_{\mathrm{ms}}$)를 계산하면 다음과 같다.</p>
+<p>$$\mu_{\mathrm{ms}} = \frac{722}{372} \approx 1.940860$$</p>
+<p>하나의 결과군(Family)에는 주요 정리를 증명하는 원고 외에도, 보조적 논증 원고, 파생 정리, 혹은 동일 명제에 대한 대안적 증명 원고가 복수로 포함된다. 따라서 722라는 수치는 722개의 독립된 미해결 난제 해결이나 722개의 정형화된 정리를 의미하지 않고, 카탈로그화된 단위 논문(manuscript) 파일의 총개수를 가리킨다.</p>
+<h6 id="2-2-커밋-commit-별-판본-변경-이력-및-순증가-검산">2.2 커밋(Commit)별 판본 변경 이력 및 순증가 검산</h6>
+<p>공개 저장소(<code>openai/math</code>)의 <code>history.md</code> 및 판본 커밋 로그 분석을 통해 2026년 10월 7일부터 12월 27일까지 집계된 판본 변경 이력은 아래 표와 같다 (모든 시각은 KST 기준).</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">커밋 Hash</th>
+<th style="text-align:left">커밋 시각 (KST)</th>
+<th style="text-align:left">원고 수 ($N_{\mathrm{ms}}$)</th>
+<th style="text-align:left">결과군 수 ($N_{\mathrm{fam}}$)</th>
+<th style="text-align:left">원고 증감 ($\Delta N$)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>adc7f12</code></td>
+<td style="text-align:left">2026-10-07 06:58</td>
+<td style="text-align:left">722</td>
+<td style="text-align:left">372</td>
+<td style="text-align:left">초기 공개</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>3014888</code></td>
+<td style="text-align:left">2026-10-08 14:03</td>
+<td style="text-align:left">719</td>
+<td style="text-align:left">372</td>
+<td style="text-align:left">$-3$</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>42907c9</code></td>
+<td style="text-align:left">2026-10-27 05:35</td>
+<td style="text-align:left">721</td>
+<td style="text-align:left">373</td>
+<td style="text-align:left">$+2$</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>e07100d</code></td>
+<td style="text-align:left">2026-11-24 10:14</td>
+<td style="text-align:left">722</td>
+<td style="text-align:left">374</td>
+<td style="text-align:left">$+1$</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>92b516e</code></td>
+<td style="text-align:left">2026-11-25 09:04</td>
+<td style="text-align:left">730</td>
+<td style="text-align:left">375</td>
+<td style="text-align:left">$+8$</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>14ea6c</code></td>
+<td style="text-align:left">2026-12-05 09:56</td>
+<td style="text-align:left">736</td>
+<td style="text-align:left">376</td>
+<td style="text-align:left">$+6$</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>2c4c41b</code></td>
+<td style="text-align:left">2026-12-13 01:59</td>
+<td style="text-align:left">748</td>
+<td style="text-align:left">379</td>
+<td style="text-align:left">$+12$</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>b114a05</code></td>
+<td style="text-align:left">2026-12-15 16:37</td>
+<td style="text-align:left">752</td>
+<td style="text-align:left">380</td>
+<td style="text-align:left">$+4$</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>da599f2</code></td>
+<td style="text-align:left">2026-12-20 09:51</td>
+<td style="text-align:left">756</td>
+<td style="text-align:left">381</td>
+<td style="text-align:left">$+4$</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>5fb5af0</code></td>
+<td style="text-align:left">2026-12-27 15:53</td>
+<td style="text-align:left"><strong>764</strong></td>
+<td style="text-align:left"><strong>382</strong></td>
+<td style="text-align:left">$+8$</td>
+</tr>
+</tbody>
+</table>
+<p>원고 수 증감에 대한 대수적 연속성 검산은 다음과 같다.</p>
+<p>$$722 - 3 + 2 + 1 + 8 + 6 + 12 + 4 + 4 + 8 = 764$$</p>
+<p>초기 공개(10월 7일) 대비 최종 판본(12월 27일)의 원고 순증가량 및 순증가율은 아래 수식으로 유도된다.</p>
+<p>$$\Delta N_{\mathrm{total}} = 764 - 722 = +42 \quad (\text{결과군 } \Delta N_{\mathrm{fam}} = 382 - 372 = +10)$$</p>
+<p>$$\text{순증가율 } R_{\mathrm{growth}} = \frac{764 - 722}{722} \times 100% = \frac{42}{722} \times 100% \approx 5.817175% \approx 5.82%$$</p>
+<p>여기서 주목해야 할 점은 <strong>11월 24일 판본(<code>e07100d</code>)과 10월 초기 판본(<code>adc7f12</code>)의 원고 수가 722편으로 수치상 동일하지만, 결과군 수는 각각 374개와 372개로 상이하다는 사실</strong>이다. 10월 8일 3편의 철회 이후 추가 수록이 이뤄졌으므로, 동일한 수치 722라도 판본에 따라 수록된 실제 논문의 구성은 일치하지 않는다. 원문이 작성된 2026년 12월 31일 기준 최신 저장소 판본은 764편이므로, 원문의 '722개'라는 수치는 초기 판본의 고정된 수치를 지칭하는 역사적 표현에 해당한다.</p>
+<h6 id="2-3-연구-철회-withdrawal-사례와-오류의-구조적-의미">2.3 연구 철회(Withdrawal) 사례와 오류의 구조적 의미</h6>
+<p>2026년 10월 8일(UTC 10월 8일 05:03:50 커밋 <code>3014888</code>) 진행된 3편의 연구 원고 철회 이력은 다음과 같다.</p>
+<ol>
+<li><em>Algebraicity of Weil classes on split abelian eightfolds</em></li>
+<li><em>Algebraicity of Kuga–Satake Correspondences for K3 Surfaces</em></li>
+<li><em>The rational Hodge conjecture for products of K3 surfaces</em></li>
+</ol>
+<p>첫 번째 원고의 철회 사유서(<code>README.md</code>) 분석에 의하면, 안정화(stabilization) 연산 절차에서 부호 계산 오류가 발생했다. 원래 상쇄되어 사라지는 것으로 간주했던 잔여항이 계산 검산 결과 다음과 같이 영(0)이 아닌 값으로 남게 되었다.</p>
+<p>$$I_{\mathrm{new}} = -2m \ne 0 \quad (\text{구조적 조건상 } m \ne 0)$$</p>
+<p>이로 인해 영점 조건(zero condition) 충족에 실패하여 핵심 증명이 붕괴되었으며, 해당 결과에 의존하던 후속 2편의 원고 역시 연쇄적으로 철회되었다.</p>
+<p>이 철회 사례는 <strong>고차항 상쇄 증명이 단 하나의 부호 오류($\pm$)에도 지극히 취약하다는 점</strong>을 구조적으로 증명한다. 계수 소거에 기반한 증명은 복잡도가 높을수록 중간 단계의 부호 일치 여부에 절대적으로 의존하며, 계산 과정의 미학적 우아함이 증명의 무오류성을 보증할 수 없음을 명확히 보여준다.</p>
+<h6 id="2-4-lean-형식-검증-formalization-41-72-수치의-정확한-한계">2.4 Lean 형식 검증(Formalization) 41.72% 수치의 정확한 한계</h6>
+<p>OpenAI의 10월 7일 자 변경 이력(<code>history.md</code>)에 기재된 형식 검증 비율 수치는 아래 수식으로부터 유도된다.</p>
+<p>$$\text{Formalization Ratio} = \frac{300}{719} \approx 0.417246 \implies \mathbf{41.72%}$$</p>
+<p>이 41.72%라는 수치는 전체 원고의 모든 문장과 보조정리가 형식화되었음을 의미하지 않는다. 집계 대상은 원고의 핵심 결론인 <strong>top-line results</strong>에 국한된다.</p>
+<p>Lean 형식화 메타데이터(<code>formalization.yaml</code>) 및 결과군 005의 검증 문서(<code>005.md</code>) 대조 결과, 형식 검증 항목 중에서도 검토 상태가 <code>unchecked</code>로 표시된 항목들이 존재한다. 따라서 형식화 수치를 300편 원고 전체 논증 구조의 완전무결성으로 해석할 수 없다.</p>
+<p>반면, 2026년 10월 28일자 J. Jardine / Lattice24의 독립 감사 보고서(<em>Independent audit of OpenAI’s math release, v2</em>)는 Lean 형식화가 적용되지 않은 원고 547편을 대상으로 비형식적 검토를 수행하여 다음 결과를 발표했다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">감사 검증 분류</th>
+<th style="text-align:left">원고 수</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">논증 공백 미발견 (No gap found)</td>
+<td style="text-align:left">544</td>
+</tr>
+<tr>
+<td style="text-align:left">수학적 논증 공백 또는 검증 자료 부족</td>
+<td style="text-align:left">2</td>
+</tr>
+<tr>
+<td style="text-align:left">외부 원고 오류 의존성에 의한 영향</td>
+<td style="text-align:left">1</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>합계</strong></td>
+<td style="text-align:left"><strong>547</strong></td>
+</tr>
+</tbody>
+</table>
+<p>$$\text{무결점 비율} = \frac{544}{547} \approx 0.994515 \implies \mathbf{99.45%}$$</p>
+<p>단, 이 감사는 AI 에이전트를 조력자로 활용한 비형식적(informal) 검토이므로 99.45%라는 수치를 엄밀한 수리논리학적 무오류 확률로 정형화할 수는 없다. 형식화 비율(41.72%)과 비형식적 감사 통계(99.45%)는 검증의 깊이와 대상 모집단이 상이하므로 구별하여 다루어야 한다.</p>
+<hr />
+<h5 id="3-고차항-상쇄-현상의-빈도-분석-및-실증-조사-통계">3. 고차항 상쇄 현상의 빈도 분석 및 실증 조사 통계</h5>
+<h6 id="3-1-수학적-상쇄-cancellation-현상의-분류-기준">3.1 수학적 상쇄(Cancellation) 현상의 분류 기준</h6>
+<p>원문은 급수 절단, 계수 소거, 부등식의 잔여항 통제 등 상이한 수학적 현상들을 단일한 '상쇄'라는 용어로 혼용하고 있다. 엄밀한 메타분석을 위해 8가지 범주로 구별 정형화한다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">범주 번호</th>
+<th style="text-align:left">현상 분류</th>
+<th style="text-align:left">수학적 내용 정의</th>
+<th style="text-align:center">정확한 계수 소거 여부</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">1</td>
+<td style="text-align:left">급수 절단 (Truncation)</td>
+<td style="text-align:left">$t^k$ ($k \ge N$) 이상의 고차항을 계산상 임의 생략</td>
+<td style="text-align:center">$\mathbf{X}$ (오차 무시)</td>
+</tr>
+<tr>
+<td style="text-align:center">2</td>
+<td style="text-align:left">나머지 추정 (Remainder Estimation)</td>
+<td style="text-align:left">잔여항을 $R(t) = O(t^k)$ 형태의 부등식 상계로 통제</td>
+<td style="text-align:center">$\mathbf{X}$ (정칙성 조건)</td>
+</tr>
+<tr>
+<td style="text-align:center">3</td>
+<td style="text-align:left">수치적 근사 (Numerical Approximation)</td>
+<td style="text-align:left">계산 결과 계수값이 $10^{-20}$ 이하의 수치로 수렴</td>
+<td style="text-align:center">$\mathbf{X}$ (수치오차 범주)</td>
+</tr>
+<tr>
+<td style="text-align:center">4</td>
+<td style="text-align:left">공통인자 약분 (Common Factor Reduction)</td>
+<td style="text-align:left">유리식 $\frac{P(x)A(x)}{P(x)B(x)}$에서 분모·분자 공통 다항식 약분</td>
+<td style="text-align:center">$\mathbf{X}$ (대수식 단순화)</td>
+</tr>
+<tr>
+<td style="text-align:center">5</td>
+<td style="text-align:left">단일 계수 소거 (Single Coefficient Cancellation)</td>
+<td style="text-align:left">특정 차수의 계수가 정확히 영이 됨 ($a_k = 0$)</td>
+<td style="text-align:center">$\mathbf{O}$</td>
+</tr>
+<tr>
+<td style="text-align:center">6</td>
+<td style="text-align:left">다중 차수 소거 (Multi-order Cancellation)</td>
+<td style="text-align:left">4차 이상의 연속되거나 지정된 복수 차수 계수 소거 ($a_4 = \dots = a_m = 0$)</td>
+<td style="text-align:center">$\mathbf{O}$</td>
+</tr>
+<tr>
+<td style="text-align:center">7</td>
+<td style="text-align:left">설계된 소거 (Designed Cancellation)</td>
+<td style="text-align:left">보조함수 또는 미정계수를 조작하여 특정 차수 계수 항등적 소거</td>
+<td style="text-align:center">$\mathbf{O}$</td>
+</tr>
+<tr>
+<td style="text-align:center">8</td>
+<td style="text-align:left">대칭성 소거 (Symmetry-induced Cancellation)</td>
+<td style="text-align:left">짝/홀함수 성질 등 기하학적 대칭성에 의해 계수군 자동 소거</td>
+<td style="text-align:center">$\mathbf{O}$</td>
+</tr>
+</tbody>
+</table>
+<p>본 보고서에서 다루는 '고차항 상쇄'의 실증 기준은 <strong>원고 내에서 4차 이상($k \ge 4$)인 계수들이 대수적·분석적으로 정확히 영(0)으로 소거되고, 해당 소거가 증명의 핵심 조건으로 작동하는 범주 6, 7, 8</strong>로 규정한다. (이 범주들은 §7.2의 메커니즘 1, 4, 6, 8과 직접 교차 대조된다.)</p>
+<h6 id="3-2-722편-원고-문자열-추출-통계-및-집계-모순-교정">3.2 722편 원고 문자열 추출 통계 및 집계 모순 교정</h6>
+<p>초기 원고 722편(텍스트 추출 데이터 약 1억 2,757만 자)을 대상으로 수행된 주요 기술 키워드 검색 결과 통계는 아래 표와 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">검색 키워드 (Search String)</th>
+<th style="text-align:left">검출 원고 수 ($k$)</th>
+<th style="text-align:left">722편 대비 비율 (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>cancel</code></td>
+<td style="text-align:left">589</td>
+<td style="text-align:left">81.58%</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>cancellation</code></td>
+<td style="text-align:left">400</td>
+<td style="text-align:left">55.40%</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Taylor expansion</code></td>
+<td style="text-align:left">128</td>
+<td style="text-align:left">17.73%</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>higher-order</code></td>
+<td style="text-align:left">44</td>
+<td style="text-align:left">6.09%</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>high-order</code></td>
+<td style="text-align:left">26</td>
+<td style="text-align:left">3.60%</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Taylor contact</code></td>
+<td style="text-align:left">1</td>
+<td style="text-align:left">0.14%</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>asymptotic expansion</code></td>
+<td style="text-align:left">12</td>
+<td style="text-align:left">1.66%</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Taylor</code> $\cap$ <code>cancel</code> $\cap$ 고차 관련 표현 동시 등장</td>
+<td style="text-align:left">45</td>
+<td style="text-align:left">6.23%</td>
+</tr>
+</tbody>
+</table>
+<h6 id="집계-오류에-대한-수학적-반증-및-철회-조치">집계 오류에 대한 수학적 반증 및 철회 조치</h6>
+<p>조사 기록상에는 다음 두 집계치가 동시에 명시되어 있다.</p>
+<ul>
+<li>집합 $A = {\text{Taylor expansion을 포함하는 문서}}$, $|A| = 128$</li>
+<li>집합 $A \cap B = {\text{Taylor expansion과 cancel을 동시에 포함하는 문서}}$, $|A \cap B| = 256$</li>
+</ul>
+<p>집합론의 기본 포함 공리(basic inclusion axiom)에 의해 임의의 두 집합 $A, B$에 대하여 교집합의 원소 수는 포함 집합의 원소 수를 초과할 수 없다.</p>
+<p>$$|A \cap B| \le |A|$$</p>
+<p>대입하면 $256 \le 128$ 이라는 명백한 모순에 도달한다. 이는 키워드 파싱 과정에서 더 넓은 검색어(<code>Taylor</code>)가 적용되었거나 집계 표기상 오류가 발생했음을 입증한다.</p>
+<p>따라서 본 메타분석 보고서에서는 <strong>해당 256편 수치 및 이에 근거한 비율 35.46%($\frac{256}{722}$)를 고차항 상쇄의 실증 분석 근거에서 완전히 철회 및 제외 처리</strong>한다. 단순 문자열 <code>cancel</code>(81.58%) 역시 분수 약분이나 1차항 소거를 모두 포함하므로, 고차항 상쇄 증명 비율의 직접 근거로 채택할 수 없다.</p>
+<h6 id="3-3-모집단-비율-p-의-논리적-한계-범위-산출">3.3 모집단 비율($p$)의 논리적 한계 범위 산출</h6>
+<p>722편 모집단 중 고차항 소거 증명이 명확히 실증 확인된 양성 원고 수 $k=2$ (Catalan 사례 및 Smooth isometric immersions 사례), 음성 원고 수 $b=0$, 미판정 원고 수 $u=720$ 라 하자 ($N = k + b + u = 722$).</p>
+<p>모집단 내 실제 비율 $p$가 가질 수 있는 논리적 한계 범위는 다음 수식에 의해 유도된다.</p>
+<p>$$\frac{k}{N} \le p \le \frac{k+u}{N}$$</p>
+<p>각 수치를 대입하면 다음과 같다.</p>
+<p>$$\frac{2}{722} \le p \le \frac{2 + 720}{722} \implies \mathbf{0.277008% \le p \le 100%}$$</p>
+<p>만약 수식 완결 검산이 완비된 Catalan 사례 1편만을 엄밀 양성($k=1$)으로 규정할 경우, 논리적 하한은 아래와 같이 유도된다.</p>
+<p>$$p_{\mathrm{lower}} = \frac{1}{722} \approx \mathbf{0.138504% \quad (0.139%)}$$</p>
+<p>이 범위($0.139% \sim 100%$)는 통계적 신뢰구간이 아니며, 미판정 자료의 존재로 인한 순수 논리적 수치 범위이다. 따라서 &quot;공개 원고 대다수가 고차항 상쇄에 의존한다&quot;는 원문의 주장과 &quot;극히 일부에 불과하다&quot;는 반론 모두 현재 공개 데이터상으로는 근거가 불충분하다.</p>
+<hr />
+<h5 id="4-핵심-실증-사례-catalan-s-constant-증명의-고차항-소거-독립-검산">4. 핵심 실증 사례: Catalan’s Constant 증명의 고차항 소거 독립 검산</h5>
+<h6 id="4-1-매개변수-구성-및-대수적-항등식-검증">4.1 매개변수 구성 및 대수적 항등식 검증</h6>
+<p>결과군 005의 44쪽 분량 원고(<em>Catalan’s constant is irrational</em>, 2026-09-24)는 Catalan's constant $G = \sum_{k=0}^{\infty} \frac{(-1)^k}{(2k+1)^2}$의 무리성을 증명하기 위해 양의 정수 $N$에 부합하는 매개변수 체계를 설정한다.</p>
+<p>$$n=48N, \quad b=7N, \quad g=4N, \quad h=2N, \quad L=59N, \quad C=63N$$</p>
+<p>보조함수 $f(t), w(t)$ 및 $R_r(t)$는 다음과 같이 정의된다.</p>
+<p>$$f(t) = \sqrt{1-t^2}, \qquad w(t) = \frac{t}{1+f(t)}, \qquad R_r(t) = (1-t)^h t^{C-1} w(t)^{r-g}$$</p>
+<p>원고의 대수적 대합 연산을 $\star$라 할 때, 보조 다항식 쌍 $(P_r, D_r)$은 다음과 같이 구성된다.</p>
+<p>$$P_r = \frac{R_r + R_r^\star}{2}, \qquad D_r = \frac{t(R_r^\star - R_r)}{2f}$$</p>
+<h6 id="소거-항등식의-대수적-대입-유도">소거 항등식의 대수적 대입 유도</h6>
+<p>좌변의 표현식 $\frac{tP_r}{f} - D_r$에 정의를 대입하여 계산한다.</p>
+<p>$$\begin{aligned}
+\frac{tP_r}{f} - D_r &amp;= \frac{t}{f} \left( \frac{R_r + R_r^\star}{2} \right) - \frac{t(R_r^\star - R_r)}{2f} \
+&amp;= \frac{t}{2f} \left( R_r + R_r^\star - (R_r^\star - R_r) \right) \
+&amp;= \frac{t}{2f} \left( 2R_r \right) = \frac{tR_r}{f}
+\end{aligned}$$</p>
+<p>위 유도 과정에서 대합 항 $R_r^\star$가 대수적으로 완벽히 상쇄(cancellation)된다.</p>
+<h6 id="4-2-영점-차수-order-of-zero-operatorname-ord-_0-59n-r-의-독립-유도">4.2 영점 차수(Order of Zero) $\operatorname{ord}_0 = 59N+r$의 독립 유도</h6>
+<p>$t=0$ 국소 근방에서 보조함수들의 Taylor 전개는 다음과 같다.</p>
+<p>$$f(t) = 1 - \frac{t^2}{2} + O(t^4), \qquad w(t) = \frac{t}{1 + 1 - \frac{t^2}{2} + O(t^4)} = \frac{t}{2} + O(t^3)$$</p>
+<p>따라서 원점에서의 영점 차수(order of zero)는 각각 다음과 같다.</p>
+<p>$$\operatorname{ord}_0 f = 0, \qquad \operatorname{ord}_0 w = 1$$</p>
+<p>이를 항 $\frac{tR_r}{f}$에 적용하여 전체 영점 차수를 유도한다.</p>
+<p>$$\begin{aligned}
+\operatorname{ord}_0 \left( \frac{tR_r}{f} \right) &amp;= \operatorname{ord}_0(t) + \operatorname{ord}_0(1-t)^h + \operatorname{ord}_0(t^{C-1}) + (r-g)\operatorname{ord}_0(w) - \operatorname{ord}_0(f) \
+&amp;= 1 + 0 + (C-1) + (r-g)(1) - 0 \
+&amp;= C + r - g
+\end{aligned}$$</p>
+<p>설정된 매개변수 $C=63N, g=4N$을 대입하면 다음과 같다.</p>
+<p>$$\operatorname{ord}_0 \left( \frac{tR_r}{f} \right) = 63N + r - 4N = \mathbf{59N + r}$$</p>
+<p>상쇄 항등식과 영점 차수를 통합하여 소거 구조를 정형화하면 아래 수식 박스와 같다.</p>
+<p>$$\boxed{ \frac{tP_r}{f} - D_r = 2^{g-r} t^{59N+r} (1 + O(t)) \implies [t^j] \left( \frac{tP_r}{f} - D_r \right) = 0 \quad (\forall j &lt; 59N) }$$</p>
+<p>이는 $j &lt; 59N$ 인 모든 차수 $j$에 대해, 좌변 급수 전개의 계수가 근사적으로 작은 것이 아니라 정확히 0(Exact Zero)임을 증명한다.</p>
+<h6 id="4-3-행-열-위치별-계수-소거-규모-검산-및-계수-유형-구별">4.3 행·열 위치별 계수 소거 규모 검산 및 계수 유형 구별</h6>
+<p>원고의 명제 2.1에 의하면 $\zeta(2)$ 계수의 소거 조건은 열 범위 $7N \le j &lt; 59N$, 행 범위 $0 \le r &lt; 48N$에서 적용된다.</p>
+<ul>
+<li>행당 소거 차수 개수 (열 수): $59N - 7N = 52N$</li>
+<li>전체 행 수: $48N$</li>
+<li>전체 적용 위치 수: $48N \times 52N = 2,496N^2$</li>
+</ul>
+<p>매개변수 $N$에 따른 전체 계수 소거 위치 수는 아래 표와 같이 비선형적으로 증가한다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">매개변수 $N$</th>
+<th style="text-align:center">행 수 ($48N$)</th>
+<th style="text-align:center">행당 소거 차수 (열 수, $52N$)</th>
+<th style="text-align:center">전체 소거 계수 위치 수 ($2,496N^2$)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>1</strong></td>
+<td style="text-align:center">48</td>
+<td style="text-align:center">52</td>
+<td style="text-align:center"><strong>2,496</strong></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>2</strong></td>
+<td style="text-align:center">96</td>
+<td style="text-align:center">104</td>
+<td style="text-align:center"><strong>9,984</strong></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>3</strong></td>
+<td style="text-align:center">144</td>
+<td style="text-align:center">156</td>
+<td style="text-align:center"><strong>22,464</strong></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>10</strong></td>
+<td style="text-align:center">480</td>
+<td style="text-align:center">520</td>
+<td style="text-align:center"><strong>249,600</strong></td>
+</tr>
+</tbody>
+</table>
+<h6 id="계수-유형-구별-자연-0-대-비영-계수-간-소거">계수 유형 구별: '자연 0' 대 '비영 계수 간 소거'</h6>
+<p>대합 $f \mapsto -f, w \mapsto w^{-1}$ 조건을 적용하여 $N=1$일 때 ($j &lt; 59$) 소거 위치 2,496개를 세부 분석한다.</p>
+<ul>
+<li>$\operatorname{ord}_0\left(\frac{tR_r^\star}{f}\right) = 67-r$</li>
+<li>$\operatorname{ord}_0\left(\frac{tR_r}{f}\right) = 59+r$</li>
+</ul>
+<p>$r=0, \dots, 8$인 행에서는 $67-r \ge 59$이므로 소거 대상 범위($7 \le j \le 58$) 내에서 두 성분의 계수가 처음부터 모두 0(Both zero)이다.
+반면 $r=9, \dots, 47$인 행에서는 두 비영(non-zero) 계수가 정확히 절대값이 같고 부호가 반대로 만나 실제로 상쇄(Active cancellation)된다.</p>
+<p>$$N=1 \text{ 시 소거 위치 분계 계산:}$$</p>
+<p>$$\text{양쪽이 처음부터 0인 위치 수} = 2,496 - 780 = \mathbf{1,716\text{개}}$$</p>
+<p>$$\text{두 비영 계수가 소거되는 위치 수} = \sum_{k=1}^{39} k = \frac{39 \times 40}{2} = \mathbf{780\text{개}}$$</p>
+<p>이때 재귀 구조 $U_k = U_{k-1} - x^2 U_{k-2}$를 통해 780개 위치에서 계수의 비영 일치성이 입증된다. 2,496개의 0 계수가 산출되지만, 이는 2,496개의 독립된 우연이 아니라 <strong>단 하나의 대수적 보조함수 설계와 영점 차수 항등식에 의해 통합 통제</strong>된다.</p>
+<h6 id="4-4-계수-간-재귀-관계를-통한-원문-가설-평가">4.4 계수 간 재귀 관계를 통한 원문 가설 평가</h6>
+<p>원고의 식 (9)에 제시된 모멘트 $m_i$와 중앙이항계수 $c_\ell = 4^{-\ell}\binom{2\ell}{\ell}$의 관계는 다음과 같다 ($i=2\ell$).</p>
+<p>$$m_i = \frac{2}{(i+1)c_{i/2}}$$</p>
+<p>인접 짝수 차수 계수 간의 비를 계산한다.</p>
+<p>$$\frac{m_i}{m_{i-2}} = \frac{\frac{2}{(i+1)c_{i/2}}}{\frac{2}{(i-1)c_{i/2-1}}} = \frac{i-1}{i+1} \cdot \frac{c_{i/2-1}}{c_{i/2}}$$</p>
+<p>중앙이항계수 재귀 관계 $\frac{c_\ell}{c_{\ell-1}} = \frac{2\ell-1}{2\ell} = \frac{i-1}{i}$를 대입한다.</p>
+<p>$$\frac{m_i}{m_{i-2}} = \frac{i-1}{i+1} \cdot \frac{i}{i-1} = \frac{i}{i+1}$$</p>
+<p>정리하면 다음 재귀 관계식이 엄밀히 유도된다.</p>
+<p>$$\boxed{ (i+1)m_i = i m_{i-2} }$$</p>
+<p>이 재귀식은 고차항 계수들이 서로 독립적인 확률변수(난수)처럼 생성된다는 원문의 기본 전제를 정면으로 반증한다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">원문(勃勃OC)의 주장</th>
+<th style="text-align:left">Catalan 증명 독립 검산 결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">수십~수천 개 계수가 우연히 독립적으로 상쇄됨</td>
+<td style="text-align:left"><strong>반박:</strong> 대수적 보조함수 정의와 영점 차수 규칙 1개로 전적으로 결정됨</td>
+</tr>
+<tr>
+<td style="text-align:left">계수들은 서로 통제되지 않는 난수적 독립변수임</td>
+<td style="text-align:left"><strong>반박:</strong> $(i+1)m_i = i m_{i-2}$ 재귀식에 의해 계수 간 강한 결합 종속</td>
+</tr>
+<tr>
+<td style="text-align:left">대칭성/보존법칙만이 상쇄의 유일한 원인임</td>
+<td style="text-align:left"><strong>반박:</strong> 생성함수 및 대수적 대합($\star$) 설계를 통해 고차 소거 달성</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="5-미분기하학-적용-사례-및-기하학적-성질의-한계">5. 미분기하학 적용 사례 및 기하학적 성질의 한계</h5>
+<h6 id="5-1-진동-오차-소거-사례-smooth-isometric-immersions">5.1 진동 오차 소거 사례 (Smooth Isometric Immersions)</h6>
+<p>결과군 012의 원고(<em>Smooth isometric immersions of closed surfaces into Euclidean four-space</em>, 2026-09-23, p. 3, §4.5)는 닫힌 곡면의 4차원 유클리드 공간 등거리 몰입 증명에서 진동 오차 소거 구조를 사용한다.</p>
+<p>기존 근사해 $u_0$에 보정항 $\varepsilon u_1, \varepsilon^2 u_2, \dots$를 섭동 전개 방식으로 추가한다.</p>
+<p>$$u_\varepsilon = u_0 + \varepsilon u_1 + \varepsilon^2 u_2 + \dots + \varepsilon^k u_k$$</p>
+<p>오차 범함수 $\mathcal{F}(u_\varepsilon)$에 대입하면 다음과 같은 전개가 얻어진다.</p>
+<p>$$\mathcal{F}(u_\varepsilon) = E_0 + \varepsilon E_1 + \varepsilon^2 E_2 + \dots + \varepsilon^k E_k + O(\varepsilon^{k+1})$$</p>
+<p>각 단계마다 $u_j$를 귀납적으로 선택하여 $E_0 = E_1 = \dots = E_k = 0$이 되도록 계수를 맞춤(matching)함으로써 오차항을 차원 상한 이상으로 소거한다.</p>
+<p>$$\mathcal{F}(u_\varepsilon) = O(\varepsilon^{k+1})$$</p>
+<p>이 사례는 물리적 보존법칙이나 차원 대칭성이 아닌, 해식의 보정항 선택을 통한 설계된 계수 소거(Designed Cancellation)의 대표적 예시이다.</p>
+<h6 id="5-2-무한-차수-taylor-계수-일치와-국소-기하학의-불일치-c-infty-반례">5.2 무한 차수 Taylor 계수 일치와 국소 기하학의 불일치 ($C^\infty$ 반례)</h6>
+<p>결과군 018 원고(<em>A Smooth Metric with No Local Isometric Immersion into Three-Space</em>, 2026-09-24)는 원점에서 평탄 계량(Euclidean metric)과 모든 미분값이 일치하지만, 원점 근방에서 3차원 공간으로의 국소 등거리 몰입이 불가능한 매끄러운 계량을 제시한다.</p>
+<p>$$\partial^\alpha (g_{ij} - \delta_{ij})(0) = 0 \quad (\forall \alpha)$$</p>
+<h6 id="c-infty-범주에서의-엄밀-수학적-반례-증명">$C^\infty$ 범주에서의 엄밀 수학적 반례 증명</h6>
+<p>모든 차수의 Taylor 계수가 일치한다는 사실이 국소적 동일성을 보장하지 않음을 평탄 함수(flat function) $\phi(x)$를 통해 증명한다.</p>
+<p>$$\phi(x) = \begin{cases} e^{-1/x^2}, &amp; x \ne 0 \ 0, &amp; x = 0 \end{cases}$$</p>
+<p>이 함수는 $C^\infty$ 범주에 속하며, 임의의 $m \in \mathbb{N}$에 대해 $\lim_{x \to 0} |x|^{-m} e^{-1/x^2} = 0$ 이므로 다음이 성립한다.</p>
+<p>$$\phi^{(k)}(0) = 0 \quad (\forall k \ge 0)$$</p>
+<p>그러나 $x \ne 0$ 인 모든 근방에서 $\phi(x) &gt; 0$ 이므로 원점 근방에서 상수 함수 $g(x)=0$과 일치하지 않는다.</p>
+<p>$$\boxed{ \text{모든 Taylor 계수의 일치 } (\forall k, a_k = b_k) ;\not\Rightarrow; \text{국소 근방에서의 기하학적/함수적 일치 } (f \equiv g) }$$</p>
+<h6 id="7-1-taylor-계수-맞춤-과의-심층-통합-분석">§7.1(Taylor 계수 맞춤)과의 심층 통합 분석</h6>
+<p>§7.1에서 다루는 계수 맞춤 다항식 $Q_r(x)$는 단일 점 $x=0$에서 임의의 $r$개 차수 미분값을 0으로 소거할 수 있다. 그러나 이와 같은 점적(pointwise) Taylor 계수 소거는 대상 함수가 실해석적(real-analytic, $C^\omega$)이라는 가정이 동반되지 않는 한, 원점 국소 근방 전체에서의 국소 동일성이나 기하학적 구조적 일치성을 절대로 보장하지 않는다.</p>
+<p>따라서 원문이 고차항 전개 계수의 소거 현상으로부터 &quot;배후에 국소적 기하학 구조가 반드시 존재한다&quot;고 추론한 명제는 $C^\infty$ 매끄러운 공간 범주에서 수리논리학적으로 성립하지 않는다.</p>
+<hr />
+<h5 id="6-고여차원-영측도-사건-주장에-대한-수리논리학적-검증">6. ‘고여차원 영측도 사건’ 주장에 대한 수리논리학적 검증</h5>
+<h6 id="6-1-항의-개수와-여차원-codimension-의-독립성-증명">6.1 항의 개수와 여차원(Codimension)의 독립성 증명</h6>
+<p>원문은 &quot;수십 개의 복잡한 항이 더해져 0이 되는 현상은 수십 차원의 여차원(codimension)을 가지는 영측도(measure-zero) 사건&quot;이라고 주장한다. 이는 수학적으로 비약이다.</p>
+<p>$m$개의 변수 $a_1, a_2, \dots, a_m \in \mathbb{R}$에 대하여 단일 선형 방정식을 정의한다.</p>
+<p>$$a_1 + a_2 + \dots + a_m = 0$$</p>
+<p>이 해집합 $H = { a \in \mathbb{R}^m : \sum_{i=1}^m a_i = 0 }$는 선형사상 $T(a) = \begin{pmatrix} 1 &amp; 1 &amp; \dots &amp; 1 \end{pmatrix} a$의 핵(kernel)이다. 계수행렬의 계수(rank)가 1이므로 차원정리에 의해 다음이 유도된다.</p>
+<p>$$\dim H = m - 1 \implies \mathbf{\operatorname{codim} H = m - (m - 1) = 1}$$</p>
+<p>항의 개수 $m$이 10개든 1,000개든 상관없이, <strong>독립 제약 방정식이 1개라면 해집합의 여차원(codimension)은 항상 1</strong>이다. 항의 수십 개 존재 여부가 공간의 여차원을 증가시키지 않는다.</p>
+<h6 id="6-2-확률모형에-따른-반례-이산분포-및-연속분포">6.2 확률모형에 따른 반례: 이산분포 및 연속분포</h6>
+<p>원문의 영측도 주장을 반증하는 두 가지 정밀 확률 모형 반례는 다음과 같다.</p>
+<h6 id="1-독립-이산-확률변수-discrete-distribution-반례">1. 독립 이산 확률변수 (Discrete Distribution) 반례</h6>
+<p>40개의 상호 독립인 확률변수 $X_1, X_2, \dots, X_{40}$이 각각 $P(X_i = 1) = P(X_i = -1) = 0.5$를 따른다고 하자. 40개 항의 합이 정확히 0이 될 확률은 다음과 같다.</p>
+<p>$$\Pr\left( \sum_{i=1}^{40} X_i = 0 \right) = \frac{\binom{40}{20}}{2^{40}}$$</p>
+<p>이산 이항계수 및 멱수를 계산한다.</p>
+<p>$$\binom{40}{20} = 137,846,528,820, \qquad 2^{40} = 1,099,511,627,776$$</p>
+<p>$$\Pr\left( \sum_{i=1}^{40} X_i = 0 \right) = \frac{137,846,528,820}{1,099,511,627,776} \approx \mathbf{0.1253707 \quad (12.54%)}$$</p>
+<p>40개 항의 고차 소거 사건이 발생할 확률은 영(0)이 아니며, <strong>약 12.54%라는 무시할 수 없는 높은 확률로 발생</strong>한다.</p>
+<h6 id="2-연속분포상의-종속-변수-continuous-distribution-반례">2. 연속분포상의 종속 변수 (Continuous Distribution) 반례</h6>
+<p>연속 확률변수 $X \sim \mathrm{Normal}(0, 1)$에 대해 $Y = -X$로 정의하면, 변수 $X, Y$는 각각 연속 르베그 측도를 가지지만, 결합분포가 직선 $X+Y=0$ 상에 집중되므로 다음이 성립한다.</p>
+<p>$$\Pr(X + Y = 0) = \mathbf{1 \quad (100%)}$$</p>
+<p>따라서 결합 확률분포와 변수 간 종속 구조를 명시하지 않은 채 &quot;항의 합이 0이 되는 사건은 영측도&quot;라고 단정하는 것은 무효하다.</p>
+<h6 id="6-3-설계된-탐색-designed-search-과-무작위-표본의-확률적-구별">6.3 설계된 탐색(Designed Search)과 무작위 표본의 확률적 구별</h6>
+<p>AI 모델이 미정계수 $c = (c_1, \dots, c_m)^T$를 설정하고 연립방정식 $Ac = b$ ($\operatorname{rank} A = r$)를 도출하는 과정은 무작위 추출(Random Sampling)이 아니다.</p>
+<p>선형계획법(Linear Programming)이나 미정계수법 연산 알고리즘은 해공간 $\ker(A)$ 또는 아핀 부분공간 내로 해를 강제 추적(designed search)한다. 설계된 알고리즘의 출력이 조건식을 만족하는 것은 의도된 연산의 결과이지, 확률적 영측도 공간에서 일어난 희귀한 우연이 아니다.</p>
+<hr />
+<h5 id="7-상쇄-메커니즘의-다양성과-숨겨진-구조-입증-조건">7. 상쇄 메커니즘의 다양성과 숨겨진 구조 입증 조건</h5>
+<h6 id="7-1-계수-맞춤-coefficient-matching-을-통한-소거">7.1 계수 맞춤(Coefficient Matching)을 통한 소거</h6>
+<p>임의의 $r$차 미분가능 함수 $P(x)$에 대해 보강 함수 $Q_r(x)$를 아래와 같이 구성한다.</p>
+<p>$$Q_r(x) = P(x) - \sum_{j=0}^r \frac{P^{(j)}(0)}{j!} x^j$$</p>
+<p>$Q_r(x)$의 $k$차 미분값($0 \le k \le r$)을 원점에서 구하면 다음과 같다.</p>
+<p>$$Q_r^{(k)}(0) = P^{(k)}(0) - \sum_{j=0}^r \frac{P^{(j)}(0)}{j!} \cdot \left. \frac{d^k}{dx^k} x^j \right|_{x=0} = P^{(k)}(0) - P^{(k)}(0) = \mathbf{0}$$</p>
+<p>이 구성은 보존법칙이나 미지의 공간 대칭성 없이, <strong>단순한 Taylor 계수 맞춤(matching) 설계를 통해 $r+1$개 차수의 계수를 항등적으로 0으로 소거</strong>할 수 있음을 입증한다.</p>
+<h6 id="7-2-상쇄-메커니즘-비교표-및-구조-입증-3단계">7.2 상쇄 메커니즘 비교표 및 구조 입증 3단계</h6>
+<p>수학 및 물리학에서 계수 소거를 유발하는 대표적인 9가지 메커니즘 비교는 다음과 같다. (§3.1의 범주 6, 7, 8 소거 기준은 아래 메커니즘 1, 4, 6, 8과 직접 대응된다.)</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">메커니즘 분류</th>
+<th style="text-align:left">대표 수학적 표현식</th>
+<th style="text-align:left">계수 소거 발생 원인</th>
+<th style="text-align:center">§3.1 대응 범주</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>1. 짝·홀 대칭성</strong></td>
+<td style="text-align:left">$f(x) + f(-x)$</td>
+<td style="text-align:left">홀수차 항의 반대 부호에 의한 자동 소거</td>
+<td style="text-align:center">범주 8</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2. 망원경 합</strong></td>
+<td style="text-align:left">$\sum_{k=1}^n (a_{k+1} - a_k)$</td>
+<td style="text-align:left">인접 내부 항들의 연쇄 대수적 소거</td>
+<td style="text-align:center">-</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3. 직교성</strong></td>
+<td style="text-align:left">$\langle u, v \rangle = \int u(x)v(x)dx = 0$</td>
+<td style="text-align:left">기저 함수 간 내적 직교 구조</td>
+<td style="text-align:center">-</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>4. Taylor 계수 맞춤</strong></td>
+<td style="text-align:left">$P(x) - T_r P(x)$</td>
+<td style="text-align:left">근사 다항식을 통한 원점 계수 정밀 다중 소거</td>
+<td style="text-align:center">범주 7</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>5. 보간 조건</strong></td>
+<td style="text-align:left">$L_n(x_i) = y_i$</td>
+<td style="text-align:left">특정 점집합에서의 선형 제약 설계</td>
+<td style="text-align:center">범주 7</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>6. 생성함수 항등식</strong></td>
+<td style="text-align:left">$[t^j](A(t) - B(t)) = 0$</td>
+<td style="text-align:left">보조 대수함수 간 동등성</td>
+<td style="text-align:center">범주 6, 7</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>7. 교환자 연산</strong></td>
+<td style="text-align:left">$[A, B] = AB - BA$</td>
+<td style="text-align:left">최고차 주기호(principal symbol) 가환성</td>
+<td style="text-align:center">범주 6</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>8. 외미분 구조</strong></td>
+<td style="text-align:left">$d^2 = 0$</td>
+<td style="text-align:left">혼합 편미분 대칭성 및 외적 반대칭성</td>
+<td style="text-align:center">범주 8</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>9. 물리적 보존법칙</strong></td>
+<td style="text-align:left">$\partial_t \rho + \nabla \cdot J = 0$</td>
+<td style="text-align:left">동역학계 내부 연속 방정식 및 불변량</td>
+<td style="text-align:center">범주 8</td>
+</tr>
+</tbody>
+</table>
+<h6 id="숨겨진-기하학적-구조-입증의-3단계-가이드라인">숨겨진 기하학적 구조 입증의 3단계 가이드라인</h6>
+<p>단순 계수 소거 현상으로부터 &quot;숨겨진 수학적 구조가 발견되었다&quot;고 학술적으로 입증하려면 다음 3단계를 충족해야 한다.</p>
+<p>$$\begin{aligned}
+\mathbf{\text{Step 1 [구조 명시]:}} &amp; \quad \text{변환군, 불변량, 작용 연산자 또는 기하학적 공간을 대수적으로 정형화한다.} \
+\mathbf{\text{Step 2 [소거 유도]:}} &amp; \quad \text{명시한 구조로부터 관찰된 계수 상쇄가 필연적으로 유도됨을 증명한다.} \
+\mathbf{\text{Step 3 [새로운 예측]:}} &amp; \quad \text{미학습 영역(미계산 차수, 타 매개변수)에서 새로운 상쇄 현상을 정확히 예측한다.}
+\end{aligned}$$</p>
+<hr />
+<h5 id="8-물리-수학적-비유-검증-stokes-정리-및-parke-taylor-공식">8. 물리·수학적 비유 검증: Stokes 정리 및 Parke–Taylor 공식</h5>
+<h6 id="8-1-외미분-d-2-0-과-stokes-정리의-경계-조건">8.1 외미분 $d^2=0$과 Stokes 정리의 경계 조건</h6>
+<p>충분히 매끄러운 0-형식(함수) $f$에 대한 외미분 $df = \sum_i \partial_i f dx^i$에 외미분을 재적용한다.</p>
+<p>$$d(df) = \sum_{j} \partial_j \left( \sum_i \partial_i f dx^i \right) \wedge dx^j = \sum_{i,j} \partial_j \partial_i f , dx^j \wedge dx^i$$</p>
+<p>Clairaut 정리의 편미분 대칭성 $\partial_j \partial_i f = \partial_i \partial_j f$와 외적의 반대칭성 $dx^j \wedge dx^i = -dx^i \wedge dx^j$에 의해 $i, j$ 교환 항들이 정확히 취소된다.</p>
+<p>$$\mathbf{d^2 = 0}$$</p>
+<h6 id="stokes-정리의-경계-조건-반례">Stokes 정리의 경계 조건 반례</h6>
+<p>Stokes 정리는 콤팩트 다양체 $M$과 $(n-1)$-형식 $\alpha$에 대해 $\int_M d\alpha = \int_{\partial M} \alpha$를 준다. 경계가 존재할 때 완전형(exact form)의 적분이 0이 되지 않는 반례는 다음과 같다.</p>
+<ul>
+<li><strong>다양체:</strong> 단위원판 $D = { (x,y) \in \mathbb{R}^2 : x^2 + y^2 \le 1 }$</li>
+<li><strong>미분형식:</strong> $\alpha = x , dy \implies d\alpha = dx \wedge dy$</li>
+</ul>
+<p>$$d\alpha \text{의 적분: } \int_D d\alpha = \iint_D dx , dy = \text{Area}(D) = \mathbf{\pi \ne 0}$$</p>
+<p>$$\text{경계 적분: } \partial D \text{에서 } x = \cos t, y = \sin t \implies \int_{\partial D} x , dy = \int_0^{2\pi} \cos^2 t , dt = \mathbf{\pi}$$</p>
+<p>경계 $\partial M \ne \varnothing$인 경우 완전형 적분은 0으로 소거되지 않는다. 따라서 원문이 경계 가정을 생략한 채 &quot;완전형이므로 무조건 적분이 0이다&quot;라고 비유한 것은 조건상 제한점을 갖는다.</p>
+<h6 id="8-2-parke-taylor-공식-1986-과-여섯-글루온-산란-도표-조합-검산">8.2 Parke–Taylor 공식(1986)과 여섯 글루온 산란 도표 조합 검산</h6>
+<p>1986년 Parke와 Taylor가 발표한 MHV(Maximum Helicity Violating) tree-level 글루온 산란 진폭 공식은 다음과 같다 (<em>Physical Review Letters 56, 2459</em>).</p>
+<p>$$A_n^{\mathrm{tree}}(1^+,\dots,i^-,\dots,j^-,\dots,n^+) = i \frac{\langle ij \rangle^4}{\langle 12 \rangle \langle 23 \rangle \cdots \langle n1 \rangle}$$</p>
+<h6 id="여섯-글루온-n-6-feynman-트리-도표-수-독립-검산">여섯 글루온($n=6$) Feynman 트리 도표 수 독립 검산</h6>
+<p>3점 꼭짓점 개수 $v_3$, 4점 꼭짓점 개수 $v_4$라 하자. $n=6$ 트리 도표 조건식은 다음과 같다.</p>
+<p>$$v_3 + 2v_4 = n - 2 = 6 - 2 = 4$$</p>
+<p>가능한 꼭짓점 정수 조합 $(v_3, v_4)$ 3가지에 따른 표지된 트리(labeled tree) 개수 산출 공식 $T = \frac{(6+v_3+v_4-2)!}{v_3! v_4! (2!)^{v_3} (3!)^{v_4}}$을 적용하여 검산한다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">3점 꼭짓점 ($v_3$)</th>
+<th style="text-align:center">4점 꼭짓점 ($v_4$)</th>
+<th style="text-align:center">꼭짓점 조합 식</th>
+<th style="text-align:center">산출 도표 수 ($T$)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>4</strong></td>
+<td style="text-align:center"><strong>0</strong></td>
+<td style="text-align:center">$\frac{(6+4+0-2)!}{4! 0! (2!)^4 (3!)^0} = \frac{8!}{24 \times 16} = \frac{40,320}{384}$</td>
+<td style="text-align:center"><strong>105</strong></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>2</strong></td>
+<td style="text-align:center"><strong>1</strong></td>
+<td style="text-align:center">$\frac{(6+2+1-2)!}{2! 1! (2!)^2 (3!)^1} = \frac{7!}{2 \times 4 \times 6} = \frac{5,040}{48}$</td>
+<td style="text-align:center"><strong>105</strong></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>0</strong></td>
+<td style="text-align:center"><strong>2</strong></td>
+<td style="text-align:center">$\frac{(6+0+2-2)!}{0! 2! (2!)^0 (3!)^2} = \frac{720}{72}$</td>
+<td style="text-align:center"><strong>10</strong></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>합계</strong></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"></td>
+<td style="text-align:center"><strong>220</strong></td>
+</tr>
+</tbody>
+</table>
+<p>독립 대수 검산 결과, 순수 Yang–Mills 이론에서 외부 글루온의 색 표지가 모두 라벨링된 일반적 트리 도표(labeled color-unordered trees)는 <strong>정확히 220개</strong>이다. 반면, Parke–Taylor 공식을 적용할 때 사용되는 특정 게이지 군 순환 순서가 고정된 평면 트리(color-ordered planar trees)의 경우 도표 수가 <strong>38개</strong>로 축소된다.</p>
+<p>이 220개(또는 38개)의 도표가 단 하나의 간결한 분수식으로 소거되는 현상은 수리물리학적 사실이다. 그러나 이 공식은 <strong>결합상수의 최저차(tree level, $g^4$) 산란</strong>을 다루며, 고차 루프(loop) 섭동 전개에서의 차수 간 상쇄와 일치하지 않는다. 원문은 이 두 물리적 개념을 혼동하여 적용했다.</p>
+<h6 id="8-3-amplituhedron-및-양의-기하학-positive-geometry-의-물리적-실제-범위">8.3 Amplituhedron 및 양의 기하학(Positive Geometry)의 물리적 실제 범위</h6>
+<p>Arkani-Hamed 등이 창안한 Amplituhedron 연구는 파인만 도표의 상쇄를 사영 공간의 양의 기하학(Positive Geometry) 체적으로 재해석한다.</p>
+<p>그러나 이 기하학적 이론의 적용 대상은 평면 극한(planar limit)의 $\mathcal{N}=4$ 초대칭 Yang–Mills 이론(Super Yang–Mills theory)으로 엄격히 제한된다. 일반적인 non-supersymmetric 게이지 이론이나 무작위 수학 문제 722편 전체에 Amplituhedron 구조를 일반화하는 확장 비유는 물리적·수학적 근거가 없다.</p>
+<hr />
+<h5 id="9-교환자-차수-감소-및-ai의-수학-언어-창안-능력-검증">9. 교환자 차수 감소 및 AI의 수학 언어 창안 능력 검증</h5>
+<h6 id="9-1-의사미분-연산자-교환자-차수-감소-및-행렬-반례">9.1 의사미분 연산자 교환자 차수 감소 및 행렬 반례</h6>
+<p>스칼라 고전 의사미분 연산자 $A \in \Psi^m, B \in \Psi^n$의 최고차 기호(principal symbol)를 각각 $a_m(x,\xi), b_n(x,\xi)$라 할 때, 교환자 $[A, B] = AB - BA$의 최고차 기호 $\sigma_{m+n}([A,B])$는 스칼라 곱의 가환성에 의해 소거된다.</p>
+<p>$$\sigma_{m+n}([A, B]) = a_m b_n - b_n a_m = 0 \implies \mathbf{[A, B] \in \Psi^{m+n-1}}$$</p>
+<p>차수가 $m+n$에서 $m+n-1$로 1차 감소하며, 마이크로 국소 분석(micro-local analysis)의 표준 미분 연산자 정규화 $D = -i\partial$ 및 푸리에 변환 관례 하에서 주 기호는 다음과 같이 포아송 괄호(Poisson bracket)로 주어진다.</p>
+<p>$$\sigma_{m+n-1}([A, B]) = \frac{1}{i} { a_m, b_n } = \frac{1}{i} \left( \frac{\partial a_m}{\partial \xi} \frac{\partial b_n}{\partial x} - \frac{\partial a_m}{\partial x} \frac{\partial b_n}{\partial \xi} \right)$$</p>
+<h6 id="행렬-연산자-반례-matrix-counterexample">행렬 연산자 반례 (Matrix Counterexample)</h6>
+<p>주기호의 가환성이 성립하지 않는 비가환 상수 행렬 $M, N$을 설정한다.</p>
+<p>$$M = \begin{pmatrix} 0 &amp; 1 \ 0 &amp; 0 \end{pmatrix}, \qquad N = \begin{pmatrix} 0 &amp; 0 \ 1 &amp; 0 \end{pmatrix}$$</p>
+<p>$$MN - NM = \begin{pmatrix} 1 &amp; 0 \ 0 &amp; -1 \end{pmatrix} \ne 0$$</p>
+<p>1차 미분 행렬 연산자 $A = M \partial_x, B = N \partial_x$의 교환자를 계산한다.</p>
+<p>$$[A, B] = (M \partial_x)(N \partial_x) - (N \partial_x)(M \partial_x) = (MN - NM) \partial_x^2 = \begin{pmatrix} 1 &amp; 0 \ 0 &amp; -1 \end{pmatrix} \partial_x^2$$</p>
+<p>두 1차 연산자의 교환자가 <strong>2차 연산자($\Psi^2$)로 유지/상승</strong>한다. 주기호의 가환성이 전제되지 않으면 교환자 차수 감소 현상은 성립하지 않는다.</p>
+<h6 id="9-2-인간-인지-한계-수치-miller-7-2-cowan-3-5-와-추상화-가설-평가">9.2 인간 인지 한계 수치(Miller 7±2, Cowan 3~5)와 추상화 가설 평가</h6>
+<p>원문은 &quot;인간은 인지 작업기억 용량이 7~8개 항으로 제한되어 Sobolev 공간이나 호몰로지 대수 같은 추상적 언어를 창안한다&quot;고 주장한다.</p>
+<p>인지과학 연구에 따르면 인간 작업기억(working memory)의 청킹(chunking) 용량 한계는 다음과 같다.</p>
+<ul>
+<li><strong>Miller (1956):</strong> $7 \pm 2$ 개 정보 단위</li>
+<li><strong>Cowan (2001):</strong> 엄격한 제약 하 $3 \sim 5$ 개 정보 묶음</li>
+</ul>
+<p>그러나 <strong>작업기억의 청킹 단위와 대수 수식의 고차 교차항 개수는 1:1로 대응하지 않는다</strong>. 숙련된 수학자는 복잡한 항 여러 개를 단일 대수 패턴(청크)으로 통합 인지하며, 계산 도구 및 표기법을 활용한다. Sobolev 공간이나 호몰로지 대수는 단순 인지 오차 방지 도구가 아니라 완비성(completeness), 극한의 안정성, 기하학적 불변량 등 새로운 수리논리적 문제를 정의하고 탐구하기 위해 창안된 체계이다.</p>
+<h6 id="9-3-고정된-토큰-어휘-token-vocabulary-한계-반증">9.3 고정된 토큰 어휘(Token Vocabulary) 한계 반증</h6>
+<p>원문은 AI 모델의 토큰 어휘 및 훈련 어휘 집합이 고정되어 있으므로 새로운 수학적 언어나 개념을 창안할 수 없다고 주장한다.</p>
+<p>이 주장은 <strong>'토큰 어휘(Token Vocabulary)'</strong>, <strong>'수학적 정의(Mathematical Definition)'</strong>, '새로운 이론(New Theory)'의 단계를 구별하지 못한 오류이다. 고정된 어휘 집합 ${a, b, c, \dots}$ 내에서도 기호들의 순서 배열을 통해 무한히 새로운 대수적 연산자와 정의를 생성할 수 있다.</p>
+<p>$$\mathcal{D}<em>r(f) \coloneqq f(x) - \sum</em>{j=0}^r \frac{f^{(j)}(0)}{j!} x^j$$</p>
+<h6 id="12월-추가-원고를-통한-실증-반증">12월 추가 원고를 통한 실증 반증</h6>
+<p>2026년 12월 25일 저장소에 추가된 441쪽 분량의 원고(<em>Synthetic arithmetic cohomology I. Construction and Riemann–Roch</em>, 2026-12-25)는 기존 토큰 어휘만을 사용하여 새로운 산술 코호몰로지 체계(Synthetic arithmetic cohomology)의 구성을 정의하고 연구를 전개했다.</p>
+<p>이는 <strong>고정된 토큰 어휘 구조가 상위 대수적 개념이나 이론적 정의의 창안을 원천적으로 차단하지 않는다</strong>는 명확한 반증 데이터이다.</p>
+<hr />
+<h5 id="10-1만-개-병렬-분기-선형계획-및-생존자-편향-검증">10. 1만 개 병렬 분기, 선형계획 및 생존자 편향 검증</h5>
+<h6 id="10-1-수치-출처의-텍스트-분리-navier-stokes-vs-10월-수학-공개">10.1 수치 출처의 텍스트 분리 (Navier–Stokes vs. 10월 수학 공개)</h6>
+<p>원문은 &quot;1만 개 이상의 병렬 분기&quot;를 통해 수학 연구가 생산되었다고 기술한다.</p>
+<p>자료 대조 결과, <strong>&quot;약 1만 개의 동시 에이전트(10,000 concurrent agents)&quot; 수치는 2026년 9월 8일 발표된 Navier–Stokes Millennium Prize Problem 연구 발표(<em>On the Navier–Stokes Millennium Prize Problem</em>)에 귀속된 수치</strong>이다.</p>
+<p>2026년 10월 6일 자 722편 수학 연구 공개 카탈로그의 실제 파라미터는 다음과 같이 분리 정형화된다.</p>
+<p>$$\begin{aligned}
+\mathbf{\text{[10월 수학 공개 파라미터]:}} &amp; \quad \text{제시된 문제 수 } \approx 4,000\text{개} \
+&amp; \quad \text{문제당 평균 계산량 } \approx \text{ChatGPT Pro 추론 } 3\text{시간 상당} \
+&amp; \quad \text{초기 원고 수 } = 722\text{편}, \quad \text{초기 결과군 } = 372\text{개} \
+\mathbf{\text{[9월 Navier–Stokes 파라미터]:}} &amp; \quad \text{동시 실행 에이전트 수 } \approx 10,000\text{개}
+\end{aligned}$$</p>
+<p>두 독립 연구의 시스템 파라미터를 하나로 합쳐 해석하는 것은 오류이다.</p>
+<h6 id="10-2-선형계획법-linear-programming-실제-사용-여부-판정">10.2 선형계획법(Linear Programming) 실제 사용 여부 판정</h6>
+<p>Mahler 추측 관련 추론 요약 문서(<em>Symmetric and general Mahler conjectures</em>, p. 15) 분석 결과 <code>linear program</code>이라는 용어가 명시되어 있다.</p>
+<p>그러나 해당 문맥은 볼록체(convex body)의 기하학적 해석 및 선형 제약 조건 구조를 설명하는 학술적 용어로 등장한 것이다. 이것이 수십 개 고차항 미정계수의 대수적 상쇄를 자동 최적화하기 위해 선형계획법 Solver를 전수 실행했다는 실질적 증거가 되지는 않는다.</p>
+<h6 id="10-3-모집단-선별-절차-selection-bias-와-베유-추측-weil-conjectures-역사-교정">10.3 모집단 선별 절차(Selection Bias)와 베유 추측(Weil Conjectures) 역사 교정</h6>
+<p>OpenAI의 공식 README 및 overview 문서에 기술된 데이터 파이프라인 구조는 원문의 생존자 편향(Selection Bias) 지적을 지지한다.</p>
+<p>$$\boxed{ \text{후보 문제 (약 4,000개)} } \xrightarrow{\text{에이전트 실행}} \boxed{ \text{원고/결과군 생성} } \xrightarrow{\text{중요도 선별 필터링}} \boxed{ \text{공개 저장소 (722편/764편)} }$$</p>
+<p>약 4,000개 시도 문제 중 엄선된 결과만 공개 카탈로그에 수록되었으므로 생존자 편향이 강력히 작용했다.</p>
+<h6 id="베유-추측-weil-conjectures-역사적-발전을-통한-결정론적-시각-교정">베유 추측(Weil Conjectures) 역사적 발전을 통한 결정론적 시각 교정</h6>
+<p>원문은 베유 추측이 그로텐디크의 에탈 코호몰로지(étale cohomology)라는 새로운 언어로만 해결 가능했다고 단정하나, 이는 역사적 사실과 부합하지 않는다.</p>
+<pre><code>[1960년 Bernard Dwork]
+ - p-진 해석적 방법(p-adic analytic method)을 사용하여 베유 추측 중 '제타함수의 유리성(Rationality)' 증명 성공
+ - 에탈 코호몰로지 체계에 의존하지 않고 독립적 해결 달성
+
+[1960년대 Alexander Grothendieck]
+ - 스킴(Scheme) 이론 및 에탈 코호몰로지(Étale Cohomology) 구축
+ - 점 개수를 Frobenius 작용 자취(Trace)로 전환하는 기하학적 재구성 달성
+
+[1974년 Pierre Deligne]
+ - 케임브리지 강연(1973) 및 IHÉS 논문(1974)을 통해 Frobenius 고유값 관련 최종 핵심 명제 증명 완결
+</code></pre>
+<p>Dwork의 1960년 $p$-진 해석적 증명 사례는 새로운 코호몰로지 언어 없이도 베유 추측의 주요 부분 진전이 가능했음을 입증한다. 따라서 &quot;새로운 프레임워크나 수학 언어 창안 없이는 중대한 진전이 원리적으로 불가능하다&quot;는 원문의 결정론적 주장 역시 교정되어야 한다.</p>
+<h6 id="10-4-후속-표본조사-연구-설계-및-데이터-한계-명시">10.4 후속 표본조사 연구 설계 및 데이터 한계 명시</h6>
+<p>722편 모집단($N=722$)에 대해 95% 신뢰수준($z=1.96$), 최대 분산($p=0.5$) 조건을 적용하고 유한모집단 보정(Finite Population Correction)을 반영한 필요 표본 크기 $n$의 계산 수식은 다음과 같다.</p>
+<p>$$\boxed{ n = \frac{N z^2 p(1-p)}{e^2 (N-1) + z^2 p(1-p)} }$$</p>
+<p>목표 오차범위 $e$에 따른 필요 무작위 표본 수는 아래 표와 같다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">목표 오차범위 ($e$)</th>
+<th style="text-align:center">유한모집단 보정 적용 필요 표본 수 ($n$)</th>
+<th style="text-align:center">모집단 대비 표본 비율</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>$\pm 10%p$</strong></td>
+<td style="text-align:center"><strong>85편</strong></td>
+<td style="text-align:center">11.77%</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>$\pm 7.5%p$</strong></td>
+<td style="text-align:center"><strong>139편</strong></td>
+<td style="text-align:center">19.25%</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>$\pm 5.0%p$</strong></td>
+<td style="text-align:center"><strong>251편</strong></td>
+<td style="text-align:center">34.76%</td>
+</tr>
+</tbody>
+</table>
+<h6 id="최종-데이터-및-검증상-한계">최종 데이터 및 검증상 한계</h6>
+<p>본 보고서의 메타분석은 외부 네트워크 접근이 제한된 환경에서 제공된 레포지토리 조사 기록(<code>EVIDENCE.md</code>) 원자료 텍스트에 기반하여 작성되었다.</p>
+<ul>
+<li><strong>확인된 사실:</strong> GitHub 판본 이력 수치, 철회 사유 $I_{\mathrm{new}} = -2m \ne 0$ ($m \ne 0$), Catalan 증명의 $2,496N^2$ 소거 구조, 집계 모순 식별 및 $C^\infty$ 반례 유도</li>
+<li><strong>자료적 한계(미확인 사항):</strong> 원 전재문의 최초 작성자 신원, 전체 764편 미판정 원고들의 전수 계수 판독 표, 선형계획 Solver 실행 로그</li>
+</ul>
+<p>결론적으로, 고차항의 정확한 상쇄 현상은 새로운 대수적·기하학적 구조를 탐색할 정당한 수학적 동기를 제공한다. 그러나 이러한 상쇄 관찰만으로 미지의 고차원 공간 기하학의 필연성이나 AI의 개념 형성 능력에 대한 절대적 한계를 단정하는 것은 불충분하며, 명확히 정형화된 수리논리학적 검증과 표본 조사를 통한 후속 검증이 요구된다.</p>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><details><summary>17개 페이지</summary><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/arkani-hamed/">Arkani-Hamed</a></li>
+<li><a href="../../entities/people/bernard-dwork/">Bernard Dwork</a></li>
+<li><a href="../../entities/people/cowan/">Cowan</a></li>
+<li><a href="../../entities/people/grothendieck/">그로텐디크</a></li>
+<li><a href="../../entities/people/j-jardine/">J. Jardine</a></li>
+<li><a href="../../entities/people/miller/">Miller</a></li>
+<li><a href="../../entities/people/oc/">勃勃OC</a></li>
+<li><a href="../../entities/people/parke/">Parke</a></li>
+<li><a href="../../entities/people/pierre-deligne/">피에르 들리뉴</a></li>
+<li><a href="../../entities/people/taylor/">테일러</a></li>
+<li><a href="../../kinds/document/">문서</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/science-research/">과학 연구</a></li></ul></details></section>
+</main>
+</body>
+</html>
