@@ -12,6 +12,7 @@ permalink: /todays-report/
 
 오늘 GitHub Pages에 게시된 보고서입니다.
 
+- **07:48 KST** — [미국 유동성·자금시장 인텔리전스 v2 — 2027-01-02](/liquidity/2027-01-02/)
 - **07:34 KST** — [Trump Truth Social 발언 요약 — 2027-01-02](/trump-truth/2027-01-02/)
 - **07:24 KST** — [미국 국채 수요 4주 리포트 — 경매·포지셔닝·해외 보관·유동성 (2027-01-02)](/us-treasury-demand/2027-01-02/)
 - **07:15 KST** — [글로벌 경제 및 리스크 브리핑 — 2027-01-02](/2027/01/02/global-economic-risk-briefing/)
