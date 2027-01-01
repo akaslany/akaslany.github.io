@@ -2,22 +2,23 @@
 layout: page
 title: "Today's Report"
 permalink: /todays-report/
+latest_by_series: true
 ---
 
-<!-- todays-report-date: 2027-01-02 -->
+분야별로 가장 최근에 발행된 보고서를 한 편씩 모았습니다.
 
-# Today's Report
-
-공개일: **2027-01-02 (Asia/Seoul)**
-
-오늘 GitHub Pages에 게시된 보고서입니다.
-
-- **07:48 KST** — [미국 유동성·자금시장 인텔리전스 v2 — 2027-01-02](/liquidity/2027-01-02/)
-- **07:34 KST** — [Trump Truth Social 발언 요약 — 2027-01-02](/trump-truth/2027-01-02/)
-- **07:24 KST** — [미국 국채 수요 4주 리포트 — 경매·포지셔닝·해외 보관·유동성 (2027-01-02)](/us-treasury-demand/2027-01-02/)
-- **07:15 KST** — [글로벌 경제 및 리스크 브리핑 — 2027-01-02](/2027/01/02/global-economic-risk-briefing/)
-- **02:11 KST** — [한국은행 보도자료 브리핑 — 2027-01-01](/bok-briefing/2027-01-01/)
-- **01:36 KST** — [미국 정책 인텔리전스 데일리 — 2027-01-02](/us-policy-intel/2027-01-02/)
-- **01:09 KST** — [산업통상부 정책 투자 인텔리전스 v2 — 2027-01-01](/motir-policy/2027-01-01/)
-
-이 페이지는 매일 자정 이후 새 날짜 기준으로 자동 초기화됩니다.
+{% assign series = "fed-daily|FED 일일 브리프,global-risk|글로벌 경제 및 리스크 브리핑,ai-daily-intel|AI Daily Intel,bok-briefing|한국은행 보도자료 브리핑,us-liquidity|미국 유동성 데일리 리포트,motir-policy|산업통상부 정책 투자 리포트,us-policy-intel|미국 정책 인텔리전스 데일리,us-treasury-demand|미국 국채 수급 모니터,trump-truth|Trump Truth Social 발언 요약" | split: "," %}
+<div id="latest-reports">
+{% for item in series %}
+{% assign parts = item | split: "|" %}
+{% assign key = parts[0] %}
+{% assign latest = site.categories[key] | first %}
+{% if latest %}
+<section data-series="{{ key }}" style="border-top:1px solid #ddd;padding:1em 0;overflow-wrap:anywhere">
+<time style="float:right;color:#555" datetime="{{ latest.date | date: '%Y-%m-%d' }}">{{ latest.date | date: '%Y-%m-%d' }}</time>
+<strong>{{ parts[1] }}</strong><br>
+<a href="{{ latest.url | relative_url }}">{{ latest.title | escape }}</a>
+</section>
+{% endif %}
+{% endfor %}
+</div>

@@ -15,7 +15,3 @@ DART 공시·기업 IR·임상시험 등록자료·KRX 데이터 등 1차 자료
 {% else %}
 아직 공개된 종목 분석이 없습니다.
 {% endfor %}
-{% if reports.size > 5 %}
-
-[이전 보고서 전체 보기 → History]({{ "/history/#stock-analysis" | relative_url }})
-{% endif %}

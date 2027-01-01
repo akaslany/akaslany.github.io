@@ -12,12 +12,6 @@ permalink: /bok-briefing/
 {% for post in recent_posts %}
 - {{ post.date | date: "%Y-%m-%d" }} — [{{ post.title }}]({{ post.url | relative_url }})
 {% endfor %}
-{% if posts.size > 5 %}
-
-## 이전 브리핑
-
-**[History에서 이전 보고서 전체 보기 →]({{ "/history/#bok-briefing" | relative_url }})**
-{% endif %}
 {% else %}
 아직 공개된 브리핑이 없습니다.
 {% endif %}

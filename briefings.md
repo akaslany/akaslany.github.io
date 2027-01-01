@@ -13,7 +13,3 @@ permalink: /briefings/
 {% else %}
 아직 공개된 브리핑이 없습니다.
 {% endfor %}
-
-{% if reports.size > 5 %}
-[이전 보고서 전체 보기 → History]({{ "/history/#global-risk" | relative_url }})
-{% endif %}

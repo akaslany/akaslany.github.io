@@ -13,10 +13,6 @@ Donald J. Trump의 Truth Social 최근 24시간 게시물을 원문에 충실하
 {% for post in recent_posts %}
 - {{ post.date | date: "%Y-%m-%d" }} — [{{ post.title }}]({{ post.url | relative_url }})
 {% endfor %}
-{% if posts.size > 5 %}
-
-[이전 보고서 전체 보기 → History]({{ "/history/#trump-truth" | relative_url }})
-{% endif %}
 {% else %}
 아직 공개된 보고서가 없습니다.
 {% endif %}

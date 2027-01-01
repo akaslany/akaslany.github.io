@@ -13,10 +13,6 @@ Elon Musk(`@elonmusk`)의 X(Twitter) 일일 발언과 주요 리트윗(RT) 내�
 {% for post in recent_posts %}
 - {{ post.date | date: "%Y-%m-%d" }} — [{{ post.title }}]({{ post.url | relative_url }})
 {% endfor %}
-{% if posts.size > 5 %}
-
-[이전 보고서 전체 보기 → History]({{ "/history/#todays-elon-musk" | relative_url }})
-{% endif %}
 {% else %}
 아직 공개된 보고서가 없습니다.
 {% endif %}
