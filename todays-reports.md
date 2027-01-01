@@ -12,6 +12,7 @@ permalink: /todays-report/
 
 오늘 GitHub Pages에 게시된 보고서입니다.
 
+- **15:19 KST** — [AI Daily Intel — 2026-12-31](/ai-intel/2026-12-31/)
 - **08:06 KST** — [FED 일일 브리프 — 2026-12-31](/fed-daily/2026-12-31/)
 - **07:45 KST** — [미국 유동성·자금시장 인텔리전스 v2 — 2027-01-01](/liquidity/2027-01-01/)
 - **07:33 KST** — [Trump Truth Social 발언 요약 — 2027-01-01](/trump-truth/2027-01-01/)
