@@ -12,10 +12,11 @@ from __future__ import annotations
 
 import json
 import statistics as stats
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
+import sys
 from pathlib import Path
 
-SITE = Path('/home/kjkim/dev/akaslany.github.io')
+from collect import SITE, KST, TODAY, validate
 DATA = SITE / 'assets/data/treasury-demand'
 # Reopenings are published under their remaining term, not the nominal tenor.
 LABELS = {'9-Year 10-Month': '10년(재개방)', '19-Year 10-Month': '20년',
@@ -25,16 +26,14 @@ ORDER = ['2-Year', '3-Year', '5-Year', '7-Year', '9-Year 10-Month',
 
 
 def load_latest() -> tuple[Path, dict]:
-    paths = sorted(DATA.glob('*.json'))
-    if not paths:
-        raise SystemExit('no collected data; run collect.py first')
-    return paths[-1], json.loads(paths[-1].read_text(encoding='utf-8'))
+    path = DATA / f'{TODAY}.json'
+    return path, validate(json.loads(path.read_text(encoding='utf-8')), TODAY)
 
 
 def svg_line(points: list[tuple[str, float]], *, width=560, height=150, stroke='#1f6feb',
              fill='#1f6feb22', label_fmt='{:.0f}') -> str:
-    if not points:
-        return '<p><em>데이터 없음</em></p>'
+    if len(points) < 2 or any(v is None for _, v in points):
+        return '<p><em>차트 미확인</em></p>'
     values = [v for _, v in points]
     lo, hi = min(values), max(values)
     span = (hi - lo) or 1.0
@@ -57,8 +56,59 @@ def svg_line(points: list[tuple[str, float]], *, width=560, height=150, stroke='
             f'<path d="{path}" fill="none" stroke="{stroke}" stroke-width="2"/>{dots}{labels}</svg>')
 
 
-def pct(v) -> str:
-    return '—' if v is None else f'{v:.1f}%'
+NA = '미확인'
+
+
+def fmt(value, spec=',.1f', unit='B'):
+    return NA if value is None else f'{value:{spec}}{unit}'
+
+
+def pct(value):
+    return fmt(value, '.1f', '%')
+
+
+def contracts(value, signed=False):
+    return fmt(None if value is None else value / 1000, '+,.0f' if signed else ',.0f', 'k')
+
+
+def endpoints(rows, key='date'):
+    if not rows:
+        return {}, {}
+    last = rows[-1]
+    target = date.fromisoformat(last[key]) - timedelta(days=28)
+    # TFF reporting weekdays shift around holidays. Show both actual dates.
+    before, after = {'as_of': (2, 2), 'week_ended': (0, 0)}.get(key, (3, 0))
+    candidates = [(date.fromisoformat(r[key]) - target).days for r in rows]
+    base = min(((abs(n), i) for i, n in enumerate(candidates) if -before <= n <= after), default=None)
+    return (rows[base[1]] if base else {}), last
+
+
+def delta(pair, key):
+    a, b = (r.get(key) for r in pair)
+    return None if a is None or b is None else round(b - a, 8)
+
+
+def dates(pair, key='date'):
+    return ' → '.join(r.get(key, NA) for r in pair)
+
+
+def total(rows):
+    if rows and all(r.get('offering_bn') is not None for r in rows):
+        return round(sum(r['offering_bn'] for r in rows), 1)
+
+
+def tic_vintage(d):
+    months = (d.get('tic') or {}).get('months')
+    if not months:
+        return NA
+    vintage = datetime.strptime(months[0], '%b %Y')
+    lag = (TODAY.year - vintage.year) * 12 + TODAY.month - vintage.month
+    return ', '.join(months) + (' · 최신 월 미확인' if lag > 3 else '')
+
+
+def tga_average(rows, pair):
+    balances = [r.get('balance_bn') for r in rows if pair[0] and r['date'] > pair[0]['date']]
+    return stats.mean(balances) if balances and None not in balances else None
 
 
 def main() -> int:
@@ -77,13 +127,13 @@ def main() -> int:
         subset = [a for a in coupons(rows) if a['term'] == term]
         if not subset:
             return None
-        btc = [a['btc'] for a in subset if a['btc']]
-        ind = [a['indirect_pct'] for a in subset if a['indirect_pct'] is not None]
-        dlr = [a['dealer_pct'] for a in subset if a['dealer_pct'] is not None]
-        return {'n': len(subset), 'offer': round(sum(a['offering_bn'] for a in subset), 1),
-                'btc': round(stats.mean(btc), 2) if btc else None,
-                'ind': round(stats.mean(ind), 1) if ind else None,
-                'dlr': round(stats.mean(dlr), 1) if dlr else None,
+        btc = [a['btc'] for a in subset if a.get('btc') is not None]
+        ind = [a['indirect_pct'] for a in subset if a.get('indirect_pct') is not None]
+        dlr = [a['dealer_pct'] for a in subset if a.get('dealer_pct') is not None]
+        return {'n': len(subset), 'offer': total(subset),
+                'btc': round(stats.mean(btc), 2) if len(btc) == len(subset) else None,
+                'ind': round(stats.mean(ind), 1) if len(ind) == len(subset) else None,
+                'dlr': round(stats.mean(dlr), 1) if len(dlr) == len(subset) else None,
                 'date': subset[0]['date'], 'security': subset[0]['security']}
 
     recent_coupons = coupons(recent)
@@ -94,178 +144,184 @@ def main() -> int:
     prior_terms = {a['term'] for a in prior_coupons}
     table_rows = [(LABELS.get(t, t), stats_by_term[t], stat(prior, t) if t in prior_terms else None) for t in terms]
 
-    btcs = [(v['btc'], LABELS.get(t, t), v['date']) for t, v in stats_by_term.items() if v['btc']]
-    dlrs = [v['dlr'] for v in stats_by_term.values() if v['dlr'] is not None]
-    weakest = min(btcs) if btcs else None
-    strongest = max(btcs) if btcs else None
-    dealer_lo = min(dlrs) if dlrs else None
-    dealer_hi = max(dlrs) if dlrs else None
-
     bills = [a for a in recent if a['type'] == 'Bill']
-    bill_offer = round(sum(a['offering_bn'] for a in bills), 1)
-    tips = [a for a in recent if 'TIPS' in (a['security'] or '')]
-    coupon_offer = round(sum(a['offering_bn'] for a in recent_coupons), 1)
-    tips_offer = round(sum(a['offering_bn'] for a in tips), 1)
-    tips_line = (f"{tips[0]['date']} {tips[0]['security']} {tips[0]['offering_bn']}B · 응찰률 {tips[0]['btc']}배 · "
-                 f"간접 {pct(tips[0]['indirect_pct'])} · 딜러 {pct(tips[0]['dealer_pct'])}" if tips else '해당 창에 TIPS 경매 없음')
-
+    tips = [a for a in recent if a['type'] == 'TIPS' or 'TIPS' in (a['security'] or '')]
+    bill_offer, coupon_offer, tips_offer = map(total, (bills, recent_coupons, tips))
     custody, tga, rrp, yields = d['custody'], d['tga'], d['rrp'], d['yields']
-    cot = d.get('cot') or {}
-    cot_series = cot.get('series') or {}
-    y_last = yields[-1]
-    y_base = max((y for y in yields if y['date'] <= recent_from), key=lambda y: y['date'], default=yields[-1])
-    custody_4w = round(custody[-1]['level_bn'] - custody[0]['level_bn'], 1) if len(custody) > 1 else 0.0
-    custody_neg = sum(1 for r in custody if r['wow_change_bn'] < 0)
-    tga_delta = round(tga[-1]['balance_bn'] - tga[0]['balance_bn'], 1) if len(tga) > 1 else 0.0
-    tga_avg = round(stats.mean([r['balance_bn'] for r in tga]), 1) if tga else 0.0
-    rrp_last = rrp[-1]['accepted_bn'] if rrp else 0.0
-    rrp_first = rrp[0]['accepted_bn'] if rrp else 0.0
+    cot_series = d['cot']['series']
+    pairs = {m: endpoints(cot_series.get(m), 'as_of') for m in ('2Y', '5Y', '10Y', 'Bond', 'Ultra Bond')}
+    ten = pairs['10Y']
+    cust = endpoints(custody, 'week_ended')
+    custody_4w = delta(cust, 'level_bn')
+    tg, rp, curve = map(endpoints, (tga, rrp, yields))
+    tga_delta = delta(tg, 'balance_bn')
+    rrp_last = rp[1].get('accepted_bn')
+    tga_avg = tga_average(tga, tg)
 
-    # ---------------- layer verdicts (explicit rules, no folklore thresholds)
-    l1 = '중립~약함' if (weakest and weakest[0] < 2.4) else '중립~양호'
-    if len(recent_coupons) < 3:
-        l1 += ' (표본 부족)'
-    am_up = [m for m in ('2Y', '5Y', '10Y')
-             if len(cot_series.get(m) or []) > 1 and cot_series[m][-1]['asset_mgr_net'] > cot_series[m][0]['asset_mgr_net']]
-    l2 = '개선' if len(am_up) >= 2 else ('중립' if len(am_up) == 1 else '약함')
-    l3 = '약함' if custody_4w <= -20 else ('중립' if custody_4w > -10 else '중립~약함')
-    l4 = '중립'
+    comparisons = [(r['btc'] - p['btc'], r['dlr']) for _, r, p in table_rows
+                   if p and None not in (r['btc'], p['btc'], r['dlr'])]
+    l1 = NA
+    if len(comparisons) >= 3:
+        l1 = '중립'
+        if all(diff >= 0 and dealer < 10 for diff, dealer in comparisons):
+            l1 = '개선'
+        elif all(diff < 0 and dealer > 18 for diff, dealer in comparisons):
+            l1 = '약함'
+    core = [pairs[m] for m in ('2Y', '5Y', '10Y')]
+    am = [delta(p, 'asset_mgr_net') for p in core]
+    lev = [delta(p, 'lev_money_net') for p in core]
+    l2 = NA
+    if None not in am + lev and len({dates(p, 'as_of') for p in core}) == 1:
+        l2 = '중립'
+        if all(x > 0 and p[0]['asset_mgr_net'] > 0 for x, p in zip(am, core)):
+            l2 = '개선'
+        elif all(x < 0 for x in am) and all(x > 0 and p[0]['lev_money_net'] < 0 for x, p in zip(lev, core)):
+            l2 = '약함'
+    l3 = NA
+    changes = [r.get('wow_change_bn') for r in custody[-3:]]
+    if (custody_4w is not None and len(changes) == 3 and None not in changes
+            and all((date.fromisoformat(b['week_ended']) - date.fromisoformat(a['week_ended'])).days == 7
+                    for a, b in zip(custody[-3:], custody[-2:]))):
+        l3 = '중립'
+        if custody_4w <= -20 and all(x < 0 for x in changes):
+            l3 = '약함'
+        elif custody_4w > 0 and all(x > 0 for x in changes[-2:]):
+            l3 = '개선'
+    l4 = '중립' if None not in (rrp_last, delta(rp, 'accepted_bn'), tga_delta, bill_offer) else NA
+    votes = [l1, l2, l3, l4]
+    verdict = next((v for v in ('개선', '약함') if votes.count(v) >= 3), '관찰')
 
-    if l3 == '약함' and l1.startswith('중립~약함'):
-        verdict = ('경매 수요와 해외 공적 보관이 같은 방향으로 약해졌습니다 — **실수요 이탈 후보**로 표시하고 '
-                   '다음 경매에서 재확인합니다. 다만 4주 창의 쿠폰 표본이 얇아 단정하지 않습니다.')
-    else:
-        verdict = ('계층이 한 방향으로 정렬되지 않았습니다 — **주체 교체 국면**으로 관찰합니다. '
-                   '국내 민간 수요와 해외 공적 수요가 반대로 움직이는지가 다음 호의 판정 포인트입니다.')
-
-    def auction_table() -> str:
+    def auction_table():
+        if not table_rows and not bills:
+            return NA
         lines = ['| 만기 | 4주 발행 | 응찰률 | 간접 | 딜러 | 직전 4주 응찰률 | 직전 4주 딜러 |',
                  '|---|---:|---:|---:|---:|---:|---:|']
         for label, r, p in table_rows:
-            head = f"| {label} | {r['offer']:.0f}B ({r['n']}회) | {r['btc']:.2f} | {pct(r['ind'])} | {pct(r['dlr'])} "
-            if p:
-                lines.append(head + f"| {p['btc']:.2f} | {pct(p['dlr'])} |")
-            else:
-                lines.append(head + '| — | — |')
-        lines.append(f'| Bills(합계) | {bill_offer:.0f}B ({len(bills)}회) | — | — | — | — | — |')
+            head = (f"| {label} | {fmt(r['offer'])} ({r['n']}회) | {fmt(r['btc'], '.2f', '')} | "
+                    f"{pct(r['ind'])} | {pct(r['dlr'])} ")
+            lines.append(head + (f"| {fmt(p['btc'], '.2f', '')} ({p['n']}회) | {pct(p['dlr'])} |" if p else '| — | — |'))
+        lines.append(f'| Bills(합계) | {fmt(bill_offer)} | — | — | — | — | — |')
         return '\n'.join(lines)
 
-    def cot_table() -> str:
-        lines = ['| 시장 | 자산운용 순포지션 | 4주 변화 | 레버리지 순포지션 | 4주 변화 |', '|---|---:|---:|---:|---:|']
-        for market in ('2Y', '5Y', '10Y', 'Bond'):
-            pts = cot_series.get(market) or []
-            if len(pts) < 2:
-                continue
-            am0, am1 = pts[0]['asset_mgr_net'], pts[-1]['asset_mgr_net']
-            lv0, lv1 = pts[0]['lev_money_net'], pts[-1]['lev_money_net']
-            lines.append(f'| {market} | {am1/1000:,.0f}k | {(am1-am0)/1000:+,.0f}k | {lv1/1000:,.0f}k | {(lv1-lv0)/1000:+,.0f}k |')
+    def cot_table():
+        lines = ['| 시장 | 비교일 → 기준일 | 자산운용 순포지션 | 4주 변화 | 레버리지 순포지션 | 4주 변화 |',
+                 '|---|---|---:|---:|---:|---:|']
+        for m, pair in pairs.items():
+            cells = [m, dates(pair, 'as_of')]
+            for key in ('asset_mgr_net', 'lev_money_net'):
+                cells.extend([contracts(pair[1].get(key)), contracts(delta(pair, key), True)])
+            lines.append('| ' + ' | '.join(cells) + ' |')
         return '\n'.join(lines)
 
-    ten_pts = cot_series.get('10Y') or []
-    ten_delta = ((ten_pts[-1]['asset_mgr_net'] - ten_pts[0]['asset_mgr_net']) / 1000) if len(ten_pts) > 1 else 0.0
-    ten_now = (ten_pts[-1]['asset_mgr_net'] / 1000) if ten_pts else 0.0
-    ten_prev = (ten_pts[0]['asset_mgr_net'] / 1000) if ten_pts else 0.0
-    weakest_txt = f'{weakest[1]} {weakest[0]:.2f}배({weakest[2]})' if weakest else '표본 없음'
-    strongest_txt = f'{strongest[1]} {strongest[0]:.2f}배' if strongest else '표본 없음'
-    btc_list = ', '.join(f'{b[0]:.2f}' for b in sorted(btcs)) if btcs else '—'
-    dealer_range = f'{dealer_lo:.1f}~{dealer_hi:.1f}%' if dealer_lo is not None else '—'
-    y10_chg = round((y_last.get('m10') or 0) - (y_base.get('m10') or 0), 2) if y_last.get('m10') else None
-    y30_chg = round((y_last.get('m30') or 0) - (y_base.get('m30') or 0), 2) if y_last.get('m30') else None
+    rates = []
+    for key, label in [('m2', '2년'), ('m5', '5년'), ('m10', '10년'), ('m30', '30년'), ('s2s10', '2s10s')]:
+        unit = 'bp' if key == 's2s10' else '%'
+        change = fmt(delta(curve, key), '+.2f', 'bp' if unit == 'bp' else '%p')
+        rates.append(f"{label} {fmt(curve[1].get(key), '.2f', unit)} (변화 {change})")
+    calendar = [f"- {r['date']} {r['security']} · {fmt(r.get('offering_bn'))}" for r in d.get('upcoming') or []]
+    weeks = ' → '.join(f"{r['week_ended']} {fmt(r.get('wow_change_bn'), '+.1f')}" for r in custody)
+    tic = tic_vintage(d)
+    stamp = datetime.fromisoformat(d['generated_at']).astimezone(KST)
+    yield_chart = svg_line([(r['date'][5:], r.get('m10')) for r in yields if r['date'] >= recent_from],
+                           stroke='#0969da', label_fmt='{:.2f}')
+    cust_chart = svg_line([(r['week_ended'][5:], r.get('level_bn')) for r in custody], stroke='#bf3989')
+    extra = []
+    for label, rows, key in [('TGA', tga, 'balance_bn'), ('RRP', rrp, 'accepted_bn')]:
+        if sum('<svg' in chart for chart in (yield_chart, cust_chart, *extra)) < 2:
+            chart = svg_line([(r['date'][5:], r.get(key)) for r in rows if r['date'] >= recent_from])
+            if '<svg' in chart:
+                extra.append(f'{chart}\n\n<sub>{label} (B)</sub>')
 
     body = f"""---
 layout: post
-title: "미국 국채 수요 4주 리포트 — 경매·포지셔닝·해외 보관·유동성 ({date.today().isoformat()})"
-date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} +0900
+title: "미국 국채 수요 4주 리포트 — 경매·포지셔닝·해외 보관·유동성 ({TODAY})"
+date: {stamp:%Y-%m-%d %H:%M:%S} +0900
 categories: [us-treasury-demand]
 tags: [미국국채, 재무부경매, TIC, RRP, TGA, CoT, 유동성]
-permalink: /us-treasury-demand/{date.today().isoformat()}/
+permalink: /us-treasury-demand/{TODAY}/
 description: "미국 국채 수요를 발행시장·포지셔닝·해외 공적 보관·단기 유동성 4계층으로 교차 확인한 4주 리포트"
 ---
 
-> **자료 성격:** 미 재무부(TreasuryDirect·FiscalData·TIC), 연준 H.4.1, 뉴욕 연은, CFTC 공개 자료를 규칙 기반으로 수집해 정리한 관찰 기록입니다. 투자 권유가 아니며 모든 수치는 공개 원자료에서 재현할 수 있습니다. 스냅샷: `{path.name}`.
+> 수집 기준 {stamp:%Y-%m-%d %H:%M:%S} KST · 최근 창 {recent_from}부터, 직전 창 {prior_from}부터. 공개 자료에 기반한 관찰 기록입니다.
 
 ## 1. 이번 4주 한 줄 판정
 
-{verdict}
+**{verdict}** · 세 계층 이상이 같은 방향일 때만 방향을 판정합니다.
 
-- 쿠폰 표본 {len(recent_coupons)}건 중 응찰률 최저는 **{weakest_txt}**, 최고는 {strongest_txt}입니다.
-- 자산운용(Asset Manager) 10년물 순롱은 {ten_now:,.0f}k로, 4주 전 {ten_prev:,.0f}k 대비 **{ten_delta:+,.0f}k 계약**입니다.
-- 해외 공적 보관(H.4.1 custody)은 4주간 **{custody_4w:+.1f}B**, {len(custody)}주 중 {custody_neg}주 감소했습니다.
+- 명목 쿠폰 발행 {fmt(coupon_offer)} · 같은 만기 비교 가능 여부는 아래 표에 표시합니다.
+- 자산운용 10년물 순포지션 {contracts(ten[1].get('asset_mgr_net'))} · 4주 변화 {contracts(delta(ten, 'asset_mgr_net'), True)} ({dates(ten, 'as_of')})
+- 해외 공적 보관 4주 변화 {fmt(custody_4w, '+,.1f')} ({dates(cust, 'week_ended')})
 
 ## 2. 4계층 스코어보드
 
 | 계층 | 이번 4주 판정 | 근거 |
 |---|---|---|
-| L1 발행시장 | {l1} | 쿠폰 응찰률 {btc_list}배, 딜러 {dealer_range} |
-| L2 포지셔닝 | {l2} | 자산운용 순롱 확대 시장: {', '.join(am_up) if am_up else '없음'} |
-| L3 해외 공적 | {l3} | custody 4주 {custody_4w:+.1f}B |
-| L4 단기 유동성 | {l4} | RRP {rrp_last:.1f}B, TGA {tga[-1]['balance_bn']:.0f}B |
+| L1 발행시장 | {l1} | 비교 가능 만기 {len(comparisons) if recent_coupons else NA} |
+| L2 포지셔닝 | {l2} | 자산운용 2·5·10년 순포지션 변화 {' / '.join(contracts(x, True) for x in am)} |
+| L3 해외 공적 | {l3} | custody 4주 {fmt(custody_4w, '+,.1f')} |
+| L4 단기 유동성 | {l4} | RRP {fmt(rrp_last)}, TGA {fmt(tg[1].get('balance_bn'))} |
 
-## 3. L1 — 발행시장: 표본이 얇은 창
+## 3. L1 — 발행시장
 
 {auction_table()}
 
-- 이번 4주 명목 쿠폰 발행은 **{coupon_offer:.0f}B**, TIPS **{tips_offer:.0f}B**, bill **{bill_offer:.0f}B**입니다. 공급 부담의 대부분은 bill입니다.
-- **표본 주의:** 월말 2·5·7년 클러스터가 창(9/25~10/23) 밖에 있어(9/22~24, 10/26~29) 테너별 추세 판정은 다음 호에서 두 창을 합쳐 합니다. 이번 호의 쿠폰 결론은 "확정"이 아니라 "관찰"입니다.
-- TIPS: {tips_line}. TIPS는 명목물과 응찰 구조가 달라 같은 잣대로 비교하지 않습니다.
+- 최근 경매 {recent[-1]['date'] if recent else NA} · 명목 쿠폰 {fmt(coupon_offer)}, TIPS {fmt(tips_offer)}, bill {fmt(bill_offer)}
+- 같은 만기의 직전 4주 평균과 비교합니다. 단일 경매는 추세로 해석하지 않습니다. 직전 표본이 없는 만기(—)는 다음 호에서 두 창을 합쳐 판정합니다.
 
-**해석 규칙:** 응찰률은 재개방·테너·상품 유형에 따라 구조적으로 달라지므로 단일 임계값(예: "10년 2.5배")이 아니라 **같은 테너의 직전 4주 평균**과 비교합니다.
-
-## 4. L2 — 포지셔닝·가격: 민간 듀레이션 수요
+## 4. L2 — 포지셔닝·가격
 
 {cot_table()}
 
-- 기준일 {cot.get('report_dates', [''])[-1]} (CFTC TFF). 순포지션 = 롱 − 숏, 단위 계약.
-- 10년물 자산운용 순롱은 {ten_now:,.0f}k, 4주 전 {ten_prev:,.0f}k입니다. 레버리지 순숏 확대는 방향성 베팅이라기보다 베이시스·헤지 구조로 읽어야 하며, 극단으로 쌓이면 숏커버링 유동성 리스크가 됩니다.
-- 금리: 10년 {y_last.get('m10')}% (4주 전 {y_base.get('m10')}%, {y10_chg:+.2f}%p), 30년 {y_last.get('m30')}% (4주 전 {y_base.get('m30')}%, {y30_chg:+.2f}%p), 2s10s {y_last.get('s2s10')}bp (4주 전 {y_base.get('s2s10')}bp).
+- CFTC TFF 순포지션은 롱에서 숏을 뺀 값입니다. k는 천 계약입니다. 레버리지 숏에는 베이시스 거래와 헤지가 포함될 수 있습니다.
+- 미 재무부 금리 ({dates(curve)}) · {', '.join(rates)}
 
-{svg_line([(r['date'][5:], r['m10']) for r in yields if r['date'] >= recent_from], stroke='#0969da', label_fmt='{:.2f}')}
+{yield_chart}
 
-<sub>10년물 par yield, 최근 4주 (미 재무부 일별 금리)</sub>
+<sub>10년물 par yield, 최근 4주 (%)</sub>
 
-## 5. L3 — 자금 흐름: 해외 공적 계정
+## 5. L3 — 자금 흐름과 해외 공적 계정
 
-{svg_line([(r['week_ended'][5:], r['level_bn']) for r in custody], stroke='#bf3989', label_fmt='{:.0f}')}
+{cust_chart}
 
-- H.4.1 custody(외국 공적·국제 계정, 액면가) 잔고는 **{custody[-1]['level_bn']:,.1f}B** ({custody[-1]['week_ended']}), 4주 변화 **{custody_4w:+.1f}B**입니다.
-- 주간 경로: {' → '.join(f"{r['week_ended'][5:]} {r['wow_change_bn']:+.1f}" for r in custody)} (단위 B)
-- 액면가 기준이라 가격 효과가 섞이지 않는 순수 플로우입니다. 다만 중앙은행 간 재배치·수탁기관 이동도 포함되므로 "매도"와 등치할 수 없습니다.
-- TIC MFH는 공개 시차가 커서 이번 호에서는 참고용입니다(최신 확보분 {', '.join(d['tic']['months']) or 'n/a'} — 최신 월이 아니므로 추세 판정에 쓰지 않음).
+- H.4.1 custody 잔고 **{fmt(cust[1].get('level_bn'))}** ({cust[1].get('week_ended', NA)} 기준) · 4주 변화 {fmt(custody_4w, '+,.1f')}
+- 주간 증감 · {weeks or NA}
+- 액면가 기준 보관액은 수탁기관 이동에도 변하므로 감소만으로 매도를 판단하기 어렵습니다.
+- TIC MFH 확보 월 · {tic} (월간 시차로 참고용, 판정 제외)
 
 ## 6. L4 — 단기 유동성
 
-- ON RRP: **{rrp_last:.1f}B** ({rrp[-1]['date']}), 4주 전 {rrp_first:.1f}B → 사실상 소진. 이제 RRP 감소를 "국채로 유입되는 대기자금"으로 해석할 수 없습니다.
-- TGA: **{tga[-1]['balance_bn']:.0f}B** ({tga[-1]['date']}), 4주 전 {tga[0]['balance_bn']:.0f}B, 4주 평균 {tga_avg:.0f}B, 4주 변화 {tga_delta:+.0f}B.
-- TGA 증가는 시중 유동성이 국채 매수가 아니라 재무부 계좌로 흡수된 측면을 보여줍니다. bill 발행 {bill_offer:.0f}B와 함께 읽어야 합니다.
+- ON RRP ({dates(rp)}) · {fmt(rp[0].get('accepted_bn'))} → {fmt(rrp_last)}
+- TGA ({dates(tg)}) · {fmt(tg[0].get('balance_bn'))} → {fmt(tg[1].get('balance_bn'))}, 관측일 평균 {fmt(tga_avg)}, 변화 {fmt(tga_delta, '+,.1f')}
+- bill 발행 {fmt(bill_offer)} · TGA와 RRP 변동만으로 쿠폰 매수 여부를 판단하기 어렵습니다.
+
+{chr(10).join(extra)}
 
 ## 7. 교차 판정과 시나리오
 
-- **기본(관찰):** 계층이 정렬되지 않았습니다. 국내 민간 듀레이션 수요와 해외 공적 수요의 방향이 갈리면 "주체 교체", 같이 약해지면 "실수요 이탈"입니다.
-- **약화 확인 조건(3개 동시):** ① 다음 쿠폰 경매(2·5·7년) 응찰률이 직전 4주 평균 미만 ② 딜러 낙찰 18% 초과 ③ custody 4주 연속 감소.
-- **강화 확인 조건(2개 이상):** 5년물 응찰률 2.5배 이상 회복 + custody 반등 + 자산운용 순롱 유지.
+다음 2주 동안 자산운용과 해외 보관이 엇갈리면 주체 교체 가능성을, 둘 다 약해지고 경매까지 부진하면 실수요 이탈 가능성을 점검합니다. 세 계층이 동반 개선되면 약화 가설을 재검토합니다.
 
 ## 8. 다음 2주 체크리스트
 
-- **경매:** 10/26(월) 13·26주 bill 177B + 2년물 69B, 10/27(화) 52·6주 bill 149B + 5년물 70B, 10/28(수) 2년물 30B(재개방), 10/29(목) 7년물 44B — 각 결과를 직전 4주 평균과 비교
-- **목요일:** H.4.1 custody 주간 증감
-- **금요일:** CFTC TFF 포지셔닝(화요일 기준)
-- **월간:** TIC/MFH 공개분 확인(시차 감안)
+{chr(10).join(calendar) or '- 경매 일정 미확인'}
+
+- H.4.1 보관액, TFF 순포지션과 TIC 신규 공개분을 확인합니다.
 
 ## 9. 방법론과 한계
 
-- 원자료: TreasuryDirect 경매 결과 JSON, 연준 H.4.1, FiscalData DTS, 뉴욕 연은 RRP, CFTC TFF, 미 재무부 일별 금리.
-- 임계값은 **직전 4주 평균 비교**로 대체했고, 8회 이동 z-score는 이력이 8회 이상 쌓인 뒤 적용합니다.
-- 한계: ① TIC 공개 지연으로 추세 판정 제외 ② custody는 액면가·수탁 기준이라 매도와 등치 불가 ③ ETF 설정/환매·EPFR·ICI 주간은 유료/비공개로 미포함 ④ WI 금리가 없어 경매 tail을 bp로 산출하지 않음.
+- 4주 변화는 각 최신 관측일에서 28일 전과 비교합니다. 일별 자료는 최대 3일 앞선 거래일, TFF는 전후 2일 이내 가장 가까운 보고일을 허용합니다. B는 십억 달러입니다.
+- L1은 비교 가능한 만기 3개 이상에서 모두 응찰률이 직전 평균 이상이고 딜러가 10% 미만이면 개선, 모두 평균 미만이고 딜러가 18% 초과면 약함으로 봅니다.
+- L2는 2·5·10년 자산운용 순롱 동반 확대를 개선, 동반 감소와 레버리지 순숏 축소를 약화로 봅니다.
+- L3은 4주 증가와 2주 연속 증가, 또는 4주 20B 이상 감소와 3주 연속 감소를 봅니다. L4는 유동성 배경으로만 사용합니다. 미확인 항목은 투표에서 제외합니다.
 
 ## 10. 원자료
 
-- 수집: `ops/treasury-demand/collect.py` · 렌더: `ops/treasury-demand/build_report.py`
-- 스냅샷: `assets/data/treasury-demand/{path.name}`
+- TreasuryDirect 경매 결과·예정, 연준 H.4.1, FiscalData DTS, 뉴욕 연은 RRP, CFTC TFF, 미 재무부 일별 금리·TIC
+- [스냅샷 {path.name}](/assets/data/treasury-demand/{path.name})
 
-*다음 호는 2026-10-30 기준으로 같은 4계층을 갱신합니다.*
+*다음 주간호 예정일은 {TODAY + timedelta(days=7)}입니다.*
 """
-
-    post = SITE / '_posts' / f'{date.today().isoformat()}-us-treasury-demand-4week.md'
+    post = SITE / '_posts' / f'{TODAY}-us-treasury-demand-4week.md'
+    post.parent.mkdir(parents=True, exist_ok=True)
     post.write_text(body, encoding='utf-8')
 
     landing = SITE / 'treasury-demand.md'
@@ -291,14 +347,14 @@ permalink: /treasury-demand/
 - **L1 발행시장** — 테너별 응찰률·간접·딜러 낙찰 비중(직전 4주 평균 대비)
 - **L2 포지셔닝·가격** — CFTC TFF 자산운용/레버리지 순포지션, 커브와 레벨
 - **L3 자금 흐름** — H.4.1 해외 공적 보관(주간, 액면가), TIC MFH(월간, 시차 명시)
-- **L4 단기 유동성** — ON RRP, TGA, bill 순발행
+- **L4 단기 유동성** — ON RRP, TGA, bill 발행
 
 자료는 모두 공개 원천에서 수집하며, 각 수치의 스냅샷 JSON을 함께 공개합니다.
 """, encoding='utf-8')
 
     config = SITE / '_config.yml'
-    text = config.read_text(encoding='utf-8')
-    if 'treasury-demand.md' not in text:
+    text = config.read_text(encoding='utf-8') if config.exists() else ''
+    if text and 'treasury-demand.md' not in text:
         text = text.replace('  - us-policy-intel.md', '  - us-policy-intel.md\n  - treasury-demand.md')
         config.write_text(text, encoding='utf-8')
 
@@ -306,9 +362,55 @@ permalink: /treasury-demand/
                       'custody_4w': custody_4w, 'coupon_offer_bn': coupon_offer,
                       'tips_offer_bn': tips_offer, 'bill_offer_bn': bill_offer,
                       'tga_delta': tga_delta, 'rrp_last': rrp_last,
-                      'l1': l1, 'l2': l2, 'l3': l3}, ensure_ascii=False))
+                      'l1': l1, 'l2': l2, 'l3': l3, 'l4': l4, 'verdict': verdict}, ensure_ascii=False, allow_nan=False))
+    return 0
+
+
+def summary(day, post_url, landing, s_landing, s_post, svg, linked):
+    _, d = load_latest()
+    if str(TODAY) != day:
+        raise ValueError('wrong edition')
+    cust = endpoints(d['custody'], 'week_ended')
+    ten = endpoints(d['cot']['series'].get('10Y'), 'as_of')
+    tg, rp, curve = (endpoints(d[k]) for k in ('tga', 'rrp', 'yields'))
+    ok = s_landing == s_post == '200' and int(svg or 0) >= 2 and int(linked or 0) >= 1
+    missing = []
+    if not d['auctions'] or any(r.get(k) is None for r in d['auctions']
+                                for k in ('btc', 'dealer_pct', 'indirect_pct', 'offering_bn')):
+        missing.append('경매')
+    for label, pair, key in [('TGA', tg, 'balance_bn'), ('RRP', rp, 'accepted_bn')]:
+        if delta(pair, key) is None:
+            missing.append(label + ' 4주 변화')
+    if tga_average(d['tga'], tg) is None:
+        missing.append('TGA 평균')
+    if any(r.get('wow_change_bn') is None or r.get('level_bn') is None for r in d['custody']):
+        missing.append('custody 주간 증감')
+    if not d.get('upcoming'):
+        missing.append('경매 일정')
+    elif any(r.get('offering_bn') is None for r in d['upcoming']):
+        missing.append('예정 경매 금액 일부')
+    if NA in tic_vintage(d):
+        missing.append('TIC 최신 월')
+    if any(not rows or delta(endpoints(rows, 'as_of'), 'asset_mgr_net') is None
+           or delta(endpoints(rows, 'as_of'), 'lev_money_net') is None
+           for rows in (d['cot']['series'].get(m) for m in ('2Y', '5Y', '10Y', 'Bond', 'Ultra Bond'))):
+        missing.append('TFF 일부' if d['cot']['series'] else 'TFF')
+    if any(delta(curve, k) is None for k in ('m2', 'm5', 'm10', 'm30')) or any(
+            r.get('m10') is None for r in d['yields'] if r['date'] >= d['window']['recent_from']):
+        missing.append('금리 일부' if d['yields'] else '금리')
+    suffix = ' · ' + ', '.join(label + ' 미확인' for label in missing) if missing else ''
+    print('국채 수급 주간호 발행 ' + ('완료' if ok else '확인 필요') + suffix)
+    print(f'- 리포트: {post_url} (HTTP {s_post}, 차트 {svg}개)')
+    print(f'- 목록: {landing} (HTTP {s_landing}, 신규 글 링크 {"있음" if int(linked or 0) >= 1 else "없음"})')
+    print(f"- custody 4주 {fmt(delta(cust, 'level_bn'))} / 잔고 {fmt(cust[1].get('level_bn'))} ({dates(cust, 'week_ended')})")
+    print(f"- 자산운용 10년 순포지션 4주 {contracts(delta(ten, 'asset_mgr_net'), True)} ({dates(ten, 'as_of')})"
+          f" · 10년 금리 {fmt(curve[1].get('m10'), '.2f', '%')} ({curve[1].get('date', NA)})")
+    print(f"- TGA {fmt(tg[1].get('balance_bn'))} ({tg[1].get('date', NA)}) / RRP {fmt(rp[1].get('accepted_bn'))} ({rp[1].get('date', NA)})")
+    if not ok:
+        print('주의: 발행 확인이 끝나지 않았습니다. GitHub Pages 빌드 상태를 확인하세요.')
+        return 1
     return 0
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    raise SystemExit(summary(*sys.argv[2:]) if sys.argv[1:2] == ['--summary'] else main())
