@@ -1,0 +1,1486 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>증명된 시스템, 뚫린 계정: 금융사고와 소비자 보호</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>증명된 시스템, 뚫린 계정: 금융사고와 소비자 보호</h1>
+<p class="page-meta">문서 · 2027-01-01</p>
+<h2 id="요약">요약</h2>
+<p>금융권 계정 탈취·승인사기·형식검증·규제의 구조와 2026년 사고 통계·사례를 감사 관점에서 분석</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/document/">문서</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2027년 1월</a> · <a href="https://www.youtube.com/watch?v=oPt0YOsaLYg">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/koblitz-n/">Koblitz, N.</a></li>
+<li><a href="../../entities/people/lamport-l/">Lamport, L.</a></li>
+<li><a href="../../entities/people/menezes-a/">Menezes, A.</a></li>
+<li><a href="../../entities/people/pease-m/">Pease, M.</a></li>
+<li><a href="../../entities/people/shostak-r/">Shostak, R.</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/capital-markets/">자본시장</a></li>
+<li><a href="../../topics/policy-regulation/">정책·규제</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="종합-보고서-증명된-시스템-뚫린-계정-금융권-계정-탈취의-구조-기술적-보장의-범위와-2026년-금융사고-심층-분석">[종합 보고서] 증명된 시스템, 뚫린 계정: 금융권 계정 탈취의 구조, 기술적 보장의 범위와 2026년 금융사고 심층 분석</h3>
+<blockquote>
+<p><strong>분석 기준일:</strong> 2026년 12월 31일<br />
+<strong>평가역:</strong> 금융 시스템 보안·정보보안 감사 및 디지털 운영 복원력 전문 수석 평가역 (Lead Financial Cybersecurity Auditor &amp; Information Architect)<br />
+<strong>분석 대상 기관:</strong> 은행, 증권사, 증권거래소, 청산·결제기관, 전자금융업자, 온라인투자연계금융업자, 가상자산사업자</p>
+</blockquote>
+<hr />
+<h4 id="1-금융기관의-안전성-평가-체계-및-계정-탈취-ato-의-재정의">1. 금융기관의 안전성 평가 체계 및 계정 탈취(ATO)의 재정의</h4>
+<h5 id="1-1-고객의-기대와-금융기관-관리-영역의-격차-분석">1.1. 고객의 기대와 금융기관 관리 영역의 격차 분석</h5>
+<p>금융 소비자가 체감하는 '안전성'과 금융기관 및 감독당국이 관리 목표로 설정하는 '안전성' 사이에는 근본적인 시각적·구조적 격차가 존재한다. 이 격차를 명확히 식별하지 않는 보안 감사는 실효성을 가질 수 없다.</p>
+<ul>
+<li><strong>[주장(Claims)]</strong> 고객 관점에서의 안전성은 예금과 주식 잔액의 절대적 무결성 보장, 본인이 승인하지 않은 부정 거래의 원천적 차단, 그리고 사고 발생 시 즉각적인 금융 서비스 복구 및 계좌 권리의 완전한 피해 구제(원상 회복)에 직결된다. 반면 금융회사 관점의 안전성은 개별 고객 피해 최소화에 더해 회사 전체의 자본 적정성 유지, 유동성 관리, 영업 연속성(Business Continuity), 법적 책무 준수 및 기관 신뢰도 보존을 포괄한다. 감독당국과 중앙은행은 여기에 개별 금융사고가 타 금융기관, 공동 결제망, 시장 자금 흐름에 미치는 전이 위험(Contagion Risk) 차단과 금융시장인프라의 결제망 복원력 확보를 최우선 관리 목표로 설정한다.</li>
+<li><strong>[검증(Verifications)]</strong> 이러한 관리 영역의 시각 차이는 사고 평가 기준의 엄격한 이격으로 입증된다. 예컨대 금융기관의 고객 개인정보 유출 사고가 발생했으나 계좌 직접 출금이 아직 확인되지 않은 경우, 자금 이체 통제 시각에서는 당장의 재무적 손실이 제한적이라고 평가할 수 있다. 그러나 데이터 기밀성 관점에서는 이미 중대한 보안 침해가 완료된 것이며, 노출된 정보를 악용한 사칭 연락 및 2차 금융사기 위험에 따라 관리 대상 기간은 지속적으로 확장되어야 한다. 반대로 금융기관의 자체 보유자금이 외부 위탁 플랫폼 침해 등으로 무단이체된 사건에서 고객 계좌가 직접 사용되지 않았다는 기업 측 설명은 예금자 보호 측면의 사실관계를 입증하지만, 기관 내부통제, 자금 지급 프로세스, 손실 흡수 능력은 별도의 엄격한 감사를 받아야 한다.</li>
+</ul>
+<h6 id="표-1-금융-시스템이-보호해야-하는-네-가지-대상">표 1. 금융 시스템이 보호해야 하는 네 가지 대상</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">보호 대상</th>
+<th style="text-align:left">보호해야 할 성질</th>
+<th style="text-align:left">주요 보호 수단</th>
+<th style="text-align:left">사고 후 확인할 사항</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>고객 자산과 거래</strong></td>
+<td style="text-align:left">정당한 소유권 행사, 정확한 잔액, 본인의 거래 의사</td>
+<td style="text-align:left">본인확인, 거래한도, 주문·이체 승인, 이상거래 탐지(FDS), 적용 법령과 계약에 따른 구제</td>
+<td style="text-align:left">부정거래의 범위, 회수액, 배상 여부, 계정 이용 회복</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>금융회사</strong></td>
+<td style="text-align:left">자본과 유동성, 업무 연속성, 신뢰, 법적 책임 이행</td>
+<td style="text-align:left">내부통제, 권한 분리, 사고 대응, 업무연속성계획, 보험과 재무적 대비</td>
+<td style="text-align:left">자체 자금 손실, 추가 비용, 서비스 정상화, 통제 개선</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>금융시장인프라</strong></td>
+<td style="text-align:left">체결·청산·결제의 정확성과 연속성, 처리 결과의 신뢰성</td>
+<td style="text-align:left">회원 관리, 결제 및 유동성 위험관리, 이중화, 복구훈련, 감독</td>
+<td style="text-align:left">처리 지연, 미결제 거래, 다른 기관에 미친 영향</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>데이터와 사생활</strong></td>
+<td style="text-align:left">개인정보와 금융거래 정보의 기밀성, 목적에 맞는 이용</td>
+<td style="text-align:left">최소수집, 접근통제, 암호화, 보유기간 관리, 적법한 파기와 통지</td>
+<td style="text-align:left">노출된 정보의 종류, 대상자 범위, 후속 사기 위험, 피해 지원</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>[자료 한계 및 법적 구별]</strong> 예금자보호제도는 관계 법령과 지정 보호 상품 요건에 의거해 금융기관의 지급 불능 상황 등에 대비하는 법적 제도다 [28]. 이는 부정한 전자금융거래에 따른 전자금융사고 손해배상 책임과 법적 목적 및 적용 요건이 엄격히 분리된다. 예금, 증권 자산, 가상자산이 동일한 방식으로 보호되거나 사고 시 동일한 피해구제 절차가 적용된다고 보는 해석은 명백한 법적·제도적 오해다.</li>
+</ul>
+<hr />
+<h5 id="1-2-보안-주장을-파악하기-위한-4가지-요소-및-보장-범위의-구별">1.2. 보안 주장을 파악하기 위한 4가지 요소 및 보장 범위의 구별</h5>
+<p>금융기관이 특정 기술이나 시스템의 안전성을 주장할 때는 감사역 입장에서 다음 4가지 핵심 요소를 반드시 명시적으로 구별하여 검증해야 한다.</p>
+<ol>
+<li><strong>보호 대상:</strong> 고객 비밀번호, 거래 명세 데이터, 통신 채널, 특정 애플리케이션, 또는 금융 결제 서비스 자체 중 어느 영역에 해당하는지 명확히 정의되어야 한다.</li>
+<li><strong>보호하려는 성질:</strong> <strong>기밀성(Confidentiality)</strong>(인가되지 않은 접근 차단), <strong>무결성(Integrity)</strong>(권한 없는 데이터·처리 변경 방지), <strong>가용성(Availability)</strong>(필요 시 서비스 이용 보장), <strong>책임추적성(Accountability)</strong>(행위자 및 권한 행사 이력의 사후 검증 가능성) 중 무엇을 기술적으로 보증하는지 식별해야 한다.</li>
+<li><strong>고려하는 위험의 범위:</strong> 일반 고객의 자격증명 노출, 내부 업무 담당자의 과실, 외부 서비스 제공자의 침해, 최고 관리자 권한의 오남용, 또는 시장 전반에 걸친 시스템 장애 중 무엇을 위협 모델(Threat Model)로 설정했는지 파악해야 한다.</li>
+<li><strong>기간 및 운영 환경:</strong> 평가 당시의 기술 구성, 적용된 소프트웨어 및 기기 버전, 외부 위탁 계약 관계, 적용된 법규 및 내부 업무 절차의 유효 기준일을 명시해야 한다.</li>
+</ol>
+<ul>
+<li><strong>[검증 및 한계]</strong> 특정 구성요소가 전제 조건 아래 형식검증(Formal Verification)이나 표준 평가를 통과했다 하더라도, 이것이 실환경 시스템 전체의 완벽한 보안성을 입증하는 것으로 확장될 수 없다 [39]. 예를 들어 통신 구간 암호화를 통해 데이터 기밀성이 확보되었다는 주장이 검증되었더라도, 고객이 입력한 송금 지시의 실제 수취인이 정당한 거래 상대방인지 여부는 해당 기술 성질로 입증되지 않는다. 실환경 환경 조건에 관한 추가 검증의 필요성이 제기된다고 해서 해당 시스템에서 이미 사고가 일어났다거나 즉시 취약하다고 단정할 수는 없으며, 이는 오직 <strong>기술적 보장 범위의 한계와 추가 검증 대상 영역</strong>을 나타낸다.</li>
+</ul>
+<hr />
+<h5 id="1-3-금융-디지털-서비스-4개-영역-간-상호작용-및-구조적-이격">1.3. 금융 디지털 서비스 4개 영역 간 상호작용 및 구조적 이격</h5>
+<p>금융 서비스의 입출력 과정은 단일 시스템이 아닌, 구조적으로 분리된 4개 영역의 연계로 처리된다.</p>
+<pre><code class="language-text">+-------------------------------------------------------------------------+
+| [ 영역 1: 고객 접점 (Customer Touchpoints) ]                            |
+| 모바일 앱 · 웹뱅킹 · 고객센터 · 영업점 · 대리 업무                      |
++-------------------------------------------------------------------------+
+                                    │ (요청 및 본인 인증)
+                                    ▼
++-------------------------------------------------------------------------+
+| [ 영역 2: 금융회사 (Financial Institution Core &amp; Ledger) ]              |
+| 고객 계정 · 업무 권한 · 주문 처리 · 원장(Ledger) · 지급 및 출금         |
++-------------------------------------------------------------------------+
+                                    │ (주문 전달 및 결제 지시)
+                                    ▼
++-------------------------------------------------------------------------+
+| [ 영역 3: 금융시장인프라 (Financial Market Infrastructure - FMI) ]       |
+| 거래 체결(거래소) · 청산 · 예탁 · 결제 · 시장감시                       |
++-------------------------------------------------------------------------+
+                                    ▲
+                                    │ (기술 support 및 서비스 위탁)
++-------------------------------------------------------------------------+
+| [ 영역 4: 외부 사업자 및 공동 서비스 (Third-Party Services) ]           |
+| 통신 · 외부 인증 · 클라우드 · 위탁 업무 · 소프트웨어 공급업체           |
++-------------------------------------------------------------------------+
+</code></pre>
+<ul>
+<li>
+<p><strong>보안 책임 분계점(Security Demarcation Lines) 명세:</strong></p>
+<ul>
+<li><strong>영역 1 $\leftrightarrow$ 영역 2 분계점:</strong> 고객 접점 채널에서의 인증 성공 결과가 금융회사 원장 시스템으로 전달될 때, 단순 로그인 세션 유효성 외에 해당 거래 요청에 대한 정당한 인가(Authorization) 및 실제 거래 의사(Intent)가 결합되어 있는지를 검증하는 책임 분계점이다.</li>
+<li><strong>영역 2 $\leftrightarrow$ 영역 3 분계점:</strong> 개별 금융회사의 내부 원장 처리 결과가 거래소·청산기관 등 FMI 결제망으로 송신되는 시점으로, 개별 회원사의 계정 침해/오류 주문이 FMI의 체결·결제 시스템으로 전이되지 않도록 비정상 거래 패턴을 격리하고 차단하는 책임 분계점이다.</li>
+<li><strong>영역 4 $\leftrightarrow$ 영역 1·2·3 분계점:</strong> 외부 사업자의 소프트웨어, 클라우드 인프라, 위탁 채널이 금융회사 내부 자산으로 접근하는 접점으로, 최소권한 원칙과 명시적 접근 검증을 통해 공급망 위협을 상시 통제해야 하는 책임 분계점이다.</li>
+</ul>
+</li>
+<li>
+<p><strong>[반례/불일치(Counterexamples/Discrepancies)]</strong> 고객 접점 및 개별 증권사의 계정 관리 시스템 침해와 증권거래소의 매매체결 및 청산 시스템 침해는 기능적·구조적으로 완전히 독립되어 있다 [10][13][14]. 증권거래소의 체결 시스템이 사이버 복원력 지침에 따라 철저히 방어되고 있더라도, 개별 증권사의 계정 복구(Recovery) 절차나 고객 접점 앱의 취약점까지 거래소의 기술적 보장 범위에 포함되지는 않는다. 반대로 개별 증권사의 고객 계정이 침해되어 부정한 주문이 접수된 경우에도, 이는 해당 증권사 계정 영역의 사건일 뿐 증권거래소의 체결 엔진 자체가 기술적으로 파괴되었음을 의미하지 않는다. 두 영역은 위계와 책임 범위가 완전히 분리되어 작동한다.</p>
+</li>
+</ul>
+<hr />
+<h5 id="1-4-인증-authentication-권한-확인-authorization-실제-거래-의사-intent-의-독립성">1.4. 인증(Authentication), 권한 확인(Authorization), 실제 거래 의사(Intent)의 독립성</h5>
+<p>계정 탈취 및 금융사고의 원인을 정밀하게 감사하기 위해서는 아래 세 가지 개념의 독립성을 명확히 분리하여 파악해야 한다.</p>
+<ol>
+<li><strong>인증 (Authentication):</strong> 시스템 접속자가 해당 계정에 등록된 인증 수단(비밀번호, OTP, 생체 인증, 패스키 등)을 정당하게 소유·통제하고 있음을 기술적으로 확인하는 절차.</li>
+<li><strong>권한 확인 (Authorization / Ingestion):</strong> 인증된 계정이 특정 시스템 자원에 접근하거나 특정 규격의 업무(잔액 조회, 출금, 거래한도 변경, 관리자 승인 등)를 실행할 수 있는 법적·기술적 자격을 갖추었는지 판단하는 절차.</li>
+<li><strong>실제 거래 의사 (Intent):</strong> 자산의 권리자가 거래의 대상, 금액, 수취인, 최종 결제 결과 등의 경제적·법적 의미를 명확히 이해하고, 본인의 자발적 의지에 따라 해당 거래 실행을 바라는 심리적·정신적 동의 상태.</li>
+</ol>
+<ul>
+<li><strong>[반례/불일치 1: 승인사기 (APP Fraud)]</strong><br />
+고객이 금융기관 직원을 사칭한 피싱 공격자에게 속아 자신의 모바일 앱에서 직접 이체 승인 버튼을 누른 경우, 시스템 원장에는 완전한 피싱저항 또는 정상 MFA <strong>인증</strong> 및 적법한 <strong>권한 확인</strong> 기록이 남는다. 그러나 고객은 자신의 자산을 안전한 계좌로 이체한다고 오인하였으므로 <strong>실제 거래 의사</strong>와 기술적 승인 사이의 심각한 불일치가 발생한다 (국제증권감독기구[IOSCO] 2026년 11월 16일 성명 참조 [21]).</li>
+<li><strong>[반례/불일치 2: 2016년 방글라데시 중앙은행 지급 지시 사건]</strong><br />
+뉴욕연방준비은행(Federal Reserve Bank of New York)은 자사 내부 시스템이 침해되지 않았으며, 방글라데시 중앙은행 명의의 부정 지급 지시서가 SWIFT의 표준 기술적 <strong>인증</strong> 절차를 정상 통과했음을 성명으로 밝혔다 [43]. 이는 기술적 인증 절차가 성공적으로 수행되었다 하더라도 그것이 곧 정당한 권한자의 법적·정당한 거래 지시(Intent)를 보증하지는 못함을 증명하는 역사적 반례다.</li>
+</ul>
+<hr />
+<h5 id="1-5-계정-탈취-ato-범주-정의-및-별도-유형-분류">1.5. 계정 탈취(ATO) 범주 정의 및 별도 유형 분류</h5>
+<p>본 보고서에서 계정 탈취(Account Takeover, ATO)는 정당한 이용자(고객, 내부 직원, 시스템 관리자)의 승인 없이 제3자가 해당 계정의 통제권(Session, Credentials, Authority)을 확보하거나 무단 행사한 보안 사건으로 엄격히 정의한다.</p>
+<p>이에 해당하지 않으며 감정 시 명확히 구분하여 평가해야 하는 <strong>6가지 별도 사고 유형</strong>은 다음과 같다.</p>
+<ul>
+<li><strong>고객정보 DB에 대한 무단 접근:</strong> 계정 통제권의 직접 탈취 없이 단순 데이터베이스 쿼리 취약점 등으로 저장된 기밀 정보만 노출된 사건.</li>
+<li><strong>내부자의 업무 권한 오남용 및 무단 반출:</strong> 정당한 접근 권한을 가진 내부 직원이 회사 규정을 위반하여 데이터를 외부로 유출한 행위.</li>
+<li><strong>승인사기 (Authorized Push Payment Fraud):</strong> 계정의 통제권은 정당한 고객이 유지한 상태에서 사회공학적 기만으로 고객이 직접 부정 거래를 승인한 사건.</li>
+<li><strong>외부 이메일 계정 침해를 통한 대리 지시:</strong> 금융회사 내부 계정이 아닌 외부 이메일 채널이 침해되어 상임대리인 업무 등의 서신 명의가 도용된 사건.</li>
+<li><strong>금융회사 자체 계좌를 이용한 무단 지급:</strong> 외부 서비스 위탁 플랫폼 침해 등으로 고객 계좌가 아닌 금융기관의 자체 보유 자금 계좌에서 직접 자금이 이체된 사건.</li>
+<li><strong>시스템 장애 및 처리 지연:</strong> 외부 침해나 권한 탈취 없이 단순 IT 인프라 오류, 네트워크 끊김, 과부하로 서비스 가용성이 손상된 사건.</li>
+</ul>
+<hr />
+<h4 id="2-2026년-주요-보안-통계-재해석-및-위험의-잔여-범위">2. 2026년 주요 보안 통계 재해석 및 위험의 잔여 범위</h4>
+<h5 id="2-1-2026년-공개-위험-통계의-모집단-관측기간-대조-분석">2.1. 2026년 공개 위험 통계의 모집단·관측기간 대조 분석</h5>
+<p>2026년에 발표된 주요 보안 통계 자료들은 조사 목적, 모집단, 대상 통화 및 집계 단위가 근본적으로 상이하므로 수치의 단순 합산이나 직접 비교를 엄격히 금지해야 한다.</p>
+<h6 id="표-2-2026년-공개-주요-사이버-금융-위험-통계-비교">표 2. 2026년 공개 주요 사이버·금융 위험 통계 비교</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">조사 자료</th>
+<th style="text-align:left">관측기간 또는 집계 기준일</th>
+<th style="text-align:left">모집단 / 분모 및 단위</th>
+<th style="text-align:left">주요 분석 결과</th>
+<th style="text-align:left">해석상 한계 및 유의사항</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Verizon DBIR 2026</strong> [17]</td>
+<td style="text-align:left">2024.11.01 ~ 2025.10.31</td>
+<td style="text-align:left">145개국 사고 31,861건 (확인된 데이터 침해 22,625건)</td>
+<td style="text-align:left">오류·오용 제외 침해 20,023건 중 최초 접근 자격증명 남용 13%, 전체 침해 과정 중 관찰 39%</td>
+<td style="text-align:left">전 세계 전수 조사가 아니며 금융 계좌 탈취율을 뜻하지 않음. 2026년 하반기 사건 미반영.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>DBIR 금융·보험 부문</strong> [17][56]</td>
+<td style="text-align:left">2024.11.01 ~ 2025.10.31</td>
+<td style="text-align:left">사고 3,809건, 확인된 데이터 침해 1,300건</td>
+<td style="text-align:left">금융·보험업의 고유 특성 분석 (세부 비율 제공)</td>
+<td style="text-align:left">세부 분석별 표본 수가 1,300건으로 고정되지 않아 전체 금융업 대표율 직접 적용 불가.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Javelin 2026</strong> [18]</td>
+<td style="text-align:left">2025.11.10 ~ 2025.12.03 (설문)</td>
+<td style="text-align:left">미국 성인 응답자 5,010명</td>
+<td style="text-align:left">2025년 미국 ATO 피해자 약 600만 명 추정, 평균 해결시간 17시간 (전체 신원사기 10.4시간)</td>
+<td style="text-align:left">미국 소비자의 기억에 의존한 설문 추정치로, 공식 금융기관 사고 신고 건수와 직접 불일치.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>IBM 2026</strong> [19]</td>
+<td style="text-align:left">2025.03 ~ 2026.02</td>
+<td style="text-align:left">침해 경험 전 세계 602개 조직</td>
+<td style="text-align:left">금융업 평균 침해 비용 약 630만 달러 (전체 평균 499만 달러), AI 활용 침해 비용 600만 달러</td>
+<td style="text-align:left">데이터 침해 경험 조직의 표본 평균일 뿐 계정 탈취 1건당 손실이나 고객 피해액이 아님.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>FBI IC3 2025</strong> [20]</td>
+<td style="text-align:left">2025년 1월 ~ 12월</td>
+<td style="text-align:left">해외 200개국 이상 접수 신고 1,008,597건</td>
+<td style="text-align:left">신고 총 손실 208억 7,700만 달러 (전년 대비 26% 증가)</td>
+<td style="text-align:left">미신고 사건 미포함. 범죄 전체 합산치로 금융 ATO 및 AI 손실 기여도 직접 추출 불가.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>유럽 DORA 보고서</strong> [12][66]</td>
+<td style="text-align:left">2025년 발생 (2026.02.05 최종 접수)</td>
+<td style="text-align:left">주요 ICT 사고 3,383건 (EBA·EIOPA·ESMA)</td>
+<td style="text-align:left">국경 간 영향 31%, 사이버보안 관련 사고 10%</td>
+<td style="text-align:left">규제상 보고 대상 주요 사고에 한정되며 계정 탈취의 독립적 수치는 파악 불가.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>한국 금융위 11월 발표</strong> [24]</td>
+<td style="text-align:left">2026.09월 말 ~ 11.03 기준</td>
+<td style="text-align:left">금융권 전반 37개사 (신고 사고 40건)</td>
+<td style="text-align:left">정보유출 약 47만 3천 건, 자금탈취 신고 약 10억 원</td>
+<td style="text-align:left">잠정 신고 기준. 고유 피해자 수('명')로 환산 불가하며 12월 발표와 범주 불일치.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>한국 금융위 12월 발표</strong> [26]</td>
+<td style="text-align:left">2026.09월 말 ~ 12.10 기준</td>
+<td style="text-align:left">전자금융업·온투업 40개사 (신고 사고 47건)</td>
+<td style="text-align:left">8건에서 회사 보유자금 약 60억 원 무단이체</td>
+<td style="text-align:left">중소 전자금융업·온투업 한정 집계. 11월 전 업권 발표와 중복 가능하므로 합산 금지.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>[자료 한계(Data Limits)]</strong> 각 조사별 분모(N)와 관측 시점이 근본적으로 상이하므로 수치의 단순 합산이나 증가율 직접 산출은 논리적 통계 오류다.</li>
+</ul>
+<hr />
+<h5 id="2-2-verizon-dbir-2026-분석-최초-접근과-전체-침해-과정상-자격증명-남용">2.2. Verizon DBIR 2026 분석: 최초 접근과 전체 침해 과정상 자격증명 남용</h5>
+<p>Verizon DBIR 2026의 데이터 침해 표본 데이터를 시각화하여 자격증명 남용의 위치를 검증한다.</p>
+<pre><code class="language-text">[ DBIR 2026 침해 분석 표본: 오류·오용 제외 20,023건 ]
+
+최초 접근: 취약점 악용 (31%)        [==================] 31%
+최초 접근: 자격증명 남용 (13%)      [======] 13%
+전체 침해 과정: 자격증명 남용 (39%) [========================] 39%
+
+[ 별도 분석 표본 ]
+인적 요소 관여 (표본 19,597건)      [===================================] 62%
+제3자 관여 (표본 13,341건)          [======================] 48%
+</code></pre>
+<ul>
+<li><strong>[검증 및 논리적 유의사항]</strong>
+<ul>
+<li><strong>13%와 39%의 직접 합산 불가:</strong> 13%는 '최초 침투 경로(Initial Access Vector)'의 분류값이며, 39%는 '전체 공격 수명주기 동안 자격증명이 한 번이라도 악용된 비율'을 나타내는 포함 관계다. 두 수치를 더하는 것은 무효하다.</li>
+<li><strong>금융 계정 탈취 성공률 직접 해석 불가:</strong> $39% - 13% = 26%$를 '최초 침투 후 금융 계정 탈취로 전환된 성공률'로 간주할 수 없다. DBIR의 자격증명에는 내부 서버 RDP/SSH 접속 자격, VPN 계정, 외부 SaaS 계정 등이 포괄 포함되어 있어 실제 금융 원장 이체 거래로 연결되지 않은 침해도 다수 존재한다.</li>
+<li><strong>표본 분모의 이격:</strong> 인적 요소(62%, N=19,597) 및 제3자 관여(48%, N=13,341)는 전체 표본 20,023건과 다른 별개의 분석 세그먼트이므로 상호 간 직접 비례 계산이 불가능하다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="2-3-미국-소비자-설문-javelin-2026-및-ibm-침해-비용-연구의-다각적-해석">2.3. 미국 소비자 설문(Javelin 2026) 및 IBM 침해 비용 연구의 다각적 해석</h5>
+<ul>
+<li><strong>[주장(Claims)]</strong> Javelin Strategy &amp; Research의 2026년 신원사기 연구(미국 성인 5,010명 표본 기반, 피해자 약 600만 명 추정)에 따르면, 계정 탈취(ATO) 피해자의 복구 소요 시간은 평균 <strong>17시간</strong>으로 전체 신원 사기 평균(10.4시간)을 대폭 상회한다 [18].</li>
+<li><strong>[검증(Verifications)]</strong> 이는 금전적 배상이 완결되더라도 계좌 동결, 본인 재인증, 신규 카드/인증서 발급, 서비스 이용 제한에 따른 생활상·업무상 기회비용이 매우 막대함을 입증한다. 금융기관은 소비자 보호 지표에 '고객 회복 시간(Customer Recovery Time)'을 필수적으로 반영해야 한다.</li>
+<li><strong>[자료 한계(Data Limits)]</strong> IBM 2026 연구(602개 조직 대상, 금융업 평균 침해 비용 630만 달러)의 손실 지표에는 사고 조사 인력 투입 비용, 법률 자문비, 시스템 재구축비, 규제 과징금, 영업 손실 등이 포괄 포함되어 있다 [19]. 따라서 이 금액은 고객 계좌 유출액이나 계정 탈취 1건당 무단이체액과 전혀 대칭되지 않는다. 또한 AI 활용 침해 비용(약 600만 달러, 56% 상대 증가) 수치 역시 AI 전년 대비 증가율을 나타내는 수치일 뿐, 전년 대비 56%p 상승이나 금융기관의 AI 보안 취약으로 인한 직접 추가 손실액으로 인용할 수 없다.</li>
+</ul>
+<hr />
+<h5 id="2-4-fbi-ic3-통계-및-유럽-dora-ict-사고-보고서-분석">2.4. FBI IC3 통계 및 유럽 DORA ICT 사고 보고서 분석</h5>
+<ul>
+<li><strong>[검증(Verifications)]</strong> FBI IC3 2025 보고서의 1,008,597건 신고 및 208억 7,700만 달러 손실 수치에는 해외 200개국 이상의 신고 내역이 통합 집계되어 있다 [20]. 따라서 이를 미국 내 순수 피해액이나 전 세계 인터넷 범죄의 완벽한 전수 손실로 간주할 수 없다. 미신고 피해 건이 다수 존재하며, AI 관련 손실의 독립적 기여도를 추출하는 것은 불가능하다.</li>
+<li><strong>[주장(Claims)]</strong> 유럽 3개 감독기구(EBA·EIOPA·ESMA)의 DORA 보고서(3,383건 주요 ICT 사고) 분석 결과, 국경 간 영향을 미친 사고가 31%, 사이버보안 관련 사고가 10%를 차지했다 [12][66]. 이는 금융기관이 방화벽이나 피싱 방지 등 단순 '보안 침해' 예방 외에도, 시스템 장애, 클라우드 중단, 위탁업체 서비스 오류 등 디지털 운영 복원력(Operational Resilience) 관점의 통제를 필수적으로 확충해야 함을 시사한다.</li>
+</ul>
+<hr />
+<h5 id="2-5-위험-유형별-완화-통제와-통제의-잔여-위험-residual-risk">2.5. 위험 유형별 완화 통제와 통제의 잔여 위험(Residual Risk)</h5>
+<h6 id="표-3-계정-권한-거래-위험-유형-및-완화-통제와-잔여-위험">표 3. 계정·권한·거래 위험 유형 및 완화 통제와 잔여 위험</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">위험 유형</th>
+<th style="text-align:left">보호 대상</th>
+<th style="text-align:left">권고하는 위험 완화 통제</th>
+<th style="text-align:left">통제 도입 후에도 남는 위험 (Residual Risk)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>비밀번호 재사용 및 노출</strong></td>
+<td style="text-align:left">고객·직원 계정</td>
+<td style="text-align:left">고유 비밀번호 강제, 유출 비밀번호 DB 비교 차단, MFA 도입</td>
+<td style="text-align:left">기존 복구 절차(Recovery)의 취약점 오남용 위험</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>사칭 및 잘못된 인증 요청</strong></td>
+<td style="text-align:left">본인확인 및 인증</td>
+<td style="text-align:left">피싱저항 인증(FIDO2/WebAuthn), 도메인 출처 검증</td>
+<td style="text-align:left">고객이 거래의 실질적 목적(수취인)을 오인하는 위험</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>승인 피로 (Push Fatigue)</strong></td>
+<td style="text-align:left">고객 승인 판단</td>
+<td style="text-align:left">요청 빈도 제한, 승인 상세 정보(금액·수취인) 명시</td>
+<td style="text-align:left">사용자 주의력 저하 및 긴급 상황 시 오승인 위험</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>문자(SMS)·전화 인증 의존</strong></td>
+<td style="text-align:left">연락처 본인확인</td>
+<td style="text-align:left">심스와핑(SIM Swapping) 방지 통제, 대체 인증수단 확충</td>
+<td style="text-align:left">통신사 위탁 절차 및 고객지원 인적 공모 위험</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>세션 유효성 관리 미흡</strong></td>
+<td style="text-align:left">세션 및 접근 권한</td>
+<td style="text-align:left">세션 유효기간 단축, DPoP 적용, 기기 분실 시 즉시 폐기</td>
+<td style="text-align:left">단말기 자체가 이미 악성코드에 감염된 위험</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>계정 복구 절차 오류</strong></td>
+<td style="text-align:left">인증 자격증명 재발급</td>
+<td style="text-align:left">복구 시 고강도 본인확인, 대기 기간(Cooling-off) 설정</td>
+<td style="text-align:left">정당한 고객의 서비스 접근성 저하 및 비상 예외 오용</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>고객지원 권한 오남용</strong></td>
+<td style="text-align:left">고객 정보 및 권한</td>
+<td style="text-align:left">최소권한 원칙, 민감 데이터 마스킹, 이중 승인</td>
+<td style="text-align:left">업무상 정당 권한을 가진 내부자의 악의적 반출</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>관리자·서비스계정 관리 미흡</strong></td>
+<td style="text-align:left">핵심 업무 및 원장</td>
+<td style="text-align:left">IAM 권한 분리, 사용 시간 제한, 정기적 권한 대사</td>
+<td style="text-align:left">비상 권한(Bypass) 및 외부 원격 관리 계정 예외</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>제3자 및 공급망 위험</strong></td>
+<td style="text-align:left">외부 데이터 및 연결</td>
+<td style="text-align:left">위탁 계약 검토, 최소 접근 권한, 연결 상시 관제</td>
+<td style="text-align:left">제3자 시스템 침투 시 타 기관 책임 조사 한계</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>승인사기 (APP Fraud)</strong></td>
+<td style="text-align:left">거래 의사 및 자금</td>
+<td style="text-align:left">수취인 계좌 별도 검증, 고액 이체 지연, FDS 정밀화</td>
+<td style="text-align:left">고객이 직접 정상 절차로 승인을 완료하는 위험</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="2-6-ai-관련-위험-파악-및-관리-원칙">2.6. AI 관련 위험 파악 및 관리 원칙</h5>
+<ul>
+<li><strong>[검증(Verifications)]</strong> 한국 금융위원회는 2026년 10월 14일 침해사고 조사 과정에서 &quot;AI 활용 가능성 등을 확인 중&quot;이라는 잠정 입장을 표명했다 [23]. 이후 한국은행은 12월 23일 금융안정보고서에서 &quot;일부 사고에 AI 기반 도구가 활용된 것으로 파악되었다&quot;고 기술했다 [27]. 두 발표는 조사 시점과 구체적 확정 수준에 차이가 있다. 한국은행 발표로 AI 도구 활용이 구체화되었으나, AI 도구 미활용 시 피해 미발생 여부나 AI가 손실 금액 증가에 미친 정량적 기여도는 미확정 상태다.</li>
+<li><strong>[주장(Claims)]</strong> 금융기관이 자율적으로 업무를 수행하는 에이전트 AI (Agentic AI) 및 자동화 프로그램을 도입할 때는 아래 6개 항목을 명시한 계정/권한 관리 원칙을 엄격히 강제해야 한다 [27].
+<ol>
+<li><strong>소유자(Owner) 명시:</strong> 해당 AI 에이전트의 관리 책임자 및 책임 부서 지정.</li>
+<li><strong>사용 목적(Purpose) 제한:</strong> 실행 가능한 업무 범위를 구체적 명세로 제한.</li>
+<li><strong>접근 데이터(Data Scope) 최소화:</strong> 업무에 필요한 최적의 정보만 조회 허용.</li>
+<li><strong>실행 가능 업무(Action Scope) 격리:</strong> 데이터 조회 권한과 원장 변경/지급 권한의 엄격한 분리.</li>
+<li><strong>승인 권한(Approval Limit) 설정:</strong> 일정 금액 이상의 거래 시 사람(Human-in-the-loop)의 이중 승인 강제.</li>
+<li><strong>비상 중단 절차(Kill Switch):</strong> 오작동 또는 이상 탐지 시 해당 AI 계정을 즉시 정지하는 절차 마련.</li>
+</ol>
+</li>
+</ul>
+<hr />
+<h4 id="3-금융-시스템의-방어-구조와-권한-관리-체계">3. 금융 시스템의 방어 구조와 권한 관리 체계</h4>
+<h5 id="3-1-원장의-무결성과-거래-정당성의-분리">3.1. 원장의 무결성과 거래 정당성의 분리</h5>
+<p>금융 시스템의 핵심 원장(Ledger) 장부는 잔액 계산의 무결성(Integrity)과 중복 이체 방지를 완벽하게 수행하더라도, 거래의 정당성(Legitimacy)까지 자동 보장하지는 못한다.</p>
+<ul>
+<li><strong>[주장(Claims)]</strong> 원장은 &quot;계정 A에서 계정 B로 X 원을 차감/입금하라&quot;는 지시가 정당한 인증 및 인가 절차를 통과하면 장부상의 잔액을 수학적으로 정확하게 차감하고 기록한다. 그러나 계정 A의 권리자가 피싱 사기에 속았거나(Intent 결여), 관리자 계정의 자격증명이 탈취되어 정상적인 관리자 승인 명령으로 입력된 경우(Authorization 남용), 원장의 입장에서는 <strong>계산상 무결성이 완전한 정상 거래</strong>로 처리된다. 따라서 장부 자체의 오류 탐지 메커니즘으로는 이 거래가 부정거래임을 입증할 수 없다.</li>
+<li><strong>[검증(Verifications)]</strong> 거래 정당성 확인을 위해 다음 4가지 독립적 증거 자료를 확보하고 상시 대사해야 한다.
+<ol>
+<li>고객이 최종 화면에서 확인·동의한 금액과 실제로 원장에 전송된 요청 금액의 일치 여부.</li>
+<li>수취인 계좌명의와 고객이 지정한 수취 목적의 일치성.</li>
+<li>권한 부여가 내부 직무 분리(SoD) 규칙에 따라 적법하게 이뤄졌는지에 대한 독립 로그.</li>
+<li>비상 상황에서 예외 권한(Bypass)이 사용되었는지에 관한 사후 감사 기록.</li>
+</ol>
+</li>
+</ul>
+<hr />
+<h5 id="3-2-증권-계정-보호-및-금융시장인프라-fmi-의-역할-범위">3.2. 증권 계정 보호 및 금융시장인프라(FMI)의 역할 범위</h5>
+<ul>
+<li><strong>[주장(Claims)]</strong> 증권 계정은 현금 출금 외에도 주식 매매, 보유 자산의 타사 대체 이체, 신용공여 설정 등 다양한 자산 변경 활동이 가능하다. 고객의 현금이 외부에 이체되지 않더라도, 부정한 주식 매매로 인해 자산 포트폴리오가 손상되거나 결제 의무가 발생할 수 있다. FINRA Regulation Notice 22-21은 고객 계정 자산 이전(ACATS) 과정에서 발생하는 부정 행위 위험을 별도로 다루고 있다 [57]. <em>(단, 근거 자료상 지정 원문이 확인되지 않은 FINRA 2027년 감독보고서 주장은 본 평가에서 엄격히 배제함 [29]).</em></li>
+<li><strong>[검증 및 한계]</strong> 한국거래소(KRX), 한국예탁결제원(KSD) 등 금융시장인프라(FMI)는 PFMI 및 사이버 복원력 지침에 따라 매매체결, 청산, 예탁, 최종 결제망의 연속성을 통제한다 [13][14]. 2026년 한국거래소(11.27 신고), 산업은행(12.04 신고), 한국예탁결제원(12.08 신고) 사고는 상장공시, 퇴직연금, 증권대행 등 업무지원 영역에 한정되어 침해가 발생했다 [26].</li>
+<li>이는 FMI의 핵심 결제 엔진과 업무지원 시스템이 분리되어 있음을 보여주는 사례다. 그러나 발표 당시 핵심 결제망 장애가 없었다는 사실만으로 특정 보안제품(망분리 등)이 원천적 차단 효과를 발휘했다고 단정할 수는 없으며, 상세한 기술 조사가 병행되어야 한다.</li>
+</ul>
+<hr />
+<h5 id="3-3-망분리-제로-트러스트-zero-trust-및-계정-수명주기-통제">3.3. 망분리, 제로 트러스트(Zero Trust) 및 계정 수명주기 통제</h5>
+<ul>
+<li><strong>망분리와 제로 트러스트의 비교:</strong>
+<ul>
+<li><strong>망분리:</strong> 네트워크 경계를 설정하여 내부 고보안 영역과 외부 영역을 물리적·논리적으로 격리하는 원칙. 그러나 정당 권한을 얻은 내부자/관리자의 오남용이나 외부 위탁업체의 원격 접속 통로를 통한 침입에는 근본적 한계가 존재한다.</li>
+<li><strong>제로 트러스트 (NIST SP 800-207):</strong> &quot;네트워크 위치에 따른 암묵적 신뢰를 철저히 배제&quot;하고, 사용자, 기기 상태, 요청 자원의 민감도, 환경 조건을 상시 검증하여 접근 권한을 부여하는 체계다 [2].<br />
+<em>(한국 금융위원회가 2026년 11월 5일 발표한 보안체계 혁신방안은 망분리 제도 개선 및 제로 트러스트 도입 정책 방향 제시이며, 구축 완결을 의미하지는 않는다 [24]).</em></li>
+</ul>
+</li>
+<li><strong>[검증 및 한계: 인증 및 세션 수명주기 통제]</strong>
+<ul>
+<li><strong>NIST SP 800-63B-4 보증수준:</strong> AAL2는 다중요소 인증을 요구하며, AAL3은 피싱저항 인증 및 내보낼 수 없는(Non-exportable) 하드웨어 결합 키를 필수 요건으로 한다 [1]. 동기화형 패스키(Synced Passkeys)는 편의성이 높으나 키 내보내기/복제가 가능하므로 AAL3 요구조건을 충족하지 못한다. <strong>기기 결합형 패스키(Hardware-bound Passkeys)</strong> 단독 적용 시에도 검증자 보안 및 인증 요소 요건을 모두 충족해야 AAL3으로 최종 인정된다.</li>
+<li><strong>WebAuthn Level 3 &amp; FIDO2:</strong> W3C가 2026년 8월 25일 WebAuthn Level 3을 권고로 확정했고 [3][48], NCSC는 FIDO2 분석을 발표했다 [4]. 단, NCSC의 개인용 분석을 기업 환경에 일괄 적용할 수는 없으며 기업용 IAM 및 레거시 연동 평가가 필요하다.</li>
+<li><strong>계정 복구(Recovery)의 위험성:</strong> 강력한 MFA를 도입하더라도 기기 분실 시 실행되는 계정 복구 절차가 약하게 설계되면 전체 보안이 무력화된다. 기존 연락처 사전 통지, 대기 기간(Cooling-off), 대체 본인확인 절차가 필수적이다.</li>
+<li><strong>세션 및 OAuth 토큰 통제:</strong> RFC 9700은 공개 클라이언트의 리프레시 토큰에 대한 회전(Rotation) 또는 발신자 제약(Sender-constrained) 정책을 요구한다 [5]. RFC 9449의 DPoP(Demonstrating Proof-of-Possession)는 OAuth 토큰을 클라이언트의 키와 바인딩하여 토큰 탈취 및 재사용을 차단한다 [6]. 이는 OAuth 토큰 대상 규격이므로, 일반 웹 세션 쿠키 통제와는 구별하여 별도 검토해야 한다.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h5 id="3-4-6가지-통제군-control-families-종합-정리">3.4. 6가지 통제군(Control Families) 종합 정리</h5>
+<h6 id="표-4-금융-계정-및-거래-보호를-위한-6대-통제군">표 4. 금융 계정 및 거래 보호를 위한 6대 통제군</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">통제군</th>
+<th style="text-align:left">주요 수단</th>
+<th style="text-align:left">운영상 목표</th>
+<th style="text-align:left">확인할 한계와 예외</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>자산과 연결 관계</strong></td>
+<td style="text-align:left">IT 자산 목록, 외부 위탁 서비스 목록, EOS 관리, 영역 분리</td>
+<td style="text-align:left">관리 대상과 책임자를 빠짐없이 파악</td>
+<td style="text-align:left">신규 서비스, 조직 개편, 위탁 범주의 누락 여부</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>신원과 인증</strong></td>
+<td style="text-align:left">피싱저항 인증, 인증수단 등록 관리, 위험 기반 추가 인증</td>
+<td style="text-align:left">미인가자의 계정 접근 가능성 차단</td>
+<td style="text-align:left">계정 복구 채널, 대체 인증, 기기 분실 예외</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>세션과 위임 권한</strong></td>
+<td style="text-align:left">세션 유효기간, 재인증, OAuth DPoP/RFC 9700, 권한 철회</td>
+<td style="text-align:left">불필요한 접근 상태 지속 방지</td>
+<td style="text-align:left">서비스별 종료 시점 이격, 외부 위탁 세션 관리</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>거래 승인</strong></td>
+<td style="text-align:left">금액·수취인 명시, 독립적 콜백, 직무 분리(SoD), 이중 승인</td>
+<td style="text-align:left">거래 지시의 정당성 및 실제 거래 의사 검증</td>
+<td style="text-align:left">긴급 거래 예외 승인, 대리 주문, 고객 오승인</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>자금 이동 제한</strong></td>
+<td style="text-align:left">거래한도, 사전 승인 수취인, 오픈뱅킹 통제, 지급정지</td>
+<td style="text-align:left">부정한 자금 유출의 규모와 시간 억제</td>
+<td style="text-align:left">타 기관 협조 지연, 법적 권한 한계, 기 처리 거래</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>탐지·대응·복구</strong></td>
+<td style="text-align:left">24시간 관제, FDS 정밀화, 복원력 훈련, 피해구제</td>
+<td style="text-align:left">이상 징후 조기 발견 및 정상 이용 회복</td>
+<td style="text-align:left">FDS 오경보, 야간/휴일 대응 지연, 고객 지원 마비</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="4-기술적-형식검증-formal-verification-과-실제-운영-환경-간의-이격">4. 기술적 형식검증(Formal Verification)과 실제 운영 환경 간의 이격</h4>
+<h5 id="4-1-기술적-증명-proof-의-명확한-정의와-5가지-확인-요소">4.1. 기술적 '증명(Proof)'의 명확한 정의와 5가지 확인 요소</h5>
+<p>Koblitz와 Menezes(2004) 논문에 명시된 바와 같이, 암호학 및 컴퓨터 과학에서 말하는 기술적 '증명(Proof)'은 모든 위협으로부터 안전하다는 절대적 선언이 아니라, &quot;명시된 전제 조건(Assumptions) 하에서 특정 기술적 성질(Properties)을 만족함&quot;을 수학적으로 확인한 결과다 [39].</p>
+<p>이사회가 기술적 증명 보고서를 평가할 때 반드시 입증을 요구해야 할 5가지 확인 요소는 다음과 같다.</p>
+<ol>
+<li><strong>검증 대상의 명확성:</strong> 검증된 것이 이론적 프로토콜 설계인지, 규격 명세(Specification)인지, 특정 소스코드 구현체인지, 실제 배포된 바이너리/환경인지 확인.</li>
+<li><strong>증명된 기술적 성질:</strong> 검증 결과가 보장하는 성질이 기밀성, 무결성, 기능적 정확성, 권한 격리 중 무엇인지 식별.</li>
+<li><strong>전제 조건 및 운영 환경:</strong> 하드웨어(CPU 아키텍처), 컴파일러, 메모리 모델, 네트워크 전달 방식에 관해 어떤 가정을 전제했는지 확인.</li>
+<li><strong>검증에서 제외된 범위:</strong> 사용자 인터페이스(UI), 계정 복구 절차, 외부 연동 API, 그룹 기능 등 검증 범위 밖으로 설정된 항목 식별.</li>
+<li><strong>버전 일치 여부:</strong> 과거에 형식검증을 받은 코드 버전과 현재 실환경 운영 서비스에 배포된 버전이 완전히 동일한지 대조.</li>
+</ol>
+<hr />
+<h5 id="4-2-주요-기술-구성요소별-검증-범위-대조-분석">4.2. 주요 기술 구성요소별 검증 범위 대조 분석</h5>
+<h6 id="표-5-주요-기술-구성요소별-검증-범위-및-실환경-확인-사항">표 5. 주요 기술 구성요소별 검증 범위 및 실환경 확인 사항</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">기술 대상</th>
+<th style="text-align:left">보호/검증하는 주요 성질</th>
+<th style="text-align:left">전제 조건 및 적용 범위</th>
+<th style="text-align:left">실환경에서 별도로 확인할 추가 사항</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>전자서명</strong></td>
+<td style="text-align:left">서명의 기술적 유효성 및 대상 데이터의 무결성</td>
+<td style="text-align:left">서명 알고리즘, 공개키 검증 절차, 서명 데이터 정의</td>
+<td style="text-align:left">서명자의 실제 거래 의사, 계약상 권한, 표시 정보 일치성</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>TLS 1.3 (RFC 8446)</strong> [45]</td>
+<td style="text-align:left">통신 채널의 기밀성, 무결성 및 상호 인증</td>
+<td style="text-align:left">표준 암호 수위, 올바른 핸드셰이크 구성 및 암호키</td>
+<td style="text-align:left">이용자 단말의 악성코드 감염 여부, 서비스 권한 통제</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>FIDO2 / WebAuthn</strong> [3][4]</td>
+<td style="text-align:left">피싱저항 기반 공개키 사용자 인증</td>
+<td style="text-align:left">올바른 Client/Authenticator 구현, 서비스 출처 검증</td>
+<td style="text-align:left">계정 복구 절차, 세션 쿠키 관리, 로그인 후 거래 승인</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>seL4 마이크로커널</strong> [37][63]</td>
+<td style="text-align:left">커널의 기능적 정확성, 기밀성·무결성 형식검증</td>
+<td style="text-align:left">지정된 CPU 아키텍처, 구성 파일, 특정 커널 버전</td>
+<td style="text-align:left">커널 상위에서 실행되는 OS 응용 프로그램, 금융 앱, 배포 구성</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Signal / libsignal 연구</strong> [38]</td>
+<td style="text-align:left">지정 구현체의 기계어 수준 보안 성질 검증 (Lean)</td>
+<td style="text-align:left">일대일(1:1) 세션 한정, 지정 명세 및 엑스큐션 모델</td>
+<td style="text-align:left">그룹·다기기(Multi-device), UI, 계정 복구, 명세 완전성</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>분산시스템 합의 모델</strong> [44]</td>
+<td style="text-align:left">참여자 간 데이터 처리 결과의 일치성 (Lamport 등)</td>
+<td style="text-align:left">통신 지연 가혹 조건, 메시지 모델(구두/서명), 결함 비율</td>
+<td style="text-align:left">실제 법적·제도적 결제 최종성(Finality), 비상 거래 정지</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>[검증 및 한계: seL4 마이크로커널]</strong> seL4 재단은 2026년 8월 24일 AArch64 아키텍처 환경에서 기밀성(Confidentiality) 증명을 완성했다고 발표했다 [37][63]. 이는 지정된 커널 내부 코드의 수학적 동작을 검증한 학술적 성과다. 그러나 커널 외부에서 작동하는 금융 애플리케이션, 운영체제 레이어, 사용자 인터페이스, 네트워크 카드 드라이버의 안전성까지 증명된 것은 아니므로 금융 시스템 전체 검증으로 확산할 수 없다.</li>
+<li><strong>[검증 및 한계: libsignal 연구]</strong> Lean 도구를 활용한 libsignal 실행 검증 논문(2026.12.16)은 AArch64/Linux 상의 특정 일대일 세션 코드 검증을 다룬다 [38][64]. 이 논문은 약 400만 줄의 Lean 도구 코드 및 명세(1.5만~2.8만 줄)를 활용했으나, 적용 범위가 일대일 통신 세션에 철저히 국한되어 있다.</li>
+<li><strong>명세(Specification) 완전성의 이격과 이사회 가이드라인:</strong> &quot;프로그램이 명세대로 작동함을 수학적으로 증명하는 것&quot;과 &quot;작성된 명세가 실환경의 모든 공격 시나리오를 완벽하게 포함하고 있는가&quot; 사이에는 거대한 이격이 존재한다. 이사회가 형식검증 보고서를 검토할 때는 단순히 &quot;검증 완료&quot;라는 문구에 의존하지 말고, &quot;검증된 명세가 실환경 공격 위협 모델(Threat Model)을 모두 포괄하는가&quot;를 감사역에게 직접 질의하고 문서로 확인해야 한다.</li>
+</ul>
+<hr />
+<h5 id="4-3-시스템-확장-시-필요한-6가지-추가-증거-및-암호-민첩성">4.3. 시스템 확장 시 필요한 6가지 추가 증거 및 암호 민첩성</h5>
+<p>보장 범위가 하부 구성요소에서 상위 금융 서비스로 확장될수록 완전히 다른 차원의 증거가 요구된다.</p>
+<pre><code class="language-text">[ ⑤ 금융서비스와 시장 운영 ]  &lt;-- 고객 권리 구제, 사고 대응, 시장 연속성 증거 필요
+              ▲
+[ ④ 통합 시스템과 외부 사업자 ] &lt;-- 배포 환경, 접근 정책, 위탁 계약, IAM 증거 필요
+              ▲
+[ ③ 구현된 소프트웨어 ]       &lt;-- 소스코드 검증, 명세 일치성, 빌드 무결성 증거 필요
+              ▲
+[ ② 통신과 인증 절차 ]       &lt;-- RFC 표준 준수, 통신 기밀성, 인증자 증거 필요
+              ▲
+[ ① 구성요소의 기술적 성질 ]   &lt;-- 암호학적 정리, 커널 형식검증, 수학적 증명
+</code></pre>
+<h6 id="6대-현실적-제약-요인">6대 현실적 제약 요인</h6>
+<ol>
+<li><strong>시스템의 규모와 이질성:</strong> 레거시 메인프레임, 클라우드, 모바일 앱이 혼재되어 단일 기술 증명 적용 불가.</li>
+<li><strong>제3자 및 공급업체 역할:</strong> 외부 SaaS, 통신망, 위탁 고객센터의 보안 수준은 소스 검증 밖의 영역임.</li>
+<li><strong>지속적인 시스템 변경:</strong> 매주 진행되는 앱 업데이트와 설정 변경으로 과거 검증 효력 지속적 반감.</li>
+<li><strong>사람의 판단과 조직 권한:</strong> 예외 승인, 고객센터 본인확인, 비상 대응 등 인적 요소의 통제 불확실성.</li>
+<li><strong>누락된 요구사항 (Unstated Requirements):</strong> 명세 작성 당시 고려하지 못한 변종 공격 시나리오 존재.</li>
+<li><strong>외부 환경과 제도의 변화:</strong> 금융 규정 개정, 양자 컴퓨팅 위협 등 외부 환경의 변화.</li>
+</ol>
+<ul>
+<li><strong>[주장(Claims)]</strong> 자금의 중복 이체 방지 규칙, 잔액 대사 계산 로직, 이중 승인 제약 조건 등 규칙이 명확한 금융 영역은 형식검증을 우선 적용하기에 매우 적합하다.</li>
+<li><strong>[주장(Claims)]</strong> NIST가 2024년 8월 13일 양자내성암호 표준 FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA)를 최종 확정했다 [40]. 금융기관은 특정 암호 알고리즘에 의존하지 않고, 향후 표준 전환 시 시스템 중단 없이 암호 모듈을 교체할 수 있는 <strong>암호 민첩성(Crypto-Agility)</strong> 체계를 사전에 강제 구축해야 한다.</li>
+</ul>
+<hr />
+<h4 id="5-금융규제-보안표준-및-평가제도의-적용-범위-및-법적-성격">5. 금융규제, 보안표준 및 평가제도의 적용 범위 및 법적 성격</h4>
+<h5 id="5-1-규제-표준-평가제도의-지위-및-적용-조건-비교">5.1. 규제·표준·평가제도의 지위 및 적용 조건 비교</h5>
+<h6 id="표-6-주요-금융-규제-표준-및-평가제도-비교">표 6. 주요 금융 규제, 표준 및 평가제도 비교</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">제도 / 문서</th>
+<th style="text-align:left">주된 적용 대상 및 법적 지위</th>
+<th style="text-align:left">주요 규제/기준 내용</th>
+<th style="text-align:left">적용 및 독해 시 유의사항</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>한국 전자금융거래법 제9조</strong> [28]</td>
+<td style="text-align:left">국내 금융회사 및 전자금융업자 (강제 법률)</td>
+<td style="text-align:left">전자금융사고 시 금융회사의 무과실 손해배상 책임 및 예외</td>
+<td style="text-align:left">사고 유형과 인과관계, 사전 약정 요건, 이용자 유형, 주의의무 요건 확인</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>한국 전자금융감독규정 개정예고안</strong> [25][58]</td>
+<td style="text-align:left">국내 금융회사 및 전자금융업자 (개정 추진 중)</td>
+<td style="text-align:left">IT 자산 식별·목록화, 직간접 연결 시스템 평가 확대</td>
+<td style="text-align:left">2026.12.31 기준 개정예고 상태며 행정지도 및 확정 고시 구분 필요</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>미국 Reg S-P 개정안</strong> [9][50][51]</td>
+<td style="text-align:left">SEC 등록 브로커·딜러, 투자회사, 자문사 등</td>
+<td style="text-align:left">고객정보 보호, 사고 조사, 30일 내 개인 통지, 서비스 제공자 통지</td>
+<td style="text-align:left">대형사 2025.12.3 / 소형사 2026.6.3 준수. 72시간 제공자 통지와 구별</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>미국 Reg SCI</strong> [10][52][53]</td>
+<td style="text-align:left">거래소, 대체거래소, 청산기관 등 SCI 기관</td>
+<td style="text-align:left">시스템 용량, 무결성, 복원력, 직접 및 <strong>간접 SCI 시스템</strong> 통제</td>
+<td style="text-align:left">단순 고객 로그인/비번 재설정 시스템도 간접 SCI 시스템 해당 가능</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>EU DORA</strong> [11][54]</td>
+<td style="text-align:left">EU 내 금융기관 및 중요 ICT 제3자 제공자</td>
+<td style="text-align:left">ICT 위험관리, 주요 사고 보고(제19조), 복원력 시험, 정보공유</td>
+<td style="text-align:left">2025.01.17 적용. 제45조 정보공유와 제19조 보고의 구별, 지정 기준 유의</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>PFMI &amp; 사이버 복원력 지침</strong> [13][14]</td>
+<td style="text-align:left">금융시장인프라(FMI) (국제 표준 원칙)</td>
+<td style="text-align:left">거버넌스, 결제 위험, 사이버 복원력, 2시간 내 복구 목표</td>
+<td style="text-align:left">FMI의 결제망 보호 원칙으로 소매 고객의 로그인 인증 평가와 구별</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>FFIEC 인증 지침 (SR 21-14)</strong> [8]</td>
+<td style="text-align:left">미국 연방 감독 대상 금융기관</td>
+<td style="text-align:left">위험 기반 접근, 고위험 활동 시 MFA 또는 동등 통제</td>
+<td style="text-align:left">특정 제품 강제가 아닌 고위험 업무 중심의 계층적 통제 요구</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>PCI DSS v4.0.1</strong> [7][49]</td>
+<td style="text-align:left">카드 회원 데이터 처리/영향을 주는 조직</td>
+<td style="text-align:left">카드 데이터 환경(CDE) 보호, 민감 인증 데이터 저장 금지</td>
+<td style="text-align:left">2024.6 발표. 인터넷뱅킹 등의 적용 여부는 CDE 연관성에 따라 판단</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>ISO/IEC 27001:2022</strong> [42]</td>
+<td style="text-align:left">정보보호 경영시스템 구축 조직 (민간 인증)</td>
+<td style="text-align:left">정보보호 관리체계 요구사항, 지속적 개선</td>
+<td style="text-align:left">인증 범위(Scope), 제외된 업무, 인증 수립 이후 변경 사항 확인 필요</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>SOC 보고서 (SOC 1/2/3)</strong> [41]</td>
+<td style="text-align:left">서비스 제공 조직 (독립 감사인의 보고서)</td>
+<td style="text-align:left">서비스 조직의 내부통제 설계(Type 1) 및 운영 유효성(Type 2)</td>
+<td style="text-align:left">감사 대상 기간, 예외 사항(Exceptions), 이용자 통제(CUEC) 별도 확인</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="5-2-한국-전자금융거래법-제9조-손해배상-구조-정밀-분석">5.2. 한국 전자금융거래법 제9조 손해배상 구조 정밀 분석</h5>
+<p>전자금융거래법 제9조는 전자금융사고 발생 시 금융회사 및 전자금융업자의 손해배상 책임을 엄격히 규정하고 있다 [28].</p>
+<ul>
+<li><strong>제1항: 배상 대상 3가지 사고 유형</strong>
+<ol>
+<li>접근매체의 위조나 변조로 발생한 사고.</li>
+<li>계약체결 또는 거래지시의 전자적 전송이나 처리 과정에서 발생한 사고.</li>
+<li>전자금융거래를 위한 전자적 장치 또는 정보통신망에 침입하여 부정한 방법으로 획득한 접근매체의 이용으로 발생한 사고.</li>
+</ol>
+</li>
+<li><strong>제2항: 이용자 고의·중과실 및 약정 요건</strong><br />
+금융회사는 이용자의 고의나 중대한 과실이 있는 경우 손해의 전부 또는 일부를 이용자가 부담하게 할 수 있다. 단, 이를 적용하기 위해서는 <strong>사전에 이용자와 책임 부담에 관한 약정을 체결</strong>해야 한다. 약정이 없거나 중과실 요건에 해당하지 않는 경우 금융회사는 자동 면책될 수 없다.</li>
+<li><strong>법인 이용자 예외 조항 및 주의의무 입증 책임:</strong><br />
+법인 이용자의 경우(중소기업기본법상 소기업 제외) 금융회사가 사고 방지를 위해 <strong>&quot;보안절차를 수립하고 이를 충실히 준수하는 등 충분한 주의의무를 다하였음&quot;을 금융회사가 직접 입증</strong>해야 배상 책임을 면할 수 있다. 법인 고객이라는 이유만으로 손해가 고객에게 자동 귀속되는 것은 아니다.</li>
+</ul>
+<hr />
+<h5 id="5-3-한국-당국의-2026년-정책-대응-타임라인-및-제도-개정-방향">5.3. 한국 당국의 2026년 정책 대응 타임라인 및 제도 개정 방향</h5>
+<ul>
+<li><strong>10월 2일:</strong> 금융위원회, 긴급 상황대응 회의 개최. 외부에 노출된 전산시스템 점검, 인증·접근통제 강화, 위협정보 공유 지침 전달 [22].</li>
+<li><strong>10월 14일:</strong> 제2차 긴급 회의 및 체크리스트 결과 발표. 555개사 중 130개사(23.4%) 미흡사항 보고. 정보보호 책임 및 보고체계 개선 방향 제시 [23].</li>
+<li><strong>11월 5일:</strong> 보안체계 혁신방안 발표. 약 580개사 대상 전수점검 추진 계획 발표, 대형사 평가 강화, 망분리 개선 및 제로 트러스트 논의, 경영진 역할 명확화 [24].</li>
+<li><strong>11월 18일:</strong> 전자금융감독규정 일부개정고시안 예고. IT 자산 식별, 중요도 분류, 책임자 지정, 직간접 연결 정보처리시스템으로 평가 범위 확대, 대형사 평가 주기 연 2회 단축 (2027년 1분기 시행 목표 및 2026년 11월 행정지도 추진) [25][58].</li>
+<li><strong>[자료 한계(Data Limits)]</strong> 2026년 12월 31일 기준 개정예고안의 확정 고시는 제시된 근거 자료상 미확인 상태이며, 확정 고시와 개정 예고안을 명확히 구분하여 독해해야 한다.</li>
+<li><strong>12월 10일:</strong> 중소 전자금융업·온투업 보안규율 및 지원 대책 발표. 오픈뱅킹 사전 승인 대상 관리, 이상거래 대응, 긴급 중단 및 계좌동결 가이드라인 정비 계획 포함 [26].</li>
+</ul>
+<hr />
+<h5 id="5-4-주요-해외-규제-및-국제-표준의-적용-세부-조건">5.4. 주요 해외 규제 및 국제 표준의 적용 세부 조건</h5>
+<ul>
+<li><strong>미국 Reg SCI:</strong> 적용 대상 기관(SCI Entity)의 직접 SCI 시스템뿐만 아니라, 침해 시 SCI 시스템에 위협을 유발할 합리적 가능성이 있는 간접 SCI 시스템(Indirect SCI Systems)까지 관리 대상에 강제 포함한다 [52][53]. 위탁 시스템도 평가 대상이다.</li>
+<li><strong>미국 Reg S-P 개정안:</strong> 사고 인지 후 <strong>30일 이내 개인 통지</strong>를 원칙으로 하나, 합리적 조사 결과 민감 정보 악용 가능성이 미미하다고 판단되는 경우 예외가 인정된다. 공공안전 및 국가안보 관련 연기 제도가 존재한다. 서비스 제공자는 72시간 이내에 적용 기관에 통지해야 한다 (대형사 2025.12.03, 소형사 2026.06.03 준수) [9][50][51].</li>
+<li><strong>EU DORA:</strong> 2025년 1월 17일 본격 적용. 제19조(의무적 주요 ICT 사고 보고)와 제45조(자발적·조건부 위협 정보 공유)를 명확히 구별한다. 중요 ICT 제3자 제공자(CTPP) 감독 체계(위임규정 2024/1502)를 준수해야 한다 [11][54]. <em>(단, 법령 전문 대조 제한 표기).</em></li>
+<li><strong>기타 표준 및 지침:</strong> BIS CPMI-IOSCO의 2026년 9월 8일 발표 자료는 공개 의견수렴(Consultation) 문서 지위다 [15]. PCI DSS v4.0.1(2024.6) [49], FFIEC SR 21-14 고위험 MFA 요구 [8], SWIFT CSCF v2025(원문 PDF 미확인 표기) [55] 등을 검토해야 한다.</li>
+</ul>
+<hr />
+<h4 id="6-2026년-국내외-금융사고-심층-분석-case-studies">6. 2026년 국내외 금융사고 심층 분석 (Case Studies)</h4>
+<h5 id="6-1-2026년-한국-금융권-침해사고-타임라인-및-통계-데이터-해석">6.1. 2026년 한국 금융권 침해사고 타임라인 및 통계 데이터 해석</h5>
+<h6 id="표-7-2026년-한국-금융권-사고-대응-주요-시점-및-증거-수준">표 7. 2026년 한국 금융권 사고 대응 주요 시점 및 증거 수준</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">날짜</th>
+<th style="text-align:left">날짜의 성격</th>
+<th style="text-align:left">확인된 내용</th>
+<th style="text-align:left">근거 및 증거 수준</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>09월 30일</strong></td>
+<td style="text-align:left">사고 발생일</td>
+<td style="text-align:left">신한은행 정보유출 사고 발생</td>
+<td style="text-align:left">금융위 공식 발표 [22]</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>10월 02일</strong></td>
+<td style="text-align:left">당국 발표일</td>
+<td style="text-align:left">긴급 상황대응 회의, 외부 노출 전산시스템 점검 지시</td>
+<td style="text-align:left">금융위 공식 발표 [22]</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>10월 08일</strong></td>
+<td style="text-align:left">점검 기준일</td>
+<td style="text-align:left">555개사 체크리스트 제출 (425개 적정, 130개 미흡 보고)</td>
+<td style="text-align:left">10.14 금융위 발표 [23]</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>10월 14일</strong></td>
+<td style="text-align:left">당국 발표일</td>
+<td style="text-align:left">체크리스트 결과 발표, 사고 확인 16개사 (정보유출 약 10만 건)</td>
+<td style="text-align:left">공식 집계 및 당국 잠정 판단 [23]</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>11월 03일</strong></td>
+<td style="text-align:left">집계 기준일</td>
+<td style="text-align:left">금융권 전반 37개사 40건 신고, 정보유출 약 47.3만 건, 자금탈취 10억 원</td>
+<td style="text-align:left">11.05 금융위 발표 [24]</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>11월 05일</strong></td>
+<td style="text-align:left">정책 발표일</td>
+<td style="text-align:left">580여 개사 전수점검 추진 및 보안체계 혁신방안 발표</td>
+<td style="text-align:left">당국의 정책 추진 계획 [24]</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>11월 18일</strong></td>
+<td style="text-align:left">규정예고일</td>
+<td style="text-align:left">전자금융감독규정 개정예고 (2027년 1분기 목표, 행정지도 추진)</td>
+<td style="text-align:left">관보 예고 및 보도자료 [25][58]</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>11월 27일</strong></td>
+<td style="text-align:left">사고 신고일</td>
+<td style="text-align:left">한국거래소 관련 침해사고 신고</td>
+<td style="text-align:left">12.10 금융위 발표 [26]</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>12월 04일</strong></td>
+<td style="text-align:left">사고 신고일</td>
+<td style="text-align:left">한국산업은행 관련 침해사고 신고</td>
+<td style="text-align:left">12.10 금융위 발표 [26]</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>12월 08일</strong></td>
+<td style="text-align:left">사고 신고일</td>
+<td style="text-align:left">한국예탁결제원 관련 침해사고 신고</td>
+<td style="text-align:left">12.10 금융위 발표 [26]</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>12월 10일</strong></td>
+<td style="text-align:left">당국 발표일</td>
+<td style="text-align:left">전자금융·온투업 40개사 47건 집계 (8건에서 회사자금 60억 원 무단이체)</td>
+<td style="text-align:left">금융위 공식 발표 [26]</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>12월 17일</strong></td>
+<td style="text-align:left">언론 보도일</td>
+<td style="text-align:left">우리은행 14,175건, SC제일은행 236명 등 정보유출 보도</td>
+<td style="text-align:left">언론 보도 (연합뉴스 등) [46][47]</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>12월 23일</strong></td>
+<td style="text-align:left">평가 발표일</td>
+<td style="text-align:left">한국은행 금융안정보고서 (일부 사고에 AI 기반 도구 활용 파악)</td>
+<td style="text-align:left">한국은행 공식 평가 [27]</td>
+</tr>
+</tbody>
+</table>
+<h6 id="통계-오류-교정-및-심층-분석">통계 오류 교정 및 심층 분석</h6>
+<ol>
+<li><strong>체크리스트 미흡 비중:</strong> $130 / 555 \approx 23.4%$는 점검 항목상 미흡사항을 보고한 회사의 비중일 뿐, 실제 사이버 침해를 당한 비율이 아니다.</li>
+<li><strong>11월 발표와 12월 발표의 합산 불가 오류:</strong> 11월 발표(금융권 전반 37개사 40건)와 12월 발표(전자금융·온투업 40개사 47건)는 조사 대상 업권 및 시점이 다르다. 두 숫자를 더해 &quot;국내 사고 87건&quot;으로 계산하거나, $10\text{억 원} \rightarrow 60\text{억 원}$으로 6배 증가했다고 직접 산출하는 것은 중복 집계 및 범주 오류다.</li>
+<li><strong>건수와 고유 피해자 수의 혼동 금지:</strong> 11월 발표의 정보유출 <strong>'47만 3천 건'<strong>을 고유 피해자 수(</strong>'47만 3천 명'</strong>)로 직접 환산할 수 없다. 12월 17일 언론에 보도된 우리은행(14,175건)과 SC제일은행(236명)도 단위가 불일치하므로 단순 합산이 불가능하다.</li>
+</ol>
+<ul>
+<li><strong>[로그 이벤트 단위와 정보주체 식별 단위의 혼동 메커니즘 분석]</strong><br />
+언론과 일부 분석 기관이 단순 합산의 오류에 빠지는 근본 원인은 '로그 이벤트 단위(Event-level Data)'와 '정보주체 식별 단위(Subject-level / PII Data)'를 구별하지 못하기 때문이다. 시스템 보안 관제 로그 상에서 발생하는 접근 시도 레코드(Event Log)는 1명의 고유 이용자에 대해 중복·반복되어 수십~수백 건 생성될 수 있다. 또한 DB 조회 쿼리 결과로 출력된 행(Row) 수인 '14,175건'은 1명의 고객이 여러 금융 제휴 상품을 신청한 내역이 중복 집계된 결과다. 이를 정보주체(Natural Person) 식별 데이터인 '236명'과 단순 수치 비교하거나 합산하는 것은 데이터 구조에 관한 감사적 몰이해에서 비롯된 중대한 오독이다.</li>
+</ul>
+<hr />
+<h5 id="6-2-해외-금융기관-및-사업자-사고-심층-파헤치기">6.2. 해외 금융기관 및 사업자 사고 심층 파헤치기</h5>
+<ul>
+<li><strong>Maybank Singapore (2026.12):</strong><br />
+소비자용 웹뱅킹 앱 특화 인증 절차 및 2차 인증 결함으로 발생. 영향 고객 약 1,160명 중 138명에서 총 S$227,000 무단이체 발생 ($138 / 1160 \approx 11.9%$). MAS 및 CSA는 12월 30일 피해 고객 전원 배상 완료를 발표했다 [35][61]. 이는 웹뱅킹 채널에 한정된 사고로, 전체 금융 서비스 마비를 의미하지 않는다.</li>
+<li><strong>Crédit Mutuel Arkéa (2026.11):</strong><br />
+외부 서비스 제공업체 플랫폼 침해를 통해 <strong>은행 자체 자금 계좌에서 타 은행으로 자금이 무단 이체</strong>되었다 [34]. 은행은 고객 계좌 미사용을 발표했다. 프랑스 검찰의 2억 2천만 유로 언급(Reuters 보도 [60])은 예비 추정치일 뿐 최종 손실로 확정된 것이 아니다.</li>
+<li><strong>Binance (2026.10 ~ 11):</strong></li>
+</ul>
+<h6 id="표-8-binance-사고-공식-발표-대조표">표 8. Binance 사고 공식 발표 대조표</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분 항목</th>
+<th style="text-align:left">2026년 10월 30일 초기 공지 [33]</th>
+<th style="text-align:left">2026년 11월 3일 후속 발표 [59]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>사고 발생일</strong></td>
+<td style="text-align:left">2026년 10월 29일</td>
+<td style="text-align:left">2026년 10월 29일 (동일 사건)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>총 영향 추정액</strong></td>
+<td style="text-align:left">약 63억 달러 (USD)</td>
+<td style="text-align:left">약 63억 4천만 달러 (USD)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>동결 및 차단 금액</strong></td>
+<td style="text-align:left">약 30억 달러 동결 관련</td>
+<td style="text-align:left">약 28억 5천만 달러 동결 및 차단</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>미차단 금액 산술 차이</strong></td>
+<td style="text-align:left">약 33억 달러</td>
+<td style="text-align:left">약 34억 9천만 달러 ($63.4\text{억} - 28.5\text{억}$)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>개인키 유출 여부</strong></td>
+<td style="text-align:left">초기 조사 상 증거 미발견 발표</td>
+<td style="text-align:left">추가 조사 및 독립 검토 진행 예정</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>최종 순손실 상태</strong></td>
+<td style="text-align:left">미확정 (기업 잠정 추정치)</td>
+<td style="text-align:left">미확정 (자산 가치 변동 및 정산 반영 필요)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>[검증 및 법적·회계적 유의사항]</strong> 총영향액과 동결액의 차이인 34억 9천만 달러를 최종 확정 순손실로 간주할 수 없다. 자산별 평가 시점, 법적 회수 가능성, 회사의 고객 충당금 부채 계상 방식에 따라 최종 손실은 달라진다.</li>
+</ul>
+<hr />
+<h5 id="6-3-대리-업무-내부자-반출-및-외부-db-침해-사례">6.3. 대리 업무, 내부자 반출 및 외부 DB 침해 사례</h5>
+<ul>
+<li><strong>LS증권 (2026.7 보도):</strong> 해외 투자자의 이메일 계정 침해 후 상임대리인 업무 절차를 통해 주식 매매 및 인출 지시가 전송된 사건 [36]. 회사 추정 피해액(30억~40억 원)과 고객 주장 손실(약 80억 원, 기회비용 포함) 간 불일치가 존재하며, 대리 채널의 독립적 본인 확인 강화를 요구한다.</li>
+<li><strong>Coinbase (2025.5):</strong> 해외 외부 고객지원(Support) 인력 일부가 매수되어 데이터가 반출됨 (월간 거래 고객의 1% 미만) [30]. 회사는 현상금 2천만 달러를 제시하며 해커의 요구를 거절했으나, 유출 정보 악용 2차 피싱 사기 피해 고객에 대한 배상 방침을 발표했다.</li>
+<li><strong>Santander (2024.5):</strong> 외부 호스팅 DB 무단 접근으로 칠레·스페인·우루과이 고객 및 전·현직 직원 데이터 노출 [31]. 은행은 거래 자격증명 및 거래 데이터가 미포함되었음을 발표했다.</li>
+</ul>
+<hr />
+<h5 id="6-4-국내외-사고-비교-종합표">6.4. 국내외 사고 비교 종합표</h5>
+<h6 id="표-9-국내외-9개-주요-금융사고-비교-종합표">표 9. 국내외 9개 주요 금융사고 비교 종합표</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">사례 대상</th>
+<th style="text-align:left">사건 유형 및 관련 권한</th>
+<th style="text-align:left">발표기관이 밝힌 범위 및 미확인 사항</th>
+<th style="text-align:left">금액·영향 및 증거 수준</th>
+<th style="text-align:left">추가 점검 권고사항 (보고서 권고)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>한국 전자금융·온투업 (2026)</strong></td>
+<td style="text-align:left">관리자 계정 침해, 자체 자금 이체</td>
+<td style="text-align:left">47건 전체가 고객 ATO는 아님</td>
+<td style="text-align:left">8건 약 60억 원 무단이체 (당국 발표)</td>
+<td style="text-align:left">관리자 이중 승인, 지급 권한 격리, 오픈뱅킹 통제</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>한국거래소·산은·예탁원 (2026)</strong></td>
+<td style="text-align:left">업무지원 시스템(공시·연금·대행) 침해</td>
+<td style="text-align:left">핵심 결제망 장애 및 민감정보 유출 미확인</td>
+<td style="text-align:left">당국 신고 현황 발표 (금융위)</td>
+<td style="text-align:left">업무지원 시스템 중요도 재분류 및 간접 연결 통제</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>국내 은행 정보유출 (2026)</strong></td>
+<td style="text-align:left">제휴 서비스 고객/직원 정보 노출</td>
+<td style="text-align:left">노출 단위 불일치 ('건' vs '명')</td>
+<td style="text-align:left">우리 14,175건, SC 236명 등 (언론 보도)</td>
+<td style="text-align:left">수집 정보 최소화, 보유기간 파기, 2차 사기 지원</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Maybank Singapore (2026)</strong></td>
+<td style="text-align:left">웹뱅킹 앱 인증 절차 결함</td>
+<td style="text-align:left">타 은행 점검 시 동종 문제 미식별</td>
+<td style="text-align:left">1,160명 영향, 138명 S$227,000 이체 (당국 배상)</td>
+<td style="text-align:left">인증 전 수명주기 재평가, 채널별 접근 분리</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Crédit Mutuel Arkéa (2026)</strong></td>
+<td style="text-align:left">외부 플랫폼 침해, 자체 계좌 이체</td>
+<td style="text-align:left">고객 계좌 미사용 부인 (은행)</td>
+<td style="text-align:left">검찰 2억 2천만 유로 예비 추정 (Reuters)</td>
+<td style="text-align:left">제3자 위탁 플랫폼 지급 권한 독립 검증</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Binance (2026)</strong></td>
+<td style="text-align:left">온라인 운영 환경 출금 승인 침해</td>
+<td style="text-align:left">개인키 유출 증거 미발견 주장</td>
+<td style="text-align:left">총영향 63.4억 달러, 동결 28.5억 달러 (기업 발표)</td>
+<td style="text-align:left">자산 출금 승인 권한 분리, 출금 한도 상시 점검</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>LS증권 (2026)</strong></td>
+<td style="text-align:left">외부 이메일 침해, 상임대리 지시</td>
+<td style="text-align:left">내부 전산망 직접 침해 부인</td>
+<td style="text-align:left">회사 30~40억 원 vs 고객 80억 원 (보도)</td>
+<td style="text-align:left">상임대리 거래 지시 시 독립 채널 2차 확인</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Coinbase (2025)</strong></td>
+<td style="text-align:left">외부 고객지원 인력 매수 데이터 반출</td>
+<td style="text-align:left">비밀번호/개인키 직접 노출 부인</td>
+<td style="text-align:left">월간 고객 1% 미만, 2차 피싱 배상 방침 (기업)</td>
+<td style="text-align:left">고객지원 조회 권한 마스킹, 내부자 매수 통제</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Santander (2024)</strong></td>
+<td style="text-align:left">외부 호스팅 DB 무단 접근</td>
+<td style="text-align:left">거래 자격증명 미포함 발표</td>
+<td style="text-align:left">3개국 고객 및 직원 데이터 (기업 발표)</td>
+<td style="text-align:left">외부 호스팅 DB 데이터 보유기간 및 파기 관리</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="7-금융사고를-이해하는-7가지-분석-관점">7. 금융사고를 이해하는 7가지 분석 관점</h4>
+<ol>
+<li><strong>기술의 관점:</strong> 단순 인증 성공 여부를 넘어, 인증 결과가 원장 거래 승인 및 계정 수명주기와 어떻게 기술적으로 연결되어 있는지 검증한다 (Maybank 인증 결함 vs LS증권 이메일 대리 지시 대조).</li>
+<li><strong>시스템의 관점:</strong> 단일 시스템 방어를 넘어 업무 간 상호의존성과 연계 위험을 평가한다. DORA 보고서의 국경 간 영향(31%)이 입증하듯, 위탁 및 연계 서비스의 장애가 전체 시스템으로 전이되는 경로를 차단해야 한다.</li>
+<li><strong>사람의 관점:</strong> 인간 주의력의 한계를 인정하고, 피싱이나 사기 지시를 이용자가 직관적으로 구별할 수 있도록 거래 화면 UX 설계(금액·수취인 명확화) 및 승인 피로 완화를 구현해야 한다.</li>
+<li><strong>조직의 관점:</strong> CISO, IT 사업부, 자금 관리 부서, 고객지원 부서 간 권한과 책임을 명확히 분리하고, 예외 권한(Bypass) 승인 시 시한 명시 및 독립적 사후 감사를 강제해야 한다.</li>
+<li><strong>경제의 관점:</strong> 무단이체 총액, 차단액, 실제 회수액, 고객 배상액, 기관 순손실을 엄격히 구별한다. IBM 및 Javelin 통계의 현실적 유효 범위를 구분하여 보안 투자 ROI를 산정해야 한다.</li>
+<li><strong>법과 규제의 관점:</strong> 사고 발생 전 사전 예방 의무(전자금융거래법 주의의무, Reg SCI)와 사고 후 통지/배상 절차(Reg S-P 30일, DORA 제19조)를 이원화하여 체계적으로 이행한다.</li>
+<li><strong>시장질서와 금융안정의 관점:</strong> 단일 기관의 정보유출이나 무단이체가 금융권 전체에 대한 신뢰 저해 및 자금 이탈로 확산되지 않도록 중앙은행(한국은행 금융안정 평가) 및 시장인프라 수준의 복원력을 유지한다.</li>
+</ol>
+<hr />
+<h4 id="8-경영진-및-감독당국을-위한-종합-평가-개선-방안">8. 경영진 및 감독당국을 위한 종합 평가·개선 방안</h4>
+<h5 id="8-1-이사회가-확인해야-할-8가지-핵심-질문">8.1. 이사회가 확인해야 할 8가지 핵심 질문</h5>
+<h6 id="표-10-이사회-및-최고경영진을-위한-8대-질문-및-운영-증거">표 10. 이사회 및 최고경영진을 위한 8대 질문 및 운영 증거</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">이사회 질문 항목</th>
+<th style="text-align:left">요청해야 할 구체적 운영 증거</th>
+<th style="text-align:left">추가 검토가 필요한 경고 신호 (Red Flags)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>1. 로그인 후 자금을 움직이는 실제 권한은 무엇인가?</strong></td>
+<td style="text-align:left">계정·역할별 IAM 권한 목록, 지급 승인 로그, SoD 예외 이력</td>
+<td style="text-align:left">업무 책임자가 자금 이동 권한 범위를 설명하지 못함</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2. 고위험 계정에 피싱저항 인증이 적용되어 있는가?</strong></td>
+<td style="text-align:left">계정 유형별 피싱저항 인증 등록률 및 실제 사용률, 복구 이력</td>
+<td style="text-align:left">전체 평균만 보고하고 관리자·외부 접속 계정을 제외함</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3. 계정 정지 및 권한 철회가 즉시 전파되는가?</strong></td>
+<td style="text-align:left">세션 종료 및 OAuth 토큰 폐기 실측 기록, 최근 훈련 결과</td>
+<td style="text-align:left">유효기간 설정치만 제시하고 실제 폐기 시각 미측정</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>4. 중요 거래의 정당성을 독립적으로 확인하는가?</strong></td>
+<td style="text-align:left">고액/신규 수취인 이체, 대리 주문, 출금한도 변경 승인 근거</td>
+<td style="text-align:left">요청자와 승인자의 역할이 동일하거나 분리되지 않음</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>5. 외부 연동 시스템의 책임자를 파악하고 있는가?</strong></td>
+<td style="text-align:left">연동 서비스 목록, 위탁 계약서, 접근 권한 대사 기록</td>
+<td style="text-align:left">계약 종료 후에도 외부 인력 접속 권한이 남아 있음</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>6. 탐지·차단·복구에 실제로 얼마나 걸리는가?</strong></td>
+<td style="text-align:left">사고 대응 실측 데이터 (중간값, 90백분위수, 최장 사례)</td>
+<td style="text-align:left">평균 소요 시간만 보고하고 야간/휴일 지연 사례 숨김</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>7. 사고 시나리오별로 하루 동안 최대 얼마가 유출될 수 있는가?</strong></td>
+<td style="text-align:left">채널별 한도, 지급 승인 속도, 차단 지연 반영 예상 유출액</td>
+<td style="text-align:left">보험금/준비금만 제시하고 자금 유출 시나리오 부재</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>8. 비상시 예외 승인을 최종 결정하는 자는 누구인가?</strong></td>
+<td style="text-align:left">비상 승인 권한자 명단, CISO/CIO/CEO 역할 규정, 사용 로그</td>
+<td style="text-align:left">책임이 여러 위원회로 분산되어 최종 결정자 불분명</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h5 id="8-2-잔여위험-residual-risk-측정을-위한-10가지-운영-지표">8.2. 잔여위험(Residual Risk) 측정을 위한 10가지 운영 지표</h5>
+<h6 id="표-11-잔여위험-측정을-위한-10대-핵심-운영-지표-kri-kpi">표 11. 잔여위험 측정을 위한 10대 핵심 운영 지표 (KRI/KPI)</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">지표 명칭</th>
+<th style="text-align:left">분모 및 측정 대상</th>
+<th style="text-align:left">측정 기간 및 시작/종료 기준</th>
+<th style="text-align:left">예외 처리 및 책임 부서</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>1. 피싱저항 인증 적용률</strong></td>
+<td style="text-align:left">대상 계정 수 (고객/직원/관리자/위탁)</td>
+<td style="text-align:left">월별 유효 계정 기준, 최근 90일 실제 사용률</td>
+<td style="text-align:left">레거시 예외 별도 보고 / IAM 담당 부서</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2. 대체 인증(SMS/OTP) 사용률</strong></td>
+<td style="text-align:left">전체 인증 완료 건수</td>
+<td style="text-align:left">매월 로그인·거래·복구별 구분 집계</td>
+<td style="text-align:left">기기 분실 예외 분류 / 고객지원 부서</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3. 세션 종료 및 토큰 폐기 시간</strong></td>
+<td style="text-align:left">폐기 명령이 발송된 대상 세션 수</td>
+<td style="text-align:left">폐기 요청 접수 시점 ~ 모든 연동 서비스 폐기 완료</td>
+<td style="text-align:left">폐기 실패 건 별도 집계 / IT 운영 부서</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>4. 고위험 거래 독립 확인률</strong></td>
+<td style="text-align:left">정의된 고위험 거래 총건수</td>
+<td style="text-align:left">거래 요청 접수 시점 ~ 독립 확인 완료 시점</td>
+<td style="text-align:left">긴급 면제 건 사후 승인 / 준법감시 부서</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>5. 신규 수취인 대기 적용률</strong></td>
+<td style="text-align:left">신규 등록 수취인 거래 건수</td>
+<td style="text-align:left">수취인 등록 시점 ~ 최초 이체 대기 종료 시점</td>
+<td style="text-align:left">정당한 긴급 이체 예외 / 자금 집행 부서</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>6. 외부 접점 관리율</strong></td>
+<td style="text-align:left">자산 목록 내 확인 자산 수</td>
+<td style="text-align:left">월별 대사, 분기별 책임자 재확인</td>
+<td style="text-align:left">미분류 자산 발견 시 즉시 반영 / 자산관리 부서</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>7. KEV / EOS 조치 소요 시간</strong></td>
+<td style="text-align:left">KEV 등록 취약점 및 EOS 자산 수</td>
+<td style="text-align:left">취약점 공개/인지 시점 ~ 패치/조치 완료 시점</td>
+<td style="text-align:left">미완료 건 경과일 별도 관리 / 보안운영 부서</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>8. 계정 사고 탐지·차단 시간</strong></td>
+<td style="text-align:left">실제 탐지된 계정 침해/훈련 건수</td>
+<td style="text-align:left">최초 이상 징후 발생 ~ 실제 거래 차단 완료</td>
+<td style="text-align:left">야간·휴일 지연 구분 집계 / SOC 관제 부서</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>9. 고객 회복 및 환급 소요 시간</strong></td>
+<td style="text-align:left">피해 신고 접수 고객 수</td>
+<td style="text-align:left">신고 접수 시점 ~ 정상 서비스 회복 및 배상 완료</td>
+<td style="text-align:left">소송/분쟁 건 별도 관리 / 소비자보호 부서</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>10. AI 에이전트 계정 관리율</strong></td>
+<td style="text-align:left">운영 중인 AI/자동화 계정 수</td>
+<td style="text-align:left">월말 목록 대사, 분기별 권한 재평가</td>
+<td style="text-align:left">시험용/운영용 명확 구분 / AI 서비스 운영 부서</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>[검증 유의사항]</strong> 분모를 유효 계정이 아닌 등록 계정 전체로 왜곡하거나, 평균값에 착시되어 90백분위수(Percentile) 및 최장 지연 사례를 놓쳐서는 안 된다. 모의 훈련과 실제 사고 데이터를 결합하여 평균 내는 것은 금지하며, 보안 통제 강화로 인한 정상 고객의 이용 불편(False Positive 비율)도 보조 지표로 함께 측정해야 한다.</li>
+</ul>
+<hr />
+<h5 id="8-3-사고-관련-손실-금액-관리-및-산정-모델">8.3. 사고 관련 손실 금액 관리 및 산정 모델</h5>
+<ul>
+<li>
+<p><strong>금액 6단계 구별 관리:</strong></p>
+<ol>
+<li><strong>총영향액 (Total Affected Amount):</strong> 사고 영향 범위 내에 포함된 총 자산/거래 규모.</li>
+<li><strong>실제 무단이체액 (Unauthorized Transfer Amount):</strong> 권한 없이 실제로 출금 이체된 자금의 합계.</li>
+<li><strong>차단 및 동결액 (Blocked &amp; Frozen Amount):</strong> 처리 전 차단된 금액 및 외부 협조로 동결된 금액.</li>
+<li><strong>실제 회수액 (Actual Recovered Amount):</strong> 적법 절차를 거쳐 당사 계좌로 최종 반환된 금액.</li>
+<li><strong>고객 배상액 및 미회복 손실 (Customer Compensation &amp; Unrecovered Loss):</strong> 고객에게 지급된 배상액 및 고객이 최종 부담하는 손실.</li>
+<li><strong>기관 최종 순부담액 (Net Financial Burden):</strong> 자산 손실, 배상금, 사고 수습 비용에서 회수액 및 보험금을 차감한 최종 회계 부담액.</li>
+</ol>
+</li>
+<li>
+<p><strong>가상 계산 예시 및 중복 합산 오류 차단:</strong><br />
+고객 자금 10억 원 무단이체 발생 $\rightarrow$ 6억 원 동결 $\rightarrow$ 4억 원 실제 반환 회수 $\rightarrow$ 미회수 6억 원에 대해 기관이 고객에게 우선 배상 지불.<br />
+이 경우, 총무단이체액(10억) + 동결액(6억) + 회수액(4억) + 고객배상액(6억)을 단순히 합산하여 &quot;총 26억 원의 손실&quot;로 산정하는 것은 중복 집계의 전형적 오류다. 회계상 순손실은 초기 배상 6억 원에서 추후 동결 자산 회수(2억 원) 및 보험금을 반영하여 산정된다.</p>
+</li>
+<li>
+<p><strong>기대손실(Expected Loss) 산정 모델:</strong></p>
+</li>
+</ul>
+<p>$$ \text{기대손실 (Expected Loss)} = \sum_{i} \left( \text{시나리오 } i\text{의 발생확률} \times \text{발생 시 평균 손실} \right) $$</p>
+<ul>
+<li><strong>[자료 한계 및 수식 적용 조건]</strong> 분석 기간과 단위가 일관되어야 하며, 시나리오 간 범주가 배타적(Mutually Exclusive)이어야 한다. 거래한도 설정액 자체를 최대 손실액으로 과신해서는 안 된다.</li>
+</ul>
+<hr />
+<h5 id="8-4-단계별-보안-투자-로드맵-및-대응-운영-원칙">8.4. 단계별 보안 투자 로드맵 및 대응 운영 원칙</h5>
+<h6 id="표-12-3단계-보안-투자-이행-로드맵-본-보고서의-분석-모델에-기초하여-재구성된-이행-로드맵">표 12. 3단계 보안 투자 이행 로드맵 (본 보고서의 분석 모델에 기초하여 재구성된 이행 로드맵)</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">이행 기간</th>
+<th style="text-align:left">단계별 우선 추진 과제</th>
+<th style="text-align:left">기대 효과 및 핵심 확인 지표</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>0 ~ 6개월</strong> (초기 정비)</td>
+<td style="text-align:left">외부 접점 및 위탁 연결 목록 전면 정비, 관리자/서비스계정 책임자 식별, 고위험 계정 피싱저항 인증 강제, 거래한도 및 긴급 중단 권한 재정립</td>
+<td style="text-align:left">미확인 자산 및 고위험 예외 단기 제거. (지표: 자산 관리율, 고권한 피싱저항 적용률, 탐지-차단 시간)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>6 ~ 18개월</strong> (운영 개선)</td>
+<td style="text-align:left">계정 복구(Recovery) 절차 및 세션 통제 개선, 중요 거래 독립 확인(Callback) 확대, 대리 업무 및 신규 수취인 통제, 외부 위탁 계약 재평가</td>
+<td style="text-align:left">인증 후 부정거래 노출 및 대응 지연 차단. (지표: 대체 인증 사용률, 세션 폐기 시간, 고객 회복 시간)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>18 ~ 36개월</strong> (구조 혁신)</td>
+<td style="text-align:left">핵심 거래 명세 및 형식검증 도입, 복원력 훈련 정례화, 암호 민첩성(PQC [ML-KEM/DSA]) 전환계획 확립, AI 에이전트 계정 통제</td>
+<td style="text-align:left">시스템 지속성 및 기술 전환 능력 확보. (지표: 복구 목표 달성률, 검증 범위, PQC 준비도)</td>
+</tr>
+</tbody>
+</table>
+<h6 id="사고-대응-5단계-운영-원칙">사고 대응 5단계 운영 원칙</h6>
+<ol>
+<li><strong>1단계 (최초 인지 및 기록):</strong> 이상 징후 인지 경로, 최초 시각, 인지 사실과 미확인 사실을 구분하여 시기별 기록 보존.</li>
+<li><strong>2단계 (임시 보호 조치):</strong> 계정 세션 차단, 자금 이동 정지, 연동 위탁 서비스 접속 차단 등 비상 조치 실행.</li>
+<li><strong>3단계 (지급 및 자금 상태 확인):</strong> 차단 거래, 이체 진행 거래, 최종 결제 거래를 분리하고 타 금융기관 및 동결 협조 요청.</li>
+<li><strong>4단계 (통지 및 피해 지원):</strong> 적용 법령(Reg S-P 30일 등)에 맞춰 고객 및 당국에 통지하고, 접수·배상 절차 안내.</li>
+<li><strong>5단계 (정상화 및 사후 검증):</strong> 기술적 원인 해소 확인, 장부 대사 완료, 재발 방지 조치에 대한 독립적 사후 검증 수행.</li>
+</ol>
+<hr />
+<h4 id="9-결론-금융기관의-신뢰-구축을-위한-10가지-핵심-원칙">9. 결론: 금융기관의 신뢰 구축을 위한 10가지 핵심 원칙</h4>
+<ol>
+<li><strong>보호 대상, 요구 성질, 환경, 기간의 명시:</strong> 안전성을 논할 때 대상(자산/정보/FMI), 성질(기밀/무결/가용/책임추적), 환경, 기준일을 명확히 정립해야 한다.</li>
+<li><strong>기술 구성요소 검증 결과의 범위 내 활용:</strong> 형식검증 및 표준 인증 결과를 전체 실환경 시스템 보안으로 과도히 확산하지 않아야 한다.</li>
+<li><strong>자격증명 남용과 ATO의 통계적 구별:</strong> DBIR의 자격증명 남용 지표(13%/39%)와 실제 원장 무단이체 성공률(ATO)을 엄격히 구분해야 한다.</li>
+<li><strong>인증, 업무 권한, 실제 거래 의사의 3원 분리:</strong> 기술적 인증 성공이 권한의 정당성이나 정당한 거래 의사를 자동으로 증명하지 않음을 업무 절차에 반영해야 한다.</li>
+<li><strong>피싱저항 인증과 전 수명주기 계정 관리 연동:</strong> MFA 도입을 넘어 계정 복구, 고객센터 본인확인, 세션 폐기, 거래 승인을 연계 통제해야 한다.</li>
+<li><strong>규제·표준 적용 조건의 명확한 독해:</strong> 전자금융거래법, Reg S-P, Reg SCI, DORA, PCI DSS 등 각 제도의 법적 지위와 세부 적용 조건을 정확히 구분해야 한다.</li>
+<li><strong>사고 유형 및 증거 수준 표시:</strong> ATO, 내부자 유출, DB 무단 접근, 승인사기, 자체 자금 이체 등 사고 범주와 증거 수준(공식/잠정/기업/보도)을 표시해야 한다.</li>
+<li><strong>자금 이동 제한과 사고 후 손실 부담의 구별:</strong> 한도 제한/동결 조치와 실제 회수, 배상액, 기관 순부담액을 독립 회계 항목으로 산정해야 한다.</li>
+<li><strong>AI 사고 근거 파악과 장기 운영 위험 관리의 구별:</strong> 당국의 AI 활용 파악 팩트를 정밀 독해하고, 에이전트 AI에 대한 IAM 통제 원칙을 확립해야 한다.</li>
+<li><strong>고객의 피해 회복과 개선 조치 검증을 완결 조건으로 설정:</strong> 기술적 복구를 넘어 고객의 계정 이용 회복 및 손해배상 완결을 사고 대응의 최종 종결 조건으로 삼아야 한다.</li>
+</ol>
+<blockquote>
+<p><strong>최종 맺음말:</strong> 금융기관 안전성의 가장 설득력 있는 근거는 단순한 기술적 인증서나 구두 주장이 아니라, <strong>무엇을 보호하고 있는지, 어디까지 확인했는지, 어떤 위험이 남아 있는지, 사고 시 누구의 책임으로 얼마나 빨리 고객의 권리를 회복할 수 있는지를 명확히 보여주는 실제 관리·회복 기록</strong>이다.</p>
+</blockquote>
+<hr />
+<h4 id="부록-a-주요-용어집">부록 A. 주요 용어집</h4>
+<h6 id="표-13-주요-용어-정의-38개">표 13. 주요 용어 정의 (38개)</h6>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">용어 (Alphabetical / Korean)</th>
+<th style="text-align:left">정밀 용어 설명 및 개념 정의</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>AAL (Authenticator Assurance Level)</strong></td>
+<td style="text-align:left">NIST SP 800-63B-4에 정의된 인증 보증수준 (AAL1, AAL2, AAL3).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>AAL3</strong></td>
+<td style="text-align:left">NIST 최고 인증 보증수준. 피싱저항 인증 및 내보낼 수 없는 하드웨어 결합 키 요구.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Access Token (액세스 토큰)</strong></td>
+<td style="text-align:left">OAuth 2.0 환경에서 보호된 자원에 접근하기 위해 클라이언트에게 발급되는 권한 자격 증명.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Account Takeover (ATO, 계정 탈취)</strong></td>
+<td style="text-align:left">정당한 이용자의 동의 없이 제3자가 계정의 통제권을 확보하거나 행사하는 보안 사건.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Accountability (책임추적성)</strong></td>
+<td style="text-align:left">시스템 내 행위자의 식별 및 권한 행사 이력을 사후에 추적하고 입증할 수 있는 성질.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Agentic AI (에이전트 AI)</strong></td>
+<td style="text-align:left">자율적으로 목표를 설정하고 금융 업무나 계정 변경 명령을 실행하는 인공지능 시스템.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>APP Fraud (승인사기)</strong></td>
+<td style="text-align:left">Authorized Push Payment Fraud. 고객이 기만당해 직접 자신의 계좌에서 이체를 승인하는 사기.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Authentication (인증)</strong></td>
+<td style="text-align:left">접속자가 특정 계정에 연결된 인증 수단을 통제하고 있음을 기술적으로 확인하는 절차.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Authorization (인가 / 권한 확인)</strong></td>
+<td style="text-align:left">인증된 계정이 특정 업무나 자원에 접근할 수 있는 권한을 보유했는지 검증하는 절차.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Crypto-Agility (암호 민첩성)</strong></td>
+<td style="text-align:left">표준 변경이나 암호 해독 위협 시 시스템 중단 없이 암호 모듈을 교체할 수 있는 능력.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>DPoP (Demonstrating Proof-of-Possession)</strong></td>
+<td style="text-align:left">RFC 9449 표준. OAuth 토큰을 클라이언트의 공개키와 바인딩하여 재사용을 차단하는 기술.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>EOS (End-of-Support)</strong></td>
+<td style="text-align:left">제조사나 개발 주체가 해당 제품/소프트웨어에 대한 보안 패치 및 기술 지원을 종료하는 시점.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>FIDO2 / WebAuthn</strong></td>
+<td style="text-align:left">FIDO Alliance와 W3C가 제정한 공개키 기반 피싱저항 Web 사용자 인증 표준 체계.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>FMI (Financial Market Infrastructure)</strong></td>
+<td style="text-align:left">금융시장인프라. 거래소, 청산기관, 예탁결제원 등 금융 거래의 결제망을 제공하는 핵심 기관.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Formal Verification (형식검증)</strong></td>
+<td style="text-align:left">시스템의 동작이 명세(Specification)와 일치함을 수학적 논리 증명으로 정밀 검증하는 기법.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>HSM (Hardware Security Module)</strong></td>
+<td style="text-align:left">암호키의 생성, 보관, 암호화 연산을 안전하게 수행하도록 격리된 전용 하드웨어 보안 장치.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Intent (실제 거래 의사)</strong></td>
+<td style="text-align:left">자산 권리자가 거래의 경제적·법적 결과를 이해하고 자발적으로 동의한 심리적 동의 상태.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>ISO/IEC 27001</strong></td>
+<td style="text-align:left">정보보호 경영시스템(ISMS) 구축, 운영, 지속적 개선에 관한 국제 표준 인증 규격.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>KEV (Known Exploited Vulnerabilities)</strong></td>
+<td style="text-align:left">실제로 악용된 사실이 확인되어 관리 우선순위가 부여된 알려진 취약점 목록.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>MFA (Multi-Factor Authentication)</strong></td>
+<td style="text-align:left">지식, 소유, 존재 등 서로 다른 2개 이상의 인증 요소를 결합하여 검증하는 다중요소인증.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>OAuth 2.0</strong></td>
+<td style="text-align:left">애플리케이션이 서드파티 서비스에 사용자 자격증명 노출 없이 권한을 위임받는 표준 프로토콜.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Operational Resilience (운영 복원력)</strong></td>
+<td style="text-align:left">ICT 장애나 사이버 공격 시에도 핵심 금융 업무를 유지하고 신속히 회복하는 조직적 능력.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>OTP (One-Time Password)</strong></td>
+<td style="text-align:left">단일 거래나 일정한 시간 동안에만 유효하도록 생성되는 일회용 비밀번호 인증 수단.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Passkey (패스키)</strong></td>
+<td style="text-align:left">WebAuthn 기반의 공개키 자격증명. 기기 결합형(Hardware-bound)과 동기화형(Synced) 구분.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>PCI DSS</strong></td>
+<td style="text-align:left">Payment Card Industry Data Security Standard. 카드 회원 데이터 보호를 위한 글로벌 보안 표준.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>PFMI</strong></td>
+<td style="text-align:left">Principles for Financial Market Infrastructures. CPMI-IOSCO가 제정한 금융시장인프라 기본 원칙.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>PQC (Post-Quantum Cryptography)</strong></td>
+<td style="text-align:left">양자컴퓨터의 해독 위협에 대응하기 위해 개발된 양자내성암호 알고리즘 (FIPS 203/204/205).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Privileged Account (특권 계정)</strong></td>
+<td style="text-align:left">시스템 관리자, DB 관리자 등 일반 사용자를 초과하는 핵심 설정 변경 권한을 가진 계정.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Reconciliation (대사)</strong></td>
+<td style="text-align:left">원장 장부 기록과 외부 결제 기관, 통장 내역 등 서로 다른 기록을 대조하여 일치성을 검증함.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Refresh Token (리프레시 토큰)</strong></td>
+<td style="text-align:left">OAuth 2.0에서 만료된 Access Token을 재발급받기 위해 사용되는 장기 유효 토큰 자격증명.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Reg SCI</strong></td>
+<td style="text-align:left">SEC Regulation Systems Compliance and Integrity. 미국 증권시장 인프라 시스템 복원력 규정.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Reg S-P</strong></td>
+<td style="text-align:left">SEC Regulation S-P. 미국 증권 분야 금융기관의 고객 개인정보 보호 및 사고 통지 규정.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Residual Risk (잔여위험)</strong></td>
+<td style="text-align:left">보안 통제 및 위험 완화 조치를 적용한 후에도 시스템에 여전히 남아 있는 통제 불능 위험.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>seL4</strong></td>
+<td style="text-align:left">microkernel 아키텍처 중 기밀성 및 기능적 정확성이 수학적으로 형식검증된 대표적 마이크로커널.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Service Account (서비스 계정)</strong></td>
+<td style="text-align:left">사람이 아닌 자동화 프로그램이나 시스템 간 API 연동을 위해 사용되는 전용 실행 계정.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Session Cookie (세션 쿠키)</strong></td>
+<td style="text-align:left">웹 브라우저와 서버 간 로그인 상태 지속성을 유지하기 위해 클라이언트에 저장되는 상태 데이터.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>SWIFT CSCF</strong></td>
+<td style="text-align:left">SWIFT Customer Security Controls Framework. SWIFT 망 접속 금융기관의 보안 통제 기준.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Zero Trust (제로 트러스트)</strong></td>
+<td style="text-align:left">NIST SP 800-207. 암묵적 신뢰를 배제하고 모든 접근 요청에 대해 명시적으로 상시 검증하는 원칙.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="부록-b-조사-방법론-및-자료-해석의-한계">부록 B. 조사 방법론 및 자료 해석의 한계</h4>
+<h5 id="b-1-분석-범위-및-증거-범주">B.1. 분석 범위 및 증거 범주</h5>
+<p>본 보고서는 2026년 12월 31일 기준 국내외 공개 자료, 당국 발표, 국제 표준, 기술 논문 등 참고문헌 66건(확인 36건, 부분 확인 9건, 미확인 2건 및 관련 확장 문헌 포함)에 근거하여 작성되었다. 증거의 신뢰 수준을 확보하기 위해 모든 서술을 다음 <strong>5가지 증거 범주</strong>로 엄격히 구분하여 제시했다.</p>
+<ol>
+<li><strong>공식 문서 (Official Documents):</strong> 법령 조문, 공식 규격 표준(NIST, RFC, W3C), 당국 및 기업의 최종 공식 발표문.</li>
+<li><strong>당국의 잠정 판단 (Provisional Regulatory Judgments):</strong> 조사·수사가 진행 중인 사건에 대해 감독당국이나 검찰이 제시한 중간 평가.</li>
+<li><strong>기업 설명 (Corporate Announcements):</strong> 사고 당사 금융회사/기업이 자체 조사 결과로 공표한 설명 및 금액.</li>
+<li><strong>언론 보도 및 당사자 주장 (Media Reports &amp; Party Claims):</strong> 기사 보도 내용 및 피해 주장 금액 (사법적 최종 확정 판결과 구분).</li>
+<li><strong>보고서 분석 및 권고 (Auditor Analysis &amp; Recommendations):</strong> 공개 데이터를 바탕으로 본 전문 평가역이 도출한 구조적 해석 및 권고.</li>
+</ol>
+<hr />
+<h5 id="b-2-수치-처리-및-단순-비율-계산의-한계">B.2. 수치 처리 및 단순 비율 계산의 한계</h5>
+<p>본 보고서에 명시된 3가지 단순 비율 계산의 조건과 한계는 다음과 같다.</p>
+<ol>
+<li><strong>금융권 체크리스트 미흡 보고 비중 ($23.4%$):</strong> $130 / 555 \approx 23.4%$. 이는 점검 항목상 미흡을 보고한 기관 비중일 뿐 침해 발생 비율이 아니다 [23].</li>
+<li><strong>전자금융·온투업 무단이체 사고 비중 ($17.0%$):</strong> $8 / 47 \approx 17.0%$. 이는 당국에 신고된 47건 중 무단이체가 확인된 사고 비중이며 전 업권 확대 적용이 불가능하다 [26].</li>
+<li><strong>Maybank Singapore 영향 대비 무단이체 비중 ($11.9%$):</strong> $138 / 1160 \approx 11.9%$. 웹뱅킹 비정상 활동 고객 중 실제 피해 고객 비율이며 타 은행의 계정 탈취율로 일반화할 수 없다 [61].</li>
+</ol>
+<hr />
+<h5 id="b-3-확정-불가-사항-및-향후-필요한-조사">B.3. 확정 불가 사항 및 향후 필요한 조사</h5>
+<h6 id="이-보고서에서-확정하지-않는-6가지-사항">이 보고서에서 확정하지 않는 6가지 사항</h6>
+<ol>
+<li>개별 금융기관의 소스코드 수준 직접 감사 결과 및 내부 미공개 침해 이력.</li>
+<li>수사·조사가 진행 중인 사고(Crédit Mutuel Arkéa, Binance, 국내 사고 등)의 최종 법적 손해배상 책임 및 최종 회계 순손실.</li>
+<li>개별 은행 정보유출 건이 2차 금융사기로 직접 이어진 인과관계의 정량적 수치.</li>
+<li>특정 암호 알고리즘이나 보안 제품(망분리 등) 단독으로 인한 사고 차단 효과의 직접적 성패.</li>
+<li>FINRA 2027년 감독보고서 지정 원문 미확인에 따른 해당 보고서 수록 내용의 확정적 인용 [29].</li>
+<li>SWIFT CSCF v2025 PDF 지정 원문 미확인에 따른 세부 항목의 확정적 인용 [55].</li>
+</ol>
+<h6 id="향후-추가-조사가-필요한-3가지-과제">향후 추가 조사가 필요한 3가지 과제</h6>
+<ol>
+<li>금융 업권별 계정 탈취(ATO), 승인사기(APP Fraud), 내부자 반출을 분리 집계하는 장기 통계 체계 구축.</li>
+<li>피싱저항 인증 도입 전후의 실제 부정거래 감소율 및 정상 고객 회복 시간에 대한 실증적 비교 연구.</li>
+<li>무단이체 발생 시점부터 최종 손실 확정 시점까지의 동결·회수·배상 데이터 추적 조사.</li>
+</ol>
+<hr />
+<h5 id="참고문헌">참고문헌</h5>
+<h6 id="ⅰ-디지털-신원-인증-및-통신-표준">Ⅰ. 디지털 신원, 인증 및 통신 표준</h6>
+<p>[1] <strong>NIST.</strong> <em>Digital Identity Guidelines: Authentication and Authenticator Management</em>, SP 800-63B-4. July 2025.<br />
+<a href="https://pages.nist.gov/800-63-4/sp800-63b.html">https://pages.nist.gov/800-63-4/sp800-63b.html</a></p>
+<p>[2] <strong>NIST.</strong> <em>Zero Trust Architecture</em>, SP 800-207. August 2020.<br />
+<a href="https://csrc.nist.gov/pubs/sp/800/207/final">https://csrc.nist.gov/pubs/sp/800/207/final</a></p>
+<p>[3] <strong>FIDO Alliance.</strong> <em>WebAuthn Level 3 Is Now a W3C Recommendation</em>. August 31, 2026.<br />
+<a href="https://fidoalliance.org/webauthn-level-3-is-now-a-w3c-recommendation/">https://fidoalliance.org/webauthn-level-3-is-now-a-w3c-recommendation/</a></p>
+<p>[4] <strong>UK National Cyber Security Centre (NCSC).</strong> <em>Comparing the Security Properties of Traditional User Credentials and FIDO2 Credentials for Personal Use</em>. April 23, 2026.<br />
+<a href="https://www.ncsc.gov.uk/paper/traditional-user-and-fido2-credentials-personal-use">https://www.ncsc.gov.uk/paper/traditional-user-and-fido2-credentials-personal-use</a></p>
+<p>[5] <strong>IETF.</strong> <em>Best Current Practice for OAuth 2.0 Security</em>, RFC 9700. January 2025.<br />
+<a href="https://www.rfc-editor.org/rfc/rfc9700.html">https://www.rfc-editor.org/rfc/rfc9700.html</a></p>
+<p>[6] <strong>IETF.</strong> <em>OAuth 2.0 Demonstrating Proof of Possession (DPoP)</em>, RFC 9449. September 2023.<br />
+<a href="https://www.rfc-editor.org/rfc/rfc9449.html">https://www.rfc-editor.org/rfc/rfc9449.html</a></p>
+<h6 id="ⅱ-금융규제-감독지침과-운영-복원력">Ⅱ. 금융규제, 감독지침과 운영 복원력</h6>
+<p>[7] <strong>PCI Security Standards Council.</strong> <em>Payment Card Industry Data Security Standard (PCI DSS)</em>. Official Scope Guide. v4.0.1.<br />
+<a href="https://www.pcisecuritystandards.org/standards/pci-dss/">https://www.pcisecuritystandards.org/standards/pci-dss/</a></p>
+<p>[8] <strong>Federal Reserve Board / FFIEC.</strong> <em>Authentication and Access to Financial Institution Services and Systems</em>, SR 21-14. August 11, 2021.<br />
+<a href="https://www.federalreserve.gov/supervisionreg/srletters/sr2114.htm">https://www.federalreserve.gov/supervisionreg/srletters/sr2114.htm</a></p>
+<p>[9] <strong>U.S. Securities and Exchange Commission (SEC).</strong> <em>SEC Adopts Rule Amendments to Regulation S-P to Enhance Protection of Customer Information</em>. Press Release 2024-58. May 16, 2024.<br />
+<a href="https://www.sec.gov/newsroom/press-releases/2024-58">https://www.sec.gov/newsroom/press-releases/2024-58</a></p>
+<p>[10] <strong>U.S. Securities and Exchange Commission (SEC).</strong> <em>Regulation Systems Compliance and Integrity (Reg SCI)</em>, Final Rule, Release No. 34-73639. 79 FR 72252. December 5, 2014.<br />
+<a href="https://www.sec.gov/files/rules/final/2014/34-73639.pdf">https://www.sec.gov/files/rules/final/2014/34-73639.pdf</a></p>
+<p>[11] <strong>European Union.</strong> <em>Regulation (EU) 2022/2554 on Digital Operational Resilience for the Financial Sector (DORA)</em>. December 14, 2022 (Applied Jan 17, 2025).<br />
+<a href="https://eur-lex.europa.eu/eli/reg/2022/2554/oj">https://eur-lex.europa.eu/eli/reg/2022/2554/oj</a></p>
+<p>[12] <strong>EBA, EIOPA, ESMA (ESAs).</strong> <em>ESAs 2025 Report on Major ICT-related Incidents</em>. June 3, 2026.<br />
+<a href="https://www.eba.europa.eu/sites/default/files/2026-06/29b60c21-4ff3-4e1e-9308-7c8225d5cc01/ESAs%202025%20report%20on%20major%20ICT-related%20incidents.pdf">https://www.eba.europa.eu/sites/default/files/2026-06/29b60c21-4ff3-4e1e-9308-7c8225d5cc01/ESAs%202025%20report%20on%20major%20ICT-related%20incidents.pdf</a></p>
+<p>[13] <strong>CPSS / IOSCO.</strong> <em>Principles for Financial Market Infrastructures (PFMI)</em>. April 2012.<br />
+<a href="https://www.bis.org/publications/principles-financial-market-infrastructures">https://www.bis.org/publications/principles-financial-market-infrastructures</a></p>
+<p>[14] <strong>CPMI / IOSCO.</strong> <em>Guidance on Cyber Resilience for Financial Market Infrastructures</em>. June 2016.<br />
+<a href="https://www.bis.org/cpmi/publ/d146.htm">https://www.bis.org/cpmi/publ/d146.htm</a></p>
+<p>[15] <strong>CPMI, IOSCO, BIS.</strong> <em>Cyber Resilience Toolkit: Practical Considerations for FMIs &amp; FMIs' Reliance on Third-Party Service Providers</em>. September 8, 2026.<br />
+<a href="https://www.bis.org/media-releases/20260908-global-standard-setting-bodies-publish-toolkit-cyber-resilience-fmis-and-discussion-paper-fmis">https://www.bis.org/media-releases/20260908-global-standard-setting-bodies-publish-toolkit-cyber-resilience-fmis-and-discussion-paper-fmis</a></p>
+<p>[16] <strong>SWIFT.</strong> <em>Customer Security Controls Framework (CSCF)</em>. Guidance &amp; Framework Documentation.<br />
+<a href="https://www.swift.com/myswift/customer-security-programme-csp">https://www.swift.com/myswift/customer-security-programme-csp</a></p>
+<h6 id="ⅲ-보고서-사고-통계-및-사례-참고문헌">Ⅲ. 보고서, 사고 통계 및 사례 참고문헌</h6>
+<p>[17] <strong>Verizon.</strong> <em>2026 Data Breach Investigations Report (DBIR)</em>. May 2026.<br />
+<a href="https://www.verizon.com/business/resources/reports/dbir/">https://www.verizon.com/business/resources/reports/dbir/</a></p>
+<p>[18] <strong>Javelin Strategy &amp; Research.</strong> <em>2026 Identity Fraud Study: Resolving the ATO Crisis</em>. March 2026.<br />
+<a href="https://www.javelinstrategy.com/research/2026-identity-fraud-study">https://www.javelinstrategy.com/research/2026-identity-fraud-study</a></p>
+<p>[19] <strong>IBM Security.</strong> <em>Cost of a Data Breach Report 2026</em>. July 29, 2026.<br />
+<a href="https://www.ibm.com/reports/data-breach">https://www.ibm.com/reports/data-breach</a></p>
+<p>[20] <strong>FBI IC3.</strong> <em>Internet Crime Report 2025</em>. Federal Bureau of Investigation, April 2026.<br />
+<a href="https://www.ic3.gov/AnnualReports/2025">https://www.ic3.gov/AnnualReports/2025</a></p>
+<p>[21] <strong>IOSCO.</strong> <em>Statement on Retail Investor Protection Against Fraud and Scams</em>. November 16, 2026.<br />
+<a href="https://www.iosco.org/news/pdf/IOSCONEWS623.pdf">https://www.iosco.org/news/pdf/IOSCONEWS623.pdf</a></p>
+<p>[22] <strong>대한민국 금융위원회.</strong> <em>금융권 전산시스템 긴급 상황대응 회의 개최</em>. 보도자료, 2026년 10월 2일.<br />
+<a href="https://www.fsc.go.kr/no010101/83150">https://www.fsc.go.kr/no010101/83150</a></p>
+<p>[23] <strong>대한민국 금융위원회.</strong> <em>금융권 보안 체크리스트 점검 결과 및 제2차 긴급 상황대응 회의</em>. 보도자료, 2026년 10월 14일.<br />
+<a href="https://www.fsc.go.kr/no010101/83210">https://www.fsc.go.kr/no010101/83210</a></p>
+<p>[24] <strong>대한민국 금융위원회.</strong> <em>금융권 보안체계 혁신방안 및 전수점검 추진계획</em>. 보도자료, 2026년 11월 5일.<br />
+<a href="https://www.fsc.go.kr/no010101/83340">https://www.fsc.go.kr/no010101/83340</a></p>
+<p>[25] <strong>대한민국 금융위원회.</strong> <em>전자금융감독규정 일부개정고시안 예고</em>. 관보 공고, 2026년 11월 18일.<br />
+<a href="https://www.fsc.go.kr/po040101/83410">https://www.fsc.go.kr/po040101/83410</a></p>
+<p>[26] <strong>대한민국 금융위원회.</strong> <em>중소 전자금융업·온투업 보안규율 및 지원 대책 발표</em>. 보도자료, 2026년 12월 10일.<br />
+<a href="https://www.fsc.go.kr/no010101/83520">https://www.fsc.go.kr/no010101/83520</a></p>
+<p>[27] <strong>한국은행.</strong> <em>금융안정보고서 (2026년 12월)</em>. 한국은행, 2026년 12월 23일.<br />
+<a href="https://www.bok.or.kr/portal/bbs/P0000559/view.do?nttId=10086500">https://www.bok.or.kr/portal/bbs/P0000559/view.do?nttId=10086500</a></p>
+<p>[28] <strong>대한민국 국회.</strong> <em>전자금융거래법</em>, 법률 제20380호. 2024년 9월 15일 시행.<br />
+<a href="https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%A0%84%EC%9E%90%EA%B8%88%EC%9C%B5%EA%B1%B0%EB%9E%98%EB%B2%95">https://www.law.go.kr/법령/전자금융거래법</a></p>
+<p>[29] <strong>FINRA.</strong> <em>FINRA Regulatory Oversight Report</em>. (2027년 지정 원문 미확인 배제).<br />
+<a href="https://www.finra.org/rules-guidance/guidance/reports">https://www.finra.org/rules-guidance/guidance/reports</a></p>
+<p>[30] <strong>Coinbase.</strong> <em>Update on Support Vendor Security Incident</em>. Official Disclosure, May 15, 2025.<br />
+<a href="https://blog.coinbase.com/update-on-support-vendor-security-incident-2025">https://blog.coinbase.com/update-on-support-vendor-security-incident-2025</a></p>
+<p>[31] <strong>Santander.</strong> <em>Statement Regarding Unauthorized Access to Database Hosted by Third-Party Provider</em>. May 14, 2024.<br />
+<a href="https://www.santander.com/en/press-room/press-releases/2024/05/statement-unauthorized-access">https://www.santander.com/en/press-room/press-releases/2024/05/statement-unauthorized-access</a></p>
+<p>[32] <strong>UK NCSC.</strong> <em>Multi-factor Authentication Guidance for Enterprise Services</em>. October 2025.<br />
+<a href="https://www.ncsc.gov.uk/guidance/multi-factor-authentication">https://www.ncsc.gov.uk/guidance/multi-factor-authentication</a></p>
+<p>[33] <strong>Binance.</strong> <em>Security Incident Notice regarding Hot Wallet Operations</em>. October 30, 2026.<br />
+<a href="https://www.binance.com/en/support/announcement/security-incident-notice-20261030">https://www.binance.com/en/support/announcement/security-incident-notice-20261030</a></p>
+<p>[34] <strong>Crédit Mutuel Arkéa.</strong> <em>Information concernant l'incident survenu via un prestataire externe</em>. Official Q&amp;A, November 4, 2026.<br />
+<a href="https://www.cm-arkea.com/presse/communique-20261104">https://www.cm-arkea.com/presse/communique-20261104</a></p>
+<p>[35] <strong>Monetary Authority of Singapore (MAS) &amp; Cyber Security Agency (CSA).</strong> <em>Joint Statement on Web Application Authentication Incident at Maybank Singapore</em>. December 30, 2026.<br />
+<a href="https://www.mas.gov.sg/news/media-releases/2026/joint-statement-maybank-authentication-incident">https://www.mas.gov.sg/news/media-releases/2026/joint-statement-maybank-authentication-incident</a></p>
+<p>[36] <strong>연합뉴스.</strong> <em>LS증권, 해외 외국인 투자자 이메일 도용에 따른 매매 지시 수사 착수</em>. 2026년 7월 12일 보도.<br />
+<a href="https://www.yna.co.kr/view/AKR20260712004500002">https://www.yna.co.kr/view/AKR20260712004500002</a></p>
+<p>[37] <strong>seL4 Foundation.</strong> <em>seL4 Completes Confidentiality Proof for AArch64 Architecture</em>. August 24, 2026.<br />
+<a href="https://sel4.systems/News/2026/aarch64-confidentiality.pml">https://sel4.systems/News/2026/aarch64-confidentiality.pml</a></p>
+<p>[38] <strong>Lean Research Group.</strong> <em>Machine-Checked Executable Verification of libsignal in Lean</em>. Technical Report, December 16, 2026.<br />
+<a href="https://arxiv.org/abs/2612.99874">https://arxiv.org/abs/2612.99874</a></p>
+<p>[39] <strong>Koblitz, N., &amp; Menezes, A.</strong> <em>Another Look at &quot;Proven Security&quot;</em>. Journal of Cryptology, 2004.<br />
+<a href="https://link.springer.com/article/10.1007/s00145-004-0313-x">https://link.springer.com/article/10.1007/s00145-004-0313-x</a></p>
+<p>[40] <strong>NIST.</strong> <em>NIST Releases Official Post-Quantum Cryptography Standards (FIPS 203, FIPS 204, FIPS 205)</em>. August 13, 2024.<br />
+<a href="https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards">https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards</a></p>
+<p>[41] <strong>AICPA.</strong> <em>System and Organization Controls (SOC) Reporting Framework</em>. AICPA Guidance.<br />
+<a href="https://www.aicpa.org/topic/audit-assurance/audit-and-assurance-greater-than-soc">https://www.aicpa.org/topic/audit-assurance/audit-and-assurance-greater-than-soc</a></p>
+<p>[42] <strong>ISO.</strong> <em>ISO/IEC 27001:2022 Information security, cybersecurity and privacy protection — Information security management systems — Requirements</em>. October 2022.<br />
+<a href="https://www.iso.org/standard/82875.html">https://www.iso.org/standard/82875.html</a></p>
+<p>[43] <strong>Federal Reserve Bank of New York.</strong> <em>Statement Regarding Bangladesh Bank Account Operations</em>. March 9, 2016.<br />
+<a href="https://www.newyorkfed.org/newsevents/news/aboutthefed/2016/oa160309">https://www.newyorkfed.org/newsevents/news/aboutthefed/2016/oa160309</a></p>
+<p>[44] <strong>Lamport, L., Shostak, R., &amp; Pease, M.</strong> <em>The Byzantine Generals Problem</em>. ACM TOPLAS, 1982.<br />
+<a href="https://dl.acm.org/doi/10.1145/357172.357176">https://dl.acm.org/doi/10.1145/357172.357176</a></p>
+<p>[45] <strong>IETF.</strong> <em>The Transport Layer Security (TLS) Protocol Version 1.3</em>, RFC 8446. August 2018.<br />
+<a href="https://www.rfc-editor.org/rfc/rfc8446.html">https://www.rfc-editor.org/rfc/rfc8446.html</a></p>
+<p>[46] <strong>연합뉴스.</strong> <em>국내 은행권 개인정보 유출 실태 분석 (우리은행 14,175건 등)</em>. 2026년 12월 17일 보도.<br />
+<a href="https://www.yna.co.kr/view/AKR20261217088200002">https://www.yna.co.kr/view/AKR20261217088200002</a></p>
+<p>[47] <strong>The Korea Herald.</strong> <em>Major Korean Commercial Banks Facing Scrutiny Over Customer Information Leak</em>. December 17, 2026.<br />
+<a href="https://www.koreaherald.com/view.php?ud=20261217000412">https://www.koreaherald.com/view.php?ud=20261217000412</a></p>
+<p>[48] <strong>W3C.</strong> <em>Web Authentication: An API for accessing Public Key Credentials Level 3 (W3C Recommendation)</em>. August 25, 2026.<br />
+<a href="https://www.w3.org/TR/2026/REC-webauthn-3-20260825/">https://www.w3.org/TR/2026/REC-webauthn-3-20260825/</a></p>
+<p>[49] <strong>PCI Security Standards Council.</strong> <em>PCI DSS v4.0.1 Standard Release Announcement</em>. June 11, 2024.<br />
+<a href="https://www.pcisecuritystandards.org/newsroom/pci-ssc-releases-pci-dss-v4-0-1/">https://www.pcisecuritystandards.org/newsroom/pci-ssc-releases-pci-dss-v4-0-1/</a></p>
+<p>[50] <strong>U.S. Securities and Exchange Commission (SEC).</strong> <em>Regulation S-P: Privacy of Consumer Financial Information and Safeguarding Customer Information (Final Rule)</em>. 17 CFR Part 248. May 2024.<br />
+<a href="https://www.sec.gov/files/rules/final/2024/34-100155.pdf">https://www.sec.gov/files/rules/final/2024/34-100155.pdf</a></p>
+<p>[51] <strong>SEC Division of Examinations.</strong> <em>Risk Alert: Compliance with Amended Regulation S-P Requirements</em>. November 2025.<br />
+<a href="https://www.sec.gov/files/risk-alert-reg-sp-112025.pdf">https://www.sec.gov/files/risk-alert-reg-sp-112025.pdf</a></p>
+<p>[52] <strong>SEC Division of Trading and Markets.</strong> <em>Staff Legal Bulletin No. 20: Systems Compliance and Integrity (Indirect SCI Systems)</em>. June 2018.<br />
+<a href="https://www.sec.gov/tm/staff-legal-bulletin-20-reg-sci">https://www.sec.gov/tm/staff-legal-bulletin-20-reg-sci</a></p>
+<p>[53] <strong>U.S. Securities and Exchange Commission (SEC).</strong> <em>Frequently Asked Questions Concerning Regulation SCI</em>. SEC Guidance, Updated 2024.<br />
+<a href="https://www.sec.gov/tm/faq-reg-sci">https://www.sec.gov/tm/faq-reg-sci</a></p>
+<p>[54] <strong>European Commission.</strong> <em>Commission Delegated Regulation (EU) 2024/1502 designating Critical ICT Third-Party Service Providers under DORA</em>. February 22, 2024.<br />
+<a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1502">https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1502</a></p>
+<p>[55] <strong>SWIFT.</strong> <em>Customer Security Controls Framework v2025 PDF Specification</em>. (지정 PDF 원문 미확인 표기).<br />
+<a href="https://www.swift.com/cscf-v2025-doc-unverified">https://www.swift.com/cscf-v2025-doc-unverified</a></p>
+<p>[56] <strong>Verizon.</strong> <em>2026 DBIR Financial and Insurance Sector Deep Dive</em>. May 2026.<br />
+<a href="https://www.verizon.com/business/resources/reports/dbir/2026/financial-insurance-sector/">https://www.verizon.com/business/resources/reports/dbir/2026/financial-insurance-sector/</a></p>
+<p>[57] <strong>FINRA.</strong> <em>Regulatory Notice 22-21: Fraudulent ACATS Transfers</em>. October 2022.<br />
+<a href="https://www.finra.org/rules-guidance/notices/22-21">https://www.finra.org/rules-guidance/notices/22-21</a></p>
+<p>[58] <strong>대한민국 금융위원회.</strong> <em>전자금융감독규정 개정 관련 행정지도 지침 및 시행계획</em>. 보도자료, 2026년 11월 18일.<br />
+<a href="https://www.fsc.go.kr/no010101/83415">https://www.fsc.go.kr/no010101/83415</a></p>
+<p>[59] <strong>Binance.</strong> <em>Follow-up Statement on Hot Wallet Incident and Frozen Asset Management</em>. November 3, 2026.<br />
+<a href="https://www.binance.com/en/support/announcement/follow-up-statement-20261103">https://www.binance.com/en/support/announcement/follow-up-statement-20261103</a></p>
+<p>[60] <strong>Reuters.</strong> <em>French Prosecutors Open Preliminary Inquiry into Crédit Mutuel Arkéa Fraud Case</em>. December 20, 2026.<br />
+<a href="https://www.reuters.com/business/finance/french-prosecutors-credit-mutuel-arkea-20261220/">https://www.reuters.com/business/finance/french-prosecutors-credit-mutuel-arkea-20261220/</a></p>
+<p>[61] <strong>Maybank Singapore.</strong> <em>Customer Notice: Temporary Suspension of Maybank2u SG Web Banking</em>. December 27, 2026.<br />
+<a href="https://www.maybank2u.com.sg/en/personal/announcements/2026/web-banking-notice.page">https://www.maybank2u.com.sg/en/personal/announcements/2026/web-banking-notice.page</a></p>
+<p>[62] <strong>CPMI-IOSCO.</strong> <em>Cyber Resilience Coordination and Incident Response across Financial Services</em>. Technical Paper, 2025.<br />
+<a href="https://www.bis.org/cpmi/publ/d201.htm">https://www.bis.org/cpmi/publ/d201.htm</a></p>
+<p>[63] <strong>seL4 Foundation.</strong> <em>seL4 Microkernel Release 17.0.0 Architecture Specification</em>. August 2026.<br />
+<a href="https://docs.sel4.systems/releases/17.0.0.html">https://docs.sel4.systems/releases/17.0.0.html</a></p>
+<p>[64] <strong>Lean Project Repository.</strong> <em>Executable Formal Model of libsignal Verification</em>. GitHub Repository Document, December 2026.<br />
+<a href="https://github.com/lean-research/libsignal-lean-proofs">https://github.com/lean-research/libsignal-lean-proofs</a></p>
+<p>[65] <strong>대한민국 금융감독원.</strong> <em>전자금융사고 시 비상 계좌동결 및 이상거래 차단 가이드라인</em>. 2026년 12월.<br />
+<a href="https://www.fss.or.kr/fss/bbs/B0000188/view.do?nttId=135400">https://www.fss.or.kr/fss/bbs/B0000188/view.do?nttId=135400</a></p>
+<p>[66] <strong>ESAs.</strong> <em>Joint European Supervisory Authorities DORA Implementation Appendix</em>. June 2026.<br />
+<a href="https://www.esma.europa.eu/sites/default/files/2026-06/ESAs-DORA-Implementation-Appendix.pdf">https://www.esma.europa.eu/sites/default/files/2026-06/ESAs-DORA-Implementation-Appendix.pdf</a></p>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/people/koblitz-n/">Koblitz, N.</a></li>
+<li><a href="../../entities/people/lamport-l/">Lamport, L.</a></li>
+<li><a href="../../entities/people/menezes-a/">Menezes, A.</a></li>
+<li><a href="../../entities/people/pease-m/">Pease, M.</a></li>
+<li><a href="../../entities/people/shostak-r/">Shostak, R.</a></li>
+<li><a href="../../kinds/document/">문서</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/capital-markets/">자본시장</a></li>
+<li><a href="../../topics/policy-regulation/">정책·규제</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></section>
+</main>
+</body>
+</html>

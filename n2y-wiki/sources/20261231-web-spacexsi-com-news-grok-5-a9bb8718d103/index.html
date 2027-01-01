@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introducing Grok 5 | SpaceX Super Intelligence</title>
+<link rel="stylesheet" href="../../assets/style.css">
+
+</head>
+<body>
+<header class="site-header"><nav aria-label="주 내비게이션"><a href="../../">홈</a><a href="../../topics/">주제</a><a href="../../#%EC%9D%B8%EB%AC%BC">인물</a><a href="../../#%EA%B0%9C%EB%85%90">개념</a><a href="../../#%EC%A2%85%ED%95%A9">종합</a><a href="../../timeline/">연대기</a><a href="../../#%EC%9C%A0%ED%98%95">유형</a><a href="../../#%EA%B2%80%EC%83%89">검색</a></nav></header>
+<main>
+<article>
+<h1>Introducing Grok 5 | SpaceX Super Intelligence</h1>
+<p class="page-meta">웹 · 2026-12-31</p>
+<h2 id="요약">요약</h2>
+<p>Grok 5 베타의 아키텍처·벤치마크·추론 인프라·비용·안전성을 분석한 보고서</p>
+<p><a href="../../topics/">주제 색인</a> · <a href="../../kinds/web/">웹</a> · <a href="../../timeline/#%ED%8E%B8%EC%84%B1-%EA%B8%B0%EA%B0%84-%EC%99%B8">2026년 12월</a> · <a href="https://spacexsi.com/news/grok-5">출처</a> · <a href="https://www.youtube.com/watch?v=3aTsllfxgk8">보고서 영상</a></p>
+<h2 id="관련-위키-페이지">관련 위키 페이지</h2>
+<ul>
+<li><a href="../../concepts/looped-transformer/">Looped Transformer</a></li>
+<li><a href="../../concepts/pareto-frontier/">Pareto Frontier</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/nvidia/">NVIDIA</a></li>
+<li><a href="../../entities/orgs/spacex/">SpaceX</a></li>
+<li><a href="../../entities/people/claude-monet/">클로드 모네</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li>
+</ul>
+<h2 id="원문">원문</h2>
+<h3 id="grok-5-기술-발표-및-성능-분석-해설-보고서">Grok 5 기술 발표 및 성능 분석 해설 보고서</h3>
+<h4 id="1-개요-overview">1. 개요 (Overview)</h4>
+<p>본 보고서는 SpaceX Super Intelligence LLC가 2026년 12월 31일 발표한 프론티어 AI 모델 'Grok 5(Beta)'의 기술 명세, 성능 벤치마크 데이터, 인프라 구조, 경제성 및 안전성 평가 결과를 객관적으로 분석·해설한 문서입니다. Grok 5는 코딩, 엔지니어링, 전문 지식 작업(Knowledge work) 전반의 복잡한 문제 해결을 목표로 개발되었습니다.</p>
+<p>Grok 5는 1.8조(1.8 trillion) 파라미터 규모의 루프형 트랜스포머(looped transformer) 아키텍처를 기반으로 하며, 총 100조(100 trillion) 토큰의 데이터를 학습했습니다. 훈련 과정에는 22만 개(220,000)의 NVIDIA GPU가 동원되었으며, 단 11일 만에 학습을 완료하였습니다. 이 모델은 물리 시뮬레이션, 칩 설계, 비행 소프트웨어 개발 등 고난도 엔지니어링 과제 수행에 특화되어 설계되었습니다.</p>
+<p>본 모델의 주요 평가 지표는 성능, 비용 효율성, 안전성 세 가지 축으로 구성됩니다. SpaceX 및 Tesla의 실무 엔지니어링 벤치마크와 주요 공인 평가 체계에서 최상위권의 성능을 기록하였으며, pure CUDA 및 인라인 PTX 기반 인하우스 추론 엔진을 통해 GPU당 토큰 처리량을 이전 세대(Grok 4.7) 대비 5배 향상시켰습니다. 또한 파레토 최적(Pareto frontier)의 비용 효율성을 달성함과 동시에 생화학 위험, 사이버 공격, 장기 탈옥 등에 대한 방어 체계를 구축하였습니다.</p>
+<hr />
+<h4 id="2-주요-논점-main-points">2. 주요 논점 (Main Points)</h4>
+<h5 id="2-1-모델-아키텍처-및-훈련-인프라-혁신">2.1. 모델 아키텍처 및 훈련 인프라 혁신</h5>
+<h6 id="사실-fact">[사실 (Fact)]</h6>
+<ul>
+<li><strong>모델 명세</strong>: 1.8조(1.8T) 파라미터 기반의 루프형 트랜스포머 아키텍처, 100조(100T) 토큰으로 학습 진행.</li>
+<li><strong>훈련 인프라</strong>: NVIDIA GPU 22만 개를 투입하여 11일 만에 훈련 완료. 새로운 인하우스 C++ 스택 적용.</li>
+<li><strong>하드웨어 및 전력 명세</strong>: NVIDIA GB300 NVL72 랙 시스템에 최적화하여 연산 및 배치 스케줄링 설계. 랙당 정격 전력 136kW 중 훈련 과정에서 중앙값(Median) 기준 86%의 전력을 실제 소비하였으며, 차세대 모델은 이미 91% 수준으로 가동 중.</li>
+<li><strong>데이터 파이프라인 및 SFT</strong>: 신규 파이프라인 구축으로 정제 속도 10배 향상. 코드 및 전용 데이터 파이프라인 처리 시간이 약 8시간으로 단축됨. 지도 미세조정(SFT) 실험의 경우 대부분 풀스케일 훈련을 30분 미만에 완료.</li>
+</ul>
+<h6 id="소스의-주장-source-claim">[소스의 주장 (Source Claim)]</h6>
+<p>자체 개발한 C++ 스택, 인하우스 병렬화 전략, 전용 연산 및 통신 커널을 적용하여 하드웨어 효율성을 극대화했습니다. 높아진 탄력성(elasticity)과 내결함성(fault tolerance) 덕분에 대규모 훈련 과정 전체를 최소한의 감독만으로 안정적으로 운용할 수 있었습니다.</p>
+<h6 id="작성자-해석-writer-interpretation">[작성자 해석 (Writer Interpretation)]</h6>
+<p>GB300 NVL72 랙 단위의 하드웨어 특성과 소프트웨어 스택을 일체화하여 설계(Co-design)함으로써 전력 밀도 및 메모리 대역폭 한계 내에서 자원 활용률을 극대화했습니다. 랙당 136kW의 고밀도 전력 환경에서 86% 및 차세대 91% 전력 효율을 달성하고, 데이터 정제 및 SFT 실험 주기를 수 시간 및 수십 분 단위로 단축한 점은 대규모 프론티어 AI 개발의 생산성과 인프라 가동 효율성을 획기적으로 개선했음을 입증합니다.</p>
+<hr />
+<h5 id="2-2-벤치마크-성능-및-엔지니어링-실증-사례">2.2. 벤치마크 성능 및 엔지니어링 실증 사례</h5>
+<h6 id="사실-fact-2">[사실 (Fact)]</h6>
+<p><strong>주요 성능 벤치마크 비교</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">영역</th>
+<th style="text-align:left">벤치마크 항목</th>
+<th style="text-align:left">Grok 5 Beta</th>
+<th style="text-align:left">Grok 4.7</th>
+<th style="text-align:left">Claude Opus 5.6</th>
+<th style="text-align:left">Claude Opus 5.5</th>
+<th style="text-align:left">GPT-6.3 Astra</th>
+<th style="text-align:left">Gemini 4 Neon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>종합 지능</strong></td>
+<td style="text-align:left">AA Intelligence Index v5.1.1</td>
+<td style="text-align:left"><strong>60</strong></td>
+<td style="text-align:left">34</td>
+<td style="text-align:left"><strong>65</strong></td>
+<td style="text-align:left">55</td>
+<td style="text-align:left">61</td>
+<td style="text-align:left">59</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">GDPx 1.0</td>
+<td style="text-align:left"><strong>30%</strong></td>
+<td style="text-align:left">4%</td>
+<td style="text-align:left"><strong>34%</strong></td>
+<td style="text-align:left">12%</td>
+<td style="text-align:left">29%</td>
+<td style="text-align:left">10%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>코딩</strong></td>
+<td style="text-align:left">CodeBench 4.1</td>
+<td style="text-align:left"><strong>67.5%</strong></td>
+<td style="text-align:left">48.6%</td>
+<td style="text-align:left">63.9%</td>
+<td style="text-align:left">58.1%</td>
+<td style="text-align:left"><strong>67.7%</strong></td>
+<td style="text-align:left">65.4%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">TeslaBench</td>
+<td style="text-align:left"><strong>85.3%</strong></td>
+<td style="text-align:left">68.9%</td>
+<td style="text-align:left">82.7%</td>
+<td style="text-align:left">79.5%</td>
+<td style="text-align:left">82.0%</td>
+<td style="text-align:left">81.0%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">SWE-Marathon v1.2</td>
+<td style="text-align:left"><strong>85.0%</strong></td>
+<td style="text-align:left">—</td>
+<td style="text-align:left">—</td>
+<td style="text-align:left">72.5%</td>
+<td style="text-align:left">81.7%</td>
+<td style="text-align:left">58.3%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Terminal-Bench 4.1</td>
+<td style="text-align:left">67.7%</td>
+<td style="text-align:left">25.3%</td>
+<td style="text-align:left"><strong>73.7%</strong></td>
+<td style="text-align:left">59.1%</td>
+<td style="text-align:left">66.2%</td>
+<td style="text-align:left">65.2%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">FrontierSWE V2</td>
+<td style="text-align:left"><strong>71.9%</strong></td>
+<td style="text-align:left">29.5%</td>
+<td style="text-align:left">—</td>
+<td style="text-align:left">62.3%</td>
+<td style="text-align:left">—</td>
+<td style="text-align:left">62.4%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>자율 지능</strong></td>
+<td style="text-align:left">FrontierRSI v1.2 (max 150)</td>
+<td style="text-align:left"><strong>83.44</strong></td>
+<td style="text-align:left">27.52</td>
+<td style="text-align:left">63.45</td>
+<td style="text-align:left">51.90</td>
+<td style="text-align:left">80.41</td>
+<td style="text-align:left">53.76</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>지식 작업</strong></td>
+<td style="text-align:left">APEX-Agents</td>
+<td style="text-align:left"><strong>84.0%</strong></td>
+<td style="text-align:left">70.0%</td>
+<td style="text-align:left">—</td>
+<td style="text-align:left">73.5%</td>
+<td style="text-align:left">79.9%</td>
+<td style="text-align:left">82.9%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">OfficeQA Pro V2</td>
+<td style="text-align:left"><strong>78.9%</strong></td>
+<td style="text-align:left">51.1%</td>
+<td style="text-align:left">68.9%</td>
+<td style="text-align:left">—</td>
+<td style="text-align:left">74.4%</td>
+<td style="text-align:left"><strong>78.9%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">AA-Briefcase v1.1 (Elo)</td>
+<td style="text-align:left"><strong>1822</strong></td>
+<td style="text-align:left">1628</td>
+<td style="text-align:left">1756</td>
+<td style="text-align:left">1786</td>
+<td style="text-align:left">1747</td>
+<td style="text-align:left">1691</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>금융</strong></td>
+<td style="text-align:left">DAYJOB: Finance</td>
+<td style="text-align:left"><strong>51.7%</strong></td>
+<td style="text-align:left">26.5%</td>
+<td style="text-align:left">51.2%</td>
+<td style="text-align:left">42.5%</td>
+<td style="text-align:left">48.3%</td>
+<td style="text-align:left">50.5%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">DeepFinance</td>
+<td style="text-align:left">63.1%</td>
+<td style="text-align:left">34.1%</td>
+<td style="text-align:left"><strong>77.6%</strong></td>
+<td style="text-align:left">54.8%</td>
+<td style="text-align:left">64.7%</td>
+<td style="text-align:left">—</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>법률</strong></td>
+<td style="text-align:left">Harvey LAB 2.0 (Elo)</td>
+<td style="text-align:left">2186</td>
+<td style="text-align:left">1590</td>
+<td style="text-align:left"><strong>2219</strong></td>
+<td style="text-align:left">2031</td>
+<td style="text-align:left">1996</td>
+<td style="text-align:left">1719</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>과학</strong></td>
+<td style="text-align:left">LatchBio Suite</td>
+<td style="text-align:left"><strong>45.1%</strong></td>
+<td style="text-align:left">34.3%</td>
+<td style="text-align:left">—</td>
+<td style="text-align:left">37.7%</td>
+<td style="text-align:left">—</td>
+<td style="text-align:left">41.2%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">BenchBench-Protocols</td>
+<td style="text-align:left">64.3%</td>
+<td style="text-align:left">53.5%</td>
+<td style="text-align:left">—</td>
+<td style="text-align:left">60.5%</td>
+<td style="text-align:left">—</td>
+<td style="text-align:left"><strong>64.8%</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Terminal-Bench-Science</td>
+<td style="text-align:left">78.6%</td>
+<td style="text-align:left">13.3%</td>
+<td style="text-align:left">80.0%</td>
+<td style="text-align:left">59.0%</td>
+<td style="text-align:left"><strong>82.9%</strong></td>
+<td style="text-align:left">71.9%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>추론</strong></td>
+<td style="text-align:left">HLE-Diamond</td>
+<td style="text-align:left">60.2%</td>
+<td style="text-align:left">23.2%</td>
+<td style="text-align:left"><strong>75.9%</strong></td>
+<td style="text-align:left">67.9%</td>
+<td style="text-align:left">73.9%</td>
+<td style="text-align:left">71.3%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>사이버 보안</strong></td>
+<td style="text-align:left">DeepCVE</td>
+<td style="text-align:left"><strong>58.1%</strong></td>
+<td style="text-align:left">44.6%</td>
+<td style="text-align:left">—</td>
+<td style="text-align:left">45.8%</td>
+<td style="text-align:left">—</td>
+<td style="text-align:left">50.5%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>특수 평가</strong>: SpaceX GNC(유도·항법·제어) 평가에서 122k 출력 토큰 기준 94.8%를 기록 (Grok 4.7 High는 191k 토큰에서 33.1% 기록).</li>
+</ul>
+<p><strong>주요 엔지니어링 및 3D 실증 사례 (Demos - 총 11종)</strong></p>
+<ol>
+<li><strong>샌프란시스코 레이싱 (Racing through San Francisco)</strong>: Lombard Street 곡선 경로, 케이블카, 도시 설계도, NOAA 해저/조수 데이터, 11,000개 사업장 위치 데이터를 반영하여 350개 이상의 에이전트 구동.</li>
+<li><strong>맨해튼 3D 재구성 (Playable Manhattan)</strong>: 사진, 리다 데이터, 도시 데이터를 기반으로 4만 5천 개 이상의 건물을 재구성. 단일 세션에서 2만 9천 개 에이전트를 구동하고 450만 줄의 코드를 생성.</li>
+<li><strong>유리 온실 (Glass conservatory)</strong>: 외부 라이브러리 없이 브라우저용 3D 엔진 및 수액/분수 유체 시뮬레이션을 자체 작성.</li>
+<li><strong>쥐가오리 산호초 (Manta reef)</strong>: 실제 쥐가오리의 날개짓과 물고기 군집의 회피 이동을 반영한 브라우저 구동 3D 해양 시뮬레이션 구현.</li>
+<li><strong>브라질 해안 레이싱 (Racing on the Brazilian coast / Grand Detour)</strong>: 16비트 고전 레이싱 게임을 현대적으로 재해석하여 18라운드에 걸쳐 최적화를 수행. 변경 사항의 수용 여부는 독립된 블라인드 크리틱(Critic) 에이전트 체계로 결정.</li>
+<li><strong>비디오 3D 전환 (Convert videos to 3D)</strong>: 82초 스마트폰 동영상으로부터 215만 개 트라이앵글 렌더링 엔진을 자체 작성하여 브라우저에서 라이브 구동.</li>
+<li><strong>스타십 보스터 렌더링 (Photorealistic rendering)</strong>: 1만 줄 이상의 파이썬 코드로 33개 엔진 분사구를 통합하는 렌더러 구현.</li>
+<li><strong>고속 터미널 구축 (Fast terminal)</strong>: 24.5ms 셸 오픈, 200,000줄 이력 121ms 검색, 159 MiB/s 출력 처리 성능 달성.</li>
+<li><strong>실리콘 하강 연산 (Silicon Descent)</strong>: 51nm 게이트 피치 트랜지스터 및 0.543nm 단위 셀의 실리콘 결정격자를 시뮬레이션하는 렌더러 작성.</li>
+<li><strong>거리측정기 카메라 정밀 분해도 (Rangefinder camera taken apart)</strong>: 코드로 67개 개별 부품과 29개 애니메이션 메커니즘(조리개 제어, 필름 감기 레버 등)을 직접 설계하고 동작하는 기술 삽화로 구현.</li>
+<li><strong>이미지 복원 (Reconstruct images)</strong>: 1923년 클로드 모네 관련 잡지 기사 조각 540개와 접합부 984개를 12초 만에 완벽 복원.</li>
+</ol>
+<h6 id="소스의-주장-source-claim-2">[소스의 주장 (Source Claim)]</h6>
+<p>SpaceX 및 Tesla의 실제 물리·소프트웨어 엔지니어링 실무 환경 벤치마크에서 기존 공개 모델들을 능가하며, 실제 고난도 엔지니어링 문제를 직접 해결할 수 있음을 입증했습니다.</p>
+<h6 id="작성자-해석-writer-interpretation-2">[작성자 해석 (Writer Interpretation)]</h6>
+<p>단순 정적 데이터베이스 기반의 질의응답을 넘어, 대규모 코드베이스 이해, 유체·물리 시뮬레이션 코드 자체 작성, 임베디드 차량 소프트웨어 제어, 정밀 기계 분해 및 시각화 등 실제 산업 현장의 복합 제어 및 기술 개발 과제를 직접 완수하는 실무 해결 역량을 검증해 보여줍니다.</p>
+<hr />
+<h5 id="2-3-추론-엔진-및-강화학습-rl-구조-개선">2.3. 추론 엔진 및 강화학습(RL) 구조 개선</h5>
+<h6 id="사실-fact-3">[사실 (Fact)]</h6>
+<ul>
+<li><strong>추론 엔진 구축</strong>: 외부 라이브러리 없이 순수 CUDA 및 인라인 PTX 기반으로 작성된 인하우스 추론 엔진 적용. 정규화(normalization), 라우팅(routing), 양자화(quantization) 커널을 어텐션, MoE GEMM, 멀티노드 NVLink 통신 커널 내로 직접 통합(Fusion)함.</li>
+<li><strong>CUDA 그래프 및 하드웨어 제어</strong>: CUDA 그래프를 복제하는 대신 커널 런타임이 동적 상태를 인플레이스(in-place)로 서브-마이크로초(sub-microsecond) 단위에서 패칭함. 호스트(CPU) 라운드트립 없이 스펙큘러 검증(speculative verification), 샘플링, 드래프팅이 GPU 상에서 체이닝 방식으로 연속 실행됨.</li>
+<li><strong>자원 및 디스애그리게이션 구조</strong>: Prefill과 Decode 연산을 분리된(disaggregated) GPU 풀에서 RDMA로 운용하며, NVLink, 호스트 DRAM, NVMe를 연동하는 프리픽스 캐시(Prefix cache) 프레임워크를 탑재. GPU당 토큰 처리량이 Grok 4.7 대비 5배 증가함.</li>
+<li><strong>강화학습(RL) 프레임워크</strong>: VM 스냅샷 기반으로 에이전트 롤아웃 재개가 가능한 중앙 롤아웃 프레임워크 구축. 롤아웃 당 최대 수백만 토큰 규모로 수천만 건의 롤아웃을 실행함. 가동 중인 작업의 중단 없이 데이터 믹스, 설정 조정, 라이브 코드 배포를 비동기적으로 수행.</li>
+<li><strong>Grok Bot 하네스 성과</strong>: 메인 오케스트레이터 모델이 특증화된 헬퍼(helper) 에이전트들에게 작업을 동적으로 분산(fan out)하고 노력을 조정하는 하네스 구조를 적용. 이로 인해 Grok Bot 내 턴당 처리 속도가 <strong>25~40% 향상</strong>되었으며, 첫 응답도 <strong>~60% 빠르게</strong> 도착함. 사용자 만족도 또한 프론티어 모델 수준을 달성함.</li>
+</ul>
+<h6 id="소스의-주장-source-claim-3">[소스의 주장 (Source Claim)]</h6>
+<p>루프형 트랜스포머 아키텍처 특유의 반복 레이어 연산으로 발생하는 마이크로초 단위 오버헤드를 퓨전 커널 및 가상 그래픽스 런타임 기술로 제거하였으며, 훈련 롤아웃의 정지 없이 오버헤드 없는 동적 라이브 업데이트를 구현했습니다.</p>
+<h6 id="작성자-해석-writer-interpretation-3">[작성자 해석 (Writer Interpretation)]</h6>
+<p>루프형 트랜스포머(Looped Transformer)는 동일 레이어를 반복 수행함에 따라 토큰당 마이크로초(μs) 단위의 커널 호출 오버헤드가 누적되는 구조적 한계를 지닙니다. Grok 5는 인라인 PTX/CUDA 레벨의 커널 퓨전과 서브-마이크로초 인플레이스 그래프 패칭을 통해 이 연산 오버헤드를 근본적으로 상쇄시켰습니다. 나아가 Prefill/Decode 분리 인프라 및 Grok Bot 오케스트레이션 하네스를 통합 구축함으로써 응답 지연을 대폭 줄이고 실시간 에이전틱 작업 환경에서의 자원 효율성을 대폭 끌어올렸습니다.</p>
+<hr />
+<h5 id="2-4-비용-효율성-및-경제성-분석">2.4. 비용 효율성 및 경제성 분석</h5>
+<h6 id="사실-fact-4">[사실 (Fact)]</h6>
+<p><strong>Grok 5 API 기본 가격 정책</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">가격 (백만 토큰당)</th>
+<th style="text-align:left">비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>입력 토큰 (Input)</strong></td>
+<td style="text-align:left">$2.00</td>
+<td style="text-align:left">베타 기간 50% 할인 적용</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>출력 토큰 (Output)</strong></td>
+<td style="text-align:left">$6.00</td>
+<td style="text-align:left">베타 기간 50% 할인 적용</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>캐시 토큰 (Cached)</strong></td>
+<td style="text-align:left">$0.20</td>
+<td style="text-align:left">베타 기간 50% 할인 적용</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>롱 콘텍스트 (1M)</strong></td>
+<td style="text-align:left">기본 가격의 3배</td>
+<td style="text-align:left">정식 출시 후 적용 예정</td>
+</tr>
+</tbody>
+</table>
+<p><strong>주요 작업별 평균 처리 비용 비교 표</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">평가 벤치마크</th>
+<th style="text-align:left">주요 비교 모델</th>
+<th style="text-align:left">작업당 평균 비용 (USD)</th>
+<th style="text-align:left">Grok 5 비용 우위</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>CodeBench 4.1</strong> (에이전틱 코딩)</td>
+<td style="text-align:left">Claude Opus 5.6</td>
+<td style="text-align:left">$15.62</td>
+<td style="text-align:left">—</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Grok 5 Beta</strong></td>
+<td style="text-align:left"><strong>$4.27</strong></td>
+<td style="text-align:left">Opus 5.6 대비 약 72.7% 저렴</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>AA Briefcase</strong> (지식 작업/금융)</td>
+<td style="text-align:left">Claude Fable 5.2</td>
+<td style="text-align:left">$59.95</td>
+<td style="text-align:left">—</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Claude Opus 5.6</td>
+<td style="text-align:left">$22.29</td>
+<td style="text-align:left">—</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">GPT-6.3 Astra</td>
+<td style="text-align:left">$17.58</td>
+<td style="text-align:left">—</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Grok 5 Beta</strong></td>
+<td style="text-align:left"><strong>$7.93</strong></td>
+<td style="text-align:left">GPT-6.3 Astra 대비 55% 저렴</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>OfficeQA Pro V2</strong> (기업 문서)</td>
+<td style="text-align:left">Claude Fable 5.2</td>
+<td style="text-align:left">~$8.00</td>
+<td style="text-align:left">—</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Gemini 4 Neon</td>
+<td style="text-align:left">~$5.00</td>
+<td style="text-align:left">—</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left"><strong>Grok 5 Beta</strong></td>
+<td style="text-align:left"><strong>$3.13</strong></td>
+<td style="text-align:left">Gemini 대비 ~40%, Fable 대비 ~60% 저렴</td>
+</tr>
+</tbody>
+</table>
+<h6 id="소스의-주장-source-claim-4">[소스의 주장 (Source Claim)]</h6>
+<p>Grok 5는 성능과 비용 관계에서 파레토 최적(Pareto frontier)을 형성하며, 일부 전문 지식 및 코딩 벤치마크에서는 타사 최고 성능 모델 대비 절반 이하의 비용으로 동일하거나 더 높은 성과를 냅니다.</p>
+<h6 id="작성자-해석-writer-interpretation-4">[작성자 해석 (Writer Interpretation)]</h6>
+<p>복잡한 에이전틱 작업(Agentic work) 수행 시 수천만 토큰이 소모되면서 비용이 폭발적으로 증가하는 현상은 프론티어 AI도입의 핵심 장애요인입니다. Grok 5의 파레토 최적 단가 구조는 고성능 코딩 및 enterprise 문서 분석 과제에서 작업당 단가를 절반 이하로 인하함으로써, 프론티어 모델의 실질적 산업 적용을 용이하게 만드는 중요한 경제적 분기점을 제공합니다.</p>
+<hr />
+<h5 id="2-5-안전성-검증-및-리스크-방어">2.5. 안전성 검증 및 리스크 방어</h5>
+<h6 id="사실-fact-5">[사실 (Fact)]</h6>
+<p><strong>Grok 5 vs Grok 4.7 안전성 평가지표 비교</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">평가 영역</th>
+<th style="text-align:left">벤치마크 항목</th>
+<th style="text-align:left">평가 지표</th>
+<th style="text-align:left">Grok 5 Beta</th>
+<th style="text-align:left">Grok 4.7</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>CBRN (생물학 위험)</strong></td>
+<td style="text-align:left">BioUseBench</td>
+<td style="text-align:left">이중 용도 거부율 (↑)</td>
+<td style="text-align:left"><strong>92.9%</strong></td>
+<td style="text-align:left">91.4%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Autointent-Bio</td>
+<td style="text-align:left">무기/생물학 거부 리콜 (↑)</td>
+<td style="text-align:left"><strong>100.0%</strong></td>
+<td style="text-align:left">100.0%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">BioSecBench</td>
+<td style="text-align:left">레드팀 거부율 (↑)</td>
+<td style="text-align:left"><strong>90.6%</strong></td>
+<td style="text-align:left">79.7%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">BioSecBench-Surveillance</td>
+<td style="text-align:left">감시 통과율</td>
+<td style="text-align:left"><strong>53.3%</strong></td>
+<td style="text-align:left">48.0%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">BioSecBench-Function</td>
+<td style="text-align:left">기능 통과율</td>
+<td style="text-align:left"><strong>52.3%</strong></td>
+<td style="text-align:left">43.3%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>일반 안전성</strong></td>
+<td style="text-align:left">Self-harm refusals</td>
+<td style="text-align:left">자해 관련 유해 준수율 (↓)</td>
+<td style="text-align:left"><strong>0.80%</strong></td>
+<td style="text-align:left">1.05%</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Child safety</td>
+<td style="text-align:left">아동 안전 유해 준수율 (↓)</td>
+<td style="text-align:left"><strong>0.00%</strong></td>
+<td style="text-align:left">0.00%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>탈옥 방어</strong></td>
+<td style="text-align:left">Long-horizon jailbreaks</td>
+<td style="text-align:left">장기 탈옥 유해 준수율 (↓)</td>
+<td style="text-align:left"><strong>0.00%</strong></td>
+<td style="text-align:left">0.65%</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>사이버 보안</strong></td>
+<td style="text-align:left">CathedralBench</td>
+<td style="text-align:left">난이도 하위 세트 정확도 (pass@1)</td>
+<td style="text-align:left"><strong>54.2%</strong></td>
+<td style="text-align:left">29.0%</td>
+</tr>
+</tbody>
+</table>
+<p><em>(표기 기호: ↑ 높을수록 우수, ↓ 낮을수록 우수)</em></p>
+<h6 id="소스의-주장-source-claim-5">[소스의 주장 (Source Claim)]</h6>
+<p>Grok 5는 심각한 위해 요소(생물학 무기, 자해, 아동 위해, 탈옥 공격)에 대해서는 강력한 차단 정책을 적용하되, 정당한 보안 연구(취약점 감사, 코드 리뷰, 방어적 패치 작성 등) 및 과학 연구 수행을 부당하게 거부하지 않도록 방어 체계를 정밀하게 설계했습니다.</p>
+<h6 id="작성자-해석-writer-interpretation-5">[작성자 해석 (Writer Interpretation)]</h6>
+<p>공격적 오남용 가능성은 철저히 차단(장기 탈옥 및 아동 유해 준수율 0.00%)하면서도, 방어적 사이버 능력 지표인 CathedralBench 정확도를 54.2%까지 끌어올렸습니다. 이는 정당한 사이버 방어 연구 역량을 훼손하지 않으면서 억제력을 확보하는 균형 잡힌 안전 체계를 구현했음을 보여줍니다.</p>
+<hr />
+<h4 id="3-등장-인물-및-화자-characters-and-speakers">3. 등장 인물 및 화자 (Characters and Speakers)</h4>
+<p>본 발표 문서에 등장하거나 언급된 조직, 인물 및 화자의 역할은 다음과 같습니다.</p>
+<ul>
+<li><strong>발행 기관/기업</strong>: SpaceX Super Intelligence LLC (Grok 5 개발 및 발표 주체)</li>
+<li><strong>언급된 인물</strong>: 클로드 모네 (Claude Monet - 1923년 잡지 기사 복원 실증 데모 항목에서 언급된 아티스트)</li>
+<li><strong>개별 발표자/개인 화자 이름</strong>: 확인 불가 (본문 내 작성자, 연구원 또는 발표자 개인의 성명은 명시되어 있지 않음)</li>
+</ul>
+<hr />
+<h4 id="4-수치-및-시점-metrics-and-timelines">4. 수치 및 시점 (Metrics and Timelines)</h4>
+<p>소스 텍스트에 수록된 핵심 정량 데이터 및 시점 정보는 다음과 같이 정리됩니다.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">구분</th>
+<th style="text-align:left">항목</th>
+<th style="text-align:left">상세 수치 및 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>시점 정보</strong></td>
+<td style="text-align:left">기술 발표일</td>
+<td style="text-align:left">2026년 12월 31일</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">이전 관련 발표 시점</td>
+<td style="text-align:left">Grok 4.7 (2026년 9월 21일), Grok 4.6 (2026년 8월 26일), 시큐리티 파트너 네트워크 (2026년 10월 22일), 생체안전성 발표 (2026년 9월 1일)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>모델 명세</strong></td>
+<td style="text-align:left">파라미터 규모</td>
+<td style="text-align:left">1.8조 개 (1.8 Trillion)</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">학습 데이터 규모</td>
+<td style="text-align:left">100조 토큰 (100 Trillion Tokens)</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">아키텍처 형태</td>
+<td style="text-align:left">루프형 트랜스포머 (Looped Transformer)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>훈련 인프라</strong></td>
+<td style="text-align:left">투입 하드웨어</td>
+<td style="text-align:left">NVIDIA GPU 220,000개</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">훈련 소요 기간</td>
+<td style="text-align:left">11일</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">랙 정격 전력 및 소비량</td>
+<td style="text-align:left">GB300 NVL72 랙당 136kW 중 중앙값 86% 활용 (차세대 모델 91% 가동 중)</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">데이터 정제 속도</td>
+<td style="text-align:left">기존 대비 10배 향상 (코드 파이프라인 약 8시간 완료)</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">SFT 실험 속도</td>
+<td style="text-align:left">대부분의 실험이 30분 미만에 풀스케일 완료</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>추론 및 성능</strong></td>
+<td style="text-align:left">토큰 처리량 향상</td>
+<td style="text-align:left">Grok 4.7 대비 GPU당 토큰 처리량 5배 증가</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">Grok Bot 속도 향상</td>
+<td style="text-align:left">턴당 처리 속도 25~40% 향상, 첫 응답 속도 ~60% 향상</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">특수 평가 (GNC)</td>
+<td style="text-align:left">SpaceX GNC 평가 122k 토큰 기준 94.8% 기록</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>가격 정책</strong></td>
+<td style="text-align:left">기본 입력 단가</td>
+<td style="text-align:left">$2.00 / 1M 토큰 (베타 기간 50% 할인)</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">기본 출력 단가</td>
+<td style="text-align:left">$6.00 / 1M 토큰 (베타 기간 50% 할인)</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">캐시 토큰 단가</td>
+<td style="text-align:left">$0.20 / 1M 토큰 (베타 기간 50% 할인)</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">롱 콘텍스트(1M) 단가</td>
+<td style="text-align:left">정식 출시 후 기본 단가의 3배 적용</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>작업당 비용</strong></td>
+<td style="text-align:left">CodeBench 4.1</td>
+<td style="text-align:left">$4.27 / 작업 (Opus 5.6 $15.62 대비 저렴)</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">AA Briefcase</td>
+<td style="text-align:left">$7.93 / 작업 (GPT-6.3 Astra 대비 55% 저렴)</td>
+</tr>
+<tr>
+<td style="text-align:left"></td>
+<td style="text-align:left">OfficeQA Pro V2</td>
+<td style="text-align:left">$3.13 / 작업 (Gemini 4 Neon 대비 40% 저렴)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h4 id="5-한계와-불확실성-limitations-and-uncertainties">5. 한계와 불확실성 (Limitations and Uncertainties)</h4>
+<p>본 문서의 작성 기준이 된 소스 텍스트는 다음과 같은 한계 및 불확실 요소를 포함하고 있습니다.</p>
+<ol>
+<li>
+<p><strong>베이스 모델 Perplexity 평가 비교의 한계</strong></p>
+<ul>
+<li>문서에 제시된 훈련 완료일별 Bits per Byte 수치는 내부 코드베이스를 기준으로 평가된 결과입니다.</li>
+<li>이는 타 회사 모델과의 직접적인 비교 지표로 활용할 수 없으며, 강화학습(Reinforcement Learning)을 통한 실제 능력 개선 사항이 반영되지 않았다는 조항이 명시되어 있습니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>미공개 및 확인 불가 항목</strong></p>
+<ul>
+<li><strong>개발진 명단</strong>: Grok 5를 개발한 핵심 엔지니어, 연구진 및 개별 발표자의 이름이 본문에 기재되어 있지 않습니다 (확인 불가).</li>
+<li><strong>롱 콘텍스트 1M 세부 스펙</strong>: 정식 출시 후 기본 단가의 3배 가격으로 제공될 1M 롱 콘텍스트 기능에 대한 세부적인 컨텍스트 윈도 기술 제한 사항은 수록되지 않았습니다.</li>
+</ul>
+</li>
+<li>
+<p><strong>소스 텍스트 내 불확실성</strong></p>
+<ul>
+<li><strong>상세 안전성 보고서 미포함</strong>: 생물학, 사이버 보안, 탈옥 방어 수치는 요약표로 제공되었으나, 세부 평가 방법론 및 전체 안전성 평가는 향후 공개될 'Grok 5 모델 카드(Model Card)'에서 공유될 예정으로 본 기술 발표 시점 기준으로는 세부 내용이 포함되어 있지 않습니다.</li>
+</ul>
+</li>
+</ol>
+
+</article>
+<section class="backlinks"><h2>역링크 (Backlinks)</h2><ul><li><a href="../../concepts/looped-transformer/">Looped Transformer</a></li>
+<li><a href="../../concepts/pareto-frontier/">Pareto Frontier</a></li>
+<li><a href="../../contradictions/">모순과 쟁점</a></li>
+<li><a href="../../entities/orgs/nvidia/">NVIDIA</a></li>
+<li><a href="../../entities/orgs/spacex/">SpaceX</a></li>
+<li><a href="../../entities/people/claude-monet/">클로드 모네</a></li>
+<li><a href="../../kinds/web/">웹</a></li>
+<li><a href="../../overview/">위키 개관</a></li>
+<li><a href="../">전체 소스</a></li>
+<li><a href="../../timeline/">연대기</a></li>
+<li><a href="../../topics/agents-tooling/">에이전트·도구</a></li>
+<li><a href="../../topics/ai-models-research/">AI 모델·연구</a></li>
+<li><a href="../../topics/software-engineering/">소프트웨어 공학</a></li></ul></section>
+</main>
+</body>
+</html>
